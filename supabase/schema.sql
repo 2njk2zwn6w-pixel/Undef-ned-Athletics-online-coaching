@@ -170,6 +170,8 @@ alter table public.nutrition_plans enable row level security;
 alter table public.check_ins enable row level security;
 alter table public.messages enable row level security;
 
+drop policy if exists "profiles_update_self" on public.profiles;
+
 drop policy if exists "profiles_read_self_or_assigned_coach" on public.profiles;
 create policy "profiles_read_self_or_assigned_coach" on public.profiles
 for select to authenticated
