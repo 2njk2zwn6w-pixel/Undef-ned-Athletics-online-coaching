@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import SignOutButton from "./sign-out-button";
+import CoachTools from "./coach-tools";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -43,7 +44,7 @@ export default async function DashboardPage() {
         <div className="card"><small>Antrenman programı</small><div className="metric">{planCount}</div></div>
         <div className="card"><small>Haftalık kontrol</small><div className="metric">—</div></div>
       </div>
-      <div className="welcome dashboard-note"><div className="kicker">SONRAKİ MODÜL</div><h2>Sporcu yönetimi</h2><p className="note">Veritabanı bağlantısı hazırlandıktan sonra sporcu ekleme, kişisel program atama ve haftalık check-in ekranları bu alana bağlanacak.</p></div>
+      <CoachTools />
     </section> : <section className="section">
       <h2>Bugünkü takibin</h2>
       <div className="grid">
