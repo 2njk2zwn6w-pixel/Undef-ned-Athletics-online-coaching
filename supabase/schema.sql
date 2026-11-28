@@ -81,7 +81,7 @@ create index if not exists nutrition_plans_athlete_idx on public.nutrition_plans
 create index if not exists check_ins_athlete_date_idx on public.check_ins(athlete_id, check_in_date desc);
 create index if not exists messages_pair_idx on public.messages(sender_id, receiver_id, created_at desc);
 
-create or replace function public.handle_new_user()
+insert into public.profiles (id, email, full_name, role)\nselect id, email, coalesce(raw_user_meta_data ->> 'full_name',''), 'athlete'\nfrom auth.users\non conflict (id) do update set email = excluded.email;\n\ncreate or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer
