@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { createClient } from "@/utils/supabase/client";
 
 type Athlete = { id: string; email: string | null; full_name: string | null };
