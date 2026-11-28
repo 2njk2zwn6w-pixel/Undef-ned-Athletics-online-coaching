@@ -1,0 +1,62 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { createClient } from "@/utils/supabase/client";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    try {
+      const supabase = createClient();
+      if (mode === "login") {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        router.replace("/dashboard");
+        router.refresh();
+      } else {
+        const { data, error } = await supabase.auth.signUp({ email, password });
+        if (error) throw error;
+        setMessage(data.session ? "Hesabın oluşturuldu. Paneline yönlendiriliyorsun." : "Kayıt alındı. E-posta doğrulaması gerekiyorsa gelen kutunu kontrol et.");
+        if (data.session) {
+          router.replace("/dashboard");
+          router.refresh();
+        }
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "İşlem tamamlanamadı.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <main className="auth-shell">
+    <Link className="back-link" href="/">← Ana sayfa</Link>
+    <section className="auth-card">
+      <div className="brand">UNDEFINED<span>.</span></div>
+      <div className="eyebrow">ATHLETICS · ONLINE COACHING</div>
+      <div className="kicker auth-kicker">YOUR WORK STARTS HERE</div>
+      <h1>{mode === "login" ? "Tekrar hoş geldin." : "Aramıza katıl."}</h1>
+      <p className="sub">{mode === "login" ? "Koç veya sporcu hesabınla giriş yap." : "Sporcu hesabını oluştur. Koç rolü yönetici tarafından tanımlanır."}</p>
+      <form onSubmit={submit} className="auth-form">
+        <label>E-posta<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="ornek@email.com" /></label>
+        <label>Şifre<input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} placeholder="En az 8 karakter" /></label>
+        <button className="primary-btn" disabled={busy}>{busy ? "İşleniyor..." : mode === "login" ? "Giriş yap" : "Hesap oluştur"}</button>
+      </form>
+      {message && <p className="form-message" role="status">{message}</p>}
+      <button className="text-btn" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setMessage(""); }}>
+        {mode === "login" ? "İlk kez mi buradasın? Hesap oluştur" : "Zaten hesabın var mı? Giriş yap"}
+      </button>
+    </section>
+  </main>;
+}
