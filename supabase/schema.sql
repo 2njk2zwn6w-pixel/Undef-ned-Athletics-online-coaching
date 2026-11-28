@@ -81,7 +81,12 @@ create index if not exists nutrition_plans_athlete_idx on public.nutrition_plans
 create index if not exists check_ins_athlete_date_idx on public.check_ins(athlete_id, check_in_date desc);
 create index if not exists messages_pair_idx on public.messages(sender_id, receiver_id, created_at desc);
 
-insert into public.profiles (id, email, full_name, role)\nselect id, email, coalesce(raw_user_meta_data ->> 'full_name',''), 'athlete'\nfrom auth.users\non conflict (id) do update set email = excluded.email;\n\ncreate or replace function public.handle_new_user()
+insert into public.profiles (id, email, full_name, role)
+select id, email, coalesce(raw_user_meta_data ->> 'full_name',''), 'athlete'
+from auth.users
+on conflict (id) do update set email = excluded.email;
+
+create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer
@@ -113,6 +118,51 @@ as $$
   );
 $$;
 
+
+create or replace function public.coach_add_athlete_by_email(target_email text)
+returns table (athlete_id uuid, athlete_email text, athlete_name text)
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  current_role text;
+  target_user_id uuid;
+  target_user_email text;
+  target_name text;
+begin
+  select p.role into current_role
+  from public.profiles p
+  where p.id = auth.uid();
+
+  if current_role is distinct from 'coach' then
+    raise exception 'Only coaches can add athletes';
+  end if;
+
+  select u.id, u.email, coalesce(u.raw_user_meta_data ->> 'full_name','')
+  into target_user_id, target_user_email, target_name
+  from auth.users u
+  where lower(u.email) = lower(trim(target_email))
+  limit 1;
+
+  if target_user_id is null then
+    raise exception 'Bu e-posta ile kayıtlı sporcu bulunamadı. Önce sporcu hesabı oluşturulmalı.';
+  end if;
+
+  if target_user_id = auth.uid() then
+    raise exception 'Kendi hesabını sporcu olarak ekleyemezsin';
+  end if;
+
+  insert into public.athlete_coaches (coach_id, athlete_id)
+  values (auth.uid(), target_user_id)
+  on conflict (coach_id, athlete_id) do nothing;
+
+  return query select target_user_id, target_user_email, target_name;
+end;
+$;
+
+grant execute on function public.coach_add_athlete_by_email(text) to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.athlete_coaches enable row level security;
 alter table public.training_plans enable row level security;
@@ -126,12 +176,6 @@ for select to authenticated
 using (id = auth.uid() or public.is_assigned_athlete(id) or exists (
   select 1 from public.athlete_coaches ac where ac.athlete_id = auth.uid() and ac.coach_id = id
 ));
-
-drop policy if exists "profiles_update_self" on public.profiles;
-create policy "profiles_update_self" on public.profiles
-for update to authenticated
-using (id = auth.uid())
-with check (id = auth.uid() and role = (select p.role from public.profiles p where p.id = auth.uid()));
 
 drop policy if exists "relationships_read_participants" on public.athlete_coaches;
 create policy "relationships_read_participants" on public.athlete_coaches
