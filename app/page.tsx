@@ -1,40 +1,22 @@
-"use client";
-import { useState } from "react";
+import Link from "next/link";
 
 export default function Home() {
-  const [role, setRole] = useState<"coach" | "athlete">("coach");
-  const [lang, setLang] = useState<"TR" | "EN">("TR");
-  const en = lang === "EN";
-
   return <main className="shell">
     <header className="topbar">
       <div><div className="brand">UNDEFINED<span>.</span></div><div className="eyebrow">ATHLETICS · ONLINE COACHING</div></div>
-      <button className="lang" onClick={() => setLang(en ? "TR" : "EN")}>{lang} ↗</button>
+      <Link className="lang" href="/login">Giriş yap ↗</Link>
     </header>
     <section className="hero">
-      <div className="kicker">{en ? "DISCIPLINE BUILDS RESULTS" : "DİSİPLİN SONUÇ GETİRİR"}</div>
-      <h1>{en ? "Your progress. Our focus." : "Gelişimin. Takibimiz."}</h1>
-      <p className="sub">{en ? "A focused coaching space for training, nutrition and measurable progress." : "Antrenman, beslenme ve ölçülebilir gelişim için kişisel koçluk alanın."}</p>
+      <div className="kicker">DISCIPLINE BUILDS RESULTS</div>
+      <h1>Gelişimin.<br/>Takibimiz.</h1>
+      <p className="sub">Antrenman, beslenme ve ölçülebilir gelişim için kişisel koçluk alanın. Koç ve sporcu süreçleri tek platformda.</p>
+      <div className="hero-actions"><Link className="primary-link" href="/login">Platforma giriş yap <span>↗</span></Link><span className="secure-note">KOÇ & SPORCU PANELİ</span></div>
     </section>
-    <div className="tabs">
-      <button className={role === "coach" ? "tab active" : "tab"} onClick={() => setRole("coach")}>{en ? "Coach panel" : "Koç paneli"}</button>
-      <button className={role === "athlete" ? "tab active" : "tab"} onClick={() => setRole("athlete")}>{en ? "Athlete panel" : "Sporcu paneli"}</button>
-    </div>
-    {role === "coach" ? <>
-      <div className="welcome"><div className="kicker">{en ? "COACH WORKSPACE" : "KOÇ ÇALIŞMA ALANI"}</div><h2>{en ? "Welcome, coach." : "Koç paneline hoş geldin."}</h2><p className="note">{en ? "Athlete management, plans and check-ins will be added here." : "Sporcu yönetimi, program atama ve haftalık kontroller burada yer alacak."}</p></div>
-      <section className="section"><h2>{en ? "Overview" : "Genel görünüm"}</h2><div className="grid">
-        <div className="card"><small>{en ? "Athletes" : "Sporcular"}</small><div className="metric">—</div></div>
-        <div className="card"><small>{en ? "Weekly check-ins" : "Haftalık kontroller"}</small><div className="metric">—</div></div>
-        <div className="card"><small>{en ? "Active plans" : "Aktif programlar"}</small><div className="metric">—</div></div>
-      </div></section>
-    </> : <>
-      <div className="welcome"><div className="kicker">{en ? "ATHLETE SPACE" : "SPORCU ALANI"}</div><h2>{en ? "Your plan. Your progress." : "Programın. Hedefin. Gelişimin."}</h2><p className="note">{en ? "Your daily training, nutrition and progress will appear here." : "Günlük antrenmanın, beslenmen ve gelişim kayıtların burada görüntülenecek."}</p></div>
-      <section className="section"><h2>{en ? "Today" : "Bugün"}</h2><div className="grid">
-        <div className="card"><small>{en ? "Training" : "Antrenman"}</small><div className="metric">—</div></div>
-        <div className="card"><small>{en ? "Nutrition" : "Beslenme"}</small><div className="metric">—</div></div>
-        <div className="card"><small>{en ? "Body weight" : "Vücut ağırlığı"}</small><div className="metric">—</div></div>
-      </div></section>
-    </>}
+    <section className="feature-grid">
+      <article className="feature-card"><div className="kicker">01 / TRAINING</div><h2>Antrenman yönetimi</h2><p>Planlar, hareket detayları ve antrenman takibi.</p></article>
+      <article className="feature-card"><div className="kicker">02 / NUTRITION</div><h2>Beslenme planı</h2><p>Kişiye özel öğünler ve hedef makro takibi.</p></article>
+      <article className="feature-card"><div className="kicker">03 / PROGRESS</div><h2>Gelişim kontrolü</h2><p>Kilo, ölçüm ve haftalık check-in kayıtları.</p></article>
+    </section>
     <div className="footer">UNDEFINED ATHLETICS · BUILT FOR PROGRESS</div>
   </main>;
 }
