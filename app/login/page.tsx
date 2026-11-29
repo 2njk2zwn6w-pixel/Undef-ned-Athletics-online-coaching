@@ -26,7 +26,11 @@ export default function LoginPage() {
         router.replace("/dashboard");
         router.refresh();
       } else {
-        const { data, error } = await supabase.auth.signUp({\n          email,\n          password,\n          options: { emailRedirectTo: `${window.location.origin}/auth/callback` },\n        });
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+        });
         if (error) throw error;
         setMessage(data.session ? "Hesabın oluşturuldu. Paneline yönlendiriliyorsun." : "Kayıt alındı. E-posta doğrulaması gerekiyorsa gelen kutunu kontrol et.");
         if (data.session) {
