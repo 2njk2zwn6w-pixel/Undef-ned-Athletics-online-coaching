@@ -13,6 +13,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [resending, setResending] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,6 +46,29 @@ export default function LoginPage() {
     }
   }
 
+  async function resendConfirmation() {
+    if (!email.trim()) {
+      setMessage("Önce e-posta adresini yaz.");
+      return;
+    }
+    setResending(true);
+    setMessage("");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (error) throw error;
+      setMessage("Doğrulama e-postası yeniden gönderildi. Gelen kutunu ve Spam klasörünü kontrol et.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "E-posta yeniden gönderilemedi.");
+    } finally {
+      setResending(false);
+    }
+  }
+
   return <main className="auth-shell">
     <Link className="back-link" href="/">← Ana sayfa</Link>
     <section className="auth-card">
@@ -59,6 +83,9 @@ export default function LoginPage() {
         <button className="primary-btn" disabled={busy}>{busy ? "İşleniyor..." : mode === "login" ? "Giriş yap" : "Hesap oluştur"}</button>
       </form>
       {message && <p className="form-message" role="status">{message}</p>}
+      {mode === "signup" && <button type="button" className="text-btn" disabled={resending || busy} onClick={resendConfirmation}>
+        {resending ? "Gönderiliyor..." : "Doğrulama e-postasını tekrar gönder"}
+      </button>}
       <button className="text-btn" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setMessage(""); }}>
         {mode === "login" ? "İlk kez mi buradasın? Hesap oluştur" : "Zaten hesabın var mı? Giriş yap"}
       </button>
