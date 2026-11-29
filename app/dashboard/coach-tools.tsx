@@ -3,26 +3,23 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { createClient } from "@/utils/supabase/client";
+import AthletePrograms from "./programs/editor";
 
 type Athlete = { id: string; email: string | null; full_name: string | null };
 
 function AthleteCard({ athlete }: { athlete: Athlete }) {
-  const [kind, setKind] = useState<"training"|"nutrition">("training");
-  const [title, setTitle] = useState("");
-  const [details, setDetails] = useState(kind==="training" ? '[{"day":"Pazartesi","exercises":[{"name":"Bench Press","sets":3,"reps":"8-10","rir":2}]}]' : '[{"meal":"Öğün 1","foods":[{"name":"Yumurta","amount":"3 adet"}]}]');
-  const [busy,setBusy]=useState(false); const [message,setMessage]=useState("");
-  const [cal,setCal]=useState(""); const [p,setP]=useState(""); const [c,setC]=useState(""); const [fat,setFat]=useState("");
-  function changeKind(k:"training"|"nutrition"){setKind(k);setDetails(k==="training"?'[{"day":"Pazartesi","exercises":[{"name":"Bench Press","sets":3,"reps":"8-10","rir":2}]}]':'[{"meal":"Öğün 1","foods":[{"name":"Yumurta","amount":"3 adet"}]}]');}
-  async function save(e:FormEvent){e.preventDefault();setBusy(true);setMessage("");try{const data=JSON.parse(details);const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)throw new Error("Oturum bulunamadı.");if(kind==="training"){const {error}=await supabase.from("training_plans").insert({coach_id:user.id,athlete_id:athlete.id,title,plan_data:data,is_active:true});if(error)throw error;}else{const {error}=await supabase.from("nutrition_plans").insert({coach_id:user.id,athlete_id:athlete.id,title,plan_data:data,calories:cal?Number(cal):null,protein_g:p?Number(p):null,carbs_g:c?Number(c):null,fats_g:fat?Number(fat):null,is_active:true});if(error)throw error;}setMessage("Program kaydedildi.");setTitle("");}catch(err){const detail=err && typeof err==="object" && "message" in err ? String((err as {message:unknown}).message) : err instanceof Error ? err.message : String(err);setMessage(`Kaydedilemedi: ${detail}`);}finally{setBusy(false);}}
-  return <article className="athlete-row" style={{display:"block",padding:"16px",marginTop:"12px"}}>
-    <strong>{athlete.full_name||"İsimsiz sporcu"}</strong><small style={{display:"block"}}>{athlete.email}</small>
-    <div style={{display:"flex",gap:8,marginTop:12}}><button type="button" className={kind==="training"?"primary-btn":"secondary-btn"} onClick={()=>changeKind("training")}>Antrenman</button><button type="button" className={kind==="nutrition"?"primary-btn":"secondary-btn"} onClick={()=>changeKind("nutrition")}>Beslenme</button></div>
-    <form onSubmit={save} style={{display:"grid",gap:10,marginTop:12}}>
-      <label>Program adı<input required value={title} onChange={e=>setTitle(e.target.value)} placeholder={kind==="training"?"Örn. 4 Gün Upper/Lower":"Örn. Yağ kaybı beslenmesi"}/></label>
-      {kind==="nutrition"&&<div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}><input placeholder="Kalori" inputMode="numeric" value={cal} onChange={e=>setCal(e.target.value)}/><input placeholder="Protein (g)" inputMode="numeric" value={p} onChange={e=>setP(e.target.value)}/><input placeholder="Karbonhidrat (g)" inputMode="numeric" value={c} onChange={e=>setC(e.target.value)}/><input placeholder="Yağ (g)" inputMode="numeric" value={fat} onChange={e=>setFat(e.target.value)}/></div>}
-      <label>{kind==="training"?"Günler, egzersizler, set/tekrar/RIR (JSON)":"Öğünler ve besinler (JSON)"}</label><textarea rows={7} value={details} onChange={e=>setDetails(e.target.value)} style={{width:"100%",fontFamily:"monospace"}}/>
-      <button className="primary-btn" disabled={busy}>{busy?"Kaydediliyor...":"Programı kaydet"}</button>
-    </form>{message&&<p className="form-message" role="status">{message}</p>}
+  const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState(false);
+
+  return <article className="athlete-row athlete-program-card">
+    <div className="program-section-header">
+      <div><strong>{athlete.full_name || "İsimsiz sporcu"}</strong><small>{athlete.email}</small></div>
+      <button type="button" className="tab" aria-expanded={open} onClick={() => {
+        setOpened(true);
+        setOpen(current => !current);
+      }}>{open ? "Programları kapat" : "Programları yönet"}</button>
+    </div>
+    {opened && <div hidden={!open}><AthletePrograms athleteId={athlete.id} /></div>}
   </article>;
 }
 

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import SignOutButton from "./sign-out-button";
 import CoachTools from "./coach-tools";
+import { isRecord } from "./programs/model";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -18,7 +19,7 @@ type Plan = {
 };
 
 function AthletePlan({ plan, kind }: { plan: Plan; kind: "training" | "nutrition" }) {
-  const items = Array.isArray(plan.plan_data) ? plan.plan_data as Array<Record<string, unknown>> : [];
+  const items = Array.isArray(plan.plan_data) && plan.plan_data.every(isRecord) ? plan.plan_data : [];
   return (
     <article className="card" style={{ marginTop: 12 }}>
       <div className="kicker">{kind === "training" ? "ANTRENMAN PROGRAMI" : "BESLENME PROGRAMI"}</div>
@@ -36,7 +37,7 @@ function AthletePlan({ plan, kind }: { plan: Plan; kind: "training" | "nutrition
           <strong>{String(item.day ?? item.meal ?? `Bölüm ${index + 1}`)}</strong>
           {kind === "training" && Array.isArray(item.exercises) && (
             <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
-              {(item.exercises as Array<Record<string, unknown>>).map((exercise, exerciseIndex) => (
+              {item.exercises.filter(isRecord).map((exercise, exerciseIndex) => (
                 <div key={exerciseIndex} className="athlete-row">
                   <strong>{String(exercise.name ?? "Egzersiz")}</strong>
                   <small style={{ display: "block" }}>{String(exercise.sets ?? "—")} set · {String(exercise.reps ?? "—")} tekrar · RIR {String(exercise.rir ?? "—")}</small>
@@ -46,7 +47,7 @@ function AthletePlan({ plan, kind }: { plan: Plan; kind: "training" | "nutrition
           )}
           {kind === "nutrition" && Array.isArray(item.foods) && (
             <div style={{ display: "grid", gap: 7, marginTop: 10 }}>
-              {(item.foods as Array<Record<string, unknown>>).map((food, foodIndex) => (
+              {item.foods.filter(isRecord).map((food, foodIndex) => (
                 <div key={foodIndex} className="athlete-row">
                   <strong>{String(food.name ?? "Besin")}</strong>
                   <small>{String(food.amount ?? "")}</small>

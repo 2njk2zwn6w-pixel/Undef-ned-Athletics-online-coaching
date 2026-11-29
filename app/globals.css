@@ -27,3 +27,136 @@
 .empty-state{padding:22px;border:1px dashed #39352e;border-radius:12px;color:var(--muted);font-size:13px;text-align:center}
 .form-message.error{color:#ff9b8e}
 @media(max-width:480px){.form-row{flex-direction:column}.form-row .primary-btn{width:100%}}
+
+/* Program editor */
+.athlete-program-card {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.athlete-list,
+.program-fields,
+.program-section,
+.program-line {
+  min-width: 0;
+}
+
+.athlete-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.program-actions,
+.program-section-header,
+.program-list-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.program-section-header,
+.program-list-item {
+  justify-content: space-between;
+}
+
+.athlete-program-card > div > .program-actions {
+  margin-top: 12px;
+}
+
+.program-editor h3 {
+  margin: 18px 0 10px;
+  font: 700 15px Manrope, sans-serif;
+}
+
+.program-list {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.program-list-item {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.program-fields,
+.program-section,
+.program-line {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.program-section,
+.program-line {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.program-section legend,
+.program-line legend {
+  padding: 0 4px;
+  color: #d9d2c4;
+  font-size: 13px;
+}
+
+.program-fields label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.program-section-header > label {
+  flex: 1 1 170px;
+}
+
+.program-fields input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #343434;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  padding: 10px;
+  font: inherit;
+}
+
+.program-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+  gap: 8px;
+}
+
+.program-actions .primary-btn {
+  margin: 0;
+}
+
+.athlete-program-card .tab {
+  color: var(--text);
+}
+
+.athlete-program-card .tab.active {
+  color: #111;
+}
+
+.athlete-program-card .tab:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.athlete-program-card :is(button, input):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.program-editor .form-message:empty {
+  margin: 0;
+}
