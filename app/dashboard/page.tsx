@@ -4,6 +4,9 @@ import { createClient } from "@/utils/supabase/server";
 import SignOutButton from "./sign-out-button";
 import CoachTools from "./coach-tools";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
