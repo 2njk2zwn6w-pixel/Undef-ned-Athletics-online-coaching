@@ -18,7 +18,9 @@ export default async function DashboardPage() {
     .eq("id", user.id)
     .maybeSingle();
 
-  const role = profile?.role ?? "athlete";
+  // Read role via a narrowly scoped SECURITY DEFINER function to avoid RLS read issues.
+  const { data: secureRole } = await supabase.rpc("get_my_profile_role");
+  const role = secureRole === "coach" ? "coach" : (profile?.role ?? "athlete");
   const isCoach = role === "coach";
   let athleteCount = 0;
   let planCount = 0;
