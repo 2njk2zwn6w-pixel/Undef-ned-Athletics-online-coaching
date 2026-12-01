@@ -32,8 +32,8 @@ function AthletePlan({ plan, kind }: { plan: Plan; kind: "training" | "nutrition
         </div>
       )}
       {items.length ? items.map((item, index) => (
-        <div key={index} className="welcome" style={{ marginTop: 12, padding: 14 }}>
-          <strong>{String(item.day ?? item.meal ?? `Bölüm ${index + 1}`)}</strong>
+        <details key={index} className="ua-day-card" open={index === 0}>
+          <summary><span className="ua-day-number">{String(index + 1).padStart(2,"0")}</span><strong>{String(item.day ?? item.meal ?? `Bölüm ${index + 1}`)}</strong></summary>
           {kind === "training" && Array.isArray(item.exercises) && (
             <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
               {(item.exercises as Array<Record<string, unknown>>).map((exercise, exerciseIndex) => (
@@ -54,7 +54,7 @@ function AthletePlan({ plan, kind }: { plan: Plan; kind: "training" | "nutrition
               ))}
             </div>
           )}
-        </div>
+        </details>
       )) : <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(plan.plan_data, null, 2)}</pre>}
     </article>
   );
@@ -96,12 +96,16 @@ export default async function DashboardPage() {
     else nutritionPlans = nutritionResult.data ?? [];
   }
 
-  return <main className="shell">
+  return <main className={`shell ua-dashboard ${isCoach ? "ua-coach-shell" : "ua-athlete-shell"}`}>
+    <nav className="ua-navigation" aria-label="Ana menü">
+      <div className="ua-nav-brand">UNDEFINED<span>.</span><small>{isCoach ? "COACH STUDIO" : "ATHLETE CLUB"}</small></div>
+      {(isCoach ? [["overview","◈","Genel bakış"],["athletes","◎","Sporcular"],["athletes","▤","Programlar"]] : [["overview","⌂","Bugün"],["training","▤","Antrenman"],["nutrition","◉","Beslenme"],["profile","◎","Profil"]]).map(([id,icon,label]) => <a key={label} href={`#${id}`}><span aria-hidden="true">{icon}</span>{label}</a>)}
+    </nav>
     <header className="topbar">
       <div><div className="brand">UNDEFINED<span>.</span></div><div className="eyebrow">ATHLETICS · ONLINE COACHING</div></div>
       <SignOutButton />
     </header>
-    <section className="hero">
+    <section className="hero" id="overview">
       <div className="kicker">{isCoach ? "COACH WORKSPACE" : "ATHLETE SPACE"}</div>
       <h1>{isCoach ? "Koç paneline hoş geldin." : "Gelişim alanına hoş geldin."}</h1>
       <p className="sub">{profile?.full_name ? `Merhaba, ${profile.full_name}.` : user.email} · {isCoach ? "Sporcularını ve programlarını buradan yöneteceksin." : "Antrenman, beslenme ve haftalık gelişim takibin burada olacak."}</p>
@@ -113,13 +117,14 @@ export default async function DashboardPage() {
         <div className="card"><small>Antrenman programı</small><div className="metric">{planCount}</div></div>
         <div className="card"><small>Haftalık kontrol</small><div className="metric">—</div></div>
       </div>
-      <CoachTools />
+      <div id="athletes"><CoachTools /></div>
     </section> : <section className="section">
       <h2>Programlarım</h2>
       {planError && <p className="form-message error">Programlar yüklenirken bir sorun oluştu: {planError}</p>}
       {!trainingPlans.length && !nutritionPlans.length && !planError && <div className="welcome dashboard-note"><div className="kicker">SPORCU PANELİ</div><h2>Henüz program atanmadı.</h2><p className="note">Koçun sana program gönderdiğinde burada görünecek.</p></div>}
-      {trainingPlans.length > 0 && <div style={{ marginTop: 16 }}><h3>Antrenman</h3>{trainingPlans.map(plan => <AthletePlan key={plan.id} plan={plan} kind="training" />)}</div>}
-      {nutritionPlans.length > 0 && <div style={{ marginTop: 20 }}><h3>Beslenme</h3>{nutritionPlans.map(plan => <AthletePlan key={plan.id} plan={plan} kind="nutrition" />)}</div>}
+      <div id="training" className="ua-plan-section"><h3>Antrenman</h3>{trainingPlans.length ? trainingPlans.map(plan => <AthletePlan key={plan.id} plan={plan} kind="training" />) : <div className="empty-state">Henüz antrenman programın yok.</div>}</div>
+      <div id="nutrition" className="ua-plan-section"><h3>Beslenme</h3>{nutritionPlans.length ? nutritionPlans.map(plan => <AthletePlan key={plan.id} plan={plan} kind="nutrition" />) : <div className="empty-state">Henüz beslenme programın yok.</div>}</div>
+      <div id="profile" className="ua-plan-section"><h3>Profilim</h3><div className="card"><strong>{profile?.full_name || "Sporcu"}</strong><p className="sub">{user.email}</p></div></div>
     </section>}
     <div className="footer">UNDEFINED ATHLETICS · BUILT FOR PROGRESS</div>
   </main>;
