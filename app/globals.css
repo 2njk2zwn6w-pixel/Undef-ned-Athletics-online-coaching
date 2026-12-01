@@ -27,3 +27,25 @@
 .empty-state{padding:22px;border:1px dashed #39352e;border-radius:12px;color:var(--muted);font-size:13px;text-align:center}
 .form-message.error{color:#ff9b8e}
 @media(max-width:480px){.form-row{flex-direction:column}.form-row .primary-btn{width:100%}}
+
+/* Undefined coaching workspace */
+.ua-coach [hidden]{display:none!important}
+.ua-toolbar{display:flex;gap:12px;margin-bottom:16px;align-items:center}
+.ua-toolbar input{flex:1;min-width:0;background:#111;color:var(--text);border:1px solid #38342e;border-radius:12px;padding:15px;font:inherit}
+.ua-toolbar .primary-btn{margin:0;white-space:nowrap}
+.ua-coach .athlete-row{background:linear-gradient(135deg,#1b1a18,#101010);border-radius:20px;border-color:#35312a}
+.ua-athlete-toggle{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;color:var(--text);text-align:left;padding:4px}
+.ua-athlete-toggle .avatar{flex-shrink:0;width:48px;height:48px;border:1px solid #665333;border-radius:14px}
+.ua-athlete-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.ua-athlete-name strong{font-size:16px}
+.ua-open{color:var(--gold);font-size:12px;font-weight:700}
+.ua-editor{border-top:1px solid #38332b;margin-top:18px;padding-top:8px}
+.secondary-btn{background:#191919;color:#e5d7b9;border:1px solid #484035;border-radius:10px;padding:11px 15px;font-weight:600}
+.secondary-btn:disabled{opacity:.4;cursor:not-allowed}
+.ua-tabs button{flex:1;margin:0}
+.ua-editor form label{display:grid;gap:6px;color:#d4cbbb;font-size:13px}
+.ua-editor form input{font:inherit;min-height:44px}
+.ua-editor form input:focus,.ua-toolbar input:focus{outline:1px solid var(--gold)}
+.ua-editor form>div{background:#111}
+.ua-editor form>.primary-btn{min-height:48px}
+@media(max-width:480px){.ua-toolbar{flex-direction:column;align-items:stretch}.ua-open{max-width:80px;text-align:right}.ua-athlete-toggle{gap:9px}}
