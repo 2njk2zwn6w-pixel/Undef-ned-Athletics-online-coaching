@@ -105,44 +105,49 @@ create trigger on_auth_user_created
 after insert on auth.users
 for each row execute procedure public.handle_new_user();
 
-create or replace function public.is_assigned_athlete(target_athlete uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
+CREATE OR REPLACE FUNCTION public.is_assigned_athlete(target_athlete uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
   select exists (
     select 1 from public.athlete_coaches ac
     where ac.coach_id = auth.uid() and ac.athlete_id = target_athlete
   );
-$$;
+$function$;
 
 
-create or replace function public.coach_add_athlete_by_email(target_email text)
-returns table (athlete_id uuid, athlete_email text, athlete_name text)
-language plpgsql
-security definer
-set search_path = ''
-as $
+CREATE OR REPLACE FUNCTION public.coach_add_athlete_by_email(target_email text)
+ RETURNS TABLE(athlete_id uuid, athlete_email text, athlete_name text)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+#variable_conflict use_column
 declare
-  current_role text;
+  caller_role text;
   target_user_id uuid;
   target_user_email text;
   target_name text;
+  target_role text;
+  normalized_target text;
 begin
-  select p.role into current_role
+  select p.role into caller_role
   from public.profiles p
   where p.id = auth.uid();
 
-  if current_role is distinct from 'coach' then
-    raise exception 'Only coaches can add athletes';
+  if caller_role is distinct from 'coach' then
+    raise exception 'Yalnızca koç hesapları sporcu ekleyebilir.';
   end if;
 
-  select u.id, u.email, coalesce(u.raw_user_meta_data ->> 'full_name','')
-  into target_user_id, target_user_email, target_name
+  normalized_target := lower(replace(replace(trim(target_email), 'İ', 'i'), 'I', 'i'));
+
+  select u.id, u.email, coalesce(p.full_name, u.raw_user_meta_data ->> 'full_name', ''), p.role
+  into target_user_id, target_user_email, target_name, target_role
   from auth.users u
-  where lower(u.email) = lower(trim(target_email))
+  left join public.profiles p on p.id = u.id
+  where lower(replace(replace(trim(u.email), 'İ', 'i'), 'I', 'i')) = normalized_target
   limit 1;
 
   if target_user_id is null then
@@ -150,7 +155,11 @@ begin
   end if;
 
   if target_user_id = auth.uid() then
-    raise exception 'Kendi hesabını sporcu olarak ekleyemezsin';
+    raise exception 'Kendi hesabınızı sporcu olarak ekleyemezsiniz.';
+  end if;
+
+  if target_role is distinct from 'athlete' then
+    raise exception 'Yalnızca sporcu rolündeki hesaplar sporcu olarak eklenebilir.';
   end if;
 
   insert into public.athlete_coaches (coach_id, athlete_id)
@@ -159,7 +168,7 @@ begin
 
   return query select target_user_id, target_user_email, target_name;
 end;
-$;
+$function$;
 
 grant execute on function public.coach_add_athlete_by_email(text) to authenticated;
 
@@ -176,7 +185,7 @@ drop policy if exists "profiles_read_self_or_assigned_coach" on public.profiles;
 create policy "profiles_read_self_or_assigned_coach" on public.profiles
 for select to authenticated
 using (id = auth.uid() or public.is_assigned_athlete(id) or exists (
-  select 1 from public.athlete_coaches ac where ac.athlete_id = auth.uid() and ac.coach_id = id
+  select 1 from public.athlete_coaches ac where ac.athlete_id = auth.uid() and ac.coach_id = profiles.id
 ));
 
 drop policy if exists "relationships_read_participants" on public.athlete_coaches;
@@ -224,7 +233,7 @@ using (athlete_id = auth.uid() or coach_id = auth.uid());
 drop policy if exists "check_ins_athlete_insert" on public.check_ins;
 create policy "check_ins_athlete_insert" on public.check_ins
 for insert to authenticated
-with check (athlete_id = auth.uid() and exists (select 1 from public.athlete_coaches ac where ac.athlete_id = auth.uid() and ac.coach_id = coach_id));
+with check (athlete_id = auth.uid() and exists (select 1 from public.athlete_coaches ac where ac.athlete_id = auth.uid() and ac.coach_id = check_ins.coach_id));
 
 drop policy if exists "check_ins_athlete_update" on public.check_ins;
 create policy "check_ins_athlete_update" on public.check_ins
@@ -248,3 +257,27 @@ with check (sender_id = auth.uid() and exists (
 
 -- IMPORTANT: New signups are athletes by default. Promote your own account to coach
 -- manually after creating it, using the SQL command documented in README.
+
+CREATE OR REPLACE FUNCTION public.get_my_profile_role()
+ RETURNS text
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  select p.role
+  from public.profiles p
+  where p.id = auth.uid()
+  limit 1;
+$function$;
+
+-- Application reads and scoped writes require table grants as well as RLS.
+grant select on public.profiles to authenticated;
+grant select,insert,delete on public.athlete_coaches to authenticated;
+grant select,insert,update on public.training_plans,public.nutrition_plans to authenticated;
+revoke all on function public.handle_new_user() from public,anon,authenticated;
+revoke all on function public.coach_add_athlete_by_email(text) from public,anon;
+grant execute on function public.coach_add_athlete_by_email(text) to authenticated;
+revoke all on function public.get_my_profile_role() from public,anon;
+grant execute on function public.get_my_profile_role() to authenticated;
+revoke all on function public.is_assigned_athlete(uuid) from public,anon;
+grant execute on function public.is_assigned_athlete(uuid) to authenticated;

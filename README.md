@@ -1,44 +1,70 @@
-# Undefined Online Coaching
+# Undefined Online Coaching · V2
 
-Mobile-first coaching platform for Undefined Athletics. Built with Next.js 15, TypeScript, Supabase Auth and Postgres.
+Undefined Athletics için koç ve sporcu çalışma alanı. Next.js 15, React 19, TypeScript ve Supabase Auth/Postgres/Storage kullanır. Canlı uygulama Railway üzerinde çalışır; GitHub `main` güncellemeleri Railway dağıtımını başlatır.
 
-## Current implementation
-- Premium black/gold responsive interface
-- Supabase email/password sign-in and athlete self-registration
-- Server-side protected dashboard
-- Coach/athlete role-aware dashboard shell
-- Initial Postgres schema and row-level security policies in `supabase/schema.sql`
+## V2 kapsamı
 
-## Required environment variables
-Set these in Vercel for Production, Preview and Development:
-- `NEXT_PUBLIC_SUPABASE_URL` — Supabase Project URL
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — Supabase publishable key (or legacy anon public key)
+- Siyah, antrasit ve altın tasarım; masaüstü yan menü ve mobil alt menü.
+- Kayıtlı sporcuyu e-posta ile bağlama, arama, profil ve günlük hedef düzenleme.
+- Görsel antrenman editörü: gün/egzersiz ekleme, sıralama, set/tekrar/RIR, dinlenme, not ve video bağlantısı.
+- Program düzenleme, sporcular arasında kopyalama, arşivleme ve yeniden aktifleştirme; tür ve sporcu başına korunan taslaklar.
+- Sporcu antrenmanı: başlat/devam et/bitir, her set için gerçek kg ve tekrar, önceki performans, set ağırlık rekoru, dinlenme sayacı, toplam hacim ve süre.
+- Beslenme: koçun etiket veya kaynaktan girdiği 100 g besin değerleri, kalıcı besin kütüphanesi, gram üzerinden otomatik hesaplama, alternatifler, öğün tamamlanması.
+- Günlük adım/su/kardiyo/uyku kaydı; ölçümler ve grafikler; haftalık kontrol ve koç geri bildirimi.
+- Özel fotoğraf deposunda ön/yan/arka gelişim fotoğrafları, süreli erişim bağlantıları ve karşılaştırma.
+- Koç-sporcu mesajları, okunmamış sayacı ve okundu bilgisi. Konuşma açıkken 15 saniyede yenilenir.
+- Mevcut JSON programları ve `ua_v2_logs` kayıtları korunur. Yeni programlarda kalıcı gün/egzersiz/öğün kimlikleri kullanılır.
 
-Never put a Supabase secret/service_role key in a `NEXT_PUBLIC_` variable or in GitHub.
+## Yerelde çalıştırma
 
-## Database setup
-1. Open Supabase → SQL Editor.
-2. Open `supabase/schema.sql` in this repository, copy the full contents, paste into a new SQL query and run it.
-3. Create your account at the deployed site's `/login` page.
-4. Promote the first account to coach in SQL Editor (replace the email):
-   ```sql
-   update public.profiles set role = 'coach' where email = 'your@email.com';
-   ```
-5. After a new athlete registers, connect them to the coach (replace both emails):
-   ```sql
-   insert into public.athlete_coaches (coach_id, athlete_id)
-   select c.id, a.id
-   from public.profiles c
-   cross join public.profiles a
-   where c.email = 'coach@email.com'
-     and a.email = 'athlete@email.com'
-   on conflict (coach_id, athlete_id) do nothing;
-   ```
+Node.js 22 veya daha yeni bir sürüm kullanın. Paket sürümleri ve `package-lock.json` birlikte sabitlenmiştir.
 
-New registrations default to the athlete role. Coach access must be granted by an administrator using SQL; it cannot be selected during public signup.
+```sh
+npm ci
+cp .env.example .env.local
+npm run dev
+```
 
-## Deployment
-Vercel deploys from the connected GitHub default branch. After changing environment variables, redeploy the latest deployment. The app requires the database schema to be applied before profile-driven features can work.
+Gerekli değişkenler:
 
-## Planned modules
-Athlete management, workout/nutrition plan editor, check-ins, measurements, progress photos, messaging and payment tracking.
+```text
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PUBLISHABLE_KEY
+```
+
+Eski `NEXT_PUBLIC_SUPABASE_ANON_KEY` adı uyumluluk için desteklenir. Secret/service_role anahtarı tarayıcıya, GitHub'a veya `NEXT_PUBLIC_` değişkenlerine konulmaz.
+
+## Veritabanı
+
+Mevcut proje için `undefined_v2_workspace_completion` yükseltmesi uygulanmıştır. Mevcut kurulumda hesapları veya tabloları yeniden oluşturmayın.
+
+Yeni, boş Supabase kurulumu için SQL dosyaları aşağıdaki sırada uygulanır:
+
+1. `supabase/schema.sql` — temel tablolar, hesap oluşturma tetikleyicisi ve koç-sporcu ilişkileri.
+2. `supabase/v2_tracking.sql` — eski V2 takip kayıtlarıyla uyumluluk.
+3. `supabase/v2_compatibility.sql` — daha önce eklenen profil, günlük takip, ölçüm, fotoğraf ve haftalık kontrol yapıları ve alan koruması.
+4. `supabase/v2_workspace.sql` — antrenman oturumları, setler, besin kütüphanesi, uygulama izinleri ve özel fotoğraf deposu.
+
+Yeni kayıtlar `athlete` rolü alır. İlk koç hesabının rolü proje yöneticisi tarafından atanır; kullanıcılar rollerini uygulamadan değiştiremez. Sporcu, kendi hesabını açtıktan sonra koçun **Sporcularım → Sporcu ekle** ekranından bağlanır.
+
+Supabase Auth Site URL değerini canlı HTTPS adresine, izin verilen dönüş adresini `/auth/callback` yoluna ayarlayın. Bu uygulama Railway'de ayrı olarak oluşturulmuş PostgreSQL servisine bağlı değildir; aktif Auth ve uygulama verileri Supabase'dedir.
+
+## Doğrulama
+
+```sh
+npm run typecheck
+npm test
+npm run build
+```
+
+Model testleri: besin gram hesaplamaları ve alternatifler, eski kayıtlar ve sabit kimlikler, set doğrulaması/hacmi, ölçüm doğrulaması, tarih ve fotoğraf dosya sınırları.
+
+`tests/database-access.sql` ve `tests/workout-access.sql` SQL Editor üzerinden çalıştırılabilen, sonunda **ROLLBACK** yapan yetkilendirme testleridir. Bağlı bir koç ve sporcu gerektirir. Test verileri kalıcı olmaz. Üretimde test amacıyla gerçek mesaj veya fotoğraf gönderilmez.
+
+## Dağıtım
+
+Railway build: `npm ci && npm run build`. Start: `npm run start`. Railway, `PORT` ortam değişkenini sağlar. Supabase'in iki public değişkeni hem derleme hem çalışma ortamında bulunmalıdır.
+
+`GET /api/health` yanıtı sürümü gösterir: `{"status":"ok","version":"2.0.0","release":"workspace-v2"}`. Bu yol uygulamanın çalıştığını gösterir; veritabanı bağlantısını veya oturumlu bütün akışları tek başına doğrulamaz.
+
+Detaylı sürüm notları ve doğrulama sınırları: `docs/V2_RELEASE_TR.md`.
