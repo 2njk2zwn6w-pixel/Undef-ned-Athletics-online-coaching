@@ -1,5 +1,6 @@
 "use client";
 
+import {CoachTracking} from "./tracking";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -38,6 +39,7 @@ function AthleteCard({ athlete }: { athlete: Athlete }) {
   return <article className="athlete-row" style={{display:"block",padding:16,marginTop:12}}>
     <button type="button" className="ua-athlete-toggle" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}><span className="avatar">{(athlete.full_name||athlete.email||"S").slice(0,2).toUpperCase()}</span><span className="ua-athlete-name"><strong>{athlete.full_name||"İsimsiz sporcu"}</strong><small>{athlete.email}</small></span><span className="ua-open">{expanded?"Kapat":"Program yönet →"}</span></button>
     <div hidden={!expanded} className="ua-editor">
+    {expanded&&<CoachTracking athleteId={athlete.id}/>}
     <div className="ua-tabs" style={{display:"flex",gap:8,marginTop:12}}>{(["training","nutrition"] as const).map(k=><button key={k} type="button" disabled={busy} className={kind===k?"primary-btn":"secondary-btn"} onClick={()=>{setKind(k);setMessage("");}}>{k==="training"?"Antrenman":"Beslenme"}</button>)}</div>
     <form onSubmit={save} style={{display:"grid",gap:12,marginTop:12}}>
       <label>Program adı<input style={field} required value={title} onChange={e=>setTitle(e.target.value)}/></label>
