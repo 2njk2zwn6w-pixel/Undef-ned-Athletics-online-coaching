@@ -74,3 +74,16 @@
 .ua-dashboard .primary-btn{background:#c8a45d;color:#111}
 @media(min-width:900px){.ua-coach-shell{margin-left:260px;margin-right:auto;padding:32px;max-width:1300px}.ua-coach-shell .ua-navigation{position:fixed;left:0;top:0;bottom:0;width:238px;border-radius:0;flex-direction:column;padding:28px 16px}.ua-coach-shell .ua-nav-brand{display:block;margin:8px 10px 32px}.ua-coach-shell .ua-navigation a{min-height:48px}}
 @media(max-width:899px){.ua-coach-shell .ua-navigation{position:sticky;top:8px;margin-bottom:20px;justify-content:space-around}.ua-coach-shell .ua-navigation a{padding:10px 6px;font-size:12px}}
+
+.ua-exercise-card{padding:16px;border:1px solid #39332a;border-radius:16px;background:#101010;min-width:0}
+.ua-exercise-card>small{color:var(--gold);margin-top:6px}
+.ua-tracker{display:grid;gap:10px;margin-top:14px}
+.ua-tracker form{display:grid;gap:10px}
+.ua-tracker label{display:grid;gap:5px;font-size:12px;color:var(--muted);min-width:0}
+.ua-tracker input,.ua-tracker textarea{width:100%;min-width:0;background:#1a1a1a;color:var(--text);border:1px solid #484035;border-radius:9px;padding:10px;font:inherit;font-size:16px}
+.ua-set{padding:10px 0;border-bottom:1px solid #333}
+.ua-set form{grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:6px}
+.ua-set form b{align-self:center;color:var(--gold)}
+.ua-set small,.ua-tracker>small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.ua-set button{padding:10px 8px;font-size:12px}
+.ua-athlete-shell .ua-navigation a{font-size:10px}
