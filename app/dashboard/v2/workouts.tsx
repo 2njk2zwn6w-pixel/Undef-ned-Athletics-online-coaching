@@ -7,9 +7,10 @@ import type { CoachingPlan, TrainingExercise } from "@/lib/coaching/types";
 import { formatDate, localDate } from "@/lib/coaching/types";
 import {
   aggregateSets, decodeLegacySet, durationLabel, elapsedSeconds, exerciseNameKey,
-  normalizeTraining, parseSetValues, safeVideoUrl,
+  normalizeTraining, parseSetValues,
 } from "@/lib/coaching/workouts";
 import type { LegacyWorkoutSet, WorkoutSession, WorkoutSet } from "@/lib/coaching/workouts";
+import { ExerciseGuide } from "./exercise-guide";
 import styles from "./workouts.module.css";
 
 const number = (value: number) => value.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
@@ -96,7 +97,7 @@ function SetEntry({ exercise, index, saved, previous, best, disabled, onSave, on
       </button>
     </form>
     <div className={styles.setMeta}>
-      <span>{previous ? `Önceki: ${number(previous.weight)} kg × ${previous.reps}` : "İlk kaydın için hazır."}</span>
+      <span>{previous ? `Önceki: ${number(previous.weight)} kg × ${previous.reps}` : "Önceki seans kaydı yok."}</span>
       {saved?.completed && unchanged && <button type="button" className={styles.undo} disabled={disabled || pending} onClick={event => void save(event, false)}>Geri al</button>}
     </div>
     {saved?.completed && unchanged && best !== null && Number(saved.weight_kg) > best && <p className={styles.record}>Bu harekette yeni ağırlık rekorun.</p>}
@@ -292,16 +293,16 @@ export function WorkoutPanel({ athleteId, plan, onChange }: { athleteId: string;
     {error && <div className="v2-error" role="alert"><p>{error}</p><button type="button" className="v2-button" disabled={busy || saving > 0} onClick={() => void load()}>Yenile</button></div>}
     {completed && <div className={styles.completed} role="status"><span className={styles.eyebrow}>ANTRENMAN KAYDEDİLDİ</span><h3>{completed.day_name} tamamlandı.</h3><p>{completed.completed_sets} set · {number(Number(completed.total_volume))} kg hacim · {durationLabel(elapsedSeconds(completed.started_at, completed.completed_at ?? completed.started_at))}</p></div>}
     <div className={`v2-card ${styles.planHeader}`}>
-      <div><span className={styles.eyebrow}>{active ? "DEVAM EDEN ANTRENMAN" : "ANTRENMAN PROGRAMIN"}</span><h2>{active?.program_title ?? plan.title}</h2><p className="v2-muted">{active ? "Kaydettiğin setler hesabında saklanıyor. Kaldığın yerden devam et." : `${days.length} gün · Her setin ağırlığını ve tekrarını kendin kaydet.`}</p></div>
+      <div className={styles.planIdentity}><span className={styles.programMark} aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M14 16v16M20 12v24M28 12v24M34 16v16M20 24h8M8 24h6M34 24h6" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg></span><div><span className={styles.eyebrow}>{active ? "DEVAM EDEN ANTRENMAN" : "ANTRENMAN PROGRAMIN"}</span><h2>{active?.program_title ?? plan.title}</h2><p className="v2-muted">{active ? "Antrenmanın açık. Kaldığın yerden devam et." : `${days.length} günlük plan · Her sette kendi performansını kaydet.`}</p></div></div>
       {active && <span className={styles.liveBadge}>Devam ediyor</span>}
       {!active && plan.description && <p className={styles.coachNote}>{plan.description}</p>}
-      {!active && <div className={styles.dayTabs} aria-label="Antrenman günü">{days.map(item => <button type="button" key={item.id} aria-pressed={day?.id === item.id} className={day?.id === item.id ? styles.dayActive : ""} onClick={() => { setSelectedDay(item.id); setCompleted(null); }}>{item.day}</button>)}</div>}
+      {!active && <div className={styles.dayTabs} aria-label="Antrenman günü">{days.map((item, index) => <button type="button" key={item.id} aria-pressed={day?.id === item.id} className={day?.id === item.id ? styles.dayActive : ""} onClick={() => { setSelectedDay(item.id); setCompleted(null); }}><span>GÜN {String(index + 1).padStart(2, "0")}</span><strong>{item.day}</strong></button>)}</div>}
       {active && active.plan_id !== plan.id && <p className={styles.coachNote}>Başlattığın “{active.program_title}” seansına devam ediyorsun. Bitirdiğinde diğer programını açabilirsin.</p>}
     </div>
 
     {!day?.exercises.length ? <div className="v2-empty">Bu günün hareketleri henüz hazır değil. Koçun programı güncellediğinde burada görünecek.</div> : <>
       <div className={`v2-card ${styles.sessionCard}`}>
-        <div className="v2-section-heading"><div><span className={styles.eyebrow}>BUGÜNÜN ODAĞI</span><h3>{day.day}</h3></div>{active && <span className={styles.clock} aria-label="Geçen süre">{durationLabel(elapsedSeconds(active.started_at, now))}</span>}</div>
+        <div className="v2-section-heading"><div><span className={styles.eyebrow}>BUGÜNÜN ODAĞI</span><h3>{day.day}</h3><p className={styles.sessionSubline}>{day.exercises.length} hareket · {planned} hedef set</p></div>{active && <span className={styles.clock} aria-label="Geçen süre"><small>SEANS SÜRESİ</small>{durationLabel(elapsedSeconds(active.started_at, now))}</span>}</div>
         <div className={styles.sessionStats}><div><span>Kaydedilen set</span><strong>{totals.completedSets}<small> / {planned}</small></strong></div><div><span>Toplam hacim</span><strong>{number(totals.totalVolume)}<small> kg</small></strong></div><div><span>Tamamlanma</span><strong>%{completedPercent}</strong></div></div>
         <progress className={styles.progress} value={totals.completedSets} max={Math.max(1, planned)} aria-label="Tamamlanan setler" />
         {day.notes && <p className={styles.coachNote}>{day.notes}</p>}
@@ -317,14 +318,13 @@ export function WorkoutPanel({ athleteId, plan, onChange }: { athleteId: string;
         const best = weights.length ? Math.max(...weights) : null;
         const exerciseSets = sets.filter(row => row.exercise_id === exercise.id);
         const exerciseTotal = aggregateSets(exerciseSets);
-        const video = safeVideoUrl(exercise.video_url);
         return <article key={`${active?.id ?? "preview"}:${day.id}:${exercise.id}`} className={`v2-card ${styles.exercise}`}>
-          <header className={styles.exerciseHeader}><span className={styles.exerciseNumber}>{String(exerciseIndex + 1).padStart(2, "0")}</span><div><h3>{exercise.name}</h3><div className={styles.targetTags}><span>{exercise.sets} set</span><span>{exercise.reps || "Serbest"} tekrar</span>{exercise.rir !== null && <span title="Set sonunda yedekte bırakılacak tekrar">RIR {exercise.rir}</span>}<span>{exercise.rest_seconds} sn dinlenme</span></div></div></header>
+          <header className={styles.exerciseHeader}><span className={styles.exerciseNumber}>{String(exerciseIndex + 1).padStart(2, "0")}</span><div><span className={styles.exerciseLabel}>PROGRAM HEDEFİ</span><h3>{exercise.name}</h3><div className={styles.targetTags} aria-label="Koçun belirlediği hedefler"><span>{exercise.sets} set</span><span>{exercise.reps || "Serbest"} tekrar</span>{exercise.rir !== null && <span title="Set sonunda yedekte bırakılacak tekrar">RIR {exercise.rir}</span>}<span>{exercise.rest_seconds} sn dinlenme</span></div></div></header>
           {exercise.notes && <p className={styles.coachNote}>{exercise.notes}</p>}
-          {video && <a className={styles.videoLink} href={video} target="_blank" rel="noopener noreferrer">Hareket videosunu aç</a>}
+          <ExerciseGuide exerciseName={exercise.name} videoUrl={exercise.video_url} />
           {best !== null && <p className={styles.best}>Önceki en yüksek ağırlık <strong>{number(best)} kg</strong></p>}
           {active ? <>
-            <p className={styles.hint}>Gerçekleştirdiğin setler · {exerciseTotal.completedSets}/{exercise.sets} kaydedildi</p>
+            <div className={styles.setHeading}><span>GERÇEKLEŞEN SETLERİN</span><strong>{exerciseTotal.completedSets}<small> / {exercise.sets}</small></strong></div>
             {Array.from({ length: exercise.sets }, (_, index) => {
               const previous = prior.find(row => row.set_index === index);
               const previousLegacy = old.find(row => row.index === index);
@@ -336,6 +336,7 @@ export function WorkoutPanel({ athleteId, plan, onChange }: { athleteId: string;
       })}</div>
 
       {active && <div className={`v2-card ${styles.finishCard}`}>
+        <div><span className={styles.eyebrow}>SEANSIN SONUNDA</span><h3>Bugün nasıl geçti?</h3></div>
         <label className="v2-field">Seans notun<textarea className="v2-input" value={notes} onChange={event => setNotes(event.target.value)} maxLength={2000} rows={3} placeholder="Bugün antrenman nasıl geçti?" disabled={busy} /></label>
         {dirtyKeys.size > 0 && <p className="v2-muted">Bitirmeden önce değiştirdiğin {dirtyKeys.size} seti kaydet.</p>}
         {confirmFinish ? <div className={styles.confirm} role="group" aria-label="Antrenmanı bitirme onayı"><h3>Bu seansı tamamlayalım mı?</h3><p>{totals.completedSets}/{planned} set, {number(totals.totalVolume)} kg hacim kaydedildi. {totals.completedSets < planned && "Yapmadığın setler tamamlanmış sayılmayacak."}</p><div className={styles.actions}><button className="v2-button" disabled={busy || saving > 0 || dirtyKeys.size > 0} onClick={() => void finish()}>{busy ? "Kaydediliyor…" : "Seansı bitir ve kaydet"}</button><button className={styles.restButton} disabled={busy} onClick={() => setConfirmFinish(false)}>Devam et</button></div></div> : <button type="button" className="v2-button" disabled={busy || saving > 0 || dirtyKeys.size > 0} onClick={() => setConfirmFinish(true)}>Antrenmanı bitir</button>}

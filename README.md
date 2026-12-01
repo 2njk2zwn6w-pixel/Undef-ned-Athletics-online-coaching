@@ -1,10 +1,16 @@
-# Undefined Online Coaching · V2
+# Undefined Online Coaching · V2.1
 
 Undefined Athletics için koç ve sporcu çalışma alanı. Next.js 15, React 19, TypeScript ve Supabase Auth/Postgres/Storage kullanır. Canlı uygulama Railway üzerinde çalışır; GitHub `main` güncellemeleri Railway dağıtımını başlatır.
 
+## V2.1 görsel güncelleme
+
+Grafit ve şampanya altını tasarım sistemi; yeni program stüdyosu, form check-in ve öğün takip ekranları. Sporcu öğünlerini **Yedim** düğmesiyle kaydeder. Desteklenen hareketlerde oynat/duraklat kontrollü şematik animasyon rehberi bulunur.
+
+[V2.1 sürüm notları ve doğrulama](docs/V2_PREMIUM_TR.md) · [19 hareketin kapsamı ve kaynakları](docs/EXERCISE_GUIDES_TR.md)
+
 ## V2 kapsamı
 
-- Siyah, antrasit ve altın tasarım; masaüstü yan menü ve mobil alt menü.
+- Siyah, grafit ve şampanya altını tasarım; masaüstü yan menü ve mobil alt menü.
 - Kayıtlı sporcuyu e-posta ile bağlama, arama, profil ve günlük hedef düzenleme.
 - Görsel antrenman editörü: gün/egzersiz ekleme, sıralama, set/tekrar/RIR, dinlenme, not ve video bağlantısı.
 - Program düzenleme, sporcular arasında kopyalama, arşivleme ve yeniden aktifleştirme; tür ve sporcu başına korunan taslaklar.
@@ -57,7 +63,7 @@ npm test
 npm run build
 ```
 
-Model testleri: besin gram hesaplamaları ve alternatifler, eski kayıtlar ve sabit kimlikler, set doğrulaması/hacmi, ölçüm doğrulaması, tarih ve fotoğraf dosya sınırları.
+Model testleri: besin gram hesaplamaları ve alternatifler, eski kayıtlar ve sabit kimlikler, set doğrulaması/hacmi, ölçüm doğrulaması, tarih ve fotoğraf dosya sınırları, hareket rehberi eşleşmeleri/pozları ve oynatma kuralları.
 
 `tests/database-access.sql` ve `tests/workout-access.sql` SQL Editor üzerinden çalıştırılabilen, sonunda **ROLLBACK** yapan yetkilendirme testleridir. Bağlı bir koç ve sporcu gerektirir. Test verileri kalıcı olmaz. Üretimde test amacıyla gerçek mesaj veya fotoğraf gönderilmez.
 
@@ -65,6 +71,6 @@ Model testleri: besin gram hesaplamaları ve alternatifler, eski kayıtlar ve sa
 
 Railway build: `npm ci && npm run build`. Start: `npm run start`. Railway, `PORT` ortam değişkenini sağlar. Supabase'in iki public değişkeni hem derleme hem çalışma ortamında bulunmalıdır.
 
-`GET /api/health` yanıtı sürümü gösterir: `{"status":"ok","version":"2.0.0","release":"workspace-v2"}`. Bu yol uygulamanın çalıştığını gösterir; veritabanı bağlantısını veya oturumlu bütün akışları tek başına doğrulamaz.
+`GET /api/health` yanıtı sürümü gösterir: `{"status":"ok","version":"2.1.0","release":"premium-workspace-v2"}`. Bu yol uygulamanın çalıştığını gösterir; veritabanı bağlantısını veya oturumlu bütün akışları tek başına doğrulamaz.
 
 Detaylı sürüm notları ve doğrulama sınırları: `docs/V2_RELEASE_TR.md`.
