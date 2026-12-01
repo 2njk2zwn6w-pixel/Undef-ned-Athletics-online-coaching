@@ -1,11 +1,45 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { EXERCISE_GUIDES, canAnimateGuide, exercisePose, findExerciseGuide, normalizeExerciseAlias, repetitionAmount, type GuidePoint } from "../lib/coaching/exercise-guides";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { EXERCISE_GUIDES, findExerciseGuide, normalizeExerciseAlias } from "../lib/coaching/exercise-guides";
+
+function staticWebPSize(bytes: Buffer): { width: number; height: number } {
+  assert.ok(bytes.length >= 30, "image must contain a WebP header and pixel data");
+  assert.equal(bytes.toString("ascii", 0, 4), "RIFF", "image must use the RIFF container");
+  assert.equal(bytes.toString("ascii", 8, 12), "WEBP", "image must be a real WebP file");
+  assert.equal(bytes.readUInt32LE(4) + 8, bytes.length, "WebP container must be complete");
+  let size: { width: number; height: number } | undefined;
+  for (let offset = 12; offset + 8 <= bytes.length;) {
+    const type = bytes.toString("ascii", offset, offset + 4);
+    const length = bytes.readUInt32LE(offset + 4);
+    const start = offset + 8;
+    assert.ok(start + length <= bytes.length, `${type} chunk must be complete`);
+    assert.ok(type !== "ANIM" && type !== "ANMF", "exercise guides must be static images");
+    if (type === "VP8X") {
+      assert.ok(length >= 10);
+      assert.equal(bytes[start] & 2, 0, "animation flag must be disabled");
+      size = { width: bytes.readUIntLE(start + 4, 3) + 1, height: bytes.readUIntLE(start + 7, 3) + 1 };
+    } else if (type === "VP8 ") {
+      assert.ok(length >= 10);
+      assert.equal(bytes.toString("hex", start + 3, start + 6), "9d012a");
+      size ??= { width: bytes.readUInt16LE(start + 6) & 0x3fff, height: bytes.readUInt16LE(start + 8) & 0x3fff };
+    } else if (type === "VP8L") {
+      assert.ok(length >= 5);
+      assert.equal(bytes[start], 0x2f);
+      const packed = bytes.readUInt32LE(start + 1);
+      size ??= { width: (packed & 0x3fff) + 1, height: ((packed >>> 14) & 0x3fff) + 1 };
+    }
+    offset = start + length + (length % 2);
+  }
+  assert.ok(size, "WebP must contain image dimensions");
+  return size;
+}
 
 test("all 19 current library exercises resolve to their own distinct guide", () => {
   const names = ["Bench Press", "Incline Dumbbell Press", "Cable Fly", "Shoulder Press", "Lateral Raise", "Lat Pulldown", "Pull Up", "Barbell Row", "Seated Cable Row", "Squat", "Leg Press", "Romanian Deadlift", "Leg Extension", "Leg Curl", "Hip Thrust", "Calf Raise", "Biceps Curl", "Triceps Pushdown", "Plank"];
   assert.equal(EXERCISE_GUIDES.length, names.length);
-  assert.equal(new Set(EXERCISE_GUIDES.map(guide => guide.pattern)).size, names.length);
+  assert.equal(new Set(EXERCISE_GUIDES.map(guide => guide.id)).size, names.length);
   for (const name of names) assert.equal(findExerciseGuide(name)?.name, name);
   const seen = new Map<string, string>();
   for (const guide of EXERCISE_GUIDES) for (const name of [guide.name, ...guide.aliases]) {
@@ -20,46 +54,38 @@ test("Turkish accents and common names match while unknown variants stay unmatch
   assert.equal(findExerciseGuide("Lat Pull-down")?.id, "lat-pulldown");
   assert.equal(findExerciseGuide("ÖN KOL PLANK")?.id, "plank");
   for (const name of ["Seated Leg Curl", "Dumbbell Bench Press", "Front Squat", "Incline Barbell Press", "Hammer Curl", "Unknown Row", "Bench", ""]) {
-    assert.equal(findExerciseGuide(name), undefined, `${name} must not receive a different exercise demo`);
+    assert.equal(findExerciseGuide(name), undefined, `${name} must not receive a different exercise image`);
   }
 });
 
-test("all joint and equipment coordinates stay finite and in the drawing throughout a repetition", () => {
-  for (const guide of EXERCISE_GUIDES) for (let frame = 0; frame <= 40; frame++) {
-    const pose = exercisePose(guide.pattern, frame / 40);
-    const points: GuidePoint[] = [pose.shoulder, pose.hip, pose.head, ...pose.limbs.flatMap(limb => [...limb.points]), ...pose.feet.flatMap(segment => segment), ...pose.props.flatMap(prop => prop.b ? [prop.a, prop.b] : [prop.a])];
-    for (const [x, y] of points) {
-      assert.ok(Number.isFinite(x) && Number.isFinite(y), `${guide.name} frame ${frame}: finite coordinate`);
-      assert.ok(x >= 0 && x <= 400 && y >= 0 && y <= 280, `${guide.name} frame ${frame}: ${x}, ${y} within viewBox`);
-    }
-  }
-});
-
-test("dynamic exercises move joints, while the plank remains a true isometric hold", () => {
+test("every catalog image has its own local path and meaningful position metadata", () => {
+  const paths = new Set<string>();
   for (const guide of EXERCISE_GUIDES) {
-    const start = exercisePose(guide.pattern, 0), end = exercisePose(guide.pattern, 1);
-    if (guide.pattern === "plank") assert.deepEqual(end, start);
-    else assert.notDeepEqual(end.limbs, start.limbs, guide.name);
+    assert.equal(guide.image.src, `/exercises/3d/${guide.id}.webp`);
+    assert.ok(!paths.has(guide.image.src), `${guide.name} must not reuse another movement's image path`);
+    paths.add(guide.image.src);
+    assert.ok(guide.image.alt.includes(guide.name), "image alt text must identify the movement");
+    assert.equal(guide.positionLabels.length, 2);
+    for (const label of guide.positionLabels) assert.ok(label.trim().length > 3, "position labels must describe the image");
+    assert.ok(guide.equipment && guide.variant && guide.cues.length > 0 && guide.sourceUrls.length > 0);
   }
-  const squatTop = exercisePose("squat", 0), squatBottom = exercisePose("squat", 1);
-  assert.deepEqual(squatTop.feet, squatBottom.feet);
-  assert.ok(squatBottom.hip[1] > squatTop.hip[1]);
-  for (const row of ["barbell-row", "cable-row"] as const) {
-    assert.deepEqual(exercisePose(row, 0).shoulder, exercisePose(row, 1).shoulder);
-    assert.deepEqual(exercisePose(row, 0).hip, exercisePose(row, 1).hip);
-  }
-  assert.equal(findExerciseGuide("Leg Curl")?.pattern, "curl-leg");
+  assert.deepEqual(findExerciseGuide("Plank")?.positionLabels, ["Yan görünüm", "Ön çapraz görünüm"]);
+  assert.match(findExerciseGuide("Plank")?.variant ?? "", /izometrik/);
   assert.match(findExerciseGuide("Leg Curl")?.variant ?? "", /Yüzüstü/);
 });
 
-test("animation cycle is continuous and reduced motion, hidden or closed guides never auto-play", () => {
-  assert.equal(repetitionAmount(0), 0);
-  assert.equal(repetitionAmount(.5), 1);
-  assert.equal(repetitionAmount(1), 0);
-  assert.equal(repetitionAmount(NaN), 0);
-  assert.equal(canAnimateGuide(true, true, true, false), true);
-  for (const [open, playing, visible, reduced] of [[false, true, true, false], [true, false, true, false], [true, true, false, false], [true, true, true, true]]) {
-    assert.equal(canAnimateGuide(open, playing, visible, reduced), false);
+test("all 19 static WebP assets exist and match their declared intrinsic dimensions", async t => {
+  const imageHashes = new Set<string>();
+  for (const guide of EXERCISE_GUIDES) {
+    await t.test(guide.name, () => {
+      const bytes = readFileSync(new URL(`../public${guide.image.src}`, import.meta.url));
+      const actual = staticWebPSize(bytes);
+      assert.deepEqual(actual, { width: guide.image.width, height: guide.image.height }, "intrinsic dimensions must match the shipped asset");
+      assert.ok(actual.width >= 640 && actual.width <= 4096, "image width must be suitable for a clear web guide");
+      assert.ok(actual.height >= 320 && actual.height <= 4096, "image height must be suitable for a clear web guide");
+      const digest = createHash("sha256").update(bytes).digest("hex");
+      assert.ok(!imageHashes.has(digest), `${guide.name} must not reuse another movement's pixels`);
+      imageHashes.add(digest);
+    });
   }
-  for (const guide of EXERCISE_GUIDES) assert.deepEqual(exercisePose(guide.pattern, NaN), exercisePose(guide.pattern, 0));
 });

@@ -1,129 +1,101 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
-import { canAnimateGuide, exercisePose, findExerciseGuide, repetitionAmount, type ExerciseGuide as GuideDefinition, type GuideLimb, type GuidePoint, type GuideProp } from "@/lib/coaching/exercise-guides";
-import { safeVideoUrl } from "@/lib/coaching/workouts";
+import { findExerciseGuide } from "@/lib/coaching/exercise-guides";
+import { safeExerciseImageUrl, safeVideoUrl } from "@/lib/coaching/workouts";
 import styles from "./exercise-guide.module.css";
 
 const GUIDE_OPENED = "undefined:exercise-guide-opened";
 
-function PlayIcon({ paused = false }: { paused?: boolean }) {
-  return <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">{paused ? <><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" /><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" /></> : <path d="m8 4 12 8-12 8V4Z" fill="currentColor" />}</svg>;
+type GuideImage = { src: string; alt: string; width: number; height: number };
+
+function PictureIcon() {
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" strokeWidth="1.5" /><circle cx="8.5" cy="9" r="1.5" fill="currentColor" /><path d="m4 17 5-5 4 4 3-3 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
-function Equipment({ item, gold }: { item: GuideProp; gold: string }) {
-  const { kind, a, b, width } = item;
-  if (kind === "barbell") {
-    const half = (width ?? 110) / 2;
-    return <g transform={`translate(${a[0]} ${a[1]}) rotate(${item.angle ?? 0})`}>
-      <path d={`M${-half - 6} 0H${half + 6}`} stroke="#b8bec6" strokeWidth="4" strokeLinecap="round" />
-      {[-half, half].map(x => <g key={x}><rect x={x - 7} y="-20" width="14" height="40" rx="5" fill="#23272d" stroke={`url(#${gold})`} strokeWidth="2" /><path d={`M${x - 2} -14V14`} stroke="#7c828b" strokeWidth="2" /></g>)}
-    </g>;
-  }
-  if (kind === "dumbbell") return <g transform={`translate(${a[0]} ${a[1]}) rotate(${item.angle ?? 0})`}><path d="M-17 0H17" stroke="#d3d8de" strokeWidth="4" />{[-15, 15].map(x => <rect key={x} x={x - 5} y="-10" width="10" height="20" rx="3" fill="#262a30" stroke={`url(#${gold})`} strokeWidth="1.5" />)}</g>;
-  if (kind === "roller") return <g><circle cx={a[0]} cy={a[1]} r="12" fill="#24282d" stroke="#d7bd88" strokeWidth="2" /><circle cx={a[0]} cy={a[1]} r="4" fill="#6d737b" /></g>;
-  if (kind === "handle") return <path d={`M${a[0] - 10} ${a[1] - 4}L${a[0]} ${a[1] + 7}L${a[0] + 10} ${a[1] - 4}`} stroke="#dac69d" strokeWidth="4" fill="none" strokeLinejoin="round" strokeLinecap="round" />;
-  if (!b) return null;
-  if (kind === "cable") return <g><path d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`} stroke="#88909b" strokeWidth="1.8" /><circle cx={a[0]} cy={a[1]} r="5" fill="#24282e" stroke="#79818b" strokeWidth="2" /></g>;
-  return <g><path d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`} stroke={kind === "pad" ? "#15181d" : "#353b44"} strokeWidth={(width ?? (kind === "pad" ? 12 : 5)) + 3} strokeLinecap="round" /><path d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`} stroke={kind === "pad" ? "#484e58" : "#555e6c"} strokeWidth={width ?? (kind === "pad" ? 12 : 5)} strokeLinecap="round" /></g>;
+function ExpandIcon() {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M4 4l6 6m10-6-6 6M4 20l6-6m10 6-6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
-function Limb({ limb, metal, gold }: { limb: GuideLimb; metal: string; gold: string }) {
-  const [a, b, c] = limb.points; const width = limb.kind === "leg" ? 18 : 13;
-  const stroke = limb.far ? "#606975" : `url(#${metal})`;
-  const segment = (from: GuidePoint, to: GuidePoint, thickness: number, active: boolean) => <g><path d={`M${from[0]} ${from[1]}L${to[0]} ${to[1]}`} stroke="#171b21" strokeWidth={thickness + 4} strokeLinecap="round" /><path d={`M${from[0]} ${from[1]}L${to[0]} ${to[1]}`} stroke={active && !limb.far ? `url(#${gold})` : stroke} strokeWidth={thickness} strokeLinecap="round" /></g>;
-  return <g opacity={limb.far ? .58 : 1}>{segment(a, b, width, limb.active === "upper")}{segment(b, c, width - 3, limb.active === "lower")}<circle cx={b[0]} cy={b[1]} r={limb.kind === "leg" ? 6 : 4.6} fill={limb.far ? "#6c7480" : "#bdc3cb"} stroke="#353c46" strokeWidth="1.5" /><circle cx={c[0]} cy={c[1]} r={limb.kind === "leg" ? 4.5 : 4} fill={limb.far ? "#6c7480" : "#c6ccd3"} /></g>;
+function PositionLabels({ labels }: { labels: readonly [string, string] }) {
+  return <figcaption className={styles.positions}>{labels.map((label, index) => <span key={index}><small aria-hidden="true">0{index + 1}</small><strong>{label}</strong></span>)}</figcaption>;
 }
 
-function MovementDrawing({ guide, phase, prefix }: { guide: GuideDefinition; phase: number; prefix: string }) {
-  const amount = repetitionAmount(phase), pose = exercisePose(guide.pattern, amount);
-  const metal = `${prefix}-metal`, gold = `${prefix}-gold`, floor = `${prefix}-floor`;
-  const [sx, sy] = pose.shoulder, [hx, hy] = pose.hip, [headX, headY] = pose.head;
-  const headAngle = Math.atan2(sy - headY, sx - headX) * 180 / Math.PI - 90;
-  return <svg className={styles.canvas} viewBox="0 0 400 280" role="img" aria-label={`${guide.name}: ${guide.variant}. ${guide.viewLabel}. ${guide.pattern === "plank" ? "Sabit ön kol plank pozisyonu." : guide.phases[phase < .5 ? 0 : 1]}`}>
-    <defs>
-      <linearGradient id={metal} x1="0" x2="1" y1="0" y2=".7"><stop offset="0" stopColor="#d2d6de" /><stop offset=".45" stopColor="#a1a9b6" /><stop offset="1" stopColor="#697481" /></linearGradient>
-      <linearGradient id={gold} x1="0" x2="1" y1="0" y2=".7"><stop offset="0" stopColor="#f0ddba" /><stop offset=".45" stopColor="#cbb28a" /><stop offset="1" stopColor="#967650" /></linearGradient>
-      <radialGradient id={floor}><stop offset="0" stopColor="#7f8a9a" stopOpacity=".14" /><stop offset="1" stopColor="#7f8a9a" stopOpacity="0" /></radialGradient>
-    </defs>
-    <ellipse cx="205" cy="255" rx="164" ry="16" fill={`url(#${floor})`} />
-    <path d="M26 258H374M50 277 105 246M160 277 177 246M270 277 249 246M380 277 321 246" stroke="#566071" strokeOpacity=".13" strokeWidth="1" />
-    {pose.props.filter(item => !item.front).map((item, index) => <Equipment key={index} item={item} gold={gold} />)}
-    {pose.limbs.filter(limb => limb.far).map((limb, index) => <Limb key={index} limb={limb} metal={metal} gold={gold} />)}
-    {pose.limbs.filter(limb => !limb.far && limb.kind === "leg").map((limb, index) => <Limb key={index} limb={limb} metal={metal} gold={gold} />)}
-    <path d={`M${headX} ${headY}L${sx} ${sy}`} stroke="#87909d" strokeWidth="13" strokeLinecap="round" />
-    {pose.front ? <g><path d={`M${sx - 23} ${sy - 1}Q${sx} ${sy - 12} ${sx + 23} ${sy - 1}L${hx + 15} ${hy - 1}Q${hx} ${hy + 13} ${hx - 15} ${hy - 1}Z`} fill={`url(#${metal})`} stroke="#252c35" strokeWidth="3" /><path d={`M${sx - 16} ${sy + 5}Q${sx} ${sy - 1} ${sx + 16} ${sy + 5}L${sx + 12} ${sy + 32}Q${sx} ${sy + 39} ${sx - 12} ${sy + 32}Z`} fill={pose.accentTorso ? `url(#${gold})` : "#8995a4"} opacity=".82" /><path d={`M${sx} ${sy + 5}V${hy - 8}`} stroke="#39424f" strokeOpacity=".35" strokeWidth="1" /></g> : <g><path d={`M${sx} ${sy}L${hx} ${hy}`} stroke="#212731" strokeWidth="34" strokeLinecap="round" /><path d={`M${sx} ${sy}L${hx} ${hy}`} stroke={`url(#${metal})`} strokeWidth="29" strokeLinecap="round" />{pose.accentTorso && <path d={`M${sx} ${sy}L${sx + (hx - sx) * .55} ${sy + (hy - sy) * .55}`} stroke={`url(#${gold})`} strokeWidth="25" strokeLinecap="round" opacity=".85" />}<path d={`M${sx - 4} ${sy + 3}L${hx - 4} ${hy - 3}`} stroke="#f3f3f1" strokeOpacity=".15" strokeWidth="3" strokeLinecap="round" /></g>}
-    <g transform={`translate(${headX} ${headY}) rotate(${pose.front ? 0 : headAngle})`}><ellipse rx="13" ry="15" fill={`url(#${metal})`} stroke="#28313d" strokeWidth="2.5" />{pose.front ? <><path d="M-7 -2H-3M3 -2H7M-3 7H3" stroke="#4c5868" strokeWidth="1.4" strokeLinecap="round" /></> : <><path d="m11 -4 4 7-5 1" fill="#b9c0c9" stroke="#697684" strokeWidth="1" /><path d="M-2 0v4" stroke="#687382" strokeWidth="2" strokeLinecap="round" /></>}</g>
-    {pose.limbs.filter(limb => !limb.far && limb.kind === "arm").map((limb, index) => <Limb key={index} limb={limb} metal={metal} gold={gold} />)}
-    {pose.feet.map(([a, b], index) => <g key={index}><path d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`} stroke="#171b22" strokeWidth="12" strokeLinecap="round" /><path d={`M${a[0]} ${a[1] - 2}L${b[0]} ${b[1] - 2}`} stroke="#d7dce3" strokeWidth="7" strokeLinecap="round" /></g>)}
-    {pose.props.filter(item => item.front).map((item, index) => <Equipment key={index} item={item} gold={gold} />)}
-    {guide.pattern === "plank" && <g><circle cx="335" cy="82" r={15 + amount * 7} fill="none" stroke="#d8c29d" strokeWidth="1.5" opacity={.35 + amount * .35} /><circle cx="335" cy="82" r="4" fill="#d8c29d" /><text x="335" y="118" textAnchor="middle" fill="#a8b0bc" fontSize="10" letterSpacing="1.3">NEFES</text></g>}
-  </svg>;
+function MissingImage({ failed = false, invalid = false, hasCues = false, custom = false }: { failed?: boolean; invalid?: boolean; hasCues?: boolean; custom?: boolean }) {
+  return <div className={styles.emptyImage} role={failed || invalid ? "status" : undefined}><span className={styles.emptyIcon}><PictureIcon /></span><div><span>{invalid ? "Görsel bağlantısı geçersiz" : failed ? "Görsel yüklenemedi" : "Görsel eklenmedi"}</span><p>{invalid || custom && failed ? "Koçundan görsel bağlantısını kontrol etmesini iste." : hasCues ? "Teknik ipuçlarını aşağıdan inceleyebilirsin." : "Koçun geçerli bir görsel eklediğinde burada açabilirsin."}</p></div></div>;
 }
 
-/** A closed guide does no animation work; only the currently opened guide plays. */
-export function ExerciseGuide({ exerciseName, videoUrl }: { exerciseName: string; videoUrl?: string }) {
+function VisualGuide({ image, name, variant, labels, id, custom = false, hasCues = false }: { image: GuideImage; name: string; variant?: string; labels?: readonly [string, string]; id: string; custom?: boolean; hasCues?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const splitPositions = !custom && labels?.length === 2;
+  if (failed) return <MissingImage failed custom={custom} hasCues={hasCues} />;
+
+  return <>
+    <figure className={styles.visual}>
+      <div className={styles.imageWrap}>
+        <Image className={styles.image} src={image.src} width={image.width} height={image.height} alt={image.alt} loading="lazy" unoptimized referrerPolicy="no-referrer" sizes="(max-width: 700px) 100vw, 720px" onError={() => setFailed(true)} />
+        <button type="button" className={styles.expand} aria-label={`${name} görselini büyüt`} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}><ExpandIcon /><span>Büyüt</span></button>
+      </div>
+      {labels && <PositionLabels labels={labels} />}
+    </figure>
+    <dialog ref={dialog} className={styles.dialog} aria-labelledby={`${id}-image-title`} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+      <div className={styles.dialogHeader}><div><span>{custom ? "KOÇUN EKLEDİĞİ GÖRSEL" : "3D POZİSYON REHBERİ"}</span><h3 id={`${id}-image-title`}>{name}</h3>{variant && <p>{variant}</p>}</div><button type="button" className={styles.close} aria-label="Görseli kapat" onClick={() => dialog.current?.close()} autoFocus><svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg></button></div>
+      <figure className={`${styles.dialogFigure} ${splitPositions ? styles.desktopDiptych : ""}`}>
+        <Image className={styles.dialogImage} src={image.src} width={image.width} height={image.height} alt={image.alt} loading="lazy" unoptimized referrerPolicy="no-referrer" sizes="96vw" onError={() => { dialog.current?.close(); setFailed(true); }} />
+        {labels && <PositionLabels labels={labels} />}
+      </figure>
+      {splitPositions && <div className={styles.mobilePositions}>
+        {labels.map((label, index) => <figure key={index} className={styles.positionFigure}>
+          <div className={styles.positionFrame}>
+            <Image className={`${styles.positionImage} ${index === 1 ? styles.secondPosition : ""}`} src={image.src} width={image.width} height={image.height} alt={`${name} · ${label}. 3D hareket görseli.`} loading="lazy" unoptimized referrerPolicy="no-referrer" sizes="200vw" onError={() => { dialog.current?.close(); setFailed(true); }} />
+          </div>
+          <figcaption className={styles.positionCaption}><span aria-hidden="true">0{index + 1}</span><strong>{label}</strong></figcaption>
+        </figure>)}
+      </div>}
+    </dialog>
+  </>;
+}
+
+/** Images mount only when a guide is opened. No animation loops or playback controls. */
+export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseName: string; videoUrl?: string; imageUrl?: string }) {
   const guide = findExerciseGuide(exerciseName), video = safeVideoUrl(videoUrl);
-  const rawId = useId(), id = `movement-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const [open, setOpen] = useState(false), [playing, setPlaying] = useState(false), [phase, setPhase] = useState(0), [speed, setSpeed] = useState(1);
-  const [reduced, setReduced] = useState(false), [visible, setVisible] = useState(true), [pageVisible, setPageVisible] = useState(true);
-  const phaseRef = useRef(0), stage = useRef<HTMLDivElement>(null);
+  const customImageUrl = safeExerciseImageUrl(imageUrl);
+  const hasCustomImage = !!imageUrl?.trim();
+  const rawId = useId(), id = `guide-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => { setReduced(query.matches); if (query.matches) setPlaying(false); };
-    update(); query.addEventListener("change", update);
-    const onOpened = (event: Event) => { if ((event as CustomEvent<string>).detail !== id) { setOpen(false); setPlaying(false); } };
-    const onVisibility = () => setPageVisible(!document.hidden);
-    document.addEventListener("visibilitychange", onVisibility); window.addEventListener(GUIDE_OPENED, onOpened);
-    return () => { query.removeEventListener("change", update); document.removeEventListener("visibilitychange", onVisibility); window.removeEventListener(GUIDE_OPENED, onOpened); };
+    const onOpened = (event: Event) => { if ((event as CustomEvent<string>).detail !== id) setOpen(false); };
+    window.addEventListener(GUIDE_OPENED, onOpened);
+    return () => window.removeEventListener(GUIDE_OPENED, onOpened);
   }, [id]);
-  useEffect(() => {
-    if (!open || !stage.current) return;
-    const observer = new IntersectionObserver(entries => setVisible(entries[0]?.isIntersecting ?? false), { threshold: .05 });
-    observer.observe(stage.current); return () => observer.disconnect();
-  }, [open]);
-  useEffect(() => {
-    if (!guide || !canAnimateGuide(open, playing, visible && pageVisible, reduced)) return;
-    let frame = 0, previous = 0, lastPaint = 0;
-    const tick = (time: number) => {
-      if (previous) phaseRef.current = (phaseRef.current + Math.min(time - previous, 100) / guide.durationMs * speed) % 1;
-      previous = time;
-      if (time - lastPaint >= 1000 / 30) { setPhase(phaseRef.current); lastPaint = time; }
-      frame = window.requestAnimationFrame(tick);
-    };
-    frame = window.requestAnimationFrame(tick); return () => window.cancelAnimationFrame(frame);
-  }, [guide, open, playing, visible, pageVisible, reduced, speed]);
 
-  const seek = (value: number) => { setPlaying(false); phaseRef.current = value; setPhase(value); };
   const toggle = () => {
-    if (open) { setOpen(false); setPlaying(false); return; }
+    if (open) { setOpen(false); return; }
     window.dispatchEvent(new CustomEvent(GUIDE_OPENED, { detail: id }));
-    setOpen(true); setVisible(true); setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setOpen(true);
   };
-  const coachVideo = video && <a className={styles.coachVideo} href={video} target="_blank" rel="noopener noreferrer"><span>Koçun videosunu izle</span><span aria-hidden="true">↗</span></a>;
-  if (!guide) return coachVideo || null;
+  const coachVideo = video && <a className={styles.coachVideo} href={video} target="_blank" rel="noopener noreferrer"><span className={styles.videoCopy}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg><span>Koçun videosunu izle</span></span><span aria-hidden="true">↗</span></a>;
+  if (!guide && !hasCustomImage) return coachVideo || null;
+  const catalogImage = guide?.image && guide.image.src && Number.isFinite(guide.image.width) && guide.image.width > 0 && Number.isFinite(guide.image.height) && guide.image.height > 0 ? guide.image : undefined;
+  const image: GuideImage | undefined = customImageUrl ? { src: customImageUrl, alt: `${exerciseName} için koçun eklediği görsel`, width: 1600, height: 900 } : hasCustomImage ? undefined : catalogImage;
+  const positionLabels = hasCustomImage ? undefined : guide?.positionLabels;
+  const title = customImageUrl ? "Koçun eklediği görsel" : image ? "3D pozisyon rehberi" : guide ? "Teknik ipuçları" : "Koçun eklediği görsel";
+
   return <section className={`${styles.guide} ${open ? styles.open : ""}`} aria-label={`${exerciseName} hareket rehberi`}>
     <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={id} onClick={toggle}>
-      <span className={styles.playBadge}><PlayIcon /></span><span className={styles.toggleCopy}><strong>Hareket rehberi</strong><small>Şematik animasyon · {guide.equipment}</small></span><span className={styles.chevron} aria-hidden="true">{open ? "−" : "+"}</span>
+      <span className={styles.guideBadge}><PictureIcon /></span><span className={styles.toggleCopy}><strong>{title}</strong><small>{hasCustomImage ? exerciseName : guide?.equipment}</small></span><svg className={styles.chevron} viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d={open ? "m5 12 5-5 5 5" : "m5 8 5 5 5-5"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
     {open && <div id={id} className={styles.content}>
-      <div className={styles.stage} ref={stage}>
-        <div className={styles.stageTop}><span>{guide.viewLabel}</span><span>{guide.pattern === "plank" ? "İZOMETRİK TUTUŞ" : "HAREKET AKIŞI"}</span></div>
-        <MovementDrawing guide={guide} phase={phase} prefix={id} />
-        <div className={styles.phase}><span className={styles.phaseDot} /><span>{guide.phases[phase < .5 ? 0 : 1]}</span></div>
-      </div>
-      <div className={styles.controls}>
-        <button type="button" className={styles.playControl} disabled={reduced} aria-label={`${exerciseName} animasyonunu ${playing ? "duraklat" : "oynat"}`} onClick={() => setPlaying(value => !value)}><PlayIcon paused={playing} /><span>{playing ? "Duraklat" : "Oynat"}</span></button>
-        <label className={styles.scrubber}><span className={styles.srOnly}>{exerciseName} animasyon konumu</span><input type="range" min="0" max="100" step="1" value={Math.round(phase * 100)} onChange={event => seek(Number(event.target.value) / 100)} /></label>
-        <button type="button" className={styles.speed} aria-label={`Animasyon hızı: ${speed === 1 ? "normal" : "yarım"}. Değiştir`} onClick={() => setSpeed(value => value === 1 ? .5 : 1)}>{speed === 1 ? "1×" : "0,5×"}</button>
-      </div>
-      {reduced && <p className={styles.reduced}>Hareket azaltma açık. Pozisyonları sürükleyerek inceleyebilirsin.</p>}
-      <div className={styles.cues}>
+      <div className={styles.visualHeading}><span>{hasCustomImage ? "KOÇUN GÖRSELİ" : image ? "3D POZİSYON REHBERİ" : "HAREKET DETAYI"}</span><span>{guide?.category ?? exerciseName}</span></div>
+      {image ? <VisualGuide key={image.src} image={image} name={exerciseName} variant={hasCustomImage ? undefined : guide?.variant} labels={positionLabels} id={id} custom={hasCustomImage} hasCues={!!guide} /> : <MissingImage invalid={hasCustomImage && !customImageUrl} hasCues={!!guide} />}
+      {guide && <div className={styles.cues}>
         <span className={styles.variant}>{guide.variant}</span><p className={styles.muscles}>{guide.muscles}</p>
         <ol>{guide.cues.map(cue => <li key={cue}>{cue}</li>)}</ol>
-      </div>
-      {coachVideo}
+      </div>}
     </div>}
+    {coachVideo}
   </section>;
 }

@@ -1,4 +1,5 @@
 import type { TrainingDay, TrainingExercise } from "./types";
+import { findExerciseGuide } from "./exercise-guides";
 
 export type WorkoutSession = {
   id: string;
@@ -53,9 +54,14 @@ function numeric(value: unknown, fallback: number, min: number, max: number): nu
 export function safeVideoUrl(value: unknown): string | undefined {
   if (typeof value !== "string" || !value.trim()) return undefined;
   try {
-    const url = new URL(value);
-    return url.protocol === "https:" ? url.href : undefined;
+    const url = new URL(value.trim());
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : undefined;
   } catch { return undefined; }
+}
+
+/** Coach media uses explicit HTTPS links without embedded credentials. */
+export function safeExerciseImageUrl(value: unknown): string | undefined {
+  return safeVideoUrl(value);
 }
 
 /** Legacy rows receive deterministic identities; save these IDs when editing/reordering. */
@@ -75,6 +81,7 @@ export function normalizeTraining(data: unknown, planId: string): TrainingDay[] 
       exerciseIds.add(exerciseId);
       const name = text(row.name, "Egzersiz");
       const legacyEntry = text(row.legacy_entry) || (!text(row.id).trim() ? JSON.stringify([planId, dayIndex, exerciseIndex, name]) : undefined);
+      const imageUrl = safeExerciseImageUrl(row.imageUrl);
       return [{
         id: exerciseId,
         name,
@@ -84,6 +91,7 @@ export function normalizeTraining(data: unknown, planId: string): TrainingDay[] 
         rest_seconds: Math.round(numeric(row.rest_seconds ?? row.restSeconds, 90, 0, 900)),
         notes: text(row.notes),
         ...(safeVideoUrl(row.video_url) ? { video_url: safeVideoUrl(row.video_url) } : {}),
+        ...(imageUrl ? { imageUrl } : {}),
         ...(legacyEntry ? { legacy_entry: legacyEntry } : {}),
       }];
     });
@@ -134,4 +142,24 @@ export function durationLabel(seconds: number): string {
 
 export function exerciseNameKey(name: string): string {
   return name.trim().replace(/\s+/g, " ").toLocaleLowerCase("tr-TR");
+}
+
+export function sameMovement(savedName: string, currentName: string): boolean {
+  const savedGuide = findExerciseGuide(savedName);
+  const currentGuide = findExerciseGuide(currentName);
+  if (savedGuide && currentGuide) return savedGuide.id === currentGuide.id;
+  return exerciseNameKey(savedName) === exerciseNameKey(currentName);
+}
+
+/** Program slots can change movements; their IDs or legacy keys alone cannot identify past performance. */
+export function selectMovementHistory(
+  exercise: Pick<TrainingExercise, "id" | "name" | "legacy_entry">,
+  history: readonly WorkoutSet[],
+  legacy: readonly NonNullable<ReturnType<typeof decodeLegacySet>>[],
+  activeSessionId?: string,
+) {
+  return {
+    prior: history.filter(row => row.session_id !== activeSessionId && sameMovement(row.exercise_name, exercise.name)),
+    legacy: legacy.filter(row => sameMovement(row.name, exercise.name)),
+  };
 }

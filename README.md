@@ -1,12 +1,14 @@
-# Undefined Online Coaching · V2.1
+# Undefined Online Coaching · V3
 
 Undefined Athletics için koç ve sporcu çalışma alanı. Next.js 15, React 19, TypeScript ve Supabase Auth/Postgres/Storage kullanır. Canlı uygulama Railway üzerinde çalışır; GitHub `main` güncellemeleri Railway dağıtımını başlatır.
 
-## V2.1 görsel güncelleme
+## V3 görsel hareket kütüphanesi
 
-Grafit ve şampanya altını tasarım sistemi; yeni program stüdyosu, form check-in ve öğün takip ekranları. Sporcu öğünlerini **Yedim** düğmesiyle kaydeder. Desteklenen hareketlerde oynat/duraklat kontrollü şematik animasyon rehberi bulunur.
+Grafit ve şampanya altını arayüzde 19 harekete özgün 3D tarzı sabit görseller eklendi. Her görsel iki pozisyonu gösterir; plank aynı tutuşun iki açıdan görünümünü kullanır. Sporcu görseli büyütebilir; telefonda pozisyonlar alt alta açılır. Koç, arama ve kas grubu filtresi olan görsel kütüphaneden hareket seçebilir veya kendi HTTPS görsel bağlantısını ekleyebilir.
 
-[V2.1 sürüm notları ve doğrulama](docs/V2_PREMIUM_TR.md) · [19 hareketin kapsamı ve kaynakları](docs/EXERCISE_GUIDES_TR.md)
+Program stüdyosu, premium form check-in, **Yedim** öğün takibi ve sporcunun gerçek kilogram/tekrar kayıtları V2 veri modeliyle çalışmaya devam eder. Bu güncelleme yeni veritabanı migration'ı veya ücretli medya servisi gerektirmez.
+
+[V3 sürüm notları ve doğrulama](docs/V3_VISUAL_LIBRARY_TR.md) · [19 hareketin kapsamı ve kaynakları](docs/EXERCISE_GUIDES_TR.md) · [Görsel üretim kaydı](docs/EXERCISE_IMAGE_PROMPTS.json) · [Önceki V2.1 sürümü](docs/V2_PREMIUM_TR.md)
 
 ## V2 kapsamı
 
@@ -63,7 +65,7 @@ npm test
 npm run build
 ```
 
-Model testleri: besin gram hesaplamaları ve alternatifler, eski kayıtlar ve sabit kimlikler, set doğrulaması/hacmi, ölçüm doğrulaması, tarih ve fotoğraf dosya sınırları, hareket rehberi eşleşmeleri/pozları ve oynatma kuralları.
+Model testleri: besin gram hesaplamaları ve alternatifler, eski kayıtlar ve sabit kimlikler, set doğrulaması/hacmi, ölçüm doğrulaması, tarih ve fotoğraf dosya sınırları, hareket rehberi eşleşmeleri, 19 gerçek WebP dosyasının bütünlüğü/boyutları ve özel görsel bağlantılarının program/oturumda korunması.
 
 `tests/database-access.sql` ve `tests/workout-access.sql` SQL Editor üzerinden çalıştırılabilen, sonunda **ROLLBACK** yapan yetkilendirme testleridir. Bağlı bir koç ve sporcu gerektirir. Test verileri kalıcı olmaz. Üretimde test amacıyla gerçek mesaj veya fotoğraf gönderilmez.
 
@@ -71,6 +73,6 @@ Model testleri: besin gram hesaplamaları ve alternatifler, eski kayıtlar ve sa
 
 Railway build: `npm ci && npm run build`. Start: `npm run start`. Railway, `PORT` ortam değişkenini sağlar. Supabase'in iki public değişkeni hem derleme hem çalışma ortamında bulunmalıdır.
 
-`GET /api/health` yanıtı sürümü gösterir: `{"status":"ok","version":"2.1.0","release":"premium-workspace-v2"}`. Bu yol uygulamanın çalıştığını gösterir; veritabanı bağlantısını veya oturumlu bütün akışları tek başına doğrulamaz.
+`GET /api/health` yanıtı sürümü gösterir: `{"status":"ok","version":"3.0.0","release":"visual-library-v3"}`. Bu yol uygulamanın çalıştığını gösterir; veritabanı bağlantısını veya oturumlu bütün akışları tek başına doğrulamaz.
 
 Detaylı sürüm notları ve doğrulama sınırları: `docs/V2_RELEASE_TR.md`.

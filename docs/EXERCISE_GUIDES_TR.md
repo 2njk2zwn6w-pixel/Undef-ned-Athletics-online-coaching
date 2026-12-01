@@ -1,16 +1,18 @@
-# Hareket rehberleri
+# Hareket rehberleri · V3
 
 ## Uygulama ve görseller
 
-Rehberler bu proje için yazılan özgün SVG çizimleri ve eklem koordinatlarından oluşur. Gerçek eğitmen videosu, fotoğraf, GIF ya da hareket yakalama kaydı değildir; arayüzde **Hareket rehberi · Şematik animasyon** olarak tanımlanır. Üçüncü tarafların çizimleri, fotoğrafları, animasyon dosyaları veya kodları kopyalanmamıştır. Harici medya servisi, yeni paket, API anahtarı veya ağ isteği gerekmez.
+19 hareket, bu proje için yerleşik Imagegen aracıyla üretilen özgün **3D tarzı sabit illüstrasyonlarla** gösterilir. Grafit sporcu modeli, sade koyu ekipman ve şampanya altını kas vurguları uygulamanın görsel diliyle eşleşir. Bunlar gerçek bir kişinin fotoğrafı, hareket yakalama kaydı veya döndürülebilir 3D model değildir.
 
-Şemalar, temel hareket yönünü ve kullanılan ekipmanı gösterir. Kamerada kısalma ve sadeleştirme uygulanır; ekrandaki eklem açıları veya döngü süresi sporcuya özel bir hareket açıklığı ya da tempo reçetesi değildir. Set, tekrar, RIR ve dinlenme hedeflerini koçun programı belirlemeye devam eder. Sporcunun gerçek kilogram ve tekrar kayıtları bu görsellerden bağımsızdır.
+Her dosya iki eşit pozisyon panelinden oluşur. Çoğu harekette iki farklı hareket pozisyonu gösterilir; plank için aynı izometrik tutuş yan ve ön çapraz açılardan gösterilir. Leg curl yüzüstü, leg extension oturarak, shoulder press sırt destekli oturarak, leg press eğimli kızakta gösterilir.
 
-Bench press, row, squat, kalça menteşesi, kol izolasyonları ve makine hareketleri ayrı pozlara sahiptir. Leg curl yüzüstü; leg extension oturarak; shoulder press sırt destekli oturarak; leg press eğimli kızakta gösterilir. Plank gövdesi hareket etmez: yalnızca nefes göstergesi değişir.
+Seçilen her görsel ekipman, uzuvlar ve pozisyon sırası bakımından görsel olarak incelendi. Cable Fly el yüksekliği ve Romanian Deadlift kamera açısı için birer hedefli düzeltme yapıldı. Görseller şematik eğitim desteğidir; kas vurguları ve makine geometrileri yaklaşık olabilir. Kişiye özel hareket açıklığını veya program hedefini belirlemez. Gerçek kilogram/tekrar kayıtları koçun hedeflerinden ve görsellerden bağımsız tutulur.
+
+Teslim edilen 19 dosya **1774 × 887 WebP**, toplam **981.456 bayt**tır. Orijinal boyutlar korunarak kalite 88 ile kodlandı; görüntü dosyalarına kırpma uygulanmadı. Uygulama bu yerel dosyaları sunar; ücretli medya API'si, yeni çalışma zamanı bağımlılığı veya gizli anahtar gerekmez. Üretim komutları, hedefli düzeltmeler, dosya boyutları ve SHA-256 özetleri [EXERCISE_IMAGE_PROMPTS.json](EXERCISE_IMAGE_PROMPTS.json) içindedir.
 
 ## Kapsam ve kaynaklar
 
-Aşağıdaki bağlantılar resmî ACE veya NASM yayınlarında bulunan hareket açıklamalarını doğrulamak için kullanılmıştır. Kısa Türkçe ipuçları özgün biçimde özetlenmiştir. Bağlantılar, bir medya lisansı veya bu kurumların projeyi onayladığı anlamına gelmez. Kaynak kontrol tarihi: **2 Aralık 2026**.
+Aşağıdaki ACE/NASM bağlantıları önceki V2.1 çalışmasında kısa Türkçe hareket ipuçlarını doğrulamak için kullanıldı; bu sürümde aynı ipuçları korundu. Görseller bu kaynaklardan alınmadı. Kaynak bağlantıları bir medya lisansı veya kurum onayı anlamına gelmez. Önceki kaynak kontrol tarihi: **2 Aralık 2026**.
 
 | Program adı | Gösterilen varyasyon | Doğrulanan birincil kaynak |
 | --- | --- | --- |
@@ -34,25 +36,28 @@ Aşağıdaki bağlantılar resmî ACE veya NASM yayınlarında bulunan hareket a
 | Triceps Pushdown | Üst makara ve kısa bar | [ACE – Triceps Pushdowns](https://www.acefitness.org/resources/everyone/exercise-library/185/triceps-pushdowns/) |
 | Plank | Ön kol plank, izometrik tutuş | [NASM – Plank](https://www.nasm.org/resource-center/exercise-library/plank) |
 
-Calf raise kaynağı denge için duvar desteği kullanır. Uygulamadaki şema aynı topuk yükseltme/alçaltma hareketini duvar çizmeden gösterir; makine veya tek bacak varyasyonlarıyla eşleştirilmez.
+Calf raise kaynağı denge için duvar desteği kullanır. Uygulamadaki görsel aynı topuk yükseltme/alçaltma hareketini duvar çizmeden gösterir; makine veya tek bacak varyasyonlarıyla eşleştirilmez.
 
-## İsim eşleştirme ve koç videosu
+## İsim eşleştirme ve özel medya
 
-`EXERCISE_GUIDES` koçun egzersiz seçicisinin de kullandığı 19 öğelik katalogdur. `findExerciseGuide` yalnızca katalog adları ve açıkça tanımlanmış Türkçe/İngilizce eş adları eşleştirir. Büyük/küçük harf, Türkçe işaretler, fazla boşluk ve kısa çizgi farklılıkları normalize edilir. Adın bir bölümünü içeriyor olması yeterli değildir.
+`EXERCISE_GUIDES` 19 hareketin adı, açıkça tanımlanmış Türkçe/İngilizce eş adları, ekipmanı, varyasyonu, teknik notları ve görsel bilgilerini içerir. `findExerciseGuide` tam eş ad eşleştirmesi yapar; büyük/küçük harf, Türkçe işaretler, fazla boşluk ve kısa çizgi farklılıkları normalize edilir. Adın bir bölümünü içermesi yeterli değildir.
 
-Örneğin **Seated Leg Curl**, **Dumbbell Bench Press**, **Front Squat** ve **Hammer Curl** farklı hareketlerdir; mevcut rehberlerden biri bunların yerine gösterilmez. Koç serbest isim yazabilir. Tanınmayan harekette yanlış şema gösterilmez; koçun eklediği geçerli HTTPS videosu kullanılabilir. Tanınan harekette de koç videosu rehberin içinde korunur.
+Örneğin **Seated Leg Curl**, **Dumbbell Bench Press**, **Front Squat** ve **Hammer Curl** mevcut varyasyonlardan farklıdır; bunlara ilgisiz bir görsel atanmaz. Koç serbest isim yazabilir ve HTTPS görsel/video bağlantısı ekleyebilir. Geçerli özel görsel katalog görselinin önüne geçer. Özel görsel 3D olarak etiketlenmez ve otomatik iki pozisyona ayrılmaz. Tanınmayan hareket için katalogdan teknik ipucu türetilmez.
 
-## Oynatma ve erişilebilirlik
+Görsel bağlantıları `safeExerciseImageUrl` ile ayrıştırılır: HTTPS zorunludur, URL içinde kullanıcı adı/parola kabul edilmez. Editör kayıttan önce doğrular; `imageUrl`, mevcut program JSON'unda ve antrenman oturumunun gün kopyasında korunur. Bu alan için veritabanı migration'ı gerekmez. Dış görseller tarayıcıda `no-referrer` ile yüklenir ve sunucu görsel proxy'sinden geçmez. Bozuk veya erişilemeyen bağlantılar için açık bir yüklenemedi durumu gösterilir. Bir görselin kaydedilmiş olması, uzak sunucusunun dosyayı sürekli sunacağını garanti etmez.
 
-- Her rehber kapalı başlar. Bir rehber açılınca diğeri kapanır; bütün program eş zamanlı animasyon döngüsü çalıştırmaz.
-- Oynat/duraklat gerçek `requestAnimationFrame` döngüsünü denetler. Hız 1× veya 0,5× seçilebilir.
-- Konum çubuğu pozu doğrudan değiştirir ve oynatmayı duraklatır. Klavye ile de kullanılabilir.
-- Rehber ekran dışında veya sekme gizliyken döngü durur.
-- `prefers-reduced-motion: reduce` etkinse otomatik oynatma ve oynat düğmesi devre dışıdır; konum çubuğu ile sabit pozlar incelenebilir.
-- SVG açıklaması hareketi, varyasyonu, görünüm yönünü ve o anki fazı belirtir. Kontrollerin erişilebilir adları vardır.
+## Koç kütüphanesi ve mobil inceleme
 
-## Kontrol
+- Koç editöründeki **3D kütüphaneden seç**, ad/eş ad/ekipman/kas araması ve kategori filtresiyle görsel kartları açar. Serbest egzersiz girişi korunur.
+- Farklı bir kütüphane hareketi seçildiğinde o satırın özel görseli, videosu ve teknik notu temizlenir; bu davranış seçim ekranında açıklanır. Satır kimliği ve set/tekrar/RIR/dinlenme hedefleri korunur.
+- Sporcu rehberleri kapalı başlar. Görsel yalnızca rehber açılınca sayfaya eklenir. Aynı anda bir rehber açık kalır.
+- **Büyüt** yerel HTML iletişim kutusunu açar. Masaüstünde iki pozisyon yan yana, 700 px ve altındaki görünümde iki büyük panel alt alta görünür. Aynı dosyanın iki yarısı CSS ile gösterilir; yeni dosya üretilmez.
+- Özel koç görselleri her ekranda tam olarak gösterilir. Görsel büyütme başlığı ve kapatma düğmesi kaydırırken erişilebilir kalır; Escape iletişim kutusunu kapatır.
+- Görsellerde açıklayıcı alternatif metinler ve pozisyon başlıkları bulunur. Oynatma döngüsü, hız seçici veya zaman çubuğu yoktur.
+- Koçun video bağlantısı rehber kapalıyken de erişilebilir kalır.
 
-Model testleri: `node --import tsx --test tests/exercise-guides.test.ts`
+## Doğrulama
 
-Testler 19 hareketin ve eş adlarının doğru eşleşmesini, bilinmeyen varyasyonların reddini, tüm hareket döngüsü boyunca sonlu ve tuval içinde kalan koordinatları, hareketli eklemleri, plank pozunun sabitliğini ve hareket azaltma/görünürlük kurallarını denetler. Canlı arayüzde Bench Press, Squat ve Seated Cable Row için açma, oynatma, duraklatma ve sürükleme ayrıca kontrol edilmelidir.
+`tests/exercise-guides.test.ts` tam eşleştirmeleri, bilinmeyen varyasyonların reddini, katalog bilgisini, 19 gerçek WebP dosyasının statik olmasını, RIFF bütünlüğünü, boyutlarını ve farklı dosya içeriklerini denetler. `tests/workouts.test.ts` özel görsel URL doğrulamasını ve program/oturum normalleştirmesinde kimliklerin korunmasını kapsar.
+
+Sürümün tarayıcı/derleme kontrol sonuçları ve sınırları: [V3 sürüm notları](V3_VISUAL_LIBRARY_TR.md).

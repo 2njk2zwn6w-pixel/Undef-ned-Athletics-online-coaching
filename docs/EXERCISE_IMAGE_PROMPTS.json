@@ -1,0 +1,271 @@
+{
+  "release": "3.0.0",
+  "date": "2026-12-02",
+  "generator": "Built-in image_gen.imagegen tool",
+  "asset_type": "Original AI-generated static 3D-style exercise illustrations; not photographs or interactive 3D models",
+  "encoding": {
+    "format": "WebP",
+    "quality": 88,
+    "resize": false,
+    "crop": false
+  },
+  "notes": [
+    "All selected assets visually reviewed before WebP encoding. Muscle emphasis and equipment geometry are illustrative.",
+    "One initial generation per distinct exercise. Cable Fly and Romanian Deadlift each received one targeted correction.",
+    "No third-party paid previews, stock media, logos or external exercise-image API used.",
+    "Original PNG generation outputs remain separate from the delivery repository; delivered assets are the WebP files listed here."
+  ],
+  "total_bytes": 981456,
+  "assets": [
+    {
+      "id": "barbell-row",
+      "path": "public/exercises/3d/barbell-row.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 53148,
+      "sha256": "5ac12d16c9a7365592b74df9c96a491c94606f301d15f157127f4e2cb5143329",
+      "prompt": "Use case: scientific-educational. Asset: premium static exercise illustration for UNDEFINED Athletics. Make ONE landscape image at 2:1 aspect ratio as a clean two-panel diptych. Exactly TWO complete, separated, full-body 3D renders of the SAME adult athletic male mannequin, left and right, same scale and camera, one exercise position per panel. Use supplied reference ONLY for model/material/lighting/art direction; replace all poses and equipment as described. Model: graphite-gray anatomical muscle definition, dark fitted shorts, neutral featureless face, soft ivory rim lights; target muscle surfaces in restrained champagne gold. Equipment realistic matte black and brushed steel. Seamless very dark charcoal studio #0b0d10, subtle floor shadows. Accurate exercise posture, sensible human joints, complete equipment, two arms/two legs per figure. No text, labels, arrows, logos, watermarks, interface, motion blur, motion trails, or extra poses. Polished original 3D render, no stick figures. Exercise BARBELL BENT-OVER ROW, with an overhand shoulder-width grip, feet hip-width, knees softly bent, hips hinged back, flat neutral spine and torso held at about 35 degrees above horizontal in BOTH panels. LEFT: arms hanging straight down under shoulders, barbell near mid shins/knee line. RIGHT: same torso and legs, elbows driven behind the torso and bar pulled close toward lower ribs/upper waist. This is a row, NOT a deadlift; torso does not stand up. Show a three-quarter side-rear camera so the back, elbow trajectory and complete barbell are clear. Highlight latissimus/upper back in muted gold, not chest. Both hands grip the SAME straight steel bar, complete moderate plates at both ends. No bench.",
+      "edit_prompts": [],
+      "review": "Visually inspected each selected original. Figures and exercise phases are illustrative, not validated 3D rigs.",
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "bench-press",
+      "path": "public/exercises/3d/bench-press.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 61450,
+      "sha256": "b3cec54540fabd34e8646fa9a6d65c711d524109cbca9b1f4421ca416dcc381c",
+      "prompt": "Use case: scientific-educational. Asset type: premium exercise instruction photo for the existing UNDEFINED Athletics coaching web app. Create ONE high quality wide landscape diptych image, roughly 2:1 aspect ratio, showing exactly TWO static 3D renders of the SAME athletic adult male training mannequin doing a FLAT BARBELL BENCH PRESS. Each panel is a complete separate unobstructed full-body demonstration, at identical scale and camera angle, left half and right half, with generous clear separation. Left panel: LOWER POSITION, lying supine on horizontal flat bench, shoulder blades and butt on bench, both feet planted on floor, barbell held with both hands slightly wider than shoulder width, bar just above mid/lower chest, forearms vertical and elbows bent. Right panel: TOP POSITION, same man and same bench and foot placement, barbell straight above chest at arm extension, both hands correctly gripping bar. The two ends of the same rigid bar are aligned. Both poses must clearly differ. Camera: elevated three-quarter side view showing torso, both arms, feet and barbell, all fully in-frame, no cropping. Accurate exercise posture, believable human joints and equipment, only two arms and two legs per mannequin. Premium anatomical training mannequin: smooth matte graphite gray body with subtle anatomical muscle definition, featureless neutral face, dark fitted shorts. Chest/pectorals highlighted in muted champagne gold on the surface, no exposed gore. Equipment: realistic matte-black flat bench, steel bar with restrained dark plates, no machine cage needed. Background a seamless very dark charcoal studio (#0b0d10) and faint floor contact shadows. Soft cinematic studio lighting with ivory rim light, clear form, premium fitness catalog look. No motion trails, no arrows, no text, no letters, no numbers, no logos, no watermarks, no user interface. This is an original polished 3D illustration, not a stick figure, not a line diagram, not a photo of a real individual.",
+      "edit_prompts": [],
+      "review": "Visually inspected each selected original. Figures and exercise phases are illustrative, not validated 3D rigs.",
+      "style_reference": null
+    },
+    {
+      "id": "biceps-curl",
+      "path": "public/exercises/3d/biceps-curl.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 37214,
+      "sha256": "70dce8892897a5d1636d39f142f0118a9ceb1dc79b1dc232030c36230489e12f",
+      "prompt": "Use case: scientific-educational. Asset: premium static exercise illustration for UNDEFINED Athletics. Make ONE landscape image at 2:1 aspect ratio as a clean two-panel diptych. Exactly TWO complete, separated, full-body 3D renders of the SAME adult athletic male mannequin, left and right, same scale and camera, one exercise position per panel. Use supplied reference ONLY for model/material/lighting/art direction; replace all poses and equipment as described. Model: graphite-gray anatomical muscle definition, dark fitted shorts, neutral featureless face, soft ivory rim lights; target muscle surfaces in restrained champagne gold. Equipment realistic matte black and brushed steel. Seamless very dark charcoal studio #0b0d10, subtle floor shadows. Accurate exercise posture, sensible human joints, complete equipment, two arms/two legs per figure. No text, labels, arrows, logos, watermarks, interface, motion blur, motion trails, or extra poses. Polished original 3D render, no stick figures.  Exercise: STANDING DUMBBELL BICEPS CURL, both arms together, supinated grip. Full body from head to shoes in both panels. Three-quarter front-side camera so elbow flexion and biceps are easy to see. Exactly one dumbbell in each hand. Left image: both upper arms resting vertical close beside rib cage, both forearms extended downward, palms facing forward, dumbbells beside thighs. Right image: same stance, shoulders and upper arms stay fixed beside torso, BOTH elbows flexed to bring dumbbells toward fronts of shoulders, wrists neutral, palms toward shoulders. Torso upright, no backward lean, no swinging, knees softly straight. Upper arms must not reach forward or upward, only forearms rotate around elbows. Subtle champagne gold only on biceps muscles, graphite elsewhere. Equipment only two ordinary matching black dumbbells in each separate scene. Avoid extra weights or extra fingers. Same photographic 3D realism and matte charcoal backdrop as reference.",
+      "edit_prompts": [],
+      "review": "Visually inspected each selected original. Figures and exercise phases are illustrative, not validated 3D rigs.",
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "cable-fly",
+      "path": "public/exercises/3d/cable-fly.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 70494,
+      "sha256": "04d0dd640a7ae628cf6a40fbb411ac1d287c90dbfece7adb6e48c6766d65ba30",
+      "prompt": "Use case: scientific-educational. Asset type: original 3D exercise instruction illustration for a premium coaching web app. Create one finished landscape image in exact 2:1 aspect ratio, preferably 2048x1024. TWO panels side by side, equal width, two distinct full-body positions of the SAME adult athletic male anatomical mannequin and matching equipment. Reference image is STYLE AND CHARACTER MATERIAL ONLY, NOT the exercise, pose, equipment or camera. Match its matte graphite-gray athletic mannequin, realistic detailed human anatomy, dark charcoal shorts, black athletic shoes, subtle champagne-gold emphasis only on the specified primary muscles, dark graphite studio, black matte equipment, soft dimensional studio highlights, crisp high quality 3D rendering. Keep both entire bodies, heads, hands, weights, and feet visible with comfortable margins. No text, numbers, captions, arrows, logos, watermark, motion trails, or extra limbs. Do not reuse the reference bench-press pose. These are two STATIC instructional photos, left starting/lowered position and right finishing/raised position. Position changes must be anatomically plausible and show the correct exercise mechanics.\nExercise: STANDING TWO-ARM CABLE CHEST FLY at chest height, NOT a press and NOT a front raise. Show a realistic dual cable crossover station around each mannequin: two vertical side towers, two pulleys at chest height, a visibly taut cable from each pulley to the corresponding hand-held D-handle. Camera front three-quarter showing hands moving forward in depth, no bench. Stable staggered stance with one foot slightly forward, knees softly bent, slight forward whole-body lean, no torso rotation. LEFT: arms spread wide slightly below shoulder height, elbows gently flexed about20degrees, handles at outer sides, chest open without excessive shoulder extension. RIGHT: maintain that SAME soft elbow bend and bring hands together IN FRONT of mid-chest, not down at the waist; cables still connect each handle to the same side pulley behind the athlete. Champagne gold pectoral muscles only. Both panels clearly show the unchanged stance, entire person and cable connections. Exactly two arms and two handles per person.",
+      "edit_prompts": [
+        "Use case: precise-object-edit. Edit this original exercise diptych ONLY to correct the arm/hand height for a chest-height standing cable fly. Keep the same two mannequins, their anatomy, graphite/gold materials, black shorts and shoes, faces, staggered feet, torso angles, cable stations, framing, background, lighting, image dimensions and all other details unchanged. In BOTH panels raise the arms/handles to MID-CHEST / STERNUM LEVEL, so the upper arms are approximately horizontal and just slightly below shoulder level. LEFT panel still shows arms OPEN to the sides with elbows softly bent about20degrees. RIGHT panel still shows hands together IN FRONT of the sternum, now at mid-chest height rather than upper-abdomen height; preserve a small fixed elbow bend, so this is a FLY, NOT a press. Update only the connected arm poses, grips, D-handles and taut cable lines accordingly, with cables still correctly attached to their pulleys. Maintain correct two arms and hands per person. No text, arrows, labels, or other additions."
+      ],
+      "review": "Ayakta çift kablo, solda göğüs hizasında açık kollar; sağda göğsün önünde birleşen eller. İki kablo ve sabit hafif dirsek büküşü kontrol edildi. İlk çıktıda düşük kalan el yüksekliği tek hedefli düzenlemeyle düzeltildi.",
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "calf-raise",
+      "path": "public/exercises/3d/calf-raise.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 29914,
+      "sha256": "8e0ac1b7b5a0327a8197d4a7d6b2c1c489e48b500b44d3d3a513ed075fe44964",
+      "prompt": "Use case: scientific-educational. Asset: premium static exercise illustration for UNDEFINED Athletics. Make ONE landscape image at 2:1 aspect ratio as a clean two-panel diptych. Exactly TWO complete, separated, full-body 3D renders of the SAME adult athletic male mannequin, left and right, same scale and camera, one exercise position per panel. Use supplied reference ONLY for model/material/lighting/art direction; replace all poses and equipment as described. Model: graphite-gray anatomical muscle definition, dark fitted shorts, neutral featureless face, soft ivory rim lights; target muscle surfaces in restrained champagne gold. Equipment realistic matte black and brushed steel. Seamless very dark charcoal studio #0b0d10, subtle floor shadows. Accurate exercise posture, sensible human joints, complete equipment, two arms/two legs per figure. No text, labels, arrows, logos, watermarks, interface, motion blur, motion trails, or extra poses. Polished original 3D render, no stick figures. Exercise BODYWEIGHT STANDING CALF RAISE on level floor, no machine, no weights. Clear three-quarter rear view to show both calves, heels and whole body. Same man upright in both panels, feet hip-width, arms relaxed by sides, torso vertical, knees straight but not hyperextended. LEFT: both heels flat on floor. RIGHT: both heels clearly elevated, weight on balls of feet/toes touching floor; ankles plantarflexed, whole body slightly higher but still vertical. Both knees retain same angle; this is a heel raise, NOT a squat or tiptoe jump. Show entire feet, Achilles/ankle contour and natural calf contraction; calf muscles highlighted in muted champagne gold, other muscles gray. Bare feet for clear ankle/toe anatomy; dark fitted shorts.",
+      "edit_prompts": [],
+      "review": "Visually inspected each selected original. Figures and exercise phases are illustrative, not validated 3D rigs.",
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "hip-thrust",
+      "path": "public/exercises/3d/hip-thrust.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 45902,
+      "sha256": "92555a7d6d93bcaac8bb4867efb0bda574cae0a10360673efe116adbe730404a",
+      "prompt": "Use case: scientific-educational. Create an ORIGINAL premium 3D exercise illustration for an online coaching application. The supplied image is ONLY a style reference: reuse the matte graphite adult male anatomical mannequin, simple dark athletic shorts and black trainers, muted champagne-gold active-muscle shading, realistic gym equipment, soft studio rim lighting, near-black charcoal floor/background. Completely replace the bench-press exercise, pose and equipment with the requested exercise below.\nOutput: ONE landscape image, aspect ratio 2:1, two complete separate equal-width full-body scenes side by side, representing the two phases of the SAME exercise, same mannequin, camera, equipment and scale. No text, letters, labels, symbols, arrows, borders, logos or watermarks. Leave safe margins around BOTH figures and ALL equipment; do not crop feet, head, weights or machine. Neutral anatomical human proportions and believable joint alignment; exactly two arms and two legs per figure. Both figures face toward the right in consistent side or three-quarter side view. The gold is restrained anatomical muscle-region shading, not clothing decoration.\nExercise-specific requirements: BARBELL HIP THRUST WITH UPPER BACK ON BENCH. True side/three-quarter side view for clear hip and spine alignment. Each scene has the same low sturdy black padded horizontal bench behind the upper back, both feet planted flat shoulder-width in front, knees bent, a straight padded barbell across the hip crease held securely with both hands; complete black weight plates visible. Left phase: upper back stays braced against bench, hips lowered toward the floor, knees flexed, torso slopes down from shoulders to hips, head follows torso with chin slightly tucked. Right phase: hips lifted by glute contraction until shoulders, hips and knees form one straight near-horizontal line; knees about 90 degrees with shins vertical and feet flat; ribs down, neck neutral and NO excessive lumbar arch. Upper back remains on bench; this is not a floor glute bridge, bench press or seated curl. Restrained champagne-gold anatomical emphasis on gluteal/posterior hip region and upper posterior thighs; keep shorts on. All figure, bench, bar and plates fit within each half.",
+      "edit_prompts": [],
+      "review": {
+        "status": "visually reviewed",
+        "notes": "Two distinct phases, full figures and equipment, no text; no obvious extra-limb or pose mismatch found."
+      },
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "incline-dumbbell-press",
+      "path": "public/exercises/3d/incline-dumbbell-press.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 53814,
+      "sha256": "c12e932bd617ff5317bd3e43d31c87ea7a982fd9a2da8b8ac9a56069bd9df99c",
+      "prompt": "Use case: scientific-educational. Asset type: original 3D exercise instruction illustration for a premium coaching web app. Create one finished landscape image in exact 2:1 aspect ratio, preferably 2048x1024. TWO panels side by side, equal width, two distinct full-body positions of the SAME adult athletic male anatomical mannequin and matching equipment. Reference image is STYLE AND CHARACTER MATERIAL ONLY, NOT the exercise, pose, equipment or camera. Match its matte graphite-gray athletic mannequin, realistic detailed human anatomy, dark charcoal shorts, black athletic shoes, subtle champagne-gold emphasis only on the specified primary muscles, dark graphite studio, black matte equipment, soft dimensional studio highlights, crisp high quality 3D rendering. Keep both entire bodies, heads, hands, weights, and feet visible with comfortable margins. No text, numbers, captions, arrows, logos, watermark, motion trails, or extra limbs. Do not reuse the reference bench-press pose. These are two STATIC instructional photos, left starting/lowered position and right finishing/raised position. Position changes must be anatomically plausible and show the correct exercise mechanics.\nExercise: INCLINE DUMBBELL CHEST PRESS, the explicit variant is two dumbbells on an incline bench with backrest about 30 degrees above horizontal. Camera: front three-quarter side angle, feet toward viewer, showing the inclined bench clearly in both panels. Both feet flat on floor, head, upper back and butt supported by the angled pad, neutral wrists. LEFT: one dumbbell in each hand alongside upper chest, elbows flexed about90degrees and slightly tucked, forearms vertical. RIGHT: the same two dumbbells pressed vertically above the upper chest, hands shoulder width and not crossing, elbows extended with slight softness. Keep the bench angle and body placement identical between panels. Champagne gold only on upper pectoral muscles and modest anterior deltoids; other body graphite. Dumbbells are separate black metal weights, NOT a barbell, and there must be exactly two dumbbells per person.",
+      "edit_prompts": [],
+      "review": "Eğimli sehpa, iki dambıl, solda göğüs yanındaki alt pozisyon; sağda üst göğüs üzerinde uzatılmış kollar. Ayaklar ve destekler sabit.",
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "lat-pulldown",
+      "path": "public/exercises/3d/lat-pulldown.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 55786,
+      "sha256": "57acf7b4eb2263ec90c1a365937b02cbe33a85efb7425a9af0ebc902e01975d6",
+      "prompt": "Use case: scientific-educational. Asset type: original 3D exercise instruction illustration for a premium coaching web app. Create one finished landscape image in exact 2:1 aspect ratio, preferably 2048x1024. TWO panels side by side, equal width, two distinct full-body positions of the SAME adult athletic male anatomical mannequin and matching equipment. Reference image is STYLE AND CHARACTER MATERIAL ONLY, NOT the exercise, pose, equipment or camera. Match its matte graphite-gray athletic mannequin, realistic detailed human anatomy, dark charcoal shorts, black athletic shoes, subtle champagne-gold emphasis only on the specified primary muscles, dark graphite studio, black matte equipment, soft dimensional studio highlights, crisp high quality 3D rendering. Keep both entire bodies, heads, hands, weights, and feet visible with comfortable margins. No text, numbers, captions, arrows, logos, watermark, motion trails, or extra limbs. Do not reuse the reference bench-press pose. These are two STATIC instructional photos, left starting/lowered position and right finishing/raised position. Position changes must be anatomically plausible and show the correct exercise mechanics.\nExercise: SEATED WIDE OVERHAND LAT PULLDOWN TO THE FRONT OF THE UPPER CHEST. Show a complete realistic black lat pulldown station: high pulley above, taut cable attached at CENTER of ONE long slightly angled lat bar, padded seat, thigh hold-down pads snug above thighs, feet flat on floor. Camera front-side three-quarter enough to see the bar in FRONT of the face and upper chest and some side/back lat muscles. Same small10degree backward torso inclination in both panels, no exaggerated lean. LEFT: both hands overhand on the bar beyond shoulder width, arms extended overhead, bar high above head and connected to cable; person stays seated. RIGHT: elbows bent and pulled down beside torso, the bar at collarbone/upper chest height IN FRONT of neck, never behind head. Hands stay wide and symmetric on the same single bar; forearms aim toward the bar. Champagne-gold latissimus on side/back torso, other muscles graphite. Keep identical machine, seat, leg posture and camera in both panels. No duplicate bars, cables through body, detached hands, or standing athlete.",
+      "edit_prompts": [],
+      "review": "Oturarak geniş üstten tutuş; solda kollar yukarı uzatılmış, sağda bar boynun önünden üst göğse çekilmiş. Uyluk desteği ve kablo bağlantısı görünür.",
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "lateral-raise",
+      "path": "public/exercises/3d/lateral-raise.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 40034,
+      "sha256": "f8fd3e04bb0d9114a7ef15a17bbf7a98e107c2afbb638008926425b0e624f3a4",
+      "prompt": "Use case: scientific-educational. Asset type: original 3D exercise instruction illustration for a premium coaching web app. Create one finished landscape image in exact 2:1 aspect ratio, preferably 2048x1024. TWO panels side by side, equal width, two distinct full-body positions of the SAME adult athletic male anatomical mannequin and matching equipment. Reference image is STYLE AND CHARACTER MATERIAL ONLY, NOT the exercise, pose, equipment or camera. Match its matte graphite-gray athletic mannequin, realistic detailed human anatomy, dark charcoal shorts, black athletic shoes, subtle champagne-gold emphasis only on the specified primary muscles, dark graphite studio, black matte equipment, soft dimensional studio highlights, crisp high quality 3D rendering. Keep both entire bodies, heads, hands, weights, and feet visible with comfortable margins. No text, numbers, captions, arrows, logos, watermark, motion trails, or extra limbs. Do not reuse the reference bench-press pose. These are two STATIC instructional photos, left starting/lowered position and right finishing/raised position. Position changes must be anatomically plausible and show the correct exercise mechanics.\nExercise: STANDING DUMBBELL LATERAL RAISE. Camera front three-quarter, standing full body, no bench or machine. Feet hip-width, knees soft, upright torso, shoulders relaxed. Exactly two compact black dumbbells, one in each hand. LEFT: arms down beside thighs with a small soft bend in elbows, palms inward. RIGHT: both arms raised OUT TO THE SIDES to shoulder height, arms in slightly forward scapular plane, elbows keep the same small bend, wrists neutral and dumbbells level, no shrugging, torso identical and unswayed. This is lateral abduction, NOT front raise or overhead press. Champagne-gold lateral deltoid shoulder caps only, all chest/arms/other muscles graphite. Show full hands and dumbbells without touching the borders.",
+      "edit_prompts": [],
+      "review": "Ayakta çift dambıl; solda kollar yanda, sağda omuz hizasına yanal kaldırış. Gövde ve ayaklar sabit.",
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "leg-curl",
+      "path": "public/exercises/3d/leg-curl.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 53788,
+      "sha256": "12e6bff27a0bc6487ea7dd3cb19ffc5d5d5622ec0a53b82f2f0d4de17e69eb1f",
+      "prompt": "Use case: scientific-educational. Create an ORIGINAL premium 3D exercise illustration for an online coaching application. The supplied image is ONLY a style reference: reuse the matte graphite adult male anatomical mannequin, simple dark athletic shorts and black trainers, muted champagne-gold active-muscle shading, realistic gym equipment, soft studio rim lighting, near-black charcoal floor/background. Completely replace the bench-press exercise, pose and equipment with the requested exercise below.\nOutput: ONE landscape image, aspect ratio 2:1, two complete separate equal-width full-body scenes side by side, representing the two phases of the SAME exercise, same mannequin, camera, equipment and scale. No text, letters, labels, symbols, arrows, borders, logos or watermarks. Leave safe margins around BOTH figures and ALL equipment; do not crop feet, head, weights or machine. Neutral anatomical human proportions and believable joint alignment; exactly two arms and two legs per figure. Both figures face toward the right in consistent side or three-quarter side view. The gold is restrained anatomical muscle-region shading, not clothing decoration.\nExercise-specific requirements: PRONE LYING LEG CURL MACHINE, NOT seated and NOT standing. Side/three-quarter side view. Both scenes show the same adult mannequin lying FACE DOWN with chest, pelvis and thighs supported on the same long black padded bench; torso and hips stay down. Head at the LEFT end and feet toward the RIGHT; hands hold front handles near the head, neck neutral. The lever pivot is at knee level near the foot end. A padded roller presses against the BACKS of both lower legs just above the heels/ankles, with a visible plausible side lever. Left phase: both legs straight but relaxed, toes pointing away/down naturally, ankle roller in its lowered position. Right phase: knees bent around 90 degrees, heels rise toward the buttocks, lower legs move upward, knee position/pelvis/chest remain supported; the ankle roller rises with and remains behind the ankles. Do not lift the hips, show a back extension, or put the roller on the shins/front of feet. Champagne-gold highlights on posterior thighs/hamstrings. Complete body, bench, roller and lever, generous margins.",
+      "edit_prompts": [],
+      "review": {
+        "status": "visually reviewed",
+        "notes": "Two distinct phases, full figures and equipment, no text; no obvious extra-limb or pose mismatch found."
+      },
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "leg-extension",
+      "path": "public/exercises/3d/leg-extension.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 72298,
+      "sha256": "ba2fb565ac7f8752effbdfb68b703e6b0e14e1af6125f787f1191428c69f7ef4",
+      "prompt": "Use case: scientific-educational. Create an ORIGINAL premium 3D exercise illustration for an online coaching application. The supplied image is ONLY a style reference: reuse the matte graphite adult male anatomical mannequin, simple dark athletic shorts and black trainers, muted champagne-gold active-muscle shading, realistic gym equipment, soft studio rim lighting, near-black charcoal floor/background. Completely replace the bench-press exercise, pose and equipment with the requested exercise below.\nOutput: ONE landscape image, aspect ratio 2:1, two complete separate equal-width full-body scenes side by side, representing the two phases of the SAME exercise, same mannequin, camera, equipment and scale. No text, letters, labels, symbols, arrows, borders, logos or watermarks. Leave safe margins around BOTH figures and ALL equipment; do not crop feet, head, weights or machine. Neutral anatomical human proportions and believable joint alignment; exactly two arms and two legs per figure. Both figures face toward the right in consistent side or three-quarter side view. The gold is restrained anatomical muscle-region shading, not clothing decoration.\nExercise-specific requirements: SEATED LEG EXTENSION MACHINE, side/three-quarter side view, complete chair and lever apparatus visible in each scene. A black padded seat and upright/slightly reclined backrest; mannequin's pelvis and back supported throughout, thighs on seat, hands holding side handles. Mechanical pivot aligned with the knee; a single padded roller rests across the FRONT of both LOWER SHINS just above the ankles, attached to a realistic lever rotating around that knee-level pivot. Left phase: knees flexed approximately 90 degrees, shins down, feet under/in front of knees, roller at the lower shins. Right phase: both knees extended almost straight in front at seat height with no hyperextension, thighs and torso unchanged, the same roller moves upward with the lower shins and stays in front of ankles. No cables through legs, no floating support or misplaced roller on knees. Champagne-gold visible front-thigh quadriceps. Full figure and entire machine in each panel.",
+      "edit_prompts": [],
+      "review": {
+        "status": "visually reviewed",
+        "notes": "Two distinct phases, full figures and equipment, no text; no obvious extra-limb or pose mismatch found."
+      },
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "leg-press",
+      "path": "public/exercises/3d/leg-press.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 73254,
+      "sha256": "f1f6b2c5e8386657b54bf5ed1c30a2255162e39c5d5723ce52102dc9c38f8eec",
+      "prompt": "Use case: scientific-educational. Create an ORIGINAL premium 3D exercise illustration for an online coaching application. The supplied image is ONLY a style reference: reuse the matte graphite adult male anatomical mannequin, simple dark athletic shorts and black trainers, muted champagne-gold active-muscle shading, realistic gym equipment, soft studio rim lighting, near-black charcoal floor/background. Completely replace the bench-press exercise, pose and equipment with the requested exercise below.\nOutput: ONE landscape image, aspect ratio 2:1, two complete separate equal-width full-body scenes side by side, representing the two phases of the SAME exercise, same mannequin, camera, equipment and scale. No text, letters, labels, symbols, arrows, borders, logos or watermarks. Leave safe margins around BOTH figures and ALL equipment; do not crop feet, head, weights or machine. Neutral anatomical human proportions and believable joint alignment; exactly two arms and two legs per figure. Both figures face toward the right in consistent side or three-quarter side view. The gold is restrained anatomical muscle-region shading, not clothing decoration.\nExercise-specific requirements: 45-DEGREE SLED LEG PRESS MACHINE. A mechanically coherent plate-loaded 45-degree leg press, full machine shown twice from the SAME side three-quarter angle; black frame, inclined paired rails, broad flat footplate on the moving sled, supported backrest/seat. Both figures remain seated/reclined with head and back supported, pelvis stable, hands gripping handles beside hips, both feet planted shoulder-width on the SAME footplate. Left phase: sled lowered, both knees flexed to about 90 degrees, thighs toward torso without lumbar rounding. Right phase: sled pressed UP AND AWAY along the same inclined rails, both knees nearly extended with a clearly soft bend (not hyperextended), both heels still contact the footplate. Legs must connect naturally from hips to knees to ankles. No standing figures, no free-floating plate, no plate through the feet, no straight locked knees. Champagne-gold quadriceps highlighting. The equipment footprint and all weight plates must fit in each half.",
+      "edit_prompts": [],
+      "review": {
+        "status": "visually reviewed",
+        "notes": "Two distinct phases, full figures and equipment, no text; no obvious extra-limb or pose mismatch found."
+      },
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "plank",
+      "path": "public/exercises/3d/plank.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 33858,
+      "sha256": "9e566719506f0281ce548302dd80ded200e544af8e072d6fcc0e3b6bf7ba8ce4",
+      "prompt": "Use case: scientific-educational. Asset: premium static exercise illustration for UNDEFINED Athletics. Make ONE landscape image at 2:1 aspect ratio as a clean two-panel diptych. Exactly TWO complete, separated, full-body 3D renders of the SAME adult athletic male mannequin, left and right, same scale and camera, one exercise position per panel. Use supplied reference ONLY for model/material/lighting/art direction; replace all poses and equipment as described. Model: graphite-gray anatomical muscle definition, dark fitted shorts, neutral featureless face, soft ivory rim lights; target muscle surfaces in restrained champagne gold. Equipment realistic matte black and brushed steel. Seamless very dark charcoal studio #0b0d10, subtle floor shadows. Accurate exercise posture, sensible human joints, complete equipment, two arms/two legs per figure. No text, labels, arrows, logos, watermarks, interface, motion blur, motion trails, or extra poses. Polished original 3D render, no stick figures.  Exercise: FOREARM PLANK. This exercise is ISOMETRIC. Both panels show the exact SAME correct still position from TWO DIFFERENT CAMERA ANGLES, not a repetition and not two different body heights. Left: clean true SIDE VIEW. Right: FRONT THREE-QUARTER VIEW. Adult graphite mannequin holds body in a straight neutral line from shoulders through hips to ankles, with elbows directly under shoulders, forearms parallel flat on mat, palms open or gently closed flat down, toes supporting feet, knees and hips extended, head aligned with spine looking at mat. Chest/abdomen above floor, spine neither arched nor rounded, pelvis neither sagging nor lifted. Full body entirely visible in both views with all feet, head and elbows in frame. Dark fitted shorts, plain black shoes. Rectangular matte charcoal exercise mat under full body. Highlight abdominal core muscles in subdued champagne gold, remainingbodygraphite. No equipment except mat. Ensure elbows are flexed90degrees and resting on floor, shoulders vertically above elbows. Both thighs and hips held off mat. IMPORTANT diptychaspect2:1, enough horizontal room for sideviewfullbody, two separate fullscenes. The rightangle is perspectivefront3/4 so it also clearlyshowsfullbody. No captions/text or animation.",
+      "edit_prompts": [],
+      "review": "Visually inspected each selected original. Figures and exercise phases are illustrative, not validated 3D rigs.",
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "pull-up",
+      "path": "public/exercises/3d/pull-up.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 41718,
+      "sha256": "fe8ce0113198badf1446ae74211ce76bb49ecab539644deeca251311aedbbe9e",
+      "prompt": "Use case: scientific-educational. Asset type: original 3D exercise instruction illustration for a premium coaching web app. Create one finished landscape image in exact 2:1 aspect ratio, preferably 2048x1024. TWO panels side by side, equal width, two distinct full-body positions of the SAME adult athletic male anatomical mannequin and matching equipment. Reference image is STYLE AND CHARACTER MATERIAL ONLY, NOT the exercise, pose, equipment or camera. Match its matte graphite-gray athletic mannequin, realistic detailed human anatomy, dark charcoal shorts, black athletic shoes, subtle champagne-gold emphasis only on the specified primary muscles, dark graphite studio, black matte equipment, soft dimensional studio highlights, crisp high quality 3D rendering. Keep both entire bodies, heads, hands, weights, and feet visible with comfortable margins. No text, numbers, captions, arrows, logos, watermark, motion trails, or extra limbs. Do not reuse the reference bench-press pose. These are two STATIC instructional photos, left starting/lowered position and right finishing/raised position. Position changes must be anatomically plausible and show the correct exercise mechanics.\nExercise: OVERHAND-GRIP PULL-UP on a fixed horizontal pull-up bar with secure uprights. NOT a pulldown; no weights, pulley cable or seat. Camera three-quarter side/rear angle, enough profile view to see chin/bar relationship and broad back with visible gold lats. Both panels use the SAME bar position and height and same hand placement slightly wider than shoulders; palms overhand facing away. LEFT: athlete suspended from bar with elbows nearly straight in controlled hang, shoulders engaged, feet clearly off the floor, knees slightly bent. RIGHT: athlete has pulled their whole body upward, elbows strongly bent and down beside ribs, chin clearly ABOVE the fixed bar without craning neck; neutral torso, no swinging or kipping, knees retain same small bend. Body must move UP relative to the unmoved bar; do not merely move arms. Include complete feet in both panels and clear gap above ground. Champagne-gold latissimus and restrained upper-back muscles only, all else graphite. Exactly two hands attached to the fixed bar in each panel.",
+      "edit_prompts": [],
+      "review": "Sabit barda üstten tutuş; solda kontrollü asılış, sağda çene barın üzerinde. Bar konumu değişmeden vücut yükseliyor, ayaklar zeminden uzak.",
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "romanian-deadlift",
+      "path": "public/exercises/3d/romanian-deadlift.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 47112,
+      "sha256": "41b3e13328e453121a6e92a12973461ace7e2e2652eca35a6db409810d014a59",
+      "prompt": "Use case: scientific-educational. Create an ORIGINAL premium 3D exercise illustration for an online coaching application. The supplied image is ONLY a style reference: reuse the matte graphite adult male anatomical mannequin, simple dark athletic shorts and black trainers, muted champagne-gold active-muscle shading, realistic gym equipment, soft studio rim lighting, near-black charcoal floor/background. Completely replace the bench-press exercise, pose and equipment with the requested exercise below.\nOutput: ONE landscape image, aspect ratio 2:1, two complete separate equal-width full-body scenes side by side, representing the two phases of the SAME exercise, same mannequin, camera, equipment and scale. No text, letters, labels, symbols, arrows, borders, logos or watermarks. Leave safe margins around BOTH figures and ALL equipment; do not crop feet, head, weights or machine. Neutral anatomical human proportions and believable joint alignment; exactly two arms and two legs per figure. Both figures face toward the right in consistent side or three-quarter side view. The gold is restrained anatomical muscle-region shading, not clothing decoration.\nExercise-specific requirements: BARBELL ROMANIAN DEADLIFT, exact same barbell and grip in both views. Clean side/three-quarter rear-side view that makes the hip hinge and posterior thighs visible. Left phase: standing upright, shoulder-width stance, hands overhand gripping a straight barbell just outside thighs, elbows straight, bar at upper thigh level. Right phase: hips pushed BACK in a hip hinge, knees only slightly bent (about 15-20 degrees, NOT a deep squat), long neutral spine from head through pelvis, torso inclines forward roughly 45-60 degrees, arms hang straight down, bar stays close to the legs at MID-SHIN level and remains off the floor. Both feet flat, shoulder blades set, neck aligned with spine. No round back, no bent elbows, no squat, no conventional floor deadlift. Champagne-gold highlighting on visible hamstrings/posterior thighs with restrained glute emphasis. Full body, both feet and full barbell/plates visible in both halves.",
+      "edit_prompts": [
+        "Edit this ORIGINAL Romanian deadlift diptych only to clarify the exercise geometry. Preserve the graphite mannequin, dark shorts and trainers, gold posterior thigh/hamstring highlights, realistic barbell, dark studio, two full-body phases side by side in a 2:1 landscape, no text/arrows/logos, generous margins. CHANGE THE CAMERA in BOTH halves to a clean THREE-QUARTER FRONT-SIDE view (not from behind), so the bar is unmistakably IN FRONT OF the thighs/shins, the chest and one side of the body are visible, and the exercise is a hip hinge rather than a behind-the-back lift. LEFT: standing tall, bar held with both hands just outside thighs, elbows straight, shaft across the front of the upper thighs. RIGHT: hips hinge BACK, knees clearly but only slightly bent around15 degrees, torso leans forward, neutral flat spine and neck, arms vertical under shoulders, shaft in front of the shins at mid-shin height held close to legs and off the floor. Feet stay flat. Keep the same barbell in both halves and the load over midfoot. Do not put the shaft behind the legs or through the legs; do not squat; do not arch the lower back. Both entire figures and both entire barbells fully inside the canvas."
+      ],
+      "review": {
+        "status": "visually reviewed",
+        "notes": "Camera corrected to front-side to make bar plane unambiguous; static illustration does not validate exact joint angles."
+      },
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "seated-cable-row",
+      "path": "public/exercises/3d/seated-cable-row.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 58152,
+      "sha256": "1b753f426ac891c86076de33f989293d2e1dc70bbb405b323a2d32d3870b5563",
+      "prompt": "Use case: scientific-educational. Asset: premium static exercise illustration for UNDEFINED Athletics. Make ONE landscape image at 2:1 aspect ratio as a clean two-panel diptych. Exactly TWO complete, separated, full-body 3D renders of the SAME adult athletic male mannequin, left and right, same scale and camera, one exercise position per panel. Use supplied reference ONLY for model/material/lighting/art direction; replace all poses and equipment as described. Model: graphite-gray anatomical muscle definition, dark fitted shorts, neutral featureless face, soft ivory rim lights; target muscle surfaces in restrained champagne gold. Equipment realistic matte black and brushed steel. Seamless very dark charcoal studio #0b0d10, subtle floor shadows. Accurate exercise posture, sensible human joints, complete equipment, two arms/two legs per figure. No text, labels, arrows, logos, watermarks, interface, motion blur, motion trails, or extra poses. Polished original 3D render, no stick figures. Exercise SEATED CLOSE-GRIP CABLE ROW on a low-pulley row station. Two separate complete scenes. Camera clear three-quarter SIDE view. Same man seated upright on a low flat seat with feet on the angled footrests, knees slightly bent and torso tall, neutral spine. LEFT position: arms extended forward toward a LOW pulley situated ahead at about ankle/low-shin height, both hands on a small V-handle, cable taut. RIGHT: identical upright torso angle, V-handle pulled to lower abdomen/waist, elbows bent close to sides behind torso, cable still connects to the low pulley in front. Do not lean or swing backward; do not put pulley at shoulder height. Show full seat, support, footrests, cable and enough front pulley station to understand path. Highlight upper back/lats in champagne gold. Hands clearly hold the same V handle; feet remain planted on supports.",
+      "edit_prompts": [],
+      "review": "Visually inspected each selected original. Figures and exercise phases are illustrative, not validated 3D rigs.",
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "shoulder-press",
+      "path": "public/exercises/3d/shoulder-press.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 50236,
+      "sha256": "0782933333feb8c860d6b7d56e8e1174274ef8052e94706d25c32b141e7b98bb",
+      "prompt": "Use case: scientific-educational. Asset type: original 3D exercise instruction illustration for a premium coaching web app. Create one finished landscape image in exact 2:1 aspect ratio, preferably 2048x1024. TWO panels side by side, equal width, two distinct full-body positions of the SAME adult athletic male anatomical mannequin and matching equipment. Reference image is STYLE AND CHARACTER MATERIAL ONLY, NOT the exercise, pose, equipment or camera. Match its matte graphite-gray athletic mannequin, realistic detailed human anatomy, dark charcoal shorts, black athletic shoes, subtle champagne-gold emphasis only on the specified primary muscles, dark graphite studio, black matte equipment, soft dimensional studio highlights, crisp high quality 3D rendering. Keep both entire bodies, heads, hands, weights, and feet visible with comfortable margins. No text, numbers, captions, arrows, logos, watermark, motion trails, or extra limbs. Do not reuse the reference bench-press pose. These are two STATIC instructional photos, left starting/lowered position and right finishing/raised position. Position changes must be anatomically plausible and show the correct exercise mechanics.\nExercise: SEATED DUMBBELL SHOULDER PRESS on a black upright bench with padded backrest about85degrees, NOT incline chest press. Camera near frontal three-quarter, complete bench and feet. Head, back and butt supported, torso vertical, neutral lumbar curve, both feet flat on floor, knees about90degrees. LEFT: two separate dumbbells beside ears/shoulders, elbows bent about90degrees and slightly forward of torso, wrists directly above elbows, palms face forward. RIGHT: dumbbells raised above head and shoulders, elbows almost straight, hands slightly wider than head, neutral wrists, no excessive lumbar arch. Body and bench exactly fixed between panels. Champagne-gold deltoid shoulder caps, restrained gold triceps, pectorals remain graphite. Exactly two dumbbells per person, no barbell.",
+      "edit_prompts": [],
+      "review": "Sırt destekli oturarak çift dambıl; solda omuz hizası, sağda baş üstüne itiş. Ayaklar zeminde, belde aşırı yaylanma yok.",
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "squat",
+      "path": "public/exercises/3d/squat.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 49468,
+      "sha256": "ac87ee483ce850d31483784e17989e8601bee85e1dbd77885d03abb6bdf41f81",
+      "prompt": "Use case: scientific-educational. Create an ORIGINAL premium 3D exercise illustration for an online coaching application. The supplied image is ONLY a style reference: reuse the matte graphite adult male anatomical mannequin, simple dark athletic shorts and black trainers, muted champagne-gold active-muscle shading, realistic gym equipment, soft studio rim lighting, near-black charcoal floor/background. Completely replace the bench-press exercise, pose and equipment with the requested exercise below.\nOutput: ONE landscape image, aspect ratio 2:1, two complete separate equal-width full-body scenes side by side, representing the two phases of the SAME exercise, same mannequin, camera, equipment and scale. No text, letters, labels, symbols, arrows, borders, logos or watermarks. Leave safe margins around BOTH figures and ALL equipment; do not crop feet, head, weights or machine. Neutral anatomical human proportions and believable joint alignment; exactly two arms and two legs per figure. Both figures face toward the right in consistent side or three-quarter side view. The gold is restrained anatomical muscle-region shading, not clothing decoration.\nExercise-specific requirements: BARBELL HIGH-BAR BACK SQUAT. Three-quarter side view showing full body and the entire barbell. Each figure supports the same barbell across the upper trapezius behind the neck, both hands symmetrically gripping it, elbows naturally downward/back; black weight plates fully visible. Left phase: standing tall, feet shoulder-width apart with toes slightly outward, heels planted, bar balanced over midfoot. Right phase: controlled squat to approximately thigh-parallel depth, hips down/back, knees bend and track in the same direction as toes, heels remain on the floor, natural modest torso inclination, neutral spine and level bar. Do not depict a front squat, overhead squat, seated squat or collapsed knees. Muted champagne-gold highlights on visible quadriceps, with subtle glute-region emphasis. Entire figures and bar inside each half.",
+      "edit_prompts": [],
+      "review": {
+        "status": "visually reviewed",
+        "notes": "Two distinct phases, full figures and equipment, no text; no obvious extra-limb or pose mismatch found."
+      },
+      "style_reference": "bench-press (original image generated for this project)"
+    },
+    {
+      "id": "triceps-pushdown",
+      "path": "public/exercises/3d/triceps-pushdown.webp",
+      "width": 1774,
+      "height": 887,
+      "bytes": 53816,
+      "sha256": "a228ffe49ce330eb28b4fd4f6d4b9e6a4b7a4874366b32224258ab4430cc4cd3",
+      "prompt": "Use case: scientific-educational. Asset: premium static exercise illustration for UNDEFINED Athletics. Make ONE landscape image at 2:1 aspect ratio as a clean two-panel diptych. Exactly TWO complete, separated, full-body 3D renders of the SAME adult athletic male mannequin, left and right, same scale and camera, one exercise position per panel. Use supplied reference ONLY for model/material/lighting/art direction; replace all poses and equipment as described. Model: graphite-gray anatomical muscle definition, dark fitted shorts, neutral featureless face, soft ivory rim lights; target muscle surfaces in restrained champagne gold. Equipment realistic matte black and brushed steel. Seamless very dark charcoal studio #0b0d10, subtle floor shadows. Accurate exercise posture, sensible human joints, complete equipment, two arms/two legs per figure. No text, labels, arrows, logos, watermarks, interface, motion blur, motion trails, or extra poses. Polished original 3D render, no stick figures.  Exercise: STANDING CABLE TRICEPS PUSHDOWN with a short straight bar attached to a HIGH PULLEY. Full body and complete simple cable station in each of two separate scenes, three-quarter SIDE view favoring the back of upper arms. Man faces the cable tower, feet planted hip width, knees soft, torso almost upright with only a mild forward hinge. Upper arms remain vertical close beside ribs, shoulders still. Left panel: elbows bent about90degrees, short horizontal bar at upper abdomen/lower chest, overhand grasp using BOTH hands, cable taut diagonally upward from CENTER of bar to visible high pulley above and in front. Right panel: same position of shoulders/elbows/tower, forearms extend down until hands/bar are in front of thighs, elbows almost straight but not forced backward, cable taut upward to same high pulley. The bar must be gripped by BOTH hands on its two sides, not held behind the body. Elbows do NOT rise, no lat pulldown pose. Highlight triceps on BACKS of upper arms champagne gold, NOT biceps on front. Realistic connection of single taut cable to middle of short bar in BOTH positions. Show entire feet, full weight stack/tower top and cable, nothing cropped. Use no other equipment.",
+      "edit_prompts": [],
+      "review": "Visually inspected each selected original. Figures and exercise phases are illustrative, not validated 3D rigs.",
+      "style_reference": "bench-press (original image generated for this project)"
+    }
+  ]
+}

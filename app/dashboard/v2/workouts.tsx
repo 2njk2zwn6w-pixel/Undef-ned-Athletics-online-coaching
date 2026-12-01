@@ -6,8 +6,8 @@ import { createClient } from "@/utils/supabase/client";
 import type { CoachingPlan, TrainingExercise } from "@/lib/coaching/types";
 import { formatDate, localDate } from "@/lib/coaching/types";
 import {
-  aggregateSets, decodeLegacySet, durationLabel, elapsedSeconds, exerciseNameKey,
-  normalizeTraining, parseSetValues,
+  aggregateSets, decodeLegacySet, durationLabel, elapsedSeconds,
+  normalizeTraining, parseSetValues, selectMovementHistory,
 } from "@/lib/coaching/workouts";
 import type { LegacyWorkoutSet, WorkoutSession, WorkoutSet } from "@/lib/coaching/workouts";
 import { ExerciseGuide } from "./exercise-guide";
@@ -312,8 +312,7 @@ export function WorkoutPanel({ athleteId, plan, onChange }: { athleteId: string;
       {restUntil > 0 && <div className={styles.restTimer} role="status"><div><span>Dinlenme · {restName}</span><strong>{secondsLeft > 0 ? durationLabel(secondsLeft) : "Sıradaki sete hazırsın."}</strong></div><button type="button" onClick={() => setRestUntil(0)} aria-label="Dinlenme sayacını kapat">Kapat</button></div>}
 
       <div className={styles.exercises}>{day.exercises.map((exercise, exerciseIndex) => {
-        const prior = history.filter(row => row.session_id !== active?.id && (row.exercise_id === exercise.id || exerciseNameKey(row.exercise_name) === exerciseNameKey(exercise.name)));
-        const old = oldSets.filter(row => row.entry === exercise.legacy_entry || exerciseNameKey(row.name) === exerciseNameKey(exercise.name));
+        const { prior, legacy: old } = selectMovementHistory(exercise, history, oldSets, active?.id);
         const weights = [...prior.map(row => Number(row.weight_kg)), ...old.map(row => row.weight)];
         const best = weights.length ? Math.max(...weights) : null;
         const exerciseSets = sets.filter(row => row.exercise_id === exercise.id);
@@ -321,7 +320,7 @@ export function WorkoutPanel({ athleteId, plan, onChange }: { athleteId: string;
         return <article key={`${active?.id ?? "preview"}:${day.id}:${exercise.id}`} className={`v2-card ${styles.exercise}`}>
           <header className={styles.exerciseHeader}><span className={styles.exerciseNumber}>{String(exerciseIndex + 1).padStart(2, "0")}</span><div><span className={styles.exerciseLabel}>PROGRAM HEDEFİ</span><h3>{exercise.name}</h3><div className={styles.targetTags} aria-label="Koçun belirlediği hedefler"><span>{exercise.sets} set</span><span>{exercise.reps || "Serbest"} tekrar</span>{exercise.rir !== null && <span title="Set sonunda yedekte bırakılacak tekrar">RIR {exercise.rir}</span>}<span>{exercise.rest_seconds} sn dinlenme</span></div></div></header>
           {exercise.notes && <p className={styles.coachNote}>{exercise.notes}</p>}
-          <ExerciseGuide exerciseName={exercise.name} videoUrl={exercise.video_url} />
+          <ExerciseGuide exerciseName={exercise.name} videoUrl={exercise.video_url} imageUrl={exercise.imageUrl} />
           {best !== null && <p className={styles.best}>Önceki en yüksek ağırlık <strong>{number(best)} kg</strong></p>}
           {active ? <>
             <div className={styles.setHeading}><span>GERÇEKLEŞEN SETLERİN</span><strong>{exerciseTotal.completedSets}<small> / {exercise.sets}</small></strong></div>

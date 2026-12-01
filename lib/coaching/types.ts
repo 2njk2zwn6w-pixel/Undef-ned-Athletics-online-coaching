@@ -42,6 +42,7 @@ export type TrainingExercise = {
   rest_seconds: number;
   notes: string;
   video_url?: string;
+  imageUrl?: string;
   legacy_entry?: string;
 };
 

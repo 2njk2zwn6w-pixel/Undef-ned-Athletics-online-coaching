@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   aggregateSets, decodeLegacySet, durationLabel, elapsedSeconds,
-  normalizeTraining, parseSetValues, safeVideoUrl,
+  normalizeTraining, parseSetValues, safeVideoUrl, safeExerciseImageUrl, sameMovement, selectMovementHistory,
+  type WorkoutSet,
 } from "../lib/coaching/workouts";
 
 test("legacy programs retain previous tracking keys when edited and reordered", () => {
@@ -74,4 +75,78 @@ test("exercise videos permit HTTPS only", () => {
   assert.equal(safeVideoUrl("javascript:alert(1)"), undefined);
   assert.equal(safeVideoUrl("data:text/html,test"), undefined);
   assert.equal(safeVideoUrl("http://example.com"), undefined);
+  assert.equal(safeVideoUrl("https://user:password@example.com/video"), undefined);
+});
+
+test("custom exercise images accept trimmed HTTPS URLs and reject unsafe or invalid input", () => {
+  assert.equal(safeExerciseImageUrl("  https://media.example.com/my-exercise.webp?version=2  "), "https://media.example.com/my-exercise.webp?version=2");
+  for (const value of [undefined, null, 42, "", " ", "not a URL", "https://", "http://example.com/image.jpg", "//example.com/image.jpg", "javascript:alert(1)", "data:image/svg+xml,test", "https://user@example.com/image.jpg", "https://user:password@example.com/image.jpg"]) {
+    assert.equal(safeExerciseImageUrl(value), undefined, `${String(value)} must not become an exercise image`);
+  }
+});
+
+test("custom image links survive training JSON and session snapshots without changing tracking identities", () => {
+  const original = [{ id: "day-a", day: "Özel gün", exercises: [{ id: "exercise-a", name: "Koçun özel hareketi", sets: 3, reps: "12", imageUrl: "  https://media.example.com/custom-movement.webp  ", legacy_entry: "original-tracking-key" }] }];
+  const normalized = normalizeTraining(original, "plan-a");
+  const savedPlan = JSON.parse(JSON.stringify(normalized));
+  const snapshot = JSON.parse(JSON.stringify(savedPlan[0]));
+  const resumed = normalizeTraining([snapshot], "plan-a");
+  assert.equal(resumed[0].id, "day-a");
+  assert.equal(resumed[0].exercises[0].id, "exercise-a");
+  assert.equal(resumed[0].exercises[0].legacy_entry, "original-tracking-key");
+  assert.equal(resumed[0].exercises[0].imageUrl, "https://media.example.com/custom-movement.webp");
+  assert.deepEqual(resumed, normalized);
+  const invalid = normalizeTraining([{ ...original[0], exercises: [{ ...original[0].exercises[0], imageUrl: "https://user:password@example.com/image.jpg" }] }], "plan-a");
+  assert.equal(invalid[0].exercises[0].imageUrl, undefined);
+  assert.equal(invalid[0].exercises[0].id, "exercise-a");
+});
+
+function savedSet(name: string, overrides: Partial<WorkoutSet> = {}): WorkoutSet {
+  return { id: name, athlete_id: "athlete-a", session_id: "previous-session", exercise_id: "original-slot", exercise_name: name, set_index: 0, weight_kg: 80, reps: 10, completed: true, updated_at: "2026-12-02T09:00:00Z", ...overrides };
+}
+
+function legacySet(name: string) {
+  const entry = JSON.stringify(["plan-a", 0, 0, name]);
+  const decoded = decodeLegacySet({ entry_key: `${entry}:0`, log_date: "2026-12-01", payload: { done: true, kg: 60, reps: 10 } });
+  assert.ok(decoded);
+  return decoded;
+}
+
+test("movement replacement excludes unrelated history even when the exercise ID and legacy key remain", () => {
+  const benchLegacy = legacySet("Bench Press");
+  const pullUpLegacy = legacySet("Pull Up");
+  const exercise = { id: "original-slot", name: "Pull Up", legacy_entry: benchLegacy.entry };
+  const bench = savedSet("Bench Press");
+  const pullUp = savedSet("Pull Up", { exercise_id: "another-slot", weight_kg: 5 });
+  const result = selectMovementHistory(exercise, [bench, pullUp], [benchLegacy, pullUpLegacy]);
+  assert.deepEqual(result.prior, [pullUp]);
+  assert.deepEqual(result.legacy, [pullUpLegacy]);
+  assert.equal(exercise.id, bench.exercise_id, "replacement keeps the program slot identity");
+  assert.equal(exercise.legacy_entry, benchLegacy.entry, "stored legacy linkage is preserved");
+});
+
+test("catalog aliases retain genuine movement history while the active session stays excluded", () => {
+  const exercise = { id: "row-slot", name: "Seated Cable Row" };
+  const cable = savedSet("Cable Row");
+  const seated = savedSet("Seated Cable Row");
+  const turkish = savedSet("  OTURARAK   KABLO ÇEKİŞ  ");
+  const active = savedSet("Cable Row", { session_id: "active-session" });
+  const legacy = legacySet("Oturarak Kablo Row");
+  const result = selectMovementHistory(exercise, [cable, seated, turkish, active], [legacy], "active-session");
+  assert.deepEqual(result.prior, [cable, seated, turkish]);
+  assert.deepEqual(result.legacy, [legacy]);
+  assert.equal(sameMovement("Cable Row", "Seated Cable Row"), true);
+  assert.equal(sameMovement("EĞİMLİ DAMBIL PRESS", "Incline Dumbbell Press"), true);
+});
+
+test("unrelated variants stay separate and custom movement names use exact normalized equality", () => {
+  const frontLegacy = legacySet("Front Squat");
+  const back = savedSet("Back Squat", { exercise_id: "another-slot" });
+  const result = selectMovementHistory({ id: "original-slot", name: "Back Squat", legacy_entry: frontLegacy.entry }, [savedSet("Front Squat"), back], [frontLegacy]);
+  assert.deepEqual(result.prior, [back]);
+  assert.deepEqual(result.legacy, []);
+  assert.equal(sameMovement("Front Squat", "Back Squat"), false);
+  const custom = savedSet("  KİŞİYE ÖZEL   HAREKET  ");
+  const different = savedSet("Kişiye özel hareket tek kol");
+  assert.deepEqual(selectMovementHistory({ id: "original-slot", name: "kişiye özel hareket" }, [custom, different], []).prior, [custom]);
 });

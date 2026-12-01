@@ -1,4 +1,4 @@
 export const dynamic = "force-dynamic";
 export async function GET() {
-  return Response.json({ status: "ok", version: "2.1.0", release: "premium-workspace-v2" }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ status: "ok", version: "3.0.0", release: "visual-library-v3" }, { headers: { "Cache-Control": "no-store" } });
 }

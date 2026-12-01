@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { displayName, formatDate, type CoachingPlan, type Profile, type TrainingDay, type TrainingExercise } from "@/lib/coaching/types";
-import { normalizeTraining } from "@/lib/coaching/workouts";
+import { normalizeTraining, safeExerciseImageUrl, safeVideoUrl } from "@/lib/coaching/workouts";
 import { EXERCISE_GUIDES, findExerciseGuide } from "@/lib/coaching/exercise-guides";
 import { cleanNutritionAmounts, copyNutrition, formatNutrient, NUTRIENTS, NUTRIENT_LABELS, normalizeNutrition, portionNote, portionNutrition, summarizeNutrition, validateNutrition, type LibraryFood, type Nutrients, type NutritionFood, type NutritionMeal, type NutritionPortion } from "@/lib/coaching/nutrition";
 import { Icon } from "./icons";
+import { ExercisePicker } from "./exercise-picker";
 import styles from "./programs.module.css";
 
 type Kind = "training" | "nutrition";
@@ -131,9 +132,12 @@ function TrainingEditor({ days, onChange }: { days: TrainingDay[]; onChange: (da
     <div className={styles.sectionBody}><Field label="Gün adı"><input className="v2-input" required maxLength={80} value={day.day} onChange={e => editDay(day.id, { day: e.target.value })} placeholder="Örn. Üst vücut A" /></Field>
       {day.exercises.map((exercise, exerciseIndex) => <div className={styles.exercise} key={exercise.id}><div className={styles.rowHead}><div className={styles.itemTitle}><Icon name="training"/><h4>{exercise.name || "Yeni hareket"}</h4>{findExerciseGuide(exercise.name) && <span>{findExerciseGuide(exercise.name)?.category}</span>}</div><RowActions index={exerciseIndex} total={day.exercises.length} label="Egzersizi" onMove={direction => editDay(day.id, { exercises: move(day.exercises, exerciseIndex, direction) })} onRemove={() => editDay(day.id, { exercises: day.exercises.filter(item => item.id !== exercise.id) })} /></div>
         <Field label="Egzersiz"><input className="v2-input" required maxLength={120} list="undefined-exercise-library" value={exercise.name} onChange={e => editExercise(day, exercise.id, { name: e.target.value })} placeholder="Egzersiz ara veya kendi adını yaz" /></Field>
+        <ExercisePicker exerciseName={exercise.name} imageUrl={exercise.imageUrl} onSelect={guide => editExercise(day, exercise.id, {
+          name: guide.name,
+          ...(findExerciseGuide(exercise.name)?.id === guide.id ? {} : { imageUrl: undefined, video_url: undefined, notes: "" }),
+        })}/>
         <div className={styles.numericGrid}><Field label="Hedef set"><input className="v2-input" inputMode="numeric" type="number" min="1" max="30" required value={numericValue(exercise.sets)} onChange={e => editExercise(day, exercise.id, { sets: numberFrom(e.target.value) })} /></Field><Field label="Hedef tekrar"><input className="v2-input" required maxLength={40} value={exercise.reps} onChange={e => editExercise(day, exercise.id, { reps: e.target.value })} /></Field><Field label="RIR"><input className="v2-input" inputMode="numeric" type="number" min="0" max="10" value={numericValue(exercise.rir)} onChange={e => editExercise(day, exercise.id, { rir: e.target.value === "" ? null : numberFrom(e.target.value) })} placeholder="İsteğe bağlı" /></Field><Field label="Dinlenme (sn)"><input className="v2-input" inputMode="numeric" type="number" min="0" max="900" required value={numericValue(exercise.rest_seconds)} onChange={e => editExercise(day, exercise.id, { rest_seconds: numberFrom(e.target.value) })} /></Field></div>
-        {findExerciseGuide(exercise.name) && <p className={styles.guideHint}><Icon name="check" width={16} height={16}/>Hareket rehberi ve gösterimi sporcu ekranında yer alır.</p>}
-        <details className={styles.detailFields}><summary>Teknik notu ve özel video <span>{exercise.notes || exercise.video_url ? "Ek bilgi var" : "İsteğe bağlı"}</span></summary><Field label="Egzersiz notu"><textarea className="v2-input" maxLength={2000} value={exercise.notes} onChange={e => editExercise(day, exercise.id, { notes: e.target.value })} placeholder="Teknik, tempo veya dikkat edilecek noktalar" /></Field><Field label="Video bağlantısı"><input className="v2-input" inputMode="url" maxLength={1000} value={exercise.video_url ?? ""} onChange={e => editExercise(day, exercise.id, { video_url: e.target.value })} placeholder="https://…" /></Field></details>
+        <details className={styles.detailFields}><summary>Teknik notu, görsel ve video <span>{exercise.notes || exercise.video_url || exercise.imageUrl ? "Ek bilgi var" : "İsteğe bağlı"}</span></summary><Field label="Egzersiz notu"><textarea className="v2-input" maxLength={2000} value={exercise.notes} onChange={e => editExercise(day, exercise.id, { notes: e.target.value })} placeholder="Teknik, tempo veya dikkat edilecek noktalar" /></Field><Field label="Özel hareket görseli (HTTPS)" hint="Kendi görsel bağlantını ekleyebilirsin. Boş bırakırsan kütüphane görseli kullanılır."><input className="v2-input" inputMode="url" maxLength={1000} value={exercise.imageUrl ?? ""} onChange={e => editExercise(day, exercise.id, { imageUrl: e.target.value })} placeholder="https://…" /></Field><Field label="Video bağlantısı"><input className="v2-input" inputMode="url" maxLength={1000} value={exercise.video_url ?? ""} onChange={e => editExercise(day, exercise.id, { video_url: e.target.value })} placeholder="https://…" /></Field></details>
       </div>)}
       <button type="button" className={styles.addButton} disabled={day.exercises.length >= 30} onClick={() => editDay(day.id, { exercises: [...day.exercises, newExercise()] })}><Icon name="plus"/>Hareket ekle</button>
       <details className={styles.detailFields}><summary>Antrenman notu <span>{day.notes ? "Not eklendi" : "İsteğe bağlı"}</span></summary><Field label="Isınma ve antrenman notları"><textarea className="v2-input" maxLength={2000} value={day.notes ?? ""} onChange={e => editDay(day.id, { notes: e.target.value })} placeholder="Isınma veya antrenman öncesi notlar" /></Field></details>
@@ -155,7 +159,8 @@ function validateTraining(days: TrainingDay[]): string | null {
       if (exercise.rir !== null && (!Number.isInteger(exercise.rir) || exercise.rir < 0 || exercise.rir > 10)) return "RIR 0–10 arasında tam sayı olmalı.";
       if (!Number.isInteger(exercise.rest_seconds) || exercise.rest_seconds < 0 || exercise.rest_seconds > 900) return "Dinlenme süresi 0–900 saniye arasında tam sayı olmalı.";
       if (exercise.notes.length > 2000) return "Egzersiz notu en fazla 2.000 karakter olabilir.";
-      if (exercise.video_url) { try { const url = new URL(exercise.video_url); if (url.protocol !== "https:" || url.username || url.password) return "Video bağlantısı https:// ile başlamalı."; } catch { return "Video bağlantısını kontrol et."; } }
+      if (exercise.video_url?.trim() && !safeVideoUrl(exercise.video_url)) return "Video bağlantısı geçerli bir HTTPS adresi olmalı ve kullanıcı bilgisi içermemeli.";
+      if (exercise.imageUrl?.trim() && (!safeExerciseImageUrl(exercise.imageUrl) || exercise.imageUrl.trim().length > 1000)) return "Görsel bağlantısı en fazla 1.000 karakterlik geçerli bir HTTPS adresi olmalı ve kullanıcı bilgisi içermemeli.";
     }
   }
   return null;
@@ -230,7 +235,7 @@ export function CoachPrograms({ coachId, athletes, initialAthleteId, initialKind
       const db = await assertCoach(coachId); const base = { coach_id: coachId, athlete_id: draft.athleteId, title: draft.title.trim(), updated_at: new Date().toISOString() };
       let saved: CoachingPlan;
       if (kind === "training") {
-        const payload = { ...base, description: draft.notes.trim(), plan_data: draft.days };
+        const payload = { ...base, description: draft.notes.trim(), plan_data: draft.days.map(day => ({ ...day, exercises: day.exercises.map(exercise => ({ ...exercise, imageUrl: safeExerciseImageUrl(exercise.imageUrl) })) })) };
         const result = draft.id
           ? await db.from("training_plans").update(payload).eq("id", draft.id).eq("coach_id", coachId).eq("athlete_id", athleteId).eq("updated_at", draft.revision!).select("*").single()
           : await db.from("training_plans").insert({ ...payload, is_active: true }).select("*").single();
@@ -249,7 +254,7 @@ export function CoachPrograms({ coachId, athletes, initialAthleteId, initialKind
           : await db.from("nutrition_plans").insert({ ...payload, is_active: true }).select("*").single();
         if (result.error) throw result.error; if (!result.data) throw new Error("Program kaydı doğrulanamadı."); saved = result.data;
       }
-      setDrafts(current => ({ ...current, [context]: { ...draft, meals: cleanNutritionAmounts(draft.meals), id: saved.id, revision: saved.updated_at, dirty: false } }));
+      setDrafts(current => ({ ...current, [context]: { ...draft, days: kind === "training" ? normalizeTraining(saved.plan_data, saved.id) : draft.days, meals: cleanNutritionAmounts(draft.meals), id: saved.id, revision: saved.updated_at, dirty: false } }));
       if (draft.athleteId !== athleteId) {
         setDrafts(current => { const next = { ...current }; delete next[context]; return next; });
         setAthleteId(draft.athleteId);
