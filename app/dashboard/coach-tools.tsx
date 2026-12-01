@@ -6,21 +6,65 @@ import { createClient } from "@/utils/supabase/client";
 
 type Athlete = { id: string; email: string | null; full_name: string | null };
 
+type Exercise = { name: string; sets: number; reps: string; rir: number };
+type Day = { day: string; exercises: Exercise[] };
+type Meal = { meal: string; foods: {name:string; amount:string}[] };
+const exercise = (): Exercise => ({name:"",sets:3,reps:"8-12",rir:2});
+const field = {width:"100%",minWidth:0,boxSizing:"border-box" as const,background:"#151515",color:"#f5f5f5",border:"1px solid #444",borderRadius:8,padding:10};
 function AthleteCard({ athlete }: { athlete: Athlete }) {
-  const [kind, setKind] = useState<"training"|"nutrition">("training");
-  const [title, setTitle] = useState("");
-  const [details, setDetails] = useState(kind==="training" ? '[{"day":"Pazartesi","exercises":[{"name":"Bench Press","sets":3,"reps":"8-10","rir":2}]}]' : '[{"meal":"Öğün 1","foods":[{"name":"Yumurta","amount":"3 adet"}]}]');
-  const [busy,setBusy]=useState(false); const [message,setMessage]=useState("");
-  const [cal,setCal]=useState(""); const [p,setP]=useState(""); const [c,setC]=useState(""); const [fat,setFat]=useState("");
-  function changeKind(k:"training"|"nutrition"){setKind(k);setDetails(k==="training"?'[{"day":"Pazartesi","exercises":[{"name":"Bench Press","sets":3,"reps":"8-10","rir":2}]}]':'[{"meal":"Öğün 1","foods":[{"name":"Yumurta","amount":"3 adet"}]}]');}
-  async function save(e:FormEvent){e.preventDefault();setBusy(true);setMessage("");try{const data=JSON.parse(details);const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)throw new Error("Oturum bulunamadı.");if(kind==="training"){const {error}=await supabase.from("training_plans").insert({coach_id:user.id,athlete_id:athlete.id,title,plan_data:data,is_active:true});if(error)throw error;}else{const {error}=await supabase.from("nutrition_plans").insert({coach_id:user.id,athlete_id:athlete.id,title,plan_data:data,calories:cal?Number(cal):null,protein_g:p?Number(p):null,carbs_g:c?Number(c):null,fats_g:fat?Number(fat):null,is_active:true});if(error)throw error;}setMessage("Program kaydedildi.");setTitle("");}catch(err){const detail=err && typeof err==="object" && "message" in err ? String((err as {message:unknown}).message) : err instanceof Error ? err.message : String(err);setMessage(`Kaydedilemedi: ${detail}`);}finally{setBusy(false);}}
-  return <article className="athlete-row" style={{display:"block",padding:"16px",marginTop:"12px"}}>
+  const [kind,setKind]=useState<"training"|"nutrition">("training");
+  const [title,setTitle]=useState("");
+  const [days,setDays]=useState<Day[]>([{day:"Gün 1",exercises:[exercise()]}]);
+  const [meals,setMeals]=useState<Meal[]>([{meal:"Öğün 1",foods:[{name:"",amount:""}]}]);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState("");
+  const [macros,setMacros]=useState({calories:"",protein_g:"",carbs_g:"",fats_g:""});
+  function editExercise(i:number,j:number,patch:Partial<Exercise>){setDays(prev=>prev.map((d,k)=>k===i?{...d,exercises:d.exercises.map((x,l)=>l===j?{...x,...patch}:x)}:d));}
+  async function save(e:FormEvent){
+    e.preventDefault();setBusy(true);setMessage("");
+    try {
+      if(!title.trim())throw new Error("Program adı gerekli.");
+      if(kind==="training" && (!days.length || days.some(d=>!d.day.trim()||!d.exercises.length||d.exercises.some(x=>!x.name.trim()||!x.reps.trim()||!Number.isInteger(x.sets)||x.sets<1||!Number.isFinite(x.rir)||x.rir<0))))throw new Error("Gün ve egzersiz bilgilerini tamamla.");
+      if(kind==="nutrition" && (!meals.length||meals.some(m=>!m.meal.trim()||!m.foods.length||m.foods.some(x=>!x.name.trim()||!x.amount.trim()))))throw new Error("Öğün ve besin bilgilerini tamamla.");
+      const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();
+      if(!user)throw new Error("Oturum bulunamadı.");
+      const base={coach_id:user.id,athlete_id:athlete.id,title:title.trim(),is_active:true};
+      const result=kind==="training"?await supabase.from("training_plans").insert({...base,plan_data:days}):await supabase.from("nutrition_plans").insert({...base,plan_data:meals,calories:macros.calories?Number(macros.calories):null,protein_g:macros.protein_g?Number(macros.protein_g):null,carbs_g:macros.carbs_g?Number(macros.carbs_g):null,fats_g:macros.fats_g?Number(macros.fats_g):null});
+      if(result.error)throw result.error;
+      setMessage("Program kaydedildi.");setTitle("");
+    }catch(err){setMessage("Kaydedilemedi: "+(err&&typeof err==="object"&&"message" in err?String(err.message):String(err)));}finally{setBusy(false);}
+  }
+  return <article className="athlete-row" style={{display:"block",padding:16,marginTop:12}}>
     <strong>{athlete.full_name||"İsimsiz sporcu"}</strong><small style={{display:"block"}}>{athlete.email}</small>
-    <div style={{display:"flex",gap:8,marginTop:12}}><button type="button" className={kind==="training"?"primary-btn":"secondary-btn"} onClick={()=>changeKind("training")}>Antrenman</button><button type="button" className={kind==="nutrition"?"primary-btn":"secondary-btn"} onClick={()=>changeKind("nutrition")}>Beslenme</button></div>
-    <form onSubmit={save} style={{display:"grid",gap:10,marginTop:12}}>
-      <label>Program adı<input required value={title} onChange={e=>setTitle(e.target.value)} placeholder={kind==="training"?"Örn. 4 Gün Upper/Lower":"Örn. Yağ kaybı beslenmesi"}/></label>
-      {kind==="nutrition"&&<div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}><input placeholder="Kalori" inputMode="numeric" value={cal} onChange={e=>setCal(e.target.value)}/><input placeholder="Protein (g)" inputMode="numeric" value={p} onChange={e=>setP(e.target.value)}/><input placeholder="Karbonhidrat (g)" inputMode="numeric" value={c} onChange={e=>setC(e.target.value)}/><input placeholder="Yağ (g)" inputMode="numeric" value={fat} onChange={e=>setFat(e.target.value)}/></div>}
-      <label>{kind==="training"?"Günler, egzersizler, set/tekrar/RIR (JSON)":"Öğünler ve besinler (JSON)"}</label><textarea rows={7} value={details} onChange={e=>setDetails(e.target.value)} style={{width:"100%",fontFamily:"monospace"}}/>
+    <div style={{display:"flex",gap:8,marginTop:12}}>{(["training","nutrition"] as const).map(k=><button key={k} type="button" disabled={busy} className={kind===k?"primary-btn":"secondary-btn"} onClick={()=>{setKind(k);setMessage("");}}>{k==="training"?"Antrenman":"Beslenme"}</button>)}</div>
+    <form onSubmit={save} style={{display:"grid",gap:12,marginTop:12}}>
+      <label>Program adı<input style={field} required value={title} onChange={e=>setTitle(e.target.value)}/></label>
+      {kind==="training"?<>
+        {days.map((d,i)=><div key={i} style={{border:"1px solid #444",borderRadius:12,padding:12,display:"grid",gap:10}}>
+          <label>Gün adı<input style={field} required value={d.day} onChange={e=>setDays(prev=>prev.map((v,k)=>k===i?{...v,day:e.target.value}:v))}/></label>
+          {d.exercises.map((x,j)=><div key={j} style={{display:"grid",gap:8,borderBottom:"1px solid #333",paddingBottom:10}}>
+            <label>Egzersiz<input style={field} required placeholder="Örn. Bench Press" value={x.name} onChange={e=>editExercise(i,j,{name:e.target.value})}/></label>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:8}}>
+              <label>Set<input style={field} type="number" min={1} required value={x.sets} onChange={e=>editExercise(i,j,{sets:Number(e.target.value)})}/></label>
+              <label>Tekrar<input style={field} required value={x.reps} onChange={e=>editExercise(i,j,{reps:e.target.value})}/></label>
+              <label>RIR<input style={field} type="number" min={0} required value={x.rir} onChange={e=>editExercise(i,j,{rir:Number(e.target.value)})}/></label>
+            </div>
+            <button type="button" className="secondary-btn" disabled={d.exercises.length===1} onClick={()=>setDays(prev=>prev.map((v,k)=>k===i?{...v,exercises:v.exercises.filter((_,l)=>l!==j)}:v))}>Egzersizi sil</button>
+          </div>)}
+          <button type="button" className="secondary-btn" onClick={()=>setDays(prev=>prev.map((v,k)=>k===i?{...v,exercises:[...v.exercises,exercise()]}:v))}>+ Egzersiz ekle</button>
+          <button type="button" className="secondary-btn" disabled={days.length===1} onClick={()=>setDays(prev=>prev.filter((_,k)=>k!==i))}>Günü sil</button>
+        </div>)}
+        <button type="button" className="secondary-btn" onClick={()=>setDays(prev=>[...prev,{day:"Gün "+(prev.length+1),exercises:[exercise()]}])}>+ Gün ekle</button>
+      </>:<>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:8}}>{(["calories","protein_g","carbs_g","fats_g"] as const).map((k,i)=><label key={k}>{["Kalori","Protein (g)","Karbonhidrat (g)","Yağ (g)"][i]}<input style={field} type="number" min={0} step="any" value={macros[k]} onChange={e=>setMacros(prev=>({...prev,[k]:e.target.value}))}/></label>)}</div>
+        {meals.map((m,i)=><div key={i} style={{border:"1px solid #444",borderRadius:12,padding:12,display:"grid",gap:10}}>
+          <label>Öğün adı<input style={field} required value={m.meal} onChange={e=>setMeals(prev=>prev.map((v,k)=>k===i?{...v,meal:e.target.value}:v))}/></label>
+          {m.foods.map((f,j)=><div key={j} style={{display:"grid",gap:8}}>{(["name","amount"] as const).map((k,l)=><label key={k}>{l===0?"Besin":"Miktar"}<input style={field} required placeholder={l===0?"Pirinç":"100 g"} value={f[k]} onChange={e=>setMeals(prev=>prev.map((v,a)=>a===i?{...v,foods:v.foods.map((b,c)=>c===j?{...b,[k]:e.target.value}:b)}:v))}/></label>)}<button type="button" className="secondary-btn" disabled={m.foods.length===1} onClick={()=>setMeals(prev=>prev.map((v,k)=>k===i?{...v,foods:v.foods.filter((_,l)=>l!==j)}:v))}>Besini sil</button></div>)}
+          <button type="button" className="secondary-btn" onClick={()=>setMeals(prev=>prev.map((v,k)=>k===i?{...v,foods:[...v.foods,{name:"",amount:""}]}:v))}>+ Besin ekle</button>
+          <button type="button" className="secondary-btn" disabled={meals.length===1} onClick={()=>setMeals(prev=>prev.filter((_,k)=>k!==i))}>Öğünü sil</button>
+        </div>)}
+        <button type="button" className="secondary-btn" onClick={()=>setMeals(prev=>[...prev,{meal:"Öğün "+(prev.length+1),foods:[{name:"",amount:""}]}])}>+ Öğün ekle</button>
+      </>}
       <button className="primary-btn" disabled={busy}>{busy?"Kaydediliyor...":"Programı kaydet"}</button>
     </form>{message&&<p className="form-message" role="status">{message}</p>}
   </article>;
