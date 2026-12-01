@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import SignOutButton from "./sign-out-button";
 import CoachTools from "./coach-tools";
+import {ExerciseTracker,MealTracker,CheckIn} from "./tracking";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -37,9 +38,10 @@ function AthletePlan({ plan, kind }: { plan: Plan; kind: "training" | "nutrition
           {kind === "training" && Array.isArray(item.exercises) && (
             <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
               {(item.exercises as Array<Record<string, unknown>>).map((exercise, exerciseIndex) => (
-                <div key={exerciseIndex} className="athlete-row">
+                <div key={exerciseIndex} className="ua-exercise-card">
                   <strong>{String(exercise.name ?? "Egzersiz")}</strong>
                   <small style={{ display: "block" }}>{String(exercise.sets ?? "—")} set · {String(exercise.reps ?? "—")} tekrar · RIR {String(exercise.rir ?? "—")}</small>
+                  <ExerciseTracker entry={JSON.stringify([plan.id,index,exerciseIndex,String(exercise.name??"Egzersiz")])} sets={Number(exercise.sets)}/>
                 </div>
               ))}
             </div>
@@ -54,6 +56,7 @@ function AthletePlan({ plan, kind }: { plan: Plan; kind: "training" | "nutrition
               ))}
             </div>
           )}
+          {kind==="nutrition" && <MealTracker entry={plan.id+":"+index}/>}
         </details>
       )) : <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(plan.plan_data, null, 2)}</pre>}
     </article>
@@ -99,7 +102,7 @@ export default async function DashboardPage() {
   return <main className={`shell ua-dashboard ${isCoach ? "ua-coach-shell" : "ua-athlete-shell"}`}>
     <nav className="ua-navigation" aria-label="Ana menü">
       <div className="ua-nav-brand">UNDEFINED<span>.</span><small>{isCoach ? "COACH STUDIO" : "ATHLETE CLUB"}</small></div>
-      {(isCoach ? [["overview","◈","Genel bakış"],["athletes","◎","Sporcular"],["athletes","▤","Programlar"]] : [["overview","⌂","Bugün"],["training","▤","Antrenman"],["nutrition","◉","Beslenme"],["profile","◎","Profil"]]).map(([id,icon,label]) => <a key={label} href={`#${id}`}><span aria-hidden="true">{icon}</span>{label}</a>)}
+      {(isCoach ? [["overview","◈","Genel bakış"],["athletes","◎","Sporcular"],["athletes","▤","Programlar"]] : [["overview","⌂","Bugün"],["training","▤","Antrenman"],["nutrition","◉","Beslenme"],["progress","↗","Gelişim"],["profile","◎","Profil"]]).map(([id,icon,label]) => <a key={label} href={`#${id}`}><span aria-hidden="true">{icon}</span>{label}</a>)}
     </nav>
     <header className="topbar">
       <div><div className="brand">UNDEFINED<span>.</span></div><div className="eyebrow">ATHLETICS · ONLINE COACHING</div></div>
@@ -124,6 +127,7 @@ export default async function DashboardPage() {
       {!trainingPlans.length && !nutritionPlans.length && !planError && <div className="welcome dashboard-note"><div className="kicker">SPORCU PANELİ</div><h2>Henüz program atanmadı.</h2><p className="note">Koçun sana program gönderdiğinde burada görünecek.</p></div>}
       <div id="training" className="ua-plan-section"><h3>Antrenman</h3>{trainingPlans.length ? trainingPlans.map(plan => <AthletePlan key={plan.id} plan={plan} kind="training" />) : <div className="empty-state">Henüz antrenman programın yok.</div>}</div>
       <div id="nutrition" className="ua-plan-section"><h3>Beslenme</h3>{nutritionPlans.length ? nutritionPlans.map(plan => <AthletePlan key={plan.id} plan={plan} kind="nutrition" />) : <div className="empty-state">Henüz beslenme programın yok.</div>}</div>
+      <div id="progress" className="ua-plan-section"><CheckIn/></div>
       <div id="profile" className="ua-plan-section"><h3>Profilim</h3><div className="card"><strong>{profile?.full_name || "Sporcu"}</strong><p className="sub">{user.email}</p></div></div>
     </section>}
     <div className="footer">UNDEFINED ATHLETICS · BUILT FOR PROGRESS</div>
