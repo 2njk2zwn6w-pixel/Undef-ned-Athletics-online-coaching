@@ -77,7 +77,7 @@ export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseNa
     window.dispatchEvent(new CustomEvent(GUIDE_OPENED, { detail: id }));
     setOpen(true);
   };
-  const coachVideo = video && <a className={styles.coachVideo} href={video} target="_blank" rel="noopener noreferrer"><span className={styles.videoCopy}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg><span>Koçun videosunu izle</span></span><span aria-hidden="true">↗</span></a>;
+  const coachVideo = video && <a className={styles.coachVideo} href={video} target="_blank" rel="noopener noreferrer"><span className={styles.videoCopy}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg><span>Koçun videosunu izle</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>;
   if (!guide && !hasCustomImage) return coachVideo || null;
   const catalogImage = guide?.image && guide.image.src && Number.isFinite(guide.image.width) && guide.image.width > 0 && Number.isFinite(guide.image.height) && guide.image.height > 0 ? guide.image : undefined;
   const image: GuideImage | undefined = customImageUrl ? { src: customImageUrl, alt: `${exerciseName} için koçun eklediği görsel`, width: 1600, height: 900 } : hasCustomImage ? undefined : catalogImage;
