@@ -12,6 +12,7 @@ type Meal = { meal: string; foods: {name:string; amount:string}[] };
 const exercise = (): Exercise => ({name:"",sets:3,reps:"8-12",rir:2});
 const field = {width:"100%",minWidth:0,boxSizing:"border-box" as const,background:"#151515",color:"#f5f5f5",border:"1px solid #444",borderRadius:8,padding:10};
 function AthleteCard({ athlete }: { athlete: Athlete }) {
+  const [expanded,setExpanded]=useState(false);
   const [kind,setKind]=useState<"training"|"nutrition">("training");
   const [title,setTitle]=useState("");
   const [days,setDays]=useState<Day[]>([{day:"Gün 1",exercises:[exercise()]}]);
@@ -35,8 +36,9 @@ function AthleteCard({ athlete }: { athlete: Athlete }) {
     }catch(err){setMessage("Kaydedilemedi: "+(err&&typeof err==="object"&&"message" in err?String(err.message):String(err)));}finally{setBusy(false);}
   }
   return <article className="athlete-row" style={{display:"block",padding:16,marginTop:12}}>
-    <strong>{athlete.full_name||"İsimsiz sporcu"}</strong><small style={{display:"block"}}>{athlete.email}</small>
-    <div style={{display:"flex",gap:8,marginTop:12}}>{(["training","nutrition"] as const).map(k=><button key={k} type="button" disabled={busy} className={kind===k?"primary-btn":"secondary-btn"} onClick={()=>{setKind(k);setMessage("");}}>{k==="training"?"Antrenman":"Beslenme"}</button>)}</div>
+    <button type="button" className="ua-athlete-toggle" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}><span className="avatar">{(athlete.full_name||athlete.email||"S").slice(0,2).toUpperCase()}</span><span className="ua-athlete-name"><strong>{athlete.full_name||"İsimsiz sporcu"}</strong><small>{athlete.email}</small></span><span className="ua-open">{expanded?"Kapat":"Program yönet →"}</span></button>
+    <div hidden={!expanded} className="ua-editor">
+    <div className="ua-tabs" style={{display:"flex",gap:8,marginTop:12}}>{(["training","nutrition"] as const).map(k=><button key={k} type="button" disabled={busy} className={kind===k?"primary-btn":"secondary-btn"} onClick={()=>{setKind(k);setMessage("");}}>{k==="training"?"Antrenman":"Beslenme"}</button>)}</div>
     <form onSubmit={save} style={{display:"grid",gap:12,marginTop:12}}>
       <label>Program adı<input style={field} required value={title} onChange={e=>setTitle(e.target.value)}/></label>
       {kind==="training"?<>
@@ -67,17 +69,19 @@ function AthleteCard({ athlete }: { athlete: Athlete }) {
       </>}
       <button className="primary-btn" disabled={busy}>{busy?"Kaydediliyor...":"Programı kaydet"}</button>
     </form>{message&&<p className="form-message" role="status">{message}</p>}
-  </article>;
+  </div></article>;
 }
 
 export default function CoachTools() {
+  const [search,setSearch]=useState(""); const [adding,setAdding]=useState(false);
   const [email,setEmail]=useState(""); const [athletes,setAthletes]=useState<Athlete[]>([]); const [busy,setBusy]=useState(false); const [message,setMessage]=useState(""); const [error,setError]=useState(false);
   async function loadAthletes(){const supabase=createClient();const {data:links,error:le}=await supabase.from("athlete_coaches").select("athlete_id").order("created_at",{ascending:false});if(le){setMessage(le.message);setError(true);return;}const ids=(links??[]).map(x=>x.athlete_id);if(!ids.length){setAthletes([]);return;}const {data,error:pe}=await supabase.from("profiles").select("id,email,full_name").in("id",ids);if(pe){setMessage(pe.message);setError(true);return;}setAthletes(data??[]);}
   useEffect(()=>{void loadAthletes();},[]);
   async function addAthlete(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setMessage("");setError(false);const supabase=createClient();const {error:rpcError}=await supabase.rpc("coach_add_athlete_by_email",{target_email:email.trim()});if(rpcError){setMessage(rpcError.message);setError(true);}else{setMessage("Sporcu hesabına bağlandı.");setEmail("");await loadAthletes();}setBusy(false);}
-  return <section className="section"><div className="section-heading"><div><div className="kicker">ATHLETE MANAGEMENT</div><h2>Sporcularım</h2></div><span className="count-pill">{athletes.length} sporcu</span></div>
-    <form className="athlete-form" onSubmit={addAthlete}><label htmlFor="athlete-email">Sporcunun kayıtlı e-posta adresi</label><div className="form-row"><input id="athlete-email" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="sporcu@email.com"/><button className="primary-btn" disabled={busy}>{busy?"Ekleniyor...":"Sporcu ekle"}</button></div><p className="note">Sporcunun önce kendi hesabını oluşturmuş olması gerekir.</p></form>
+  return <section className="section ua-coach"><div className="section-heading"><div><div className="kicker">SPORCU YÖNETİMİ</div><h2>Sporcularım</h2></div><span className="count-pill">{athletes.length} sporcu</span></div>
+    <div className="ua-toolbar"><input aria-label="Sporcu ara" placeholder="İsim veya e-posta ile ara" value={search} onChange={e=>setSearch(e.target.value)}/><button type="button" className="primary-btn" aria-expanded={adding} onClick={()=>setAdding(v=>!v)}>{adding?"Kapat":"+ Sporcu ekle"}</button></div>
+    <form hidden={!adding} className="athlete-form" onSubmit={addAthlete}><label htmlFor="athlete-email">Sporcunun kayıtlı e-posta adresi</label><div className="form-row"><input id="athlete-email" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="sporcu@email.com"/><button className="primary-btn" disabled={busy}>{busy?"Ekleniyor...":"Sporcu ekle"}</button></div><p className="note">Sporcunun önce kendi hesabını oluşturmuş olması gerekir.</p></form>
     {message&&<p className={error?"form-message error":"form-message"} role="status">{message}</p>}
-    {!athletes.length?<div className="empty-state">Henüz sporcu eklenmedi.</div>:<div className="athlete-list">{athletes.map(a=><AthleteCard key={a.id} athlete={a}/>)}</div>}
+    {!athletes.length?<div className="empty-state">Henüz sporcu eklenmedi.</div>:<div className="athlete-list">{athletes.filter(a=>`${a.full_name??""} ${a.email??""}`.toLocaleLowerCase("tr").includes(search.toLocaleLowerCase("tr"))).map(a=><AthleteCard key={a.id} athlete={a}/>)}</div>}
   </section>;
 }
