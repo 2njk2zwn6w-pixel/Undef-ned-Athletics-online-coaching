@@ -36,9 +36,9 @@ function AthleteCard({ athlete }: { athlete: Athlete }) {
       const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();
       if(!user)throw new Error("Oturum bulunamadı.");
       const base={coach_id:user.id,athlete_id:athlete.id,title:title.trim(),is_active:true};
-      const payload=kind==="training"?{...base,plan_data:days}:{...base,plan_data:meals,calories:macros.calories?Number(macros.calories):null,protein_g:macros.protein_g?Number(macros.protein_g):null,carbs_g:macros.carbs_g?Number(macros.carbs_g):null,fats_g:macros.fats_g?Number(macros.fats_g):null};
-      const table=kind==="training"?"training_plans":"nutrition_plans";
-      const result=editing?await supabase.from(table).update(payload).eq("id",editing).eq("coach_id",user.id).eq("athlete_id",athlete.id).select("id").single():await supabase.from(table).insert(payload);
+      const result=kind==="training"
+        ? (editing ? await supabase.from("training_plans").update({...base,plan_data:days}).eq("id",editing).eq("coach_id",user.id).eq("athlete_id",athlete.id).select("id").single() : await supabase.from("training_plans").insert({...base,plan_data:days}))
+        : (editing ? await supabase.from("nutrition_plans").update({...base,plan_data:meals,calories:macros.calories?Number(macros.calories):null,protein_g:macros.protein_g?Number(macros.protein_g):null,carbs_g:macros.carbs_g?Number(macros.carbs_g):null,fats_g:macros.fats_g?Number(macros.fats_g):null}).eq("id",editing).eq("coach_id",user.id).eq("athlete_id",athlete.id).select("id").single() : await supabase.from("nutrition_plans").insert({...base,plan_data:meals,calories:macros.calories?Number(macros.calories):null,protein_g:macros.protein_g?Number(macros.protein_g):null,carbs_g:macros.carbs_g?Number(macros.carbs_g):null,fats_g:macros.fats_g?Number(macros.fats_g):null}));
       if(result.error)throw result.error;
       setMessage("Program kaydedildi.");setTitle("");setEditing(null);await loadPlans();
     }catch(err){setMessage("Kaydedilemedi: "+(err&&typeof err==="object"&&"message" in err?String(err.message):String(err)));}finally{setBusy(false);}
