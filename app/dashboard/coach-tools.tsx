@@ -16,6 +16,11 @@ function AthleteCard({ athlete }: { athlete: Athlete }) {
   const [expanded,setExpanded]=useState(false);
   const [kind,setKind]=useState<"training"|"nutrition">("training");
   const [title,setTitle]=useState("");
+  const [editing,setEditing]=useState<string|null>(null);
+  const [plans,setPlans]=useState<{id:string;title:string;plan_data:unknown;kind:"training"|"nutrition";calories?:number;protein_g?:number;carbs_g?:number;fats_g?:number}[]>([]);
+  async function loadPlans(){const db=createClient();const {data:{user}}=await db.auth.getUser();if(!user)return;const [t,n]=await Promise.all([db.from("training_plans").select("id,title,plan_data").eq("athlete_id",athlete.id).eq("coach_id",user.id).order("created_at",{ascending:false}),db.from("nutrition_plans").select("id,title,plan_data,calories,protein_g,carbs_g,fats_g").eq("athlete_id",athlete.id).eq("coach_id",user.id).order("created_at",{ascending:false})]);if(t.error||n.error){setMessage("Programlar yüklenemedi.");return;}setPlans([...(t.data??[]).map(p=>({...p,kind:"training" as const})),...(n.data??[]).map(p=>({...p,kind:"nutrition" as const}))]);}
+  function openPlan(p:typeof plans[number],copy:boolean){if(!Array.isArray(p.plan_data)){setMessage("Bu program eski formatta.");return;}setKind(p.kind);setTitle(p.title+(copy?" - Kopya":""));setEditing(copy?null:p.id);if(p.kind==="training")setDays(p.plan_data as Day[]);else{setMeals(p.plan_data as Meal[]);setMacros({calories:String(p.calories??""),protein_g:String(p.protein_g??""),carbs_g:String(p.carbs_g??""),fats_g:String(p.fats_g??"")});}setMessage("");}
+  useEffect(()=>{if(expanded)void loadPlans();},[expanded]);
   const [days,setDays]=useState<Day[]>([{day:"Gün 1",exercises:[exercise()]}]);
   const [meals,setMeals]=useState<Meal[]>([{meal:"Öğün 1",foods:[{name:"",amount:""}]}]);
   const [busy,setBusy]=useState(false);
@@ -31,16 +36,20 @@ function AthleteCard({ athlete }: { athlete: Athlete }) {
       const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();
       if(!user)throw new Error("Oturum bulunamadı.");
       const base={coach_id:user.id,athlete_id:athlete.id,title:title.trim(),is_active:true};
-      const result=kind==="training"?await supabase.from("training_plans").insert({...base,plan_data:days}):await supabase.from("nutrition_plans").insert({...base,plan_data:meals,calories:macros.calories?Number(macros.calories):null,protein_g:macros.protein_g?Number(macros.protein_g):null,carbs_g:macros.carbs_g?Number(macros.carbs_g):null,fats_g:macros.fats_g?Number(macros.fats_g):null});
+      const payload=kind==="training"?{...base,plan_data:days}:{...base,plan_data:meals,calories:macros.calories?Number(macros.calories):null,protein_g:macros.protein_g?Number(macros.protein_g):null,carbs_g:macros.carbs_g?Number(macros.carbs_g):null,fats_g:macros.fats_g?Number(macros.fats_g):null};
+      const table=kind==="training"?"training_plans":"nutrition_plans";
+      const result=editing?await supabase.from(table).update(payload).eq("id",editing).eq("coach_id",user.id).eq("athlete_id",athlete.id).select("id").single():await supabase.from(table).insert(payload);
       if(result.error)throw result.error;
-      setMessage("Program kaydedildi.");setTitle("");
+      setMessage("Program kaydedildi.");setTitle("");setEditing(null);await loadPlans();
     }catch(err){setMessage("Kaydedilemedi: "+(err&&typeof err==="object"&&"message" in err?String(err.message):String(err)));}finally{setBusy(false);}
   }
   return <article className="athlete-row" style={{display:"block",padding:16,marginTop:12}}>
     <button type="button" className="ua-athlete-toggle" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}><span className="avatar">{(athlete.full_name||athlete.email||"S").slice(0,2).toUpperCase()}</span><span className="ua-athlete-name"><strong>{athlete.full_name||"İsimsiz sporcu"}</strong><small>{athlete.email}</small></span><span className="ua-open">{expanded?"Kapat":"Program yönet →"}</span></button>
     <div hidden={!expanded} className="ua-editor">
     {expanded&&<CoachTracking athleteId={athlete.id}/>}
-    <div className="ua-tabs" style={{display:"flex",gap:8,marginTop:12}}>{(["training","nutrition"] as const).map(k=><button key={k} type="button" disabled={busy} className={kind===k?"primary-btn":"secondary-btn"} onClick={()=>{setKind(k);setMessage("");}}>{k==="training"?"Antrenman":"Beslenme"}</button>)}</div>
+    <div className="ua-tabs" style={{display:"flex",gap:8,marginTop:12}}>{(["training","nutrition"] as const).map(k=><button key={k} type="button" disabled={busy} className={kind===k?"primary-btn":"secondary-btn"} onClick={()=>{setKind(k);setEditing(null);setTitle("");setMessage("");}}>{k==="training"?"Antrenman":"Beslenme"}</button>)}</div>
+    <details className="ua-day-card"><summary>Mevcut programlar ({plans.length})</summary>{plans.map(p=><div key={p.id} className="athlete-row"><span>{p.title} · {p.kind==="training"?"Antrenman":"Beslenme"}</span><button type="button" disabled={busy} className="secondary-btn" onClick={()=>openPlan(p,false)}>Düzenle</button><button type="button" disabled={busy} className="secondary-btn" onClick={()=>openPlan(p,true)}>Kopyala</button></div>)}</details>
+    {editing&&<p>Program düzenleniyor. <button type="button" className="secondary-btn" onClick={()=>{setEditing(null);setTitle("");}}>İptal</button></p>}
     <form onSubmit={save} style={{display:"grid",gap:12,marginTop:12}}>
       <label>Program adı<input style={field} required value={title} onChange={e=>setTitle(e.target.value)}/></label>
       {kind==="training"?<>
