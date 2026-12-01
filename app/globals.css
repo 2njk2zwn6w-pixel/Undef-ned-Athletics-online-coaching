@@ -49,3 +49,28 @@
 .ua-editor form>div{background:#111}
 .ua-editor form>.primary-btn{min-height:48px}
 @media(max-width:480px){.ua-toolbar{flex-direction:column;align-items:stretch}.ua-open{max-width:80px;text-align:right}.ua-athlete-toggle{gap:9px}}
+
+.ua-dashboard{--gold:#c8a45d;max-width:1240px;padding-bottom:110px}
+.ua-dashboard .hero h1{font-size:clamp(27px,4vw,42px)}
+.ua-navigation{display:flex;gap:6px;background:#141414;border:1px solid #35312a;border-radius:20px;padding:8px;z-index:20}
+.ua-navigation a{display:flex;align-items:center;gap:10px;color:#d4cbbb;text-decoration:none;padding:13px 16px;border-radius:12px;font-size:13px;font-weight:700}
+.ua-navigation a:hover,.ua-navigation a:focus-visible{background:#c8a45d;color:#101010}
+.ua-navigation a span{font-size:21px;line-height:1}
+.ua-nav-brand{display:none;font-weight:800;letter-spacing:2px}
+.ua-nav-brand span{color:var(--gold)}
+.ua-nav-brand small{display:block;font-size:10px;color:var(--muted);margin-top:8px}
+.ua-athlete-shell .ua-navigation{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,560px);justify-content:space-around;box-shadow:0 10px 40px #000b}
+.ua-athlete-shell .ua-navigation a{flex:1;flex-direction:column;justify-content:center;gap:5px;padding:9px 4px;font-size:11px}
+.ua-plan-section,#athletes,#overview{scroll-margin-top:24px}
+.ua-plan-section{margin-top:30px}
+.ua-plan-section h3{font-size:21px}
+.ua-day-card{margin-top:12px;border:1px solid #383128;border-radius:16px;background:#141414;padding:14px}
+.ua-day-card summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.ua-day-card summary:after{content:'+';margin-left:auto;color:var(--gold);font-size:22px}
+.ua-day-card[open] summary:after{content:'−'}
+.ua-day-number{background:#c8a45d;color:#111;border-radius:12px;display:grid;place-items:center;width:42px;height:42px;font-weight:800}
+.ua-athlete-shell .athlete-row{justify-content:space-between;flex-wrap:wrap;background:#0e0e0e;padding:16px}
+.ua-athlete-shell .card{border-color:#35312a;border-radius:22px}
+.ua-dashboard .primary-btn{background:#c8a45d;color:#111}
+@media(min-width:900px){.ua-coach-shell{margin-left:260px;margin-right:auto;padding:32px;max-width:1300px}.ua-coach-shell .ua-navigation{position:fixed;left:0;top:0;bottom:0;width:238px;border-radius:0;flex-direction:column;padding:28px 16px}.ua-coach-shell .ua-nav-brand{display:block;margin:8px 10px 32px}.ua-coach-shell .ua-navigation a{min-height:48px}}
+@media(max-width:899px){.ua-coach-shell .ua-navigation{position:sticky;top:8px;margin-bottom:20px;justify-content:space-around}.ua-coach-shell .ua-navigation a{padding:10px 6px;font-size:12px}}
