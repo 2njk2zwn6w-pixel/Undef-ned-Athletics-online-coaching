@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
+import { explainAuthError } from "@/lib/coaching/auth-errors";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -42,7 +43,7 @@ export default function ResetPasswordPage() {
       router.replace("/login?recovery=updated");
       router.refresh();
     }catch(error){
-      setMessage(error instanceof Error?error.message:"Şifre güncellenemedi.");
+      setMessage(explainAuthError(error instanceof Error ? error : null));
     }finally{setBusy(false);}
   }
 
