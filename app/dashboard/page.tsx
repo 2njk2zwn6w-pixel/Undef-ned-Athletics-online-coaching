@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import type { Profile } from "@/lib/coaching/types";
 import Workspace from "./v2/workspace";
+import { ExerciseCatalogProvider } from "./v2/exercise-catalog-provider";
+import { loadExtendedExerciseCatalog } from "@/lib/coaching/extended-exercises";
 import SignOutButton from "./sign-out-button";
 
 export const dynamic = "force-dynamic";
@@ -18,5 +20,6 @@ export default async function DashboardPage() {
   if (profile.status === "inactive") {
     return <main className="auth-shell"><section className="auth-card"><div className="brand">UNDEFINED<span>.</span></div><h1>Üyeliğin duraklatıldı.</h1><p className="sub">Programlarına devam etmek için koçunla iletişime geç.</p><SignOutButton/></section></main>;
   }
-  return <Workspace initialProfile={profile as Profile}/>;
+  const additional = await loadExtendedExerciseCatalog();
+  return <ExerciseCatalogProvider additional={additional}><Workspace initialProfile={profile as Profile}/></ExerciseCatalogProvider>;
 }
