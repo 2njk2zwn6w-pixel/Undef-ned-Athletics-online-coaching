@@ -22,7 +22,7 @@ const countdown=(v:number)=>{
  return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,"0")).join(":");
 };
 const phase=(pct:number)=>pct<=0?"YIKILDI":pct<=25?"SON DİRENİŞ":pct<=50?"GOLD RAGE":pct<=75?"ZIRHI KIRILDI":"ZIRHI BÜTÜN";
-export function RaidPanel({userId,coach=false}:{userId:string;coach?:boolean}){
+export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?:boolean;active?:boolean}){
  const [data,setData]=useState<Raid|null>(null);
  const [busy,setBusy]=useState(true);
  const [error,setError]=useState("");
@@ -65,7 +65,7 @@ export function RaidPanel({userId,coach=false}:{userId:string;coach?:boolean}){
      setAwards(Array.isArray(result.data)?result.data as Award[]:[]);
    }catch(e){setReviewMessage(e instanceof Error?e.message:"Ödül listesi alınamadı.");}
  },[coach]);
- useEffect(()=>{void refreshAwards();},[refreshAwards]);
+
  async function reviewAward(round:number,decision:"approved"|"rejected"){
    if(reviewing!==null)return;
    setReviewing(round);setReviewMessage("");
@@ -77,7 +77,7 @@ export function RaidPanel({userId,coach=false}:{userId:string;coach?:boolean}){
    }catch(e){setReviewMessage(e instanceof Error?e.message:"İşlem tamamlanamadı.");}
    finally{setReviewing(null);}
  }
- useEffect(()=>{void load();},[load]);
+ useEffect(()=>{if(active){void load();void refreshAwards();}},[active,load,refreshAwards]);
  useEffect(()=>{
    if(!impact)return;
    const timeout=window.setTimeout(()=>setImpact(value=>value?.key===impact.key?null:value),2100);
@@ -85,11 +85,11 @@ export function RaidPanel({userId,coach=false}:{userId:string;coach?:boolean}){
  },[impact]);
  useEffect(()=>{
   const clock=window.setInterval(()=>setNow(Date.now()),1000);
-  const refresh=window.setInterval(()=>{if(!document.hidden){void load();void refreshAwards();}},30000);
-  const focus=()=>{if(!document.hidden){void load();void refreshAwards();}};
+  const refresh=window.setInterval(()=>{if(active&&!document.hidden){void load();void refreshAwards();}},30000);
+  const focus=()=>{if(active&&!document.hidden){void load();void refreshAwards();}};
   window.addEventListener("focus",focus);
   return ()=>{window.clearInterval(clock);window.clearInterval(refresh);window.removeEventListener("focus",focus);};
- },[load,refreshAwards]);
+ },[active,load,refreshAwards]);
  if(!data)return <div className={styles.shell}><div className={styles.top}><span className={styles.eyebrow}>UNDEFINED · BOSS RAID</span><button className="v2-button secondary" onClick={()=>void load()} disabled={busy}>Yenile</button></div><p role={error?"alert":"status"}>{error||"Raid arenası yükleniyor…"}</p></div>;
  const hp=Math.max(1,Number(data.hp)||1);
  const done=Math.min(hp,Math.max(0,Number(data.total_damage)||0));
