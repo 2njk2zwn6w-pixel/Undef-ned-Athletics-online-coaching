@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
+import { explainAuthError } from "@/lib/coaching/auth-errors";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -49,7 +50,7 @@ export default function LoginPage() {
         }
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "İşlem tamamlanamadı.");
+      setMessage(explainAuthError(error instanceof Error ? error : null));
     } finally {
       setBusy(false);
     }
@@ -72,7 +73,7 @@ export default function LoginPage() {
       if (error) throw error;
       setMessage("Doğrulama e-postası yeniden gönderildi. Gelen kutunu ve Spam klasörünü kontrol et.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "E-posta yeniden gönderilemedi.");
+      setMessage(explainAuthError(error instanceof Error ? error : null));
     } finally {
       setResending(false);
     }
