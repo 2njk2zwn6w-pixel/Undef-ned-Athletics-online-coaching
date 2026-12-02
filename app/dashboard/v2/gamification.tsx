@@ -5,6 +5,7 @@ import { createClient } from "@/utils/supabase/client";
 import { displayName, localDate, type Profile } from "@/lib/coaching/types";
 import { Icon } from "./icons";
 import styles from "./gamification.module.css";
+import { RaidPanel } from "./raid";
 
 type Session = { athlete_id: string; log_date: string; completed_at: string | null };
 type Meal = { athlete_id: string; log_date: string; payload: unknown };
@@ -67,6 +68,7 @@ export function GamePanel({athleteId,coach,athletes}:{athleteId:string;coach:boo
  const league=personal?personal.points>=2000?"Altın":personal.points>=750?"Gümüş":"Bronz":"—";
  const score=useMemo(()=>all.map((r,i)=>({r,name:coach?displayName(athletes.find(a=>a.id===r.athlete_id) ?? {full_name:"Sporcu"} as Profile):"Sen",rank:i+1})),[all,coach,athletes]);
  return <div className={styles.root}>
+  <RaidPanel userId={athleteId} />
   <section className={styles.hero}><div><span className={styles.overline}>UNDEFINED ARENA · GERÇEK PERFORMANS</span><h2>Her tekrar, bir seviye.</h2><p>Sadece kaydettiğin antrenmanlar, tamamlanan öğünler ve haftalık kontroller puan kazandırır. Sanal puanlar finansal değer taşımaz.</p></div><div className={styles.icon}><Icon name="trophy" width={44} height={44}/></div></section>
   <div className={styles.toolbar}><span>XP: Antrenman 100 · Öğün 15 · Check-in 50</span><button className="v2-button secondary" onClick={()=>void reload()} disabled={loading}><Icon name="refresh" width={17}/>{loading?"Yükleniyor":"Yenile"}</button></div>
   {error&&<div className="v2-error" role="alert">{error}</div>}
