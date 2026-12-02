@@ -199,6 +199,24 @@ export function WarriorAvatar({ origin, skin, hair, build, equipped }: AvatarPro
         </g>}
       </g>
       <WarriorV3Front origin={origin} armor={hasArmor} helmet={hasHead} weapon={hasWeapon}/>
+      {/* Equipment-specific engraved marks and silhouettes distinguish actual loot, not just occupied slots. */}
+      <g aria-hidden="true" pointerEvents="none">
+        {equipped.chest === "king_chest" && <g fill="none" stroke="#ffe0a2" strokeWidth="3"><path d="M158 218L190 238L222 218M165 256L190 277L215 256"/><path d="M190 211V284"/></g>}
+        {equipped.chest === "void_chest" && <g fill="none" stroke="#b69bff" strokeWidth="3"><path d="M161 222L190 252L219 222M171 265L190 249L209 265"/><circle cx="190" cy="242" r="11"/></g>}
+        {equipped.chest === "reign_chest" && <g fill="none" stroke="#ffb977" strokeWidth="4"><path d="M165 217L190 245L215 217M190 245V281"/></g>}
+        {equipped.head === "king_crown" && <g fill="#f6d58c" stroke="#ffe5b1" strokeWidth="2"><path d="M149 57L139 17L168 37L190 4L212 37L241 17L231 57Z"/><path d="M178 48L190 29L202 48L190 58Z"/></g>}
+        {equipped.shoulder === "guard_shoulders" && <g fill="#31323b" stroke="#d9be85" strokeWidth="3"><path d="M62 155L32 121L42 188L81 221L115 190Z"/><path d="M318 155L348 121L338 188L299 221L265 190Z"/></g>}
+        {equipped.hand === "titan_hands" && <g fill="#6d5e63" stroke="#ead398" strokeWidth="3"><path d="M53 289L102 294L103 335L64 339Z M278 294L327 289L316 339L277 335Z"/></g>}
+        {equipped.boot === "void_boots" && <g fill="none" stroke="#ad8cff" strokeWidth="4"><path d="M104 441L128 457L167 455 M276 441L252 457L213 455"/></g>}
+        {equipped.leg === "titan_legs" && <g fill="none" stroke="#d4b47b" strokeWidth="4"><path d="M125 334L163 351L145 396M255 334L217 351L235 396"/></g>}
+        {equipped.aura === "king_aura" && <g fill="none" stroke="#ffe09a" strokeWidth="3" opacity=".85"><circle cx="190" cy="230" r="163" strokeDasharray="18 10"/><path d="M190 31L201 52L190 73L179 52Z"/></g>}
+        {equipped.aura === "guard_aura" && <g fill="none" stroke="#e4b87e" strokeWidth="3" opacity=".75"><path d="M55 93L94 60L82 114M325 93L286 60L298 114M65 388L92 429L112 393M315 388L288 429L268 393"/></g>}
+        {hasWeapon && <g transform="translate(315 0)">
+          {equipped.weapon === "shadow_edge" || equipped.weapon === "guard_weapon" ? <path d="M-20 285L-8 135L28 88L15 161L9 290Z" fill="#272335" stroke="#c7a1ff" strokeWidth="3"/> :
+           equipped.weapon === "reign_weapon" ? <g><path d="M-1 309L4 115L15 20L26 115L31 309Z" fill="#463029" stroke="#ffdf8a" strokeWidth="4"/><path d="M-26 255H56" stroke="#ffe2a3" strokeWidth="9"/></g> :
+           equipped.weapon === "discipline_blade" ? <g><path d="M-4 299L7 84L15 33L23 84L34 299Z" fill="#2c333a" stroke="#d6bd8b" strokeWidth="4"/><path d="M-26 238H55" stroke="#ffd38b" strokeWidth="7"/></g> : null}
+        </g>}
+      </g>
       <g opacity=".8">
         <path d="M84 474H296" stroke={p.glow} strokeWidth="1" strokeOpacity=".42"/>
         <path d="M111 476H269" stroke={p.light} strokeWidth="2" strokeOpacity=".22"/>
