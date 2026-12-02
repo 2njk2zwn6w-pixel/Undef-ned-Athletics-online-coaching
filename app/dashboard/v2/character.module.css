@@ -29,3 +29,11 @@
 @media(max-width:900px){.items{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.items{grid-template-columns:repeat(2,minmax(0,1fr))}.collectionMeter{width:100%}}
 @media(max-width:365px){.items{grid-template-columns:1fr}}
+
+/* Cinematic character illustrations, equipment model remains separately selectable. */
+.portrait{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
+.viewModes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.viewModes button{background:#1b1d22;color:#d4bc8e;border:1px solid #88734a66;padding:11px 7px;font-size:.79rem;border-radius:10px;cursor:pointer}
+.viewModes button[aria-pressed=true]{border-color:#efcd83;background:#5f482c66;color:#ffdf9e}
+.viewModes button:focus-visible{outline:2px solid #ffdf9e;outline-offset:2px}
+.portraitHint{font-size:.78rem;color:#a8acb5;margin:0;line-height:1.5}
