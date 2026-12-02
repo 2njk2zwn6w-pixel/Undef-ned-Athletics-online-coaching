@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -14,6 +14,12 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [resending, setResending] = useState(false);
+
+  useEffect(() => {
+    const status = new URLSearchParams(window.location.search).get("confirmation");
+    if (status === "failed") setMessage("Doğrulama bağlantısı geçersiz veya süresi dolmuş olabilir. E-postanı girip yeni bağlantı iste.");
+    if (status === "invalid") setMessage("Doğrulama bağlantısı eksik. E-postanı girip yeni bağlantı iste.");
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,7 +39,7 @@ export default function LoginPage() {
           options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
         });
         if (error) throw error;
-        setMessage(data.session ? "Hesabın oluşturuldu. Paneline yönlendiriliyorsun." : "Kayıt alındı. E-posta doğrulaması gerekiyorsa gelen kutunu kontrol et.");
+        setMessage(data.session ? "Hesabın oluşturuldu. Paneline yönlendiriliyorsun." : "Kayıt isteği alındı. Doğrulama e-postası gelmezse Spam klasörünü kontrol et veya yeniden gönder düğmesini kullan.");
         if (data.session) {
           router.replace("/dashboard");
           router.refresh();
@@ -83,7 +89,7 @@ export default function LoginPage() {
         <button className="primary-btn" disabled={busy}>{busy ? "İşleniyor..." : mode === "login" ? "Giriş yap" : "Hesap oluştur"}</button>
       </form>
       {message && <p className="form-message" role="status">{message}</p>}
-      {mode === "signup" && <button type="button" className="text-btn" disabled={resending || busy} onClick={resendConfirmation}>
+      {<button type="button" className="text-btn" disabled={resending || busy} onClick={resendConfirmation}>
         {resending ? "Gönderiliyor..." : "Doğrulama e-postasını tekrar gönder"}
       </button>}
       <button className="text-btn" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setMessage(""); }}>
