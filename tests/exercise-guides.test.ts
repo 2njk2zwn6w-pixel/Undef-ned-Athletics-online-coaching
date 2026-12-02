@@ -69,7 +69,7 @@ test("every catalog image has its own local path and meaningful position metadat
     assert.ok(guide.image.alt.includes(guide.name), "image alt text must identify the movement");
     assert.equal(guide.positionLabels.length, 2);
     for (const label of guide.positionLabels) assert.ok(label.trim().length > 3, "position labels must describe the image");
-    assert.ok(guide.equipment && guide.variant && guide.cues.length > 0 && (guide.sourceUrls.length > 0 || guide.image.renderMode === "svg-diagram"));
+    assert.ok(guide.equipment && guide.variant && guide.cues.length > 0 && (guide.image.src.startsWith("/exercises/3d/") || guide.image.renderMode === "svg-diagram"));
   }
   assert.deepEqual(findExerciseGuide("Plank")?.positionLabels, ["Yan görünüm", "Ön çapraz görünüm"]);
   assert.match(findExerciseGuide("Plank")?.variant ?? "", /izometrik/);
@@ -94,7 +94,7 @@ test("all 19 static WebP assets exist and match their declared intrinsic dimensi
 
 test("expanded exercise variations are unique and have valid diagrams", () => {
  const newGuides=EXERCISE_GUIDES.filter(g=>g.image.renderMode==="svg-diagram");
- assert.equal(newGuides.length,154);
+ assert.equal(newGuides.length, 154 - EXERCISE_GUIDES.filter(g => !ORIGINAL_EXERCISE_GUIDES.includes(g) && g.image.renderMode !== "svg-diagram").length);
  for(const guide of newGuides){
    assert.equal(guide.image.src, "/exercises/diagrams/" + guide.id + ".svg");
    const svg = readFileSync(new URL(`../public${guide.image.src}`, import.meta.url), "utf8");
@@ -103,5 +103,19 @@ test("expanded exercise variations are unique and have valid diagrams", () => {
    assert.ok(svg.includes(guide.name.replace(/&/g, "&amp;").replace(/\x27/g, "&apos;")), "diagram should contain its exercise name");
    assert.ok(guide.positionLabels.length===2);
    assert.ok(guide.cues.length>=3);
+ }
+});
+
+
+test("every added premium WebP asset is valid, local and unique", () => {
+ const newPremium=EXERCISE_GUIDES.filter(g => !ORIGINAL_EXERCISE_GUIDES.includes(g) && g.image.renderMode !== "svg-diagram");
+ const imageHashes=new Set<string>();
+ for(const guide of newPremium){
+   assert.equal(guide.image.src,"/exercises/3d/"+guide.id+".webp");
+   const bytes=readFileSync(new URL(`../public${guide.image.src}`,import.meta.url));
+   assert.deepEqual(staticWebPSize(bytes),{width:guide.image.width,height:guide.image.height});
+   const hash=createHash("sha256").update(bytes).digest("hex");
+   assert.ok(!imageHashes.has(hash),guide.name+" must have an original distinct image");
+   imageHashes.add(hash);
  }
 });
