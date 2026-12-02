@@ -1,5 +1,6 @@
+import { EXTRA_EXERCISE_GUIDES } from "./exercise-catalog-extra";
 /** Static 3D exercise image guides. Technique sources: docs/EXERCISE_GUIDES_TR.md. */
-export type ExerciseGuideImage = { src: string; width: number; height: number; alt: string };
+export type ExerciseGuideImage = { src: string; width: number; height: number; alt: string; renderMode?: "svg-diagram" };
 export type ExerciseGuide = {
   id: string; name: string; category: string; muscles: string; equipment: string; variant: string;
   aliases: readonly string[]; cues: readonly string[]; sourceUrls: readonly string[];
@@ -9,7 +10,7 @@ export type ExerciseGuide = {
 const ACE = "https://www.acefitness.org/resources/everyone/exercise-library/";
 const NASM = "https://www.nasm.org/resource-center/exercise-library/";
 
-export const EXERCISE_GUIDES: readonly ExerciseGuide[] = [
+export const ORIGINAL_EXERCISE_GUIDES: readonly ExerciseGuide[] = [
   { id: "bench-press", name: "Bench Press", category: "Göğüs", muscles: "Göğüs · triseps · ön omuz", equipment: "Halter + düz sehpa", variant: "Düz sehpada halter press", aliases: ["Barbell Bench Press", "Flat Bench Press", "Halter Bench Press", "Düz Bench Press", "Düz Sehpa Halter Press"], image: { src: "/exercises/3d/bench-press.webp", width: 1774, height: 887, alt: "Bench Press: Alt pozisyon ve İtiş pozisyonlarını gösteren 3D egzersiz görseli." }, positionLabels: ["Alt pozisyon", "İtiş"], cues: ["Ayaklarını yere, sırtının üst kısmını sehpaya sabitle.", "Bileklerini ön kollarınla aynı doğrultuda tut.", "Halteri kontrollü indir; göğüsten sektirmeden yukarı it."], sourceUrls: [NASM + "barbell-bench-press"] },
   { id: "incline-dumbbell-press", name: "Incline Dumbbell Press", category: "Göğüs", muscles: "Üst göğüs · ön omuz · triseps", equipment: "Dambıl + eğimli sehpa", variant: "Eğimli sehpada çift dambıl", aliases: ["Incline DB Press", "Incline Dambıl Press", "Eğimli Dambıl Press", "Eğimli Sehpa Dambıl Press"], image: { src: "/exercises/3d/incline-dumbbell-press.webp", width: 1774, height: 887, alt: "Incline Dumbbell Press: Alt pozisyon ve İtiş pozisyonlarını gösteren 3D egzersiz görseli." }, positionLabels: ["Alt pozisyon", "İtiş"], cues: ["Başını ve sırtını eğimli sehpada destekle.", "İki dambılı dengeli şekilde yukarı it.", "Omuzlarını öne düşürmeden başlangıca dön."], sourceUrls: [ACE + "25/incline-chest-press/"] },
   { id: "cable-fly", name: "Cable Fly", category: "Göğüs", muscles: "Göğüs · ön omuz", equipment: "Çift kablo istasyonu", variant: "Ayakta, göğüs hizasında açış", aliases: ["Cable Chest Fly", "Standing Cable Fly", "Kablo Fly", "Kabloda Göğüs Açış", "Kablo Göğüs Açış"], image: { src: "/exercises/3d/cable-fly.webp", width: 1774, height: 887, alt: "Cable Fly: Kollar açık ve Önde birleştirme pozisyonlarını gösteren 3D egzersiz görseli." }, positionLabels: ["Kollar açık", "Önde birleştirme"], cues: ["Bir ayağını hafif öne al, gövdeni dengede tut.", "Dirseklerdeki hafif bükülmeyi koru.", "Ellerini göğsünün önünde yaklaştır; gövdeyi sallama."], sourceUrls: ["https://www.youtube.com/watch?v=XNf6TBErGys"] },
@@ -30,6 +31,8 @@ export const EXERCISE_GUIDES: readonly ExerciseGuide[] = [
   { id: "triceps-pushdown", name: "Triceps Pushdown", category: "Kol", muscles: "Triseps", equipment: "Üst makara + kısa bar", variant: "Ayakta kablo pushdown", aliases: ["Tricep Pushdown", "Triceps Push Down", "Cable Triceps Pushdown", "Kabloda Triseps", "Triseps İtiş", "Kablo Triceps Pushdown"], image: { src: "/exercises/3d/triceps-pushdown.webp", width: 1774, height: 887, alt: "Triceps Pushdown: Dirsekler bükülü ve Aşağı itiş pozisyonlarını gösteren 3D egzersiz görseli." }, positionLabels: ["Dirsekler bükülü", "Aşağı itiş"], cues: ["Üst kollarını gövdene yakın ve sabit tut.", "Dirseklerini açarak tutacağı aşağı doğru it.", "Omuzlarını öne yuvarlamadan başlangıca dön."], sourceUrls: [ACE + "185/triceps-pushdowns/"] },
   { id: "plank", name: "Plank", category: "Merkez", muscles: "Karın · gövde stabilizasyonu", equipment: "Mat", variant: "Ön kol plank · izometrik tutuş", aliases: ["Forearm Plank", "Front Plank", "Dirsek Plank", "Ön Kol Plank"], image: { src: "/exercises/3d/plank.webp", width: 1774, height: 887, alt: "Plank: sabit ön kol plank duruşunun yan ve ön çapraz açıdan 3D görünümleri." }, positionLabels: ["Yan görünüm", "Ön çapraz görünüm"], cues: ["Dirseklerini omuzlarının altına yerleştir.", "Başından topuklarına kadar dengeli bir hat koru.", "Kalçanı düşürmeden düzenli nefes al; bu harekette eklemler sabit kalır."], sourceUrls: [NASM + "plank"] },
 ];
+
+export const EXERCISE_GUIDES: readonly ExerciseGuide[] = [...ORIGINAL_EXERCISE_GUIDES, ...EXTRA_EXERCISE_GUIDES];
 
 /** Exact aliases only: a new variation must never silently get an unrelated demo. */
 export function normalizeExerciseAlias(value: string): string {
