@@ -85,11 +85,11 @@ export function ExercisePicker({ exerciseName, imageUrl, onSelect }: {
     <div className={styles.editorRow}>
       <button type="button" ref={triggerRef} className={styles.trigger} aria-haspopup="dialog" aria-expanded={open}
         onClick={() => { setQuery(""); setCategory(""); setNotice(""); setOpen(true); }}>
-        <Icon name="training" width={19} height={19}/>3D kütüphaneden seç
+        <Icon name="training" width={19} height={19}/>Hareket kütüphanesinden seç
       </button>
       <div className={styles.source}>
         <span>Görsel kaynağı</span>
-        <strong>{customImage ? validCustomImage ? "Özel görsel bağlantısı" : "Özel bağlantıyı kontrol et" : currentGuide ? "3D kütüphane" : "Henüz eklenmedi"}</strong>
+        <strong>{customImage ? validCustomImage ? "Özel görsel bağlantısı" : "Özel bağlantıyı kontrol et" : currentGuide ? "Hareket kütüphanesi" : "Henüz eklenmedi"}</strong>
         <small>{customImage ? validCustomImage ? "Özel görsel, kütüphane görselinin yerine gösterilir." : "Görsel için geçerli bir HTTPS bağlantısı gerekli." : currentGuide ? currentGuide.variant : "Kütüphaneden seçebilir veya özel bir hareket adı yazabilirsin."}</small>
       </div>
     </div>
@@ -100,7 +100,7 @@ export function ExercisePicker({ exerciseName, imageUrl, onSelect }: {
       onClick={event => { if (event.target === event.currentTarget) closePicker(); }}>
       <div className={styles.dialogContent}>
         <header className={styles.header}>
-          <div><span className={styles.eyebrow}>UNDEFINED · HAREKET KÜTÜPHANESİ</span><h2 id={`${id}-title`}>Hareketi görerek seç.</h2><p>{EXERCISE_GUIDES.length} hareket · 3D görseller ve teknik rehberler</p></div>
+          <div><span className={styles.eyebrow}>UNDEFINED · HAREKET KÜTÜPHANESİ</span><h2 id={`${id}-title`}>Hareketi görerek seç.</h2><p>{EXERCISE_GUIDES.length} hareket · 3D tarzı görseller ve şematik pozisyon rehberleri</p></div>
           <button type="button" className={styles.closeButton} onClick={closePicker} aria-label="Hareket kütüphanesini kapat"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
         </header>
         <div className={styles.filters}>
