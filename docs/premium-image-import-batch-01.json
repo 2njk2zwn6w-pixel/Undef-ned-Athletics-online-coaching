@@ -1,0 +1,77 @@
+{
+  "generated_at": "2026-12-03",
+  "assets": [
+    {
+      "id": "dumbbell-fly",
+      "name": "Dumbbell Fly",
+      "url": "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:25548074-8deb-4323-a217-ae93b0590b67",
+      "error": null
+    },
+    {
+      "id": "incline-dumbbell-fly",
+      "name": "Incline Dumbbell Fly",
+      "url": "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:78b96a41-b686-497f-8d8b-f24a9362136e",
+      "error": null
+    },
+    {
+      "id": "smith-machine-bench-press",
+      "name": "Smith Machine Bench Press",
+      "url": "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:8638efaf-4351-465f-98be-50fab3a10106",
+      "error": null
+    },
+    {
+      "id": "smith-machine-incline-press",
+      "name": "Smith Machine Incline Press",
+      "url": "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:78a8032e-99b5-43ec-8d90-5c7cc75b1cf6",
+      "error": null
+    },
+    {
+      "id": "push-up",
+      "name": "Push Up",
+      "url": "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:0e662bf0-1073-42c3-8d65-eda12217e144",
+      "error": null
+    },
+    {
+      "id": "weighted-push-up",
+      "name": "Weighted Push Up",
+      "url": "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:1450984d-cf1c-491e-a14a-6a5f6286976a",
+      "error": null
+    },
+    {
+      "id": "chest-dips",
+      "name": "Chest Dips",
+      "url": "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:e152712f-0bff-45a9-809b-45d77cf74e73",
+      "error": null
+    },
+    {
+      "id": "cable-crossover",
+      "name": "Cable Crossover",
+      "url": "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:2b6c285f-de3d-4e6f-8116-b5f0f27f7c7d",
+      "error": null
+    },
+    {
+      "id": "low-to-high-cable-fly",
+      "name": "Low to High Cable Fly",
+      "url": "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:9f1a8c2f-4b65-4b2b-a141-316e83b3ad93",
+      "error": null
+    },
+    {
+      "id": "high-to-low-cable-fly",
+      "name": "High to Low Cable Fly",
+      "url": "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:408cbdf6-d51b-4179-9a09-c866ae47ffce",
+      "error": null
+    },
+    {
+      "id": "single-arm-cable-fly",
+      "name": "Single Arm Cable Fly",
+      "url": "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:26e1a314-9bb3-490d-800e-44132e74f628",
+      "error": null
+    },
+    {
+      "id": "floor-press",
+      "name": "Floor Press",
+      "url": "https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:069164ab-0263-417c-a886-00184c690223",
+      "error": null
+    }
+  ]
+}
