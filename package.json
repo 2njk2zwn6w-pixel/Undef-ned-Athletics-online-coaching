@@ -7,7 +7,11 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test tests/*.test.ts"
+    "test": "node --import tsx --test tests/*.test.ts",
+    "predev": "tsx scripts/generate-exercise-diagrams.ts",
+    "prebuild": "tsx scripts/generate-exercise-diagrams.ts",
+    "pretest": "tsx scripts/generate-exercise-diagrams.ts",
+    "exercises:generate": "tsx scripts/generate-exercise-diagrams.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.6.1",
