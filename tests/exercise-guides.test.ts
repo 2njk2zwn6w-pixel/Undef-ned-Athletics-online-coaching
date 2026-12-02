@@ -96,7 +96,7 @@ test("expanded exercise variations are unique and have valid diagrams", () => {
  const newGuides=EXERCISE_GUIDES.filter(g=>g.image.renderMode==="svg-diagram");
  assert.equal(newGuides.length,154);
  for(const guide of newGuides){
-   assert.match(guide.image.src,/^\\/api\\/exercise-art\\/[a-z0-9-]+$/);
+   assert.equal(guide.image.src, "/api/exercise-art/" + guide.id);
    assert.ok(guide.positionLabels.length===2);
    assert.ok(guide.cues.length>=3);
  }
