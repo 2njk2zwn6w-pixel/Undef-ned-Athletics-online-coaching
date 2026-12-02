@@ -3,7 +3,6 @@
 import {useCallback,useEffect,useMemo,useState} from "react";
 import {createClient} from "@/utils/supabase/client";
 import styles from "./character.module.css";
-import {WarriorAvatar} from "./warrior-avatar";
 
 type Origin="iron"|"void"|"crown";
 type Slot="head"|"shoulder"|"chest"|"hand"|"leg"|"boot"|"weapon"|"aura"|"title";
@@ -73,8 +72,9 @@ export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
   {loading&&!inventory?<p role="status">Undefeat envanteri yükleniyor…</p>:inventory&&<>
   <div className={styles.layout}>
    <div className={styles.studio}>
-    <div className={styles.avatar} data-origin={character.origin} data-build={character.build} aria-label="UNDEFEAT karakter görünümü">
-     <WarriorAvatar origin={character.origin} skin={character.skin} hair={character.hair} build={character.build} equipped={character.equipped}/>
+    <div className={styles.avatar} data-origin={character.origin} data-build={character.build} data-skin={character.skin} data-hair={character.hair} aria-label="Özelleştirilebilir karakter silüeti">
+     <div className={styles.halo}/><div className={styles.head}><span/></div><div className={styles.hair}/><div className={styles.torso}/><div className={styles.armLeft}/><div className={styles.armRight}/><div className={styles.legLeft}/><div className={styles.legRight}/>
+     <div className={styles.crest}>{character.equipped.head?"◆":"◇"}</div><div className={styles.weapon}>{character.equipped.weapon?"⚔":" "}</div>
      <div className={styles.avatarLabel}>{ORIGINS.find(o=>o.id===character.origin)?.name}</div>
     </div>
     <div className={styles.summary}><span>{inventory.workouts} tamamlanan antrenman</span><span>{outfit} kuşanılmış kozmetik</span></div>
