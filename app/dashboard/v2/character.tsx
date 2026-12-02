@@ -71,6 +71,14 @@ export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
  const selected=(slot:Slot)=>available.find(i=>i.code===character.equipped[slot])?.name||"Boş";
  const outfit=Object.values(character.equipped).filter(Boolean).length;
  const owned=inventory?.items.filter(i=>i.unlocked).length||0;
+ // Deterministic cosmetic level from verified, completed workouts returned by arena_inventory.
+ const workoutXp=Math.max(0,Math.floor(Number(inventory?.workouts)||0))*100;
+ const level=Math.floor(workoutXp/500)+1;
+ const levelXp=workoutXp%500;
+ const equippedItems=(Object.entries(character.equipped) as [Slot,string][]).flatMap(([slot,code])=>{
+   const item=available.find(i=>i.slot===slot&&i.code===code);
+   return item?[item]:[];
+ });
  const filtered=inventory?.items.filter(i=>(itemFilter==="all"||(itemFilter==="unlocked"?i.unlocked:!i.unlocked))&&(slotFilter==="all"||i.slot===slotFilter))||[];
  const equip=(item:Item)=>{
   if(!item.unlocked||!(item.origin==="all"||item.origin===character.origin))return;
@@ -87,11 +95,22 @@ export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
    <div className={styles.studio}>
     <div className={styles.avatar} data-origin={character.origin} data-build={character.build} aria-label="UNDEFEAT tam boy savaşçı görünümü">
      {portraitMode==="cinematic"?<img className={styles.portrait} src={`/arena/characters/${character.origin==="crown"?"crowned-ascendant":character.origin==="iron"?"iron-disciple":"void-runner"}.svg`} alt={`${ORIGINS.find(o=>o.id===character.origin)?.name} sinematik karakter portresi`} width={220} height={293} />:<WarriorAvatar origin={character.origin} skin={character.skin} hair={character.hair} build={character.build} equipped={character.equipped}/>}
+     <span className={styles.levelSeal} aria-label={`Seviye ${level}`}>LVL {level}</span>
+     {portraitMode==="cinematic"&&equippedItems.length>0&&<div className={styles.cinematicGear} aria-label="Kuşanılmış kozmetikler">
+       {equippedItems.slice(0,4).map(item=><span key={item.code} data-rarity={item.rarity} title={item.name}>{item.slot==="weapon"?"⚔":item.slot==="head"?"♛":item.slot==="aura"?"✦":item.slot==="title"?"✧":"◆"}</span>)}
+       {equippedItems.length>4&&<span>+{equippedItems.length-4}</span>}
+     </div>}
      <div className={styles.avatarLabel}>{ORIGINS.find(o=>o.id===character.origin)?.name}</div>
     </div>
     <div className={styles.viewModes} role="group" aria-label="Karakter görünümü"><button type="button" aria-pressed={portraitMode==="cinematic"} onClick={()=>setPortraitMode("cinematic")}>Sinematik portre</button><button type="button" aria-pressed={portraitMode==="equipment"} onClick={()=>setPortraitMode("equipment")}>Kuşanım görünümü</button></div>
     <p className={styles.portraitHint}>{portraitMode==="cinematic"?"Köken illüstrasyonu · Takılan ekipmanları görmek için kuşanım görünümünü aç.":"Ekipman, saç, ten ve vücut seçimlerin bu görünümde gösterilir."}</p>
+    <div className={styles.levelPanel}>
+      <div className={styles.levelTop}><strong>SEVİYE {level}</strong><span>{levelXp} / 500 XP</span></div>
+      <progress value={levelXp} max={500} aria-label="Bir sonraki seviyeye ilerleme"/>
+      <small>Her tamamlanan antrenman +100 XP · Sonraki seviye için {Math.ceil((500-levelXp)/100)} antrenman</small>
+    </div>
     <div className={styles.summary}><span>{inventory.workouts} tamamlanan antrenman</span><span>{outfit}/9 kuşanılmış kozmetik</span></div>
+    {equippedItems.length>0&&<div className={styles.gearList}><strong>Aktif kuşanım</strong>{equippedItems.map(item=><span key={item.code} data-rarity={item.rarity}>{SLOT_NAMES[item.slot]} · {item.name}</span>)}<small>Sinematik portrede kuşanım simgeleri; tam ekipman modeli için Kuşanım görünümü.</small></div>}
    </div>
    <div className={styles.controls}>
     <h3>Karakter kökeni</h3><div className={styles.origins}>{ORIGINS.map(o=><button key={o.id} type="button" aria-pressed={character.origin===o.id} className={character.origin===o.id?styles.selected:""} onClick={()=>setOrigin(o.id)}><strong>{o.name}</strong><small>{o.description}</small></button>)}</div>
