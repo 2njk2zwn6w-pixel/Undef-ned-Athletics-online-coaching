@@ -1,0 +1,32 @@
+name: Exercise library checks
+on:
+  push:
+    branches:
+      - main
+      - feature/static-154-exercise-svgs
+  pull_request:
+    branches:
+      - main
+jobs:
+  exercise-library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_placeholder_for_build_only
+      - name: Verify all 154 SVG files
+        run: |
+          test "$(find public/exercises/diagrams -type f -name '*.svg' | wc -l)" -eq 154
+          test -s public/exercises/diagrams/hammer-curl.svg
+          test -s public/exercises/diagrams/front-squat.svg
+          test -s public/exercises/diagrams/seated-leg-curl.svg

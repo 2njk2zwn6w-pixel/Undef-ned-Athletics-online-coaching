@@ -102,6 +102,6 @@ export const EXTRA_EXERCISE_GUIDES: readonly ExerciseGuide[] = EXTRA_MOVEMENTS.m
  muscles:item.category === "Kol" ? (item.motion === "curl" ? "Biseps" : "Triseps") : GROUP_MUSCLES[item.category] || item.category,
  equipment:item.equipment, variant:item.name+" · "+item.equipment,aliases:item.aliases,
  cues:CUES[item.motion] || GENERIC,sourceUrls:[],
- image:{src:"/api/exercise-art/"+item.id,width:1774,height:887,alt:item.name+" hareketi için iki pozisyonlu stilize şematik egzersiz illüstrasyonu.",renderMode:"svg-diagram"},
+ image:{src:"/exercises/diagrams/"+item.id+".svg",width:1774,height:887,alt:item.name+" hareketi için iki pozisyonlu stilize şematik egzersiz illüstrasyonu.",renderMode:"svg-diagram" as const},
  positionLabels:LABELS[item.motion] || ["Başlangıç pozisyonu","Bitiş pozisyonu"]
 }));
