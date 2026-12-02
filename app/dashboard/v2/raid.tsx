@@ -68,6 +68,11 @@ export function RaidPanel({userId}:{userId:string}){
  const left=Math.max(0,hp-done);
  const pct=left/hp*100;
  const finished=data.state!=="active"||now>=millis(data.ends_at);
+ const teamDamage=Math.max(0,Number(data.total_damage)||0);
+ const personalDamage=Math.max(0,Number(data.my_damage)||0);
+ const myShare=teamDamage>0?personalDamage/teamDamage*100:0;
+ const bossProgress=done/hp*100;
+ const topDamage=Math.max(1,...data.leaders.map(p=>Math.max(0,Number(p.damage)||0)));
  const safeColor=/^#[0-9a-f]{6}$/i.test(data.color)?data.color:"#d4b77c";
  return <section className={styles.shell} aria-label="Undefined Arena ortak boss savaşı" style={{"--raid-accent":safeColor} as CSSProperties}>
   <div className={styles.top}><span className={styles.eyebrow}>UNDEFINED ARENA / RAID {String(Number(data.round_no)+1).padStart(2,"0")}</span><span className={styles.state}>{data.state==="defeated"?"BOSS YIKILDI":finished?"RAID BİTTİ":"72 SAATLİK RAID"}</span></div>
@@ -79,13 +84,13 @@ export function RaidPanel({userId}:{userId:string}){
     <div className={styles.clock}><small>KALAN SÜRE</small><strong>{finished?"00:00:00":countdown(millis(data.ends_at)-now)}</strong></div>
     <div className={styles.health}><strong>BOSS HP</strong><span>{fmt(left)} / {fmt(hp)}</span></div>
     <progress className={styles.bar} value={left} max={hp} aria-label="Boss kalan canı"/>
-    <small className={styles.hint}>Toplam {fmt(done)} DMG</small>
-    <div className={styles.metrics}><div><small>SENİN HASARIN</small><strong>{fmt(data.my_damage)} DMG</strong></div><div><small>BİRİNCİLİK ÖDÜLÜ</small><strong>{data.prize}</strong></div></div>
+    <small className={styles.hint}>Takım toplamı: {fmt(teamDamage)} DMG · Boss canının %{bossProgress.toLocaleString("tr-TR",{maximumFractionDigits:1})} kadarı eritildi.</small>
+    <div className={styles.metrics}><div><small>SENİN HASARIN</small><strong>{fmt(data.my_damage)} DMG</strong></div><div><small>TAKIMDAKİ PAYIN</small><strong>%{myShare.toLocaleString("tr-TR",{maximumFractionDigits:1})}</strong></div><div><small>BİRİNCİLİK ÖDÜLÜ</small><strong>{data.prize}</strong></div></div>
    </div>
   </div>
   <div className={styles.cols}>
    <section className={styles.board}><div className={styles.boardTop}><h3>Raid sıralaması</h3><button className="v2-button secondary" disabled={busy} onClick={()=>void load()}><Icon name="refresh" width={16}/>{busy?"Yükleniyor":"Yenile"}</button></div>
-    {data.leaders.length?<ol>{data.leaders.map((p,i)=><li key={p.athlete_id} className={p.is_me?styles.me:""}><span>{String(i+1).padStart(2,"0")}</span><b>{p.is_me?"Sen":p.alias}</b><strong>{fmt(p.damage)} DMG</strong></li>)}</ol>:<p>Henüz hasar kaydı yok. İlk seti tamamlayan sen ol!</p>}
+    {data.leaders.length?<ol>{data.leaders.map((p,i)=><li key={p.athlete_id} className={p.is_me?styles.me:""}><span>{String(i+1).padStart(2,"0")}</span><div className={styles.raider}><b>{p.is_me?"Sen":p.alias}</b><progress value={Math.max(0,Number(p.damage)||0)} max={topDamage} aria-label={`${p.is_me?"Sen":p.alias} raid hasarı`}/></div><strong>{fmt(p.damage)} DMG</strong></li>)}</ol>:<p>Henüz hasar kaydı yok. İlk seti tamamlayan sen ol!</p>}
    </section>
    <section className={styles.rules}><h3>Kurallar ve ödüller</h3><p>Her boss 72 saat aktif. Tamamlanan gerçek setler, tekrar ve vücut ağırlığına göre hesaplanır. Aynı set iki defa sayılmaz.</p><p>Set başına en fazla 2.000 DMG, sporcu başına günlük 15.000 DMG sınırı. Geçerli set tekrar aralığı 1–30; profilinde 40–250 kg aralığında vücut ağırlığı olmalı.</p><p>Normal programını takip et. Hasar için ekstra ağır çalışmana gerek yok.</p><div className={styles.prize}><Icon name="trophy" width={20}/>{data.state==="defeated"?"Lider: "+(data.winner||"Belirlenecek")+" · Ödül koç kontrolünde":data.state==="escaped"?"Süre sona erdi. Yeni boss açıldı.":"Ödül: "+data.prize+" · Sonuç koç tarafından doğrulanır"}</div></section>
   </div>
