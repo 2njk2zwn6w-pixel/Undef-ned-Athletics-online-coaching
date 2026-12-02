@@ -40,7 +40,7 @@ test("all 173 library exercises resolve to their own distinct guide", () => {
   const names = ["Bench Press", "Incline Dumbbell Press", "Cable Fly", "Shoulder Press", "Lateral Raise", "Lat Pulldown", "Pull Up", "Barbell Row", "Seated Cable Row", "Squat", "Leg Press", "Romanian Deadlift", "Leg Extension", "Leg Curl", "Hip Thrust", "Calf Raise", "Biceps Curl", "Triceps Pushdown", "Plank"];
   assert.equal(ORIGINAL_EXERCISE_GUIDES.length, names.length);
   assert.equal(EXERCISE_GUIDES.length, 173);
-  assert.equal(new Set(EXERCISE_GUIDES.map(guide => guide.id)).size, names.length);
+  assert.equal(new Set(EXERCISE_GUIDES.map(guide => guide.id)).size, EXERCISE_GUIDES.length);
   for (const name of names) assert.equal(findExerciseGuide(name)?.name, name);
   const seen = new Map<string, string>();
   for (const guide of EXERCISE_GUIDES) for (const name of [guide.name, ...guide.aliases]) {
@@ -63,7 +63,7 @@ test("Turkish accents and common names match while unknown variants stay unmatch
 test("every catalog image has its own local path and meaningful position metadata", () => {
   const paths = new Set<string>();
   for (const guide of EXERCISE_GUIDES) {
-    assert.equal(guide.image.src, guide.image.renderMode === "svg-diagram" ? `/api/exercise-art/${guide.id}` : `/exercises/3d/${guide.id}.webp`);
+    assert.equal(guide.image.src, guide.image.renderMode === "svg-diagram" ? `/exercises/diagrams/${guide.id}.svg` : `/exercises/3d/${guide.id}.webp`);
     assert.ok(!paths.has(guide.image.src), `${guide.name} must not reuse another movement's image path`);
     paths.add(guide.image.src);
     assert.ok(guide.image.alt.includes(guide.name), "image alt text must identify the movement");
@@ -100,7 +100,7 @@ test("expanded exercise variations are unique and have valid diagrams", () => {
    const svg = readFileSync(new URL(`../public${guide.image.src}`, import.meta.url), "utf8");
    assert.match(svg, /^<svg /);
    assert.match(svg, /<\/svg>$/);
-   assert.ok(svg.includes(guide.name.replace(/&/g, "&amp;")), "diagram should contain its exercise name");
+   assert.ok(svg.includes(guide.name.replace(/&/g, "&amp;").replace(/\x27/g, "&apos;")), "diagram should contain its exercise name");
    assert.ok(guide.positionLabels.length===2);
    assert.ok(guide.cues.length>=3);
  }
