@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { Icon } from "./icons";
 import styles from "./raid.module.css";
@@ -30,6 +30,9 @@ export function RaidPanel({userId,coach=false}:{userId:string;coach?:boolean}){
  const [awards,setAwards]=useState<Award[]>([]);
  const [reviewing,setReviewing]=useState<number|null>(null);
  const [reviewMessage,setReviewMessage]=useState("");
+ const lastDamage=useRef<{round:number;total:number;mine:number}|null>(null);
+ const [impact,setImpact]=useState<{key:number;amount:number;personal:boolean}|null>(null);
+ const [impactKey,setImpactKey]=useState(0);
  const load=useCallback(async()=>{
   setBusy(true);setError("");
   try{
@@ -39,7 +42,17 @@ export function RaidPanel({userId,coach=false}:{userId:string;coach?:boolean}){
    const result=await db.rpc("raid_overview");
    if(result.error)throw result.error;
    if(!result.data||typeof result.data!=="object")throw new Error("Raid bilgisi alınamadı.");
-   setData(result.data as Raid);
+   const next=result.data as Raid;
+   const total=Math.max(0,Number(next.total_damage)||0);
+   const mine=Math.max(0,Number(next.my_damage)||0);
+   const previous=lastDamage.current;
+   if(previous?.round===next.round_no && total>previous.total){
+     const delta=total-previous.total;
+     const personal=mine>previous.mine;
+     setImpactKey(k=>{const key=k+1;setImpact({key,amount:personal?mine-previous.mine:delta,personal});return key;});
+   }
+   lastDamage.current={round:next.round_no,total,mine};
+   setData(next);
   }catch(e){setError(e instanceof Error?e.message:"Boss bilgileri alınamadı.");}
   finally{setBusy(false);}
  },[userId]);
@@ -65,6 +78,11 @@ export function RaidPanel({userId,coach=false}:{userId:string;coach?:boolean}){
  }
  useEffect(()=>{void load();},[load]);
  useEffect(()=>{
+   if(!impact)return;
+   const timeout=window.setTimeout(()=>setImpact(value=>value?.key===impact.key?null:value),2100);
+   return ()=>window.clearTimeout(timeout);
+ },[impact]);
+ useEffect(()=>{
   const clock=window.setInterval(()=>setNow(Date.now()),1000);
   const refresh=window.setInterval(()=>{if(!document.hidden){void load();void refreshAwards();}},30000);
   const focus=()=>{if(!document.hidden){void load();void refreshAwards();}};
@@ -86,7 +104,11 @@ export function RaidPanel({userId,coach=false}:{userId:string;coach?:boolean}){
  return <section className={styles.shell} aria-label="Undefined Arena ortak boss savaşı" style={{"--raid-accent":safeColor} as CSSProperties}>
   <div className={styles.top}><span className={styles.eyebrow}>UNDEFINED ARENA / RAID {String(Number(data.round_no)+1).padStart(2,"0")}</span><span className={styles.state}>{data.state==="defeated"?"BOSS YIKILDI":finished?"RAID BİTTİ":"72 SAATLİK RAID"}</span></div>
   <div className={styles.hero}>
-   <div className={styles.art}><BossVisual code={data.code} health={pct}/><span className={styles.phase}>{phase(pct)}</span></div>
+   <div className={`${styles.art} ${impact?styles.hitFlash:""} ${data.state==="defeated"?styles.defeated:""}`}>
+      <BossVisual code={data.code} health={pct}/>
+      {impact&&<div key={impact.key} className={styles.damageFloat} role="status" aria-live="polite">−{fmt(impact.amount)} DMG <small>{impact.personal?"SENİN VURUŞUN":"TAKIM VURUŞU"}</small></div>}
+      <span className={styles.phase}>{phase(pct)}</span>
+    </div>
    <div className={styles.detail}>
     <span className={styles.eyebrow}>{data.title}</span><h2>{data.name}</h2>
     <p>Herkes aynı boss'a saldırıyor. Kaydettiğin gerçek antrenman setleri otomatik hasar verir ve katkın sıralamaya işlenir.</p>
@@ -97,6 +119,11 @@ export function RaidPanel({userId,coach=false}:{userId:string;coach?:boolean}){
     <div className={styles.metrics}><div><small>SENİN HASARIN</small><strong>{fmt(data.my_damage)} DMG</strong></div><div><small>TAKIMDAKİ PAYIN</small><strong>%{myShare.toLocaleString("tr-TR",{maximumFractionDigits:1})}</strong></div><div><small>BİRİNCİLİK ÖDÜLÜ</small><strong>{data.prize}</strong></div></div>
    </div>
   </div>
+  {data.state==="defeated"&&<section className={styles.victory} aria-live="polite">
+    <span className={styles.victoryGlyph}>✦</span><div><strong>ZAFER! BOSS YENİLDİ</strong>
+    <p>{data.name} mağlup edildi. En yüksek hasar: {data.winner??"Hesaplanıyor"}. Ödül koç incelemesinden sonra kesinleşir.</p></div>
+  </section>}
+  {data.state==="escaped"&&<section className={styles.raidExpired} role="status"><strong>RAID SÜRESİ DOLDU</strong><p>Boss yenilemedi. Bir sonraki boss savaşında yeniden deneyebilirsin.</p></section>}
   <div className={styles.cols}>
    <section className={styles.board}><div className={styles.boardTop}><h3>Raid sıralaması</h3><button className="v2-button secondary" disabled={busy} onClick={()=>void load()}><Icon name="refresh" width={16}/>{busy?"Yükleniyor":"Yenile"}</button></div>
     {data.leaders.length?<ol>{data.leaders.map((p,i)=><li key={p.athlete_id} className={p.is_me?styles.me:""}><span>{String(i+1).padStart(2,"0")}</span><div className={styles.raider}><b>{p.is_me?"Sen":p.alias}</b><progress value={Math.max(0,Number(p.damage)||0)} max={topDamage} aria-label={`${p.is_me?"Sen":p.alias} raid hasarı`}/></div><strong>{fmt(p.damage)} DMG</strong></li>)}</ol>:<p>Henüz hasar kaydı yok. İlk seti tamamlayan sen ol!</p>}
