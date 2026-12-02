@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import Image from "next/image";
+
 type BossCode = "obsidian" | "iron" | "void" | "titan" | "king";
 const themes: Record<BossCode,{glow:string;edge:string;core:string;weapon:string;label:string}> = {
  obsidian:{glow:"#69bbdc",edge:"#b1bed1",core:"#77d7fa",weapon:"shield",label:"Obsidyen Muhafız"},
@@ -48,4 +51,20 @@ export function BossArt({code,health}:{code:string;health:number}){
   {key==="king"&&<g stroke={t.edge} strokeWidth="4" fill="#211c21"><path d="M45 75 61 38 79 59 97 38 115 75 101 101H59Z"/><path d="M80 98V336" strokeWidth="13"/><circle cx="80" cy="77" r="15" fill={t.core}/></g>}
   {damaged&&<g fill="none" stroke={t.core} strokeWidth={critical?5:3} opacity=".9"><path d="m177 113 13 27-9 25 23 18M273 117l-19 24 10 28-16 20m-66 56 21 12m66-15-21 18"/></g>}
  </svg>;
+}
+
+export function BossVisual({code,health}:{code:string;health:number}){
+ const [failed,setFailed]=useState(false);
+ const safe=safeCode(code);
+ useEffect(()=>setFailed(false),[safe]);
+ return <div style={{position:"relative",width:"100%",height:355,maxWidth:440}}>
+  {failed?<BossArt code={safe} health={health}/>:<Image
+    src={`/arena/boss-${safe}.jpg`}
+    alt={themes[safe].label+" sinematik boss karakteri"}
+    fill sizes="(max-width: 940px) 90vw, 440px"
+    style={{objectFit:"contain",objectPosition:"center bottom"}}
+    unoptimized
+    onError={()=>setFailed(true)}
+  />}
+ </div>;
 }
