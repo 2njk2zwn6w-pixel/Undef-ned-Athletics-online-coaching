@@ -81,7 +81,7 @@ function art(id:string,name:string,category:string,motion:string):string{
  +'<text x="85" y="89" font-family="Arial,sans-serif" font-weight="700" font-size="29" letter-spacing="4" fill="'+GOLD+'">UNDEFINED ATHLETICS</text>'
  +'<text x="85" y="142" font-family="Arial,sans-serif" font-size="37" font-weight="700" fill="#f0ece5">'+esc+'</text>'
  +'<text x="85" y="179" font-family="Arial,sans-serif" font-size="22" fill="#bfc3cd">'+group+' · ŞEMATİK POZİSYON REHBERİ</text>'
- +'<g transform="translate(170 160) scale(1.35)">'+figure(motion,false,0)+'</g><g transform="translate(1057 160) scale(1.35)">'+figure(motion,true,0)+'</g>'
+ +'<g transform="translate(195 170) scale(1)">'+figure(motion,false,0)+'</g><g transform="translate(1082 170) scale(1)">'+figure(motion,true,0)+'</g>'
  +'<rect x="55" y="778" width="808" height="70" rx="15" fill="#222832"/><rect x="911" y="778" width="808" height="70" rx="15" fill="#222832"/>'
  +'<text x="459" y="824" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#ddd4c2">01 · BAŞLANGIÇ</text>'
  +'<text x="1315" y="824" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="'+GOLD+'">02 · BİTİŞ</text></svg>';
