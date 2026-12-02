@@ -19,6 +19,9 @@ export default function LoginPage() {
     const status = new URLSearchParams(window.location.search).get("confirmation");
     if (status === "failed") setMessage("Doğrulama bağlantısı geçersiz veya süresi dolmuş olabilir. E-postanı girip yeni bağlantı iste.");
     if (status === "invalid") setMessage("Doğrulama bağlantısı eksik. E-postanı girip yeni bağlantı iste.");
+    const recovery = new URLSearchParams(window.location.search).get("recovery");
+    if (recovery === "failed") setMessage("Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş. Yeni bağlantı iste.");
+    if (recovery === "updated") setMessage("Şifren güncellendi. Şimdi yeni şifrenle giriş yapabilirsin.");
   }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -88,6 +91,7 @@ export default function LoginPage() {
         <label>Şifre<input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} placeholder="En az 8 karakter" /></label>
         <button className="primary-btn" disabled={busy}>{busy ? "İşleniyor..." : mode === "login" ? "Giriş yap" : "Hesap oluştur"}</button>
       </form>
+      {mode === "login" && <Link className="text-btn" href="/forgot-password">Şifremi unuttum</Link>}
       {message && <p className="form-message" role="status">{message}</p>}
       {<button type="button" className="text-btn" disabled={resending || busy} onClick={resendConfirmation}>
         {resending ? "Gönderiliyor..." : "Doğrulama e-postasını tekrar gönder"}
