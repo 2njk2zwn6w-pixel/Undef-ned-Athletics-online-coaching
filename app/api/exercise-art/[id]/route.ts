@@ -1,6 +1,6 @@
 import { findExtraMovement } from "@/lib/coaching/exercise-catalog-extra";
-export const dynamic = "force-static";
-export const revalidate = false;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 type Point = readonly [number, number];
 const GOLD = "#ddbd78";
@@ -92,6 +92,6 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string}>
  const movement=findExtraMovement(id);
  if(!movement)return new Response("Not found",{status:404});
  return new Response(art(movement.id,movement.name,movement.category,movement.motion),{
- status:200,headers:{"Content-Type":"image/svg+xml; charset=utf-8","Cache-Control":"public, max-age=86400, immutable","X-Content-Type-Options":"nosniff"}
+ status:200,headers:{"Content-Type":"image/svg+xml; charset=utf-8","Cache-Control":"public, max-age=3600","X-Content-Type-Options":"nosniff"}
  });
 }
