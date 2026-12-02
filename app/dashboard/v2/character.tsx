@@ -4,6 +4,7 @@ import {useCallback,useEffect,useMemo,useState} from "react";
 import {createClient} from "@/utils/supabase/client";
 import styles from "./character.module.css";
 import {WarriorAvatar} from "./warrior-avatar";
+import {arenaLevelFromWorkouts} from "@/lib/coaching/arena-level";
 
 type Origin="iron"|"void"|"crown";
 type Slot="head"|"shoulder"|"chest"|"hand"|"leg"|"boot"|"weapon"|"aura"|"title";
@@ -72,9 +73,9 @@ export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
  const outfit=Object.values(character.equipped).filter(Boolean).length;
  const owned=inventory?.items.filter(i=>i.unlocked).length||0;
  // Deterministic cosmetic level from verified, completed workouts returned by arena_inventory.
- const workoutXp=Math.max(0,Math.floor(Number(inventory?.workouts)||0))*100;
- const level=Math.floor(workoutXp/500)+1;
- const levelXp=workoutXp%500;
+ const progression=arenaLevelFromWorkouts(inventory?.workouts??0);
+ const level=progression.level;
+ const levelXp=progression.currentXp;
  const equippedItems=(Object.entries(character.equipped) as [Slot,string][]).flatMap(([slot,code])=>{
    const item=available.find(i=>i.slot===slot&&i.code===code);
    return item?[item]:[];
@@ -105,9 +106,9 @@ export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
     <div className={styles.viewModes} role="group" aria-label="Karakter görünümü"><button type="button" aria-pressed={portraitMode==="cinematic"} onClick={()=>setPortraitMode("cinematic")}>Sinematik portre</button><button type="button" aria-pressed={portraitMode==="equipment"} onClick={()=>setPortraitMode("equipment")}>Kuşanım görünümü</button></div>
     <p className={styles.portraitHint}>{portraitMode==="cinematic"?"Köken illüstrasyonu · Takılan ekipmanları görmek için kuşanım görünümünü aç.":"Ekipman, saç, ten ve vücut seçimlerin bu görünümde gösterilir."}</p>
     <div className={styles.levelPanel}>
-      <div className={styles.levelTop}><strong>SEVİYE {level}</strong><span>{levelXp} / 500 XP</span></div>
-      <progress value={levelXp} max={500} aria-label="Bir sonraki seviyeye ilerleme"/>
-      <small>Her tamamlanan antrenman +100 XP · Sonraki seviye için {Math.ceil((500-levelXp)/100)} antrenman</small>
+      <div className={styles.levelTop}><strong>SEVİYE {level}</strong><span>{levelXp} / {progression.targetXp} XP</span></div>
+      <progress value={levelXp} max={progression.targetXp} aria-label="Bir sonraki seviyeye ilerleme"/>
+      <small>Her tamamlanan antrenman +100 XP · Sonraki seviye için {progression.remainingWorkouts} antrenman</small>
     </div>
     <div className={styles.summary}><span>{inventory.workouts} tamamlanan antrenman</span><span>{outfit}/9 kuşanılmış kozmetik</span></div>
     {equippedItems.length>0&&<div className={styles.gearList}><strong>Aktif kuşanım</strong>{equippedItems.map(item=><span key={item.code} data-rarity={item.rarity}>{SLOT_NAMES[item.slot]} · {item.name}</span>)}<small>Sinematik portrede kuşanım simgeleri; tam ekipman modeli için Kuşanım görünümü.</small></div>}
