@@ -1,0 +1,71 @@
+name: Import approved premium exercise images
+on:
+  push:
+    paths:
+      - '.github/workflows/import-premium-exercise-images.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install image tooling
+        run: python -m pip install --quiet Pillow requests
+      - name: Import and verify images
+        shell: python
+        run: |
+          from pathlib import Path
+          import hashlib, io, json
+          import requests
+          from PIL import Image
+          assets = {
+            'landmine-chest-press': 'https://at.adobe.com/7U80llGnxf93uliq',
+            'machine-chest-press': 'https://at.adobe.com/dloj9rfspHFrFRJ8',
+            'dumbbell-bench-press': 'https://at.adobe.com/JiSNYixENY3EsM8s',
+            'incline-machine-chest-press': 'https://at.adobe.com/n7nxw5BxIdrXOLFr',
+            'incline-barbell-press': 'https://at.adobe.com/SSAUAC9Gtc1oDySu',
+            'decline-bench-press': 'https://at.adobe.com/5rMJ72XoiuXQQOsR',
+            'decline-dumbbell-press': 'https://at.adobe.com/c8qHzli5Xke2kNvk',
+          }
+          dest=Path('public/exercises/3d')
+          dest.mkdir(parents=True,exist_ok=True)
+          hashes=set()
+          manifest=[]
+          for name,url in assets.items():
+            response=requests.get(url,timeout=50,headers={'User-Agent':'Mozilla/5.0'})
+            response.raise_for_status()
+            try:
+              pic=Image.open(io.BytesIO(response.content))
+              pic.load()
+            except Exception as error:
+              raise SystemExit(f'{name}: downloaded URL was not an image: {error}')
+            if not 1.85 <= pic.width/pic.height <= 2.15:
+              raise SystemExit(f'{name}: unexpected dimensions {pic.size}')
+            target=dest/(name+'.webp')
+            pic.convert('RGB').resize((1774,887),Image.Resampling.LANCZOS).save(target,'WEBP',quality=88,method=6)
+            fingerprint=hashlib.sha256(target.read_bytes()).hexdigest()
+            if fingerprint in hashes:
+              raise SystemExit(f'{name}: duplicate images')
+            hashes.add(fingerprint)
+            manifest.append({'name':name,'path':str(target),'sha256':fingerprint})
+            print(name,target.stat().st_size)
+          file=Path('lib/coaching/exercise-catalog-extra.ts')
+          before=file.read_text(encoding='utf-8')
+          needle='image:{src:"/exercises/diagrams/"+item.id+".svg",width:1774,height:887,alt:item.name+" hareketi için iki pozisyonlu stilize şematik egzersiz illüstrasyonu.",renderMode:"svg-diagram" as const}'
+          if needle not in before: raise SystemExit('Catalog format changed; edit aborted.')
+          premium="const PREMIUM_IMAGES = new Set("+json.dumps(list(assets))+");\n"
+          replacement='image:PREMIUM_IMAGES.has(item.id) ? {src:"/exercises/3d/"+item.id+".webp",width:1774,height:887,alt:item.name+" hareketi için iki pozisyonlu 3D tarzı egzersiz görseli."} : '+needle
+          before=before.replace('export const EXTRA_EXERCISE_GUIDES:',premium+'export const EXTRA_EXERCISE_GUIDES:')
+          before=before.replace(needle,replacement)
+          file.write_text(before,encoding='utf-8')
+          Path('docs/PREMIUM_EXERCISE_ASSETS.json').write_text(json.dumps({'imported':manifest,'count':len(manifest)},indent=2),encoding='utf-8')
+      - name: Commit imported assets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/exercises/3d lib/coaching/exercise-catalog-extra.ts docs/PREMIUM_EXERCISE_ASSETS.json
+          git commit -m 'feat: import premium exercise renders [exercise-assets]'
+          git push
