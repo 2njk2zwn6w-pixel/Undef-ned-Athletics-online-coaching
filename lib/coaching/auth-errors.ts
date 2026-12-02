@@ -5,7 +5,7 @@ export function explainAuthError(error: { code?: string; message?: string } | nu
   if (code === "email_address_not_authorized") {
     return "Bu e-posta adresine henüz doğrulama e-postası gönderilemiyor. Uygulama yöneticisinin Supabase özel SMTP ayarlarını tamamlaması gerekiyor.";
   }
-  if (code === "over_email_send_rate_limit" || code === "over_request_rate_limit" || code === "over_email_send_rate_limit") {
+  if (code === "over_email_send_rate_limit" || code === "over_request_rate_limit" ) {
     return "E-posta gönderim sınırına ulaşıldı. Daha sonra tekrar dene; sorun sürerse uygulama yöneticisine bildir.";
   }
   if (code === "email_not_confirmed") {
