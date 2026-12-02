@@ -11,19 +11,19 @@ export async function GET(request: Request) {
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type");
 
-  if (!tokenHash || !["email", "signup"].includes(type ?? "")) {
+  if (!tokenHash || !["email", "signup", "recovery"].includes(type ?? "")) {
     return NextResponse.redirect(new URL("/login?confirmation=invalid", url.origin));
   }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({
     token_hash: tokenHash,
-    type: type as "email" | "signup",
+    type: type as "email" | "signup" | "recovery",
   });
 
   if (error) {
     return NextResponse.redirect(new URL("/login?confirmation=failed", url.origin));
   }
 
-  return NextResponse.redirect(new URL("/dashboard", url.origin));
+  return NextResponse.redirect(new URL(type === "recovery" ? "/reset-password" : "/dashboard", url.origin));
 }
