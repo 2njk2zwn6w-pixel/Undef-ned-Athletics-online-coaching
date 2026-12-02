@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { Icon } from "./icons";
 import styles from "./raid.module.css";
+import { BossArt } from "./boss-art";
 
 type Raider = { athlete_id: string; alias: string; damage: number; is_me: boolean };
 type Award = { round_no: number; boss: string; winner_alias: string; prize: string; ends_at: string };
@@ -20,62 +21,6 @@ const countdown=(v:number)=>{
  const s=Math.max(0,Math.floor(v/1000));
  return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,"0")).join(":");
 };
-function BossPortrait({code,health}:{code:string;health:number}) {
- const king=code==="king";
- const voidBorn=code==="void";
- const iron=code==="iron";
- const shattered=health<=75;
- const enraged=health<=30;
- const accent=voidBorn?"#a68bff":iron?"#ff9f56":king?"#f4cc76":"#d7b980";
- const eye=voidBorn?"#b7a3ff":enraged?"#ff8656":"#ffca78";
- const prefix="arena-"+(king?"king":voidBorn?"void":iron?"iron":"sentinel");
- return <svg className={styles.portrait} viewBox="0 0 660 600" role="img" aria-label={king?"Altın taçlı karanlık imparator":voidBorn?"Mor enerjiyle çevrili boşluk muhafızı":iron?"Alevli demir savaş lordu":"Devasa zırhlı arena savaşçısı"}>
-  <defs>
-   <radialGradient id={prefix+"-sky"} cx="50%" cy="32%" r="73%"><stop stopColor={voidBorn?"#30214b":iron?"#3d251c":"#292619"}/><stop offset=".52" stopColor="#14151b"/><stop offset="1" stopColor="#05070b"/></radialGradient>
-   <linearGradient id={prefix+"-steel"} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#85848c"/><stop offset=".15" stopColor="#353945"/><stop offset=".48" stopColor="#10131b"/><stop offset=".72" stopColor="#3a404b"/><stop offset="1" stopColor="#080a10"/></linearGradient>
-   <linearGradient id={prefix+"-gold"} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff0b5"/><stop offset=".34" stopColor={accent}/><stop offset=".7" stopColor="#72532a"/><stop offset="1" stopColor="#e7c37d"/></linearGradient>
-   <radialGradient id={prefix+"-ember"}><stop stopColor={accent} stopOpacity=".9"/><stop offset="1" stopColor={accent} stopOpacity="0"/></radialGradient>
-   <filter id={prefix+"-glow"} x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="8"/></filter>
-   <filter id={prefix+"-eye"} x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
-  </defs>
-  <rect width="660" height="600" fill={"url(#"+prefix+"-sky)"}/>
-  <g opacity=".22" stroke={accent} fill="none">
-   <circle cx="330" cy="271" r="224" strokeWidth="1.5" strokeDasharray="2 12"/>
-   <circle cx="330" cy="271" r="183" strokeWidth="3" strokeDasharray="95 23 15 18"/>
-   <circle cx="330" cy="271" r="154" strokeWidth=".7"/>
-   <path d="M330 20V130 M330 422V575 M18 272H155 M505 272H642" strokeWidth="2"/>
-  </g>
-  <ellipse cx="330" cy="350" rx="236" ry="240" fill={"url(#"+prefix+"-ember)"} opacity=".25"/>
-  <path d="M0 485 75 421 104 456 171 387 217 439 330 384 424 441 497 396 558 452 614 413 660 468V600H0Z" fill="#0b0e14" opacity=".8"/>
-  <path d="M50 600 98 381 149 292 226 240 310 270 350 271 433 240 512 292 562 381 612 600Z" fill="#07090e" stroke="#4d4439" strokeWidth="5"/>
-  <path d="M83 600 124 411 153 359 219 337 279 395 244 600Z M577 600 536 411 507 359 441 337 381 395 416 600Z" fill={"url(#"+prefix+"-steel)"} stroke={"url(#"+prefix+"-gold)"} strokeWidth="5"/>
-  <path d="M105 408 138 320 217 272 271 315 253 400 196 437 136 435Z M555 408 522 320 443 272 389 315 407 400 464 437 524 435Z" fill={"url(#"+prefix+"-steel)"} stroke={"url(#"+prefix+"-gold)"} strokeWidth="6"/>
-  <path d="M111 343 151 311 199 307 177 343 127 370Z M549 343 509 311 461 307 483 343 533 370Z" fill={"url(#"+prefix+"-gold)"} opacity=".85"/>
-  <path d="M134 380 179 362 235 379 197 404Z M526 380 481 362 425 379 463 404Z" fill="#090c13" stroke={accent} strokeWidth="2"/>
-  <path d="M205 600 232 379 285 337 375 337 428 379 455 600Z" fill={"url(#"+prefix+"-steel)"} stroke={"url(#"+prefix+"-gold)"} strokeWidth="7"/>
-  <path d="M231 390 283 368 330 412 377 368 429 390 407 520 330 571 253 520Z" fill="#11151c" stroke="#77717a" strokeWidth="4"/>
-  <path d="M261 429 309 448 330 485 351 448 399 429 381 502 330 542 279 502Z" fill={"url(#"+prefix+"-steel)"} stroke={"url(#"+prefix+"-gold)"} strokeWidth="3"/>
-  <path d="M330 406 330 534 M273 472 309 495 M387 472 351 495" stroke={accent} strokeWidth="3" opacity=".75"/>
-  <path d="M258 343 239 245 256 163 294 123 365 123 404 163 421 245 402 343 365 377H295Z" fill={"url(#"+prefix+"-steel)"} stroke={"url(#"+prefix+"-gold)"} strokeWidth="7"/>
-  <path d="M255 229 289 194 371 194 405 229 390 310 358 348 302 348 270 310Z" fill="#080a12" stroke="#62616a" strokeWidth="3"/>
-  <path d="M273 246 309 258 330 266 351 258 387 246 376 287 330 303 284 287Z" fill="#1c1e27" stroke={accent} strokeWidth="2"/>
-  <path d="M273 248 309 260 319 278 280 270Z M387 248 351 260 341 278 380 270Z" fill={eye} filter={"url(#"+prefix+"-eye)"} opacity=".9"/>
-  <path d="M273 248 309 260 319 278 280 270Z M387 248 351 260 341 278 380 270Z" fill={eye}/>
-  <path d="M307 311 330 296 353 311 345 332 315 332Z" fill={"url(#"+prefix+"-gold)"}/>
-  <path d="M283 345 306 366 354 366 377 345" fill="none" stroke={accent} strokeWidth="5"/>
-  <path d="M263 197 223 104 258 125 272 83 305 122 330 40 355 122 388 83 402 125 437 104 397 197 368 169 330 177 292 169Z" fill={king?"url(#"+prefix+"-gold)":"url(#"+prefix+"-steel)"} stroke={"url(#"+prefix+"-gold)"} strokeWidth="6"/>
-  <path d={voidBorn?"M225 156 178 63 229 92 251 59 275 121 M435 156 482 63 431 92 409 59 385 121":iron?"M239 169 197 52 272 114 298 58 M421 169 463 52 388 114 362 58":"M255 165 213 83 273 125 M405 165 447 83 387 125"} stroke={"url(#"+prefix+"-gold)"} strokeWidth="8" fill="none" strokeLinejoin="bevel"/>
-  <path d="M330 65V154" stroke="#fff0bc" strokeWidth={king?7:3} opacity=".85"/>
-  <path d="M295 175 330 162 365 175" fill="none" stroke="#d7bb83" strokeWidth="3"/>
-  <path d="M170 478 203 455 187 556 M490 478 457 455 473 556" fill="none" stroke={accent} strokeWidth="4"/>
-  <g opacity=".9">
-   {Array.from({length:20},(_,i)=>{const x=(47+i*109)%614;const y=(41+i*71)%520;const s=i%3+1;return <circle key={i} cx={x} cy={y} r={s} fill={accent} opacity={i%3===0?".8":".35"}/>;})}
-  </g>
-  {shattered&&<g fill="none" stroke={enraged?"#ffc1a0":accent} strokeWidth={enraged?7:4} strokeLinecap="round" filter={enraged?"url(#"+prefix+"-glow)":undefined}><path d="M309 174 298 220 316 250 303 308 327 333 M402 218 380 254 393 283 373 317 M298 397 316 449 297 488 321 524"/><path d="M169 326 194 357 171 386 M481 323 463 354 481 397"/></g>}
-  {shattered&&<g fill="none" stroke="#f5d38d" strokeWidth="2"><path d="M309 174 298 220 316 250 303 308 327 333 M402 218 380 254 393 283 373 317"/></g>}
-  <path d="M0 570Q180 538 330 564T660 565V600H0Z" fill="#05060a" opacity=".72"/>
- </svg>;
-}
 const phase=(pct:number)=>pct<=0?"YIKILDI":pct<=25?"SON DİRENİŞ":pct<=50?"GOLD RAGE":pct<=75?"ZIRHI KIRILDI":"ZIRHI BÜTÜN";
 export function RaidPanel({userId,coach=false}:{userId:string;coach?:boolean}){
  const [data,setData]=useState<Raid|null>(null);
@@ -141,7 +86,7 @@ export function RaidPanel({userId,coach=false}:{userId:string;coach?:boolean}){
  return <section className={styles.shell} aria-label="Undefined Arena ortak boss savaşı" style={{"--raid-accent":safeColor} as CSSProperties}>
   <div className={styles.top}><span className={styles.eyebrow}>UNDEFINED ARENA / RAID {String(Number(data.round_no)+1).padStart(2,"0")}</span><span className={styles.state}>{data.state==="defeated"?"BOSS YIKILDI":finished?"RAID BİTTİ":"72 SAATLİK RAID"}</span></div>
   <div className={styles.hero}>
-   <div className={styles.art}><BossPortrait code={data.code} health={pct}/><span className={styles.phase}>{phase(pct)}</span></div>
+   <div className={styles.art}><BossArt code={data.code} health={pct}/><span className={styles.phase}>{phase(pct)}</span></div>
    <div className={styles.detail}>
     <span className={styles.eyebrow}>{data.title}</span><h2>{data.name}</h2>
     <p>Herkes aynı boss'a saldırıyor. Kaydettiğin gerçek antrenman setleri otomatik hasar verir ve katkın sıralamaya işlenir.</p>
