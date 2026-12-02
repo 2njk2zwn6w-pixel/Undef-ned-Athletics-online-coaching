@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
+import { explainAuthError } from "@/lib/coaching/auth-errors";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -21,7 +22,7 @@ export default function ForgotPasswordPage() {
       // Deliberately do not disclose whether an account exists for this address.
       setMessage("Bu adres sistemde kayıtlıysa şifre sıfırlama bağlantısı gönderilir. Gelen kutunu ve Spam klasörünü kontrol et.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "İşlem tamamlanamadı. Lütfen tekrar dene.");
+      setMessage(explainAuthError(error instanceof Error ? error : null));
     } finally {
       setBusy(false);
     }
