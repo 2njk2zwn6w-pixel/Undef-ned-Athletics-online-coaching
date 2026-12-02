@@ -15,6 +15,7 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [resending, setResending] = useState(false);
+  const [confirmationPending, setConfirmationPending] = useState(false);
 
   useEffect(() => {
     const status = new URLSearchParams(window.location.search).get("confirmation");
@@ -43,6 +44,7 @@ export default function LoginPage() {
           options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
         });
         if (error) throw error;
+        setConfirmationPending(!data.session);
         setMessage(data.session ? "Hesabın oluşturuldu. Paneline yönlendiriliyorsun." : "Kayıt isteği alındı. Doğrulama e-postası gelmezse Spam klasörünü kontrol et veya yeniden gönder düğmesini kullan.");
         if (data.session) {
           router.replace("/dashboard");
@@ -71,7 +73,8 @@ export default function LoginPage() {
         options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
       });
       if (error) throw error;
-      setMessage("Doğrulama e-postası yeniden gönderildi. Gelen kutunu ve Spam klasörünü kontrol et.");
+      setConfirmationPending(true);
+      setMessage("Doğrulama e-postası gönderim isteği kabul edildi. E-posta ulaşmazsa Spam klasörünü kontrol et; teslimat sorunu devam ederse yöneticiden SMTP ayarlarını kontrol etmesini iste.");
     } catch (error) {
       setMessage(explainAuthError(error instanceof Error ? error : null));
     } finally {
@@ -94,7 +97,7 @@ export default function LoginPage() {
       </form>
       {mode === "login" && <Link className="text-btn" href="/forgot-password">Şifremi unuttum</Link>}
       {message && <p className="form-message" role="status">{message}</p>}
-      {<button type="button" className="text-btn" disabled={resending || busy} onClick={resendConfirmation}>
+      {(mode === "signup" || confirmationPending || new URLSearchParams(typeof window !== "undefined" ? window.location.search : "").has("confirmation")) && <button type="button" className="text-btn" disabled={resending || busy} onClick={resendConfirmation}>
         {resending ? "Gönderiliyor..." : "Doğrulama e-postasını tekrar gönder"}
       </button>}
       <button className="text-btn" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setMessage(""); }}>
