@@ -22,6 +22,8 @@ const countdown=(v:number)=>{
  return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,"0")).join(":");
 };
 const phase=(pct:number)=>pct<=0?"YIKILDI":pct<=25?"SON DİRENİŞ":pct<=50?"GOLD RAGE":pct<=75?"ZIRHI KIRILDI":"ZIRHI BÜTÜN";
+const upcomingBosses=["OBSIDIAN GUARD","IRON REIGN","VOID HUNTER","TITAN OF DISCIPLINE","THE UNDEFINED KING"];
+const awardLabel=(state:string|null)=>state==="approved"?"Ödül onaylandı":state==="rejected"?"Ödül reddedildi":state==="pending_review"?"Ödül incelemede":"";
 export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?:boolean;active?:boolean}){
  const [data,setData]=useState<Raid|null>(null);
  const [busy,setBusy]=useState(true);
@@ -101,6 +103,10 @@ export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?
  const myShare=teamDamage>0?personalDamage/teamDamage*100:0;
  const bossProgress=done/hp*100;
  const topDamage=Math.max(1,...data.leaders.map(p=>Math.max(0,Number(p.damage)||0)));
+ const nextRaidIndex=(Math.max(0,Number(data.round_no)||0)+1)%upcomingBosses.length;
+ const nextRaidAt=millis(data.ends_at);
+ const nextRaidWait=Math.max(0,nextRaidAt-now);
+ const shouldShowNextRaid=data.state!=="active"||nextRaidWait<=24*60*60*1000;
  const safeColor=/^#[0-9a-f]{6}$/i.test(data.color)?data.color:"#d4b77c";
  return <section className={styles.shell} aria-label="Undefined Arena ortak boss savaşı" style={{"--raid-accent":safeColor} as CSSProperties}>
   <div className={styles.top}><span className={styles.eyebrow}>UNDEFINED ARENA / RAID {String(Number(data.round_no)+1).padStart(2,"0")}</span><span className={styles.state}>{data.state==="defeated"?"BOSS YIKILDI":finished?"RAID BİTTİ":"72 SAATLİK RAID"}</span></div>
@@ -125,11 +131,18 @@ export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?
     <p>{data.name} mağlup edildi. En yüksek hasar: {data.winner??"Hesaplanıyor"}. Ödül koç incelemesinden sonra kesinleşir.</p></div>
   </section>}
   {data.state==="escaped"&&<section className={styles.raidExpired} role="status"><strong>RAID SÜRESİ DOLDU</strong><p>Boss yenilemedi. Bir sonraki boss savaşında yeniden deneyebilirsin.</p></section>}
+  {shouldShowNextRaid&&<section className={styles.nextRaid} aria-label="Sıradaki boss">
+    <div><span className={styles.eyebrow}>SIRADAKİ MÜCADELE · RAID {String(Number(data.round_no)+2).padStart(2,"0")}</span>
+      <strong>{upcomingBosses[nextRaidIndex]}</strong>
+      <p>Yeni boss mevcut 72 saatlik turun bitişinde açılır. Sonuçlar ve ödül incelemeleri raid geçmişinde saklanır.</p>
+    </div>
+    <div className={styles.nextCountdown}><small>BAŞLAMASINA KALAN</small><strong>{countdown(nextRaidWait)}</strong></div>
+  </section>}
   <div className={styles.cols}>
    <section className={styles.board}><div className={styles.boardTop}><h3>Raid sıralaması</h3><button className="v2-button secondary" disabled={busy} onClick={()=>void load()}><Icon name="refresh" width={16}/>{busy?"Yükleniyor":"Yenile"}</button></div>
     {data.leaders.length?<ol>{data.leaders.map((p,i)=><li key={p.athlete_id} className={p.is_me?styles.me:""}><span>{String(i+1).padStart(2,"0")}</span><div className={styles.raider}><b>{p.is_me?"Sen":p.alias}</b><progress value={Math.max(0,Number(p.damage)||0)} max={topDamage} aria-label={`${p.is_me?"Sen":p.alias} raid hasarı`}/></div><strong>{fmt(p.damage)} DMG</strong></li>)}</ol>:<p>Henüz hasar kaydı yok. İlk seti tamamlayan sen ol!</p>}
    </section>
-   <section className={styles.rules}><h3>Kurallar ve ödüller</h3><p>Her boss 72 saat aktif. Tamamlanan gerçek setler, tekrar ve vücut ağırlığına göre hesaplanır. Aynı set iki defa sayılmaz.</p><p>Set başına en fazla 2.000 DMG, sporcu başına günlük 15.000 DMG sınırı. Geçerli set tekrar aralığı 1–30; profilinde 40–250 kg aralığında vücut ağırlığı olmalı.</p><p>Normal programını takip et. Hasar için ekstra ağır çalışmana gerek yok.</p><div className={styles.prize}><Icon name="trophy" width={20}/>{data.state==="defeated"?"Lider: "+(data.winner||"Belirlenecek")+" · Ödül koç kontrolünde":data.state==="escaped"?"Süre sona erdi. Yeni boss açıldı.":"Ödül: "+data.prize+" · Sonuç koç tarafından doğrulanır"}</div></section>
+   <section className={styles.rules}><h3>Kurallar ve ödüller</h3><p>Her boss 72 saat aktif. Tamamlanan gerçek setler, tekrar ve vücut ağırlığına göre hesaplanır. Aynı set iki defa sayılmaz.</p><p>Set başına en fazla 2.000 DMG, sporcu başına günlük 15.000 DMG sınırı. Geçerli set tekrar aralığı 1–30. Kilon kayıtlıysa hesaplamada kullanılır; kayıtlı değilse standart 100 kg tabanı uygulanır.</p><p>Normal programını takip et. Hasar için ekstra ağır çalışmana gerek yok.</p><div className={styles.prize}><Icon name="trophy" width={20}/>{data.state==="defeated"?"Lider: "+(data.winner||"Belirlenecek")+" · Ödül koç kontrolünde":data.state==="escaped"?"Süre sona erdi. Yeni boss açıldı.":"Ödül: "+data.prize+" · Sonuç koç tarafından doğrulanır"}</div></section>
   </div>
   {coach&&<section className={styles.reviews} aria-label="Koç ödül onayları">
     <div className={styles.boardTop}><h3>Koç ödül onayı</h3><button className="v2-button secondary" onClick={()=>void refreshAwards()}>Yenile</button></div>
@@ -143,7 +156,7 @@ export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?
     </article>)}
     {reviewMessage&&<p role="status">{reviewMessage}</p>}
   </section>}
-  {!!data.past?.length&&<details className={styles.history}><summary>Önceki boss savaşları</summary>{data.past.map(p=><p key={p.round_no}><strong>{p.boss}</strong><span>{p.state==="defeated"?"Yıkıldı":"Süre doldu"} · {p.winner||"Kazanan yok"}{p.award_state==="pending_review"?" · Ödül onayı bekleniyor":""}</span></p>)}</details>}
+  {!!data.past?.length&&<details className={styles.history}><summary>Önceki boss savaşları</summary>{data.past.map(p=><p key={p.round_no}><strong>{p.boss}</strong><span>{p.state==="defeated"?"Yıkıldı":"Süre doldu"} · {p.winner||"Kazanan yok"}{awardLabel(p.award_state)? " · "+awardLabel(p.award_state):""}</span></p>)}</details>}
   {error&&<p role="alert" className="v2-error">{error}</p>}
  </section>;
 }
