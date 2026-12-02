@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { WarriorV3Back, WarriorV3Front } from "./warrior-v3-layers";
 
 type Origin = "iron" | "void" | "crown";
 type AvatarProps = {
@@ -97,6 +98,7 @@ export function WarriorAvatar({ origin, skin, hair, build, equipped }: AvatarPro
         fill="#211c3a" stroke={p.glow} strokeOpacity=".5" strokeWidth="3"/>}
       {origin === "crown" && <path d="M153 151 Q101 155 76 353 L120 403 L185 283 L255 402 L302 350 Q280 154 224 151Z"
         fill="#3d2d22" stroke={p.glow} strokeOpacity=".55" strokeWidth="3"/>}
+      <WarriorV3Back origin={origin} aura={hasAura}/>
       <g transform={"translate(190 0) scale(" + wide + " 1) translate(-190 0)"}>
         <path d="M130 130Q190 112 249 130L283 177L267 302L231 335H149L111 302L99 177Z"
           fill={p.dark} opacity=".55" stroke={p.glow} strokeOpacity=".16" strokeWidth="3"/>
@@ -196,11 +198,7 @@ export function WarriorAvatar({ origin, skin, hair, build, equipped }: AvatarPro
           <path d="M163 105L180 108M200 108L217 105" stroke={p.glow} strokeWidth="5"/>
         </g>}
       </g>
-      {hasWeapon && <g transform="translate(295 0)">
-        {origin === "void" ? <g><path d="M0 322L42 99L51 40L20 99L-3 324Z" fill={p.main} stroke={p.glow} strokeWidth="3"/><path d="M-23 284L25 293" stroke={p.light} strokeWidth="7"/></g>
-          : origin === "crown" ? <g><path d="M7 349L10 68L20 29L30 68L31 349Z" fill={p.main} stroke={p.glow} strokeWidth="3"/><path d="M-17 248L48 248" stroke={p.light} strokeWidth="8"/></g>
-          : <g><path d="M9 354L14 97L20 38L26 97L31 354Z" fill={p.main} stroke={p.glow} strokeWidth="3"/><path d="M-12 264L51 264" stroke={p.light} strokeWidth="8"/></g>}
-      </g>}
+      <WarriorV3Front origin={origin} armor={hasArmor} helmet={hasHead} weapon={hasWeapon}/>
       <g opacity=".8">
         <path d="M84 474H296" stroke={p.glow} strokeWidth="1" strokeOpacity=".42"/>
         <path d="M111 476H269" stroke={p.light} strokeWidth="2" strokeOpacity=".22"/>
