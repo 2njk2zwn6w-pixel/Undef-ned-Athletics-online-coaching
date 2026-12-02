@@ -45,3 +45,9 @@ test("recovery code callback routes only to a fixed internal page", () => {
   assert.match(currentCallback, /recovery \? "\/reset-password" : "\/dashboard"/);
   assert.match(currentCallback, /url\.searchParams\.get\("next"\) === "\/reset-password"/);
 });
+
+test("resend confirmation never promises email delivery", () => {
+  assert.match(login, /gönderim isteği kabul edildi/);
+  assert.match(login, /confirmationPending/);
+  assert.doesNotMatch(login, /Doğrulama e-postası yeniden gönderildi\./);
+});
