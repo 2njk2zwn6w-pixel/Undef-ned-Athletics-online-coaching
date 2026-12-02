@@ -9,7 +9,7 @@ const login = readFileSync("app/login/page.tsx", "utf8");
 test("email token hash is verified server-side before redirecting to dashboard", () => {
   assert.match(confirmation, /auth\.verifyOtp\(/);
   assert.match(confirmation, /token_hash:\s*tokenHash/);
-  assert.match(confirmation, /\["email", "signup"\]/);
+  assert.match(confirmation, /\["email", "signup", "recovery"\]/);
   assert.match(confirmation, /if \(!tokenHash/);
   assert.match(confirmation, /new URL\("\/dashboard", url\.origin\)/);
 });
