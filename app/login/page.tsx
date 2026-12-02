@@ -19,6 +19,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     const status = new URLSearchParams(window.location.search).get("confirmation");
+    if (status === "failed" || status === "invalid") setConfirmationPending(true);
     if (status === "failed") setMessage("Doğrulama bağlantısı geçersiz veya süresi dolmuş olabilir. E-postanı girip yeni bağlantı iste.");
     if (status === "invalid") setMessage("Doğrulama bağlantısı eksik. E-postanı girip yeni bağlantı iste.");
     const recovery = new URLSearchParams(window.location.search).get("recovery");
@@ -97,7 +98,7 @@ export default function LoginPage() {
       </form>
       {mode === "login" && <Link className="text-btn" href="/forgot-password">Şifremi unuttum</Link>}
       {message && <p className="form-message" role="status">{message}</p>}
-      {(mode === "signup" || confirmationPending || new URLSearchParams(typeof window !== "undefined" ? window.location.search : "").has("confirmation")) && <button type="button" className="text-btn" disabled={resending || busy} onClick={resendConfirmation}>
+      {(mode === "signup" || confirmationPending) && <button type="button" className="text-btn" disabled={resending || busy} onClick={resendConfirmation}>
         {resending ? "Gönderiliyor..." : "Doğrulama e-postasını tekrar gönder"}
       </button>}
       <button className="text-btn" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setMessage(""); }}>
