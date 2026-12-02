@@ -102,6 +102,11 @@ export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?
  const personalDamage=Math.max(0,Number(data.my_damage)||0);
  const myShare=teamDamage>0?personalDamage/teamDamage*100:0;
  const bossProgress=done/hp*100;
+ const nextMilestone=[25,50,75,100].find(mark=>bossProgress<mark);
+ const milestoneLabel=nextMilestone===undefined?"BOSS YIKILDI":`Sıradaki eşik: %${nextMilestone}`;
+ const raidRewardStatus=data.state==="defeated"
+   ?data.award_state==="approved"?"Ödül koç tarafından onaylandı":data.award_state==="rejected"?"Ödül onaylanmadı":"Kazanan için ödül incelemesi bekleniyor"
+   :data.state==="escaped"?"Bu turda boss yenilemedi; ödül oluşmadı":"Birincilik ödülü boss yenilirse değerlendirilir";
  const topDamage=Math.max(1,...data.leaders.map(p=>Math.max(0,Number(p.damage)||0)));
  const nextRaidIndex=(Math.max(0,Number(data.round_no)||0)+1)%upcomingBosses.length;
  const nextRaidAt=millis(data.ends_at);
@@ -123,6 +128,10 @@ export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?
     <div className={styles.health}><strong>BOSS HP</strong><span>{fmt(left)} / {fmt(hp)}</span></div>
     <progress className={styles.bar} value={left} max={hp} aria-label="Boss kalan canı"/>
     <small className={styles.hint}>Takım toplamı: {fmt(teamDamage)} DMG · Boss canının %{bossProgress.toLocaleString("tr-TR",{maximumFractionDigits:1})} kadarı eritildi.</small>
+    <div className={styles.milestones} aria-label="Boss hasar aşamaları">
+      {[25,50,75,100].map(mark=><span key={mark} className={bossProgress>=mark?styles.milestoneWon:styles.milestonePending} aria-label={`Boss canının yüzde ${mark} kadarı: ${bossProgress>=mark?"tamamlandı":"bekleniyor"}`}>{bossProgress>=mark?"✦":"◆"} %{mark}</span>)}
+    </div>
+    <small className={styles.milestoneText}>{milestoneLabel} · Savaş ilerlemesi gerçek, kaydedilmiş setlerden hesaplanır.</small>
     <div className={styles.metrics}><div><small>SENİN HASARIN</small><strong>{fmt(data.my_damage)} DMG</strong></div><div><small>TAKIMDAKİ PAYIN</small><strong>%{myShare.toLocaleString("tr-TR",{maximumFractionDigits:1})}</strong></div><div><small>BİRİNCİLİK ÖDÜLÜ</small><strong>{data.prize}</strong></div></div>
    </div>
   </div>
@@ -138,6 +147,10 @@ export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?
     </div>
     <div className={styles.nextCountdown}><small>BAŞLAMASINA KALAN</small><strong>{countdown(nextRaidWait)}</strong></div>
   </section>}
+  <section className={styles.rewardTrack} aria-label="Raid ödülü durumu">
+    <div className={styles.rewardGlyph} aria-hidden="true">✦</div>
+    <div><span className={styles.eyebrow}>RAID ÖDÜLÜ</span><strong>{data.prize}</strong><p>{raidRewardStatus}. Kazanımlar yalnızca koç incelemesi sonrası kesinleşir.</p></div>
+  </section>
   <div className={styles.cols}>
    <section className={styles.board}><div className={styles.boardTop}><h3>Raid sıralaması</h3><button className="v2-button secondary" disabled={busy} onClick={()=>void load()}><Icon name="refresh" width={16}/>{busy?"Yükleniyor":"Yenile"}</button></div>
     {data.leaders.length?<ol>{data.leaders.map((p,i)=><li key={p.athlete_id} className={p.is_me?styles.me:""}><span>{String(i+1).padStart(2,"0")}</span><div className={styles.raider}><b>{p.is_me?"Sen":p.alias}</b><progress value={Math.max(0,Number(p.damage)||0)} max={topDamage} aria-label={`${p.is_me?"Sen":p.alias} raid hasarı`}/></div><strong>{fmt(p.damage)} DMG</strong></li>)}</ol>:<p>Henüz hasar kaydı yok. İlk seti tamamlayan sen ol!</p>}
