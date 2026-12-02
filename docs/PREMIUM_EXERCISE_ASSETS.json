@@ -1,0 +1,40 @@
+{
+  "imported": [
+    {
+      "name": "landmine-chest-press",
+      "path": "public/exercises/3d/landmine-chest-press.webp",
+      "sha256": "8472082ede1744380397540b34fa6ed864f40f2bedccd560900189dc08028a46"
+    },
+    {
+      "name": "machine-chest-press",
+      "path": "public/exercises/3d/machine-chest-press.webp",
+      "sha256": "04f052627093db460fe0460da036dd5636d7a9c434164657689a48bb78ad9616"
+    },
+    {
+      "name": "dumbbell-bench-press",
+      "path": "public/exercises/3d/dumbbell-bench-press.webp",
+      "sha256": "344b720244952fb11a8ac07ddd6ed5b62844ac0269975ae33ae2fd392f07ba19"
+    },
+    {
+      "name": "incline-machine-chest-press",
+      "path": "public/exercises/3d/incline-machine-chest-press.webp",
+      "sha256": "a7abe6c9829b98157962f75484b8471b5162d2e48ac8b2c12634523b340c1377"
+    },
+    {
+      "name": "incline-barbell-press",
+      "path": "public/exercises/3d/incline-barbell-press.webp",
+      "sha256": "81feaf9d48f8d7c90cab702986a71a5d5a212d111c73e004c3af471ac7145d28"
+    },
+    {
+      "name": "decline-bench-press",
+      "path": "public/exercises/3d/decline-bench-press.webp",
+      "sha256": "79cd3d4128eccdc16d0911fe2f28ef1f10f671251d21b56e15ad2df835f98e41"
+    },
+    {
+      "name": "decline-dumbbell-press",
+      "path": "public/exercises/3d/decline-dumbbell-press.webp",
+      "sha256": "7f2e30689338b7212ae2804b15215a3df3af07d076cd9538f2d871b503727fc8"
+    }
+  ],
+  "count": 7
+}
