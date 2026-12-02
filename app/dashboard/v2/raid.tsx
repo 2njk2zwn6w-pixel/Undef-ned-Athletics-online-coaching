@@ -6,6 +6,7 @@ import { Icon } from "./icons";
 import styles from "./raid.module.css";
 
 type Raider = { athlete_id: string; alias: string; damage: number; is_me: boolean };
+type Award = { round_no: number; boss: string; winner_alias: string; prize: string; ends_at: string };
 type Past = { round_no: number; boss: string; state: string; winner: string|null; award_state: string|null };
 type Raid = {
  round_no: number; name: string; title: string; code: string; hp: number; color: string;
@@ -76,11 +77,14 @@ function BossPortrait({code,health}:{code:string;health:number}) {
  </svg>;
 }
 const phase=(pct:number)=>pct<=0?"YIKILDI":pct<=25?"SON DİRENİŞ":pct<=50?"GOLD RAGE":pct<=75?"ZIRHI KIRILDI":"ZIRHI BÜTÜN";
-export function RaidPanel({userId}:{userId:string}){
+export function RaidPanel({userId,coach=false}:{userId:string;coach?:boolean}){
  const [data,setData]=useState<Raid|null>(null);
  const [busy,setBusy]=useState(true);
  const [error,setError]=useState("");
  const [now,setNow]=useState(()=>Date.now());
+ const [awards,setAwards]=useState<Award[]>([]);
+ const [reviewing,setReviewing]=useState<number|null>(null);
+ const [reviewMessage,setReviewMessage]=useState("");
  const load=useCallback(async()=>{
   setBusy(true);setError("");
   try{
@@ -94,14 +98,34 @@ export function RaidPanel({userId}:{userId:string}){
   }catch(e){setError(e instanceof Error?e.message:"Boss bilgileri alınamadı.");}
   finally{setBusy(false);}
  },[userId]);
+ const refreshAwards=useCallback(async()=>{
+   if(!coach)return;
+   try{
+     const result=await createClient().rpc("raid_review_queue");
+     if(result.error)throw result.error;
+     setAwards(Array.isArray(result.data)?result.data as Award[]:[]);
+   }catch(e){setReviewMessage(e instanceof Error?e.message:"Ödül listesi alınamadı.");}
+ },[coach]);
+ useEffect(()=>{void refreshAwards();},[refreshAwards]);
+ async function reviewAward(round:number,decision:"approved"|"rejected"){
+   if(reviewing!==null)return;
+   setReviewing(round);setReviewMessage("");
+   try{
+     const result=await createClient().rpc("raid_review_award",{p_round:round,p_decision:decision});
+     if(result.error)throw result.error;
+     setReviewMessage(decision==="approved"?"Ödül onaylandı. Teslimat kaydını ayrıca tut.":"Ödül reddedildi.");
+     await Promise.all([refreshAwards(),load()]);
+   }catch(e){setReviewMessage(e instanceof Error?e.message:"İşlem tamamlanamadı.");}
+   finally{setReviewing(null);}
+ }
  useEffect(()=>{void load();},[load]);
  useEffect(()=>{
   const clock=window.setInterval(()=>setNow(Date.now()),1000);
-  const refresh=window.setInterval(()=>{if(!document.hidden)void load();},30000);
-  const focus=()=>{if(!document.hidden)void load();};
+  const refresh=window.setInterval(()=>{if(!document.hidden){void load();void refreshAwards();}},30000);
+  const focus=()=>{if(!document.hidden){void load();void refreshAwards();}};
   window.addEventListener("focus",focus);
   return ()=>{window.clearInterval(clock);window.clearInterval(refresh);window.removeEventListener("focus",focus);};
- },[load]);
+ },[load,refreshAwards]);
  if(!data)return <div className={styles.shell}><div className={styles.top}><span className={styles.eyebrow}>UNDEFINED · BOSS RAID</span><button className="v2-button secondary" onClick={()=>void load()} disabled={busy}>Yenile</button></div><p role={error?"alert":"status"}>{error||"Raid arenası yükleniyor…"}</p></div>;
  const hp=Math.max(1,Number(data.hp)||1);
  const done=Math.min(hp,Math.max(0,Number(data.total_damage)||0));
@@ -134,6 +158,18 @@ export function RaidPanel({userId}:{userId:string}){
    </section>
    <section className={styles.rules}><h3>Kurallar ve ödüller</h3><p>Her boss 72 saat aktif. Tamamlanan gerçek setler, tekrar ve vücut ağırlığına göre hesaplanır. Aynı set iki defa sayılmaz.</p><p>Set başına en fazla 2.000 DMG, sporcu başına günlük 15.000 DMG sınırı. Geçerli set tekrar aralığı 1–30; profilinde 40–250 kg aralığında vücut ağırlığı olmalı.</p><p>Normal programını takip et. Hasar için ekstra ağır çalışmana gerek yok.</p><div className={styles.prize}><Icon name="trophy" width={20}/>{data.state==="defeated"?"Lider: "+(data.winner||"Belirlenecek")+" · Ödül koç kontrolünde":data.state==="escaped"?"Süre sona erdi. Yeni boss açıldı.":"Ödül: "+data.prize+" · Sonuç koç tarafından doğrulanır"}</div></section>
   </div>
+  {coach&&<section className={styles.reviews} aria-label="Koç ödül onayları">
+    <div className={styles.boardTop}><h3>Koç ödül onayı</h3><button className="v2-button secondary" onClick={()=>void refreshAwards()}>Yenile</button></div>
+    <p>Yalnızca sana bağlı kazanan sporcuların bekleyen ödülleri. Onay, fiziksel ödülün teslim edildiği anlamına gelmez.</p>
+    {awards.length===0?<p>İnceleme bekleyen ödül bulunmuyor.</p>:awards.map(a=><article className={styles.reviewItem} key={a.round_no}>
+      <div><strong>{a.boss} · Raid {a.round_no+1}</strong><small>{a.winner_alias} · {a.prize}</small></div>
+      <div className={styles.reviewActions}>
+        <button className="v2-button" disabled={reviewing!==null} onClick={()=>void reviewAward(a.round_no,"approved")}>{reviewing===a.round_no?"İşleniyor…":"Onayla"}</button>
+        <button className="v2-button secondary" disabled={reviewing!==null} onClick={()=>void reviewAward(a.round_no,"rejected")}>Reddet</button>
+      </div>
+    </article>)}
+    {reviewMessage&&<p role="status">{reviewMessage}</p>}
+  </section>}
   {!!data.past?.length&&<details className={styles.history}><summary>Önceki boss savaşları</summary>{data.past.map(p=><p key={p.round_no}><strong>{p.boss}</strong><span>{p.state==="defeated"?"Yıkıldı":"Süre doldu"} · {p.winner||"Kazanan yok"}{p.award_state==="pending_review"?" · Ödül onayı bekleniyor":""}</span></p>)}</details>}
   {error&&<p role="alert" className="v2-error">{error}</p>}
  </section>;
