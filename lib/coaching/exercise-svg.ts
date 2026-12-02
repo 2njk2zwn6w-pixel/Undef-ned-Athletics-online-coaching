@@ -1,6 +1,7 @@
 type Point = readonly [number, number];
 const GOLD = "#ddbd78";
-const escapeXml = (text: string) => text.replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[char] || char));
+const XML_ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&apos;" };
+const escapeXml = (text: string) => text.replace(/[&<>"']/g, char => XML_ENTITIES[char] || char);
 
 type Pose = { head: Point; neck: Point; shoulder: Point; elbow: Point; hand: Point; hip: Point; knee: Point; foot: Point; backElbow?: Point; backHand?: Point; otherKnee?: Point; otherFoot?: Point };
 const at = (x:number,y:number):Point => [x,y];
