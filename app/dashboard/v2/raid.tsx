@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { Icon } from "./icons";
 import styles from "./raid.module.css";
-import { BossArt } from "./boss-art";
+import { BossVisual } from "./boss-art";
 
 type Raider = { athlete_id: string; alias: string; damage: number; is_me: boolean };
 type Award = { round_no: number; boss: string; winner_alias: string; prize: string; ends_at: string };
@@ -86,7 +86,7 @@ export function RaidPanel({userId,coach=false}:{userId:string;coach?:boolean}){
  return <section className={styles.shell} aria-label="Undefined Arena ortak boss savaşı" style={{"--raid-accent":safeColor} as CSSProperties}>
   <div className={styles.top}><span className={styles.eyebrow}>UNDEFINED ARENA / RAID {String(Number(data.round_no)+1).padStart(2,"0")}</span><span className={styles.state}>{data.state==="defeated"?"BOSS YIKILDI":finished?"RAID BİTTİ":"72 SAATLİK RAID"}</span></div>
   <div className={styles.hero}>
-   <div className={styles.art}><BossArt code={data.code} health={pct}/><span className={styles.phase}>{phase(pct)}</span></div>
+   <div className={styles.art}><BossVisual code={data.code} health={pct}/><span className={styles.phase}>{phase(pct)}</span></div>
    <div className={styles.detail}>
     <span className={styles.eyebrow}>{data.title}</span><h2>{data.name}</h2>
     <p>Herkes aynı boss'a saldırıyor. Kaydettiğin gerçek antrenman setleri otomatik hasar verir ve katkın sıralamaya işlenir.</p>
