@@ -34,7 +34,12 @@
       "name": "decline-dumbbell-press",
       "path": "public/exercises/3d/decline-dumbbell-press.webp",
       "sha256": "7f2e30689338b7212ae2804b15215a3df3af07d076cd9538f2d871b503727fc8"
+    },
+    {
+      "name": "pec-deck-fly",
+      "path": "public/exercises/3d/pec-deck-fly.webp",
+      "sha256": "0117248f2b2e4c22deb0ef4b5659ca43cc7c0062e570e632d289325343d285a4"
     }
   ],
-  "count": 7
+  "count": 8
 }

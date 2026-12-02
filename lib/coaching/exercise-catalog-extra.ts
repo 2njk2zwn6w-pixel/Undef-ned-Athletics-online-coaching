@@ -97,7 +97,7 @@ const CUES: Record<string, readonly [string,string,string]> = {
 };
 const GROUP_MUSCLES: Record<string,string> = {"Göğüs":"Göğüs · ön omuz · triseps","Sırt":"Kanat · üst sırt · biseps","Omuz":"Omuz · üst sırt","Kol":"Biseps · triseps","Bacak":"Ön / arka bacak · kalça","Kalça":"Kalça · stabilizatörler","Baldır":"Baldır","Merkez":"Karın · gövde stabilizasyonu","Ön Kol":"Ön kol · kavrama"};
 const GENERIC: readonly [string,string,string] = ["Duruşunu ve ekipmanı kendine uygun ayarla.","Vücudunu savurmadan kontrollü tekrarla.","Ağrısız hareket açıklığında çalış."];
-const PREMIUM_IMAGES = new Set(["landmine-chest-press", "machine-chest-press", "dumbbell-bench-press", "incline-machine-chest-press", "incline-barbell-press", "decline-bench-press", "decline-dumbbell-press"]);
+const PREMIUM_IMAGES = new Set(["pec-deck-fly", "landmine-chest-press", "machine-chest-press", "dumbbell-bench-press", "incline-machine-chest-press", "incline-barbell-press", "decline-bench-press", "decline-dumbbell-press"]);
 export const EXTRA_EXERCISE_GUIDES: readonly ExerciseGuide[] = EXTRA_MOVEMENTS.map(item => ({
  id:item.id,name:item.name,category:item.category,
  muscles:item.category === "Kol" ? (item.motion === "curl" ? "Biseps" : "Triseps") : GROUP_MUSCLES[item.category] || item.category,
