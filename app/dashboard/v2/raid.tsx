@@ -32,7 +32,7 @@ export function RaidPanel({userId,coach=false}:{userId:string;coach?:boolean}){
  const [reviewMessage,setReviewMessage]=useState("");
  const lastDamage=useRef<{round:number;total:number;mine:number}|null>(null);
  const [impact,setImpact]=useState<{key:number;amount:number;personal:boolean}|null>(null);
- const [impactKey,setImpactKey]=useState(0);
+ const nextImpactKey=useRef(0);
  const load=useCallback(async()=>{
   setBusy(true);setError("");
   try{
@@ -49,7 +49,8 @@ export function RaidPanel({userId,coach=false}:{userId:string;coach?:boolean}){
    if(previous?.round===next.round_no && total>previous.total){
      const delta=total-previous.total;
      const personal=mine>previous.mine;
-     setImpactKey(k=>{const key=k+1;setImpact({key,amount:personal?mine-previous.mine:delta,personal});return key;});
+     const key=++nextImpactKey.current;
+     setImpact({key,amount:personal?mine-previous.mine:delta,personal});
    }
    lastDamage.current={round:next.round_no,total,mine};
    setData(next);
