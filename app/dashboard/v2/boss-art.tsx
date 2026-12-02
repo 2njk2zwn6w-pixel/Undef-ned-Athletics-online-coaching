@@ -59,7 +59,7 @@ export function BossVisual({code,health}:{code:string;health:number}){
  useEffect(()=>setFailed(false),[safe]);
  return <div style={{position:"relative",width:"100%",height:355,maxWidth:440}}>
   {failed?<BossArt code={safe} health={health}/>:<Image
-    src={`/arena/boss-${safe}.jpg`}
+    src={safe==="iron"?"/arena/characters/iron-disciple.svg":safe==="void"?"/arena/characters/void-runner.svg":safe==="king"?"/arena/characters/crowned-ascendant.svg":`/arena/boss-${safe}.jpg`}
     alt={themes[safe].label+" sinematik boss karakteri"}
     fill sizes="(max-width: 940px) 90vw, 440px"
     style={{objectFit:"contain",objectPosition:"center bottom"}}
