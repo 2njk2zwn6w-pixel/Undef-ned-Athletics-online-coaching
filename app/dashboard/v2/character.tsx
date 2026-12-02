@@ -86,7 +86,7 @@ export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
   <div className={styles.layout}>
    <div className={styles.studio}>
     <div className={styles.avatar} data-origin={character.origin} data-build={character.build} aria-label="UNDEFEAT tam boy savaşçı görünümü">
-     {portraitMode==="cinematic"?<img className={styles.portrait} src={`/arena/${character.origin}.webp`} alt={`${ORIGINS.find(o=>o.id===character.origin)?.name} sinematik karakter portresi`} width={220} height={293} />:<WarriorAvatar origin={character.origin} skin={character.skin} hair={character.hair} build={character.build} equipped={character.equipped}/>}
+     {portraitMode==="cinematic"?<img className={styles.portrait} src={`/arena/characters/${character.origin==="crown"?"crowned-ascendant":character.origin==="iron"?"iron-disciple":"void-runner"}.svg`} alt={`${ORIGINS.find(o=>o.id===character.origin)?.name} sinematik karakter portresi`} width={220} height={293} />:<WarriorAvatar origin={character.origin} skin={character.skin} hair={character.hair} build={character.build} equipped={character.equipped}/>}
      <div className={styles.avatarLabel}>{ORIGINS.find(o=>o.id===character.origin)?.name}</div>
     </div>
     <div className={styles.viewModes} role="group" aria-label="Karakter görünümü"><button type="button" aria-pressed={portraitMode==="cinematic"} onClick={()=>setPortraitMode("cinematic")}>Sinematik portre</button><button type="button" aria-pressed={portraitMode==="equipment"} onClick={()=>setPortraitMode("equipment")}>Kuşanım görünümü</button></div>
