@@ -19,3 +19,10 @@
 @keyframes arenaFloat{0%{opacity:0;transform:translate(-50%,15px) scale(.8)}20%{opacity:1;transform:translate(-50%,-5px) scale(1.08)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-70px)}}
 @keyframes arenaGlow{50%{filter:drop-shadow(0 0 13px #efcb65);transform:scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.hitFlash,.damageFloat,.victoryGlyph{animation:none}.damageFloat{transform:translateX(-50%);opacity:1}}
+
+/* Preview of next fixed 72-hour raid. */
+.nextRaid{display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid #d3ad674d;background:linear-gradient(115deg,#2b241a,#13161b 75%);padding:17px 19px;border-radius:15px}
+.nextRaid>div:first-child{display:grid;gap:8px;min-width:0}.nextRaid strong{display:block;font-size:1.1rem;color:#f0d6a2}
+.nextRaid p{margin:0;font-size:.82rem;color:#b7b4b0;max-width:55ch}
+.nextCountdown{flex:0 0 auto;text-align:right;display:grid;gap:4px}.nextCountdown small{font-size:.69rem;letter-spacing:.1em;color:#b6ada0}.nextCountdown strong{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+@media(max-width:580px){.nextRaid{flex-direction:column;align-items:stretch}.nextCountdown{text-align:left}}
