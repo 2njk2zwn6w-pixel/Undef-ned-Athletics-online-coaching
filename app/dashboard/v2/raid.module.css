@@ -26,3 +26,16 @@
 .nextRaid p{margin:0;font-size:.82rem;color:#b7b4b0;max-width:55ch}
 .nextCountdown{flex:0 0 auto;text-align:right;display:grid;gap:4px}.nextCountdown small{font-size:.69rem;letter-spacing:.1em;color:#b6ada0}.nextCountdown strong{font-variant-numeric:tabular-nums;letter-spacing:.04em}
 @media(max-width:580px){.nextRaid{flex-direction:column;align-items:stretch}.nextCountdown{text-align:left}}
+
+/* Raid phase markers and transparent prize review. */
+.milestones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 4px}
+.milestones span{padding:7px 2px;border-radius:8px;text-align:center;font-size:.68rem;font-weight:800;white-space:nowrap}
+.milestoneWon{color:#ffe3a4;background:#6a502955;border:1px solid #dfb76e88}
+.milestonePending{color:#8f949d;background:#1a1d24;border:1px solid #ffffff15}
+.milestoneText{display:block;color:#b5a98e;font-size:.75rem;line-height:1.5}
+.rewardTrack{display:flex;align-items:center;gap:15px;padding:17px 19px;border:1px solid #d9b76a66;border-radius:14px;background:linear-gradient(105deg,#32271a,#13161c 75%)}
+.rewardGlyph{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border-radius:14px;border:1px solid #c49a5180;background:#82632b35;color:#f8cf7e;font-size:2rem;text-shadow:0 0 15px #e6b768}
+.rewardTrack>div:last-child{display:grid;gap:5px;min-width:0}
+.rewardTrack strong{font-size:1rem;color:#f8dfa5;overflow-wrap:anywhere}
+.rewardTrack p{margin:0;color:#bcb7ae;font-size:.79rem;line-height:1.5}
+@media(max-width:360px){.milestones{grid-template-columns:repeat(2,minmax(0,1fr))}.rewardTrack{align-items:start;padding:12px}.rewardGlyph{flex-basis:40px;width:40px;height:40px}}
