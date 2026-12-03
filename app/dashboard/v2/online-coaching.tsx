@@ -163,6 +163,7 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
 }
 
 export function StudentCoachingAdmin() {
+  const [ownerAccess, setOwnerAccess] = useState<boolean | null>(null);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -174,7 +175,17 @@ export function StudentCoachingAdmin() {
   }, []);
   useEffect(() => {
     let mounted = true;
-    reload().catch(error => { if (mounted) setMessage(err(error)); }).finally(() => { if (mounted) setLoading(false); });
+    async function checkOwnerAndLoad() {
+      const access = await createClient().rpc("ua_is_platform_admin");
+      if (access.error) throw access.error;
+      if (!mounted) return;
+      const isOwner = access.data === true;
+      setOwnerAccess(isOwner);
+      if (isOwner) await reload();
+    }
+    checkOwnerAndLoad()
+      .catch(error => { if (mounted) setMessage(err(error)); })
+      .finally(() => { if (mounted) setLoading(false); });
     return () => { mounted = false; };
   }, [reload]);
   async function review(item: QueueItem, approve: boolean) {
@@ -192,6 +203,7 @@ export function StudentCoachingAdmin() {
     } catch (error) { setMessage(err(error)); }
     finally { setBusy(null); }
   }
+  if (ownerAccess === false) return null;
   return <section className="v2-card" aria-label="Uzaktan eğitim başvuru yönetimi">
     <p style={{ color: "#d4b77c", fontWeight: 700, letterSpacing: ".12em", fontSize: 12 }}>UNDEFINED · PERSONAL COACHING</p>
     <h2>Uzaktan eğitim başvuruları</h2>
