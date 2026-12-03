@@ -28,16 +28,16 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "completed": 136,
-    "needs-fix": 10
+    "completed": 141,
+    "needs-fix": 5
   },
-  "completionPercent": 78.61,
+  "completionPercent": 81.5,
   "nextBatch": [
-    "face-pull",
-    "single-arm-landmine-press",
-    "dumbbell-high-pull",
-    "hammer-curl",
-    "reverse-curl"
+    "close-grip-bench-press",
+    "triceps-dips",
+    "diamond-push-up",
+    "cross-body-triceps-extension",
+    "frog-pump"
   ],
   "exercises": [
     {
@@ -583,8 +583,8 @@
       "name": "Face Pull",
       "category": "03-shoulders",
       "file": "03-shoulders/face-pull.webp",
-      "status": "needs-fix",
-      "review": "Kanat kası parlak vurgulanıyor. Bitişte ip yüzün bir tarafında gereğinden uzun kalıyor."
+      "status": "completed",
+      "review": "Yüksek makara ve iki ip ucu, yüz hizasına çekiş, posterior deltoid/orta sırt vurgusu doğrulandı; lat vurgusu kaldırıldı."
     },
     {
       "id": "upright-row",
@@ -615,16 +615,16 @@
       "name": "Single Arm Landmine Press",
       "category": "03-shoulders",
       "file": "03-shoulders/single-arm-landmine-press.webp",
-      "status": "needs-fix",
-      "review": "Ankraj gövdenin yan-arka tarafında okunuyor. İleri-yukarı itişin yönü açık görünmüyor."
+      "status": "completed",
+      "review": "Zemin pivotu ve kesintisiz landmine barı görünür, tek kolun ileri-yukarı yayı ve ön omuz hedefi doğru."
     },
     {
       "id": "dumbbell-high-pull",
       "name": "Dumbbell High Pull",
       "category": "03-shoulders",
       "file": "03-shoulders/dumbbell-high-pull.webp",
-      "status": "needs-fix",
-      "review": "Altın renkle boyanmış kalça vurgusu şortun üzerine taşıyor."
+      "status": "completed",
+      "review": "İki dambıl, yüksek dirsekli çekiş, trapez/deltoid vurgusu ve şorttan taşmayan kas renklendirmesi kontrol edildi."
     },
     {
       "id": "incline-y-raise",
@@ -659,8 +659,8 @@
       "name": "Hammer Curl",
       "category": "04-arms",
       "file": "04-arms/hammer-curl.webp",
-      "status": "needs-fix",
-      "review": "Sol panelde dambılların yanında fazladan ağırlık diskleri görünüyor ve alt konum tutuşu belirsiz."
+      "status": "completed",
+      "review": "Her elde tek dambıl, nötr tutuş, sabit dirsekler ve brachialis/biceps vurgusu; fazladan plaka yok."
     },
     {
       "id": "preacher-curl",
@@ -715,8 +715,8 @@
       "name": "Reverse Curl",
       "category": "04-arms",
       "file": "04-arms/reverse-curl.webp",
-      "status": "needs-fix",
-      "review": "Ters tutuş doğru. İkinci panelde bar bel hizasına yakın kaldığı için bitiş yerine hareketin ortası gösteriliyor."
+      "status": "completed",
+      "review": "Pronasyon tutuşu ve EZ bar korunuyor; tam dirsek fleksiyonuyla bar alt göğse ulaşıyor, ön kol vurgusu."
     },
     {
       "id": "bayesian-curl",

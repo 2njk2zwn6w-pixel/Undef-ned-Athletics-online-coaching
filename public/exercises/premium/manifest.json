@@ -466,6 +466,16 @@
       "sha256": "21166aa4c4db0e546612bb320bbd8e7ef90040c66848437ee688dbac7012751e"
     },
     {
+      "id": "face-pull",
+      "file": "03-shoulders/face-pull.webp",
+      "positionLabels": [
+        "Kollar önde, ip gergin",
+        "İp yüze çekilir, dirsekler açık"
+      ],
+      "bytes": 91480,
+      "sha256": "67cd7e6b6d8932885f7250265a9afc3d63e011edf2093b473dd9d2e33696c44e"
+    },
+    {
       "id": "upright-row",
       "file": "03-shoulders/upright-row.webp",
       "positionLabels": [
@@ -496,6 +506,26 @@
       "sha256": "3c2bd627b97afe37312c27955ceee4ab43bb45a920d13c0292335573bb3f0884"
     },
     {
+      "id": "single-arm-landmine-press",
+      "file": "03-shoulders/single-arm-landmine-press.webp",
+      "positionLabels": [
+        "Bar omuzda",
+        "Bar ileri-yukarı itilir"
+      ],
+      "bytes": 89864,
+      "sha256": "7f7f833714fcd7f30f6f6bc97477adcab403f45b1ac3886e8545809e2070d391"
+    },
+    {
+      "id": "dumbbell-high-pull",
+      "file": "03-shoulders/dumbbell-high-pull.webp",
+      "positionLabels": [
+        "Dambıllar uyluk yanında",
+        "Dirsekler yukarı çekilir"
+      ],
+      "bytes": 72462,
+      "sha256": "9d9b4d2eccbdc57b5edc6ee350261d4eac1b27f2ba27dbbb3768b54946bc739a"
+    },
+    {
       "id": "incline-y-raise",
       "file": "03-shoulders/incline-y-raise.webp",
       "positionLabels": [
@@ -504,6 +534,16 @@
       ],
       "bytes": 107404,
       "sha256": "8ed1f624c26718982d4ff8fe3b79d8552db21647eee7d9a931a2c88c741d664e"
+    },
+    {
+      "id": "hammer-curl",
+      "file": "04-arms/hammer-curl.webp",
+      "positionLabels": [
+        "Kollar aşağıda, nötr tutuş",
+        "Dambıllar omuzlara kıvrılır"
+      ],
+      "bytes": 72678,
+      "sha256": "9b094e761ae9362526f6a66a8a84793fdb70429e84a227bc3560584e66972f19"
     },
     {
       "id": "preacher-curl",
@@ -564,6 +604,16 @@
       ],
       "bytes": 122120,
       "sha256": "2247ae06059fced5fce95e7f70ff2d9505bbe945171916052110e154d1125df2"
+    },
+    {
+      "id": "reverse-curl",
+      "file": "04-arms/reverse-curl.webp",
+      "positionLabels": [
+        "EZ bar uylukta",
+        "Bar alt göğse kıvrılır"
+      ],
+      "bytes": 57794,
+      "sha256": "b79b5b5ae726ffe24f7f7fd5da89c5f467eca0fddfc913ba75e7a856c42ce2fe"
     },
     {
       "id": "bayesian-curl",
