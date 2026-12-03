@@ -174,6 +174,7 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
         <span aria-hidden="true">🥗</span>
         <div><strong>Öğünler</strong><small>{loading?"…":summary.eaten+" / "+summary.meals+" tamamlandı"}</small></div>
         <button type="button" onClick={()=>onNavigate?.("nutrition")} disabled={!onNavigate}>Aç ↗</button>
+        <button type="button" onClick={()=>setRevision(v=>v+1)} disabled={busy||loading} aria-label="Öğün tamamlanma durumunu yenile" title="Öğünleri yenile">↻</button>
       </div>
     </div>
     <div className={styles.progress}><div><strong>Bugünkü ilerlemen</strong><b>{mission.done}/{mission.total} · %{mission.percent}</b></div>
@@ -184,11 +185,6 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
     {!editable&&<p className={styles.archived} role="status">Bu gün arşivlendi. Geçmiş kayıtları görüntüleyebilirsin, ancak değiştiremezsin.</p>}
     {closedAt&&<p className={styles.success} role="status">✓ Gün sonu tamamlandı · {new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"short",timeStyle:"short"}).format(new Date(closedAt))}</p>}
     <form className={styles.form} onSubmit={(e:FormEvent)=>{e.preventDefault();void save(false);}}>
-      <div className={styles.meals}><strong>🥗 Öğünler · {summary.eaten}/{summary.meals}</strong>
-        <p>Öğünlerini Beslenme ekranından bir dokunuşla işaretle, burada otomatik sayılır.</p>
-        <button type="button" className="v2-button secondary" onClick={()=>onNavigate?.("nutrition")} disabled={!onNavigate}>Öğünlere git</button>
-        <button type="button" className="v2-button secondary" onClick={()=>setRevision(v=>v+1)} disabled={busy||loading}>↻ Yenile</button>
-      </div>
       <details className={styles.optionalNote}>
         <summary>✍️ Günlük not ekle <span>(isteğe bağlı)</span></summary>
         <label className="v2-field">Günün notu<textarea className="v2-input" rows={2} maxLength={2000}
