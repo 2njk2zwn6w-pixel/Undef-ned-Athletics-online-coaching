@@ -1,0 +1,173 @@
+"use client";
+
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { createClient } from "@/utils/supabase/client";
+
+type Tier = "month1" | "month3" | "month6" | "month12";
+type Application = { id: string; plan_code: Tier; amount_try: number; status: "pending" | "approved" | "rejected"; created_at: string };
+type Enrollment = { plan_code: Tier; started_at: string; ends_at: string };
+type QueueItem = Application & { athlete_id: string; coach_id: string; applicant_name: string; whatsapp_phone: string; duration_months: number; training_experience: string; goal: string; email: string | null; current_plan: string | null; current_ends_at: string | null };
+const packages: { code: Tier; name: string; title: string; months: number; price: number; note: string }[] = [
+  { code: "month1", name: "BAŞLANGIÇ", title: "1 AY", months: 1, price: 3000, note: "Sistemi tanı, hedefini belirle." },
+  { code: "month3", name: "DÖNÜŞÜM", title: "3 AY", months: 3, price: 8000, note: "İstikrarlı gelişim için en çok önerdiğimiz dönem." },
+  { code: "month6", name: "ADVANCED", title: "6 AY", months: 6, price: 15500, note: "Orta ve uzun vadeli gelişim takibi." },
+  { code: "month12", name: "ELITE TRANSFORMATION", title: "12 AY", months: 12, price: 28000, note: "Bir yıl boyunca kapsamlı dönüşüm." },
+];
+const features = ["Kişiye özel antrenman ve beslenme planı", "Kardiyo ve günlük aktivite hedefleri", "Haftalık form ve check-in değerlendirmesi", "Kilo, ölçüm ve gelişim fotoğrafı takibi", "Hareket tekniği değerlendirmesi", "İhtiyaca göre program güncellemesi", "Uygulama içinden birebir mesajlaşma", "Egzersiz kütüphanesi ve Undefined Arena"];
+const money = (amount: number) => new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(amount);
+const day = (input: string) => new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeZone: "Europe/Istanbul" }).format(new Date(input));
+const err = (x: unknown) => (x as { message?: string })?.message || (x instanceof Error ? x.message : "Bir hata oluştu.");
+
+export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: string; isLinked: boolean }) {
+  const [selected, setSelected] = useState<Tier>("month3");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [goal, setGoal] = useState("");
+  const [experience, setExperience] = useState("beginner");
+  const [requests, setRequests] = useState<Application[]>([]);
+  const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
+  const [blockedByOtherCoach, setBlockedByOtherCoach] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const load = useCallback(async () => {
+    const db = createClient();
+    const [r, e, owner, links, p] = await Promise.all([
+      db.from("ua_student_coaching_requests").select("id,plan_code,amount_try,status,created_at").eq("athlete_id", athleteId).order("created_at", { ascending: false }).limit(10),
+      db.from("ua_student_coaching_enrollments").select("plan_code,started_at,ends_at").eq("athlete_id", athleteId).maybeSingle(),
+      db.rpc("ua_public_coach_owner"),
+      db.from("athlete_coaches").select("coach_id").eq("athlete_id", athleteId),
+      db.from("profiles").select("full_name,goal").eq("id", athleteId).maybeSingle(),
+    ]);
+    if (r.error || e.error || owner.error || links.error || p.error) throw new Error("Koçluk bilgilerin yüklenemedi.");
+    setRequests((r.data ?? []) as Application[]);
+    setEnrollment(e.data as Enrollment | null);
+    setBlockedByOtherCoach((links.data ?? []).some(link => link.coach_id !== owner.data));
+    setName(old => old || p.data?.full_name || "");
+    setGoal(old => old || p.data?.goal || "");
+  }, [athleteId]);
+
+  useEffect(() => {
+    let mounted = true;
+    load().catch(error => { if (mounted) setMessage(err(error)); }).finally(() => { if (mounted) setLoading(false); });
+    return () => { mounted = false; };
+  }, [load]);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (sending || blockedByOtherCoach) return;
+    setSending(true); setMessage("");
+    try {
+      const { error } = await createClient().rpc("ua_request_student_coaching", {
+        p_plan: selected, p_name: name.trim(), p_phone: phone.trim(),
+        p_experience: experience, p_goal: goal.trim()
+      });
+      if (error) throw error;
+      await load();
+      setMessage("Başvurun alındı! Koçumuz WhatsApp üzerinden IBAN ve ödeme bilgilerini paylaşacak. Para onaylanana kadar paket açılmaz.");
+    } catch (error) { setMessage(err(error)); }
+    finally { setSending(false); }
+  }
+
+  const pending = requests.find(r => r.status === "pending");
+  const active = enrollment && new Date(enrollment.ends_at).getTime() > Date.now();
+  const plan = packages.find(p => p.code === enrollment?.plan_code);
+  return <div style={{ display: "grid", gap: 20 }}>
+    <section className="v2-card">
+      <p style={{ color: "#d4b77c", letterSpacing: ".15em", fontWeight: 700, fontSize: 12 }}>UNDEFINED · ONLINE COACHING</p>
+      <h2>Gerçek değişim, doğru planla başlar.</h2>
+      <p className="v2-muted">Hedefine özel antrenman, beslenme ve birebir takip. Paketini seç, başvurunu bırak. Ödeme WhatsApp üzerinden IBAN ile gerçekleşir.</p>
+      {active && <div style={{ padding: 16, borderRadius: 14, background: "#d4b77c13", border: "1px solid #d4b77c40" }}>
+        <strong style={{ color: "#e6d0a0" }}>AKTİF KOÇLUK · {plan?.title}</strong><p className="v2-muted" style={{ marginBottom: 0 }}>Paket bitişi: {day(enrollment.ends_at)}. Dilersen yeni paket alarak süreni uzatabilirsin.</p>
+      </div>}
+      {!active && enrollment && <p className="v2-muted">Eski koçluk paketin sona erdi. Kayıtların korunuyor; yeni paket talebi gönderebilirsin.</p>}
+      {pending && <p role="status" style={{ color: "#e6d0a0" }}>Ödeme bekleyen {packages.find(p => p.code === pending.plan_code)?.title} başvurun bulunuyor. Talebini aşağıdan güncelleyebilirsin.</p>}
+      {isLinked && !enrollment && <p className="v2-muted">Mevcut öğrenci hesabın etkilenmez; bu bölüm yalnızca yeni uzaktan eğitim paketi başvuruları içindir.</p>}
+    </section>
+    <section className="v2-card" aria-label="Uzaktan eğitim paketleri">
+      <h2>Koçluk paketini seç</h2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(205px,1fr))", gap: 12 }}>
+        {packages.map(p => <button key={p.code} type="button" onClick={() => setSelected(p.code)} aria-pressed={selected === p.code}
+          style={{ display: "flex", flexDirection: "column", textAlign: "left", borderRadius: 17, border: selected === p.code ? "2px solid #d4b77c" : "1px solid #ffffff22", background: selected === p.code ? "#d4b77c17" : "#15171b", padding: 18, color: "#f4f1e9", gap: 9 }}>
+          <span style={{ color: "#d4b77c", fontSize: 12, fontWeight: 700, letterSpacing: ".08em" }}>{p.title} · {p.name}</span>
+          <strong style={{ fontSize: 25 }}>{money(p.price)}</strong>
+          <small style={{ opacity: .75 }}>{money(Math.round(p.price / p.months))} / ay</small>
+          <span style={{ fontSize: 13, opacity: .8 }}>{p.note}</span>
+          {p.code === "month3" && <span style={{ color: "#d4b77c", fontSize: 12, fontWeight: 700 }}>EN ÇOK ÖNERİLEN</span>}
+        </button>)}
+      </div>
+      <h3 style={{ marginTop: 24 }}>Tüm paketlere dahil</h3>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: 9 }}>
+        {features.map(item => <div key={item} style={{ display: "flex", gap: 9, fontSize: 14, color: "#c9ccd3" }}><span style={{ color: "#d4b77c" }}>✓</span>{item}</div>)}
+      </div>
+    </section>
+    {blockedByOtherCoach ? <section className="v2-card"><h2>Mevcut koçunla devam ediyorsun</h2><p className="v2-muted">Başka bir antrenörün ekibine bağlı hesaplardan Undefined Athletics birebir koçluk paketine başvuru alınmaz. Öğrencilerin ve kayıtların mevcut antrenörlerinde kalır.</p></section> :
+    <section className="v2-card" aria-label="Online koçluk başvurusu">
+      <h2>Başvurunu tamamla</h2>
+      <p className="v2-muted">Seçtiğin paket: <strong>{packages.find(p => p.code === selected)?.title} · {money(packages.find(p => p.code === selected)?.price || 0)}</strong></p>
+      <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
+        <label className="v2-field">Ad soyad<input className="v2-input" required minLength={2} maxLength={100} value={name} onChange={e => setName(e.target.value)} autoComplete="name" /></label>
+        <label className="v2-field">WhatsApp numaran (ülke koduyla)<input className="v2-input" type="tel" required placeholder="905xxxxxxxxx" autoComplete="tel" maxLength={22} value={phone} onChange={e => setPhone(e.target.value)} /></label>
+        <label className="v2-field">Antrenman deneyimin<select className="v2-input" value={experience} onChange={e => setExperience(e.target.value)}>
+          <option value="beginner">Yeni başlıyorum</option><option value="intermediate">Orta seviye</option><option value="advanced">İleri seviye</option>
+        </select></label>
+        <label className="v2-field">Hedefin<textarea className="v2-input" rows={3} required minLength={5} maxLength={500} placeholder="Örn. kas kazanımı, yağ kaybı, yarışma hazırlığı…" value={goal} onChange={e => setGoal(e.target.value)}/></label>
+        <p className="v2-muted" style={{ fontSize: 13 }}>Başvuru bilgilerin, paket ve ödeme görüşmesi amacıyla koçun tarafından incelenir. Bu form ödeme almaz; üyelik ancak banka transferi yönetici tarafından doğrulandıktan sonra açılır.</p>
+        <button className="v2-button" type="submit" disabled={loading || sending}>{sending ? "Gönderiliyor…" : pending ? "Başvurumu güncelle" : "Koçluk başvurusu gönder"}</button>
+      </form>
+      {message && <p role="status" style={{ marginTop: 12, color: "#e6d0a0" }}>{message}</p>}
+    </section>}
+    {!!requests.length && <section className="v2-card"><h2>Başvuru geçmişim</h2>{requests.slice(0, 5).map(r => <div key={r.id} style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", borderTop: "1px solid #ffffff18", padding: "12px 0", gap: 8 }}><span>{packages.find(p => p.code === r.plan_code)?.title} · {money(r.amount_try)}</span><span className="v2-muted">{r.status === "pending" ? "Ödeme bekleniyor" : r.status === "approved" ? "Onaylandı" : "Reddedildi"} · {day(r.created_at)}</span></div>)}</section>}
+  </div>;
+}
+
+export function StudentCoachingAdmin() {
+  const [queue, setQueue] = useState<QueueItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+  const reload = useCallback(async () => {
+    const response = await createClient().rpc("ua_admin_student_coaching_queue");
+    if (response.error) throw response.error;
+    setQueue((response.data || []) as QueueItem[]);
+  }, []);
+  useEffect(() => {
+    let mounted = true;
+    reload().catch(error => { if (mounted) setMessage(err(error)); }).finally(() => { if (mounted) setLoading(false); });
+    return () => { mounted = false; };
+  }, [reload]);
+  async function review(item: QueueItem, approve: boolean) {
+    if (busy) return;
+    const prompt = approve
+      ? `${item.applicant_name} için ${item.duration_months} aylık ${money(item.amount_try)} ödemeyi BANKA HESABINDA doğruladın mı? Onaylamak öğrenciyi koçluk ekibine ekler.`
+      : `${item.applicant_name} başvurusunu reddediyor musun?`;
+    if (!window.confirm(prompt)) return;
+    setBusy(item.id); setMessage("");
+    try {
+      const result = await createClient().rpc("ua_admin_review_student_coaching", { p_request: item.id, p_approve: approve });
+      if (result.error) throw result.error;
+      await reload();
+      setMessage(approve ? "Ödeme onaylandı. Koçluk süresi ve öğrenci bağlantısı açıldı." : "Başvuru reddedildi.");
+    } catch (error) { setMessage(err(error)); }
+    finally { setBusy(null); }
+  }
+  return <section className="v2-card" aria-label="Uzaktan eğitim başvuru yönetimi">
+    <p style={{ color: "#d4b77c", fontWeight: 700, letterSpacing: ".12em", fontSize: 12 }}>UNDEFINED · PERSONAL COACHING</p>
+    <h2>Uzaktan eğitim başvuruları</h2>
+    <p className="v2-muted">Bu ekran yalnızca senin birebir koçluğuna gelen öğrencilerin başvurularını gösterir. Antrenörlerin kendi öğrencilerinden aldığı ödemeler burada yer almaz.</p>
+    {loading ? <p className="v2-muted">Başvurular yükleniyor…</p> : !queue.some(x => x.status === "pending") && <p className="v2-muted">Şu anda bekleyen başvuru yok.</p>}
+    {queue.filter(x => x.status === "pending").map(item => <article key={item.id} style={{ borderTop: "1px solid #ffffff22", padding: "18px 0", display: "grid", gap: 8 }}>
+      <strong style={{ fontSize: 19 }}>{item.applicant_name}</strong>
+      <p className="v2-muted">{item.email} · {item.duration_months} AY · {money(item.amount_try)}</p>
+      <p className="v2-muted">{item.goal} · Seviye: {item.training_experience === "beginner" ? "Başlangıç" : item.training_experience === "intermediate" ? "Orta" : "İleri"}</p>
+      <p className="v2-muted">Başvuru: {day(item.created_at)} · WhatsApp: {item.whatsapp_phone}</p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+        <a className="v2-button secondary" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${item.whatsapp_phone}?text=${encodeURIComponent(`Merhaba ${item.applicant_name}, Undefined Athletics ${item.duration_months} aylık online koçluk başvurun için ödeme bilgilerini paylaşmak istiyorum.`)}`}>WhatsApp'tan yaz</a>
+        <button className="v2-button" type="button" disabled={!!busy} onClick={() => review(item,true)}>{busy === item.id ? "İşleniyor…" : "Ödemeyi onayla"}</button>
+        <button className="v2-button secondary" type="button" disabled={!!busy} onClick={() => review(item,false)}>Reddet</button>
+      </div>
+    </article>)}
+    {message && <p role="status" style={{ color: "#e6d0a0" }}>{message}</p>}
+  </section>;
+}
