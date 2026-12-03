@@ -204,6 +204,26 @@
       ],
       "bytes": 132004,
       "sha256": "7beb704483c52a67e991120e88239497051729bfee4c4a2998272f28d8ad542d"
+    },
+    {
+      "id": "machine-pullover",
+      "file": "02-back/machine-pullover.webp",
+      "positionLabels": [
+        "Dirsekler yukarıda",
+        "Makine kolları aşağıda"
+      ],
+      "bytes": 107268,
+      "sha256": "cfa35608fdf9c0618fa51cead213d8d5770a9cfecb8f08ec67768a956f968d09"
+    },
+    {
+      "id": "back-extension",
+      "file": "02-back/back-extension.webp",
+      "positionLabels": [
+        "Gövde aşağıda",
+        "Gövde bacaklarla aynı çizgide"
+      ],
+      "bytes": 78054,
+      "sha256": "c4a9fa0a650f5528e0fc091b7d9eecbdd7bb245e6f57d72d270817d6108dc2e8"
     }
   ]
 }

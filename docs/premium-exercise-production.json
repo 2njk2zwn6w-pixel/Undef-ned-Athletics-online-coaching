@@ -21,17 +21,17 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "needs-fix": 10,
-    "completed": 20,
-    "missing": 116
+    "needs-fix": 13,
+    "completed": 22,
+    "missing": 111
   },
-  "completionPercent": 11.56,
+  "completionPercent": 12.72,
   "nextBatch": [
-    "landmine-row",
-    "smith-machine-row",
-    "dumbbell-pullover",
-    "machine-pullover",
-    "back-extension"
+    "arnold-press",
+    "machine-shoulder-press",
+    "standing-barbell-overhead-press",
+    "seated-barbell-shoulder-press",
+    "front-raise"
   ],
   "exercises": [
     {
@@ -429,35 +429,40 @@
       "name": "Landmine Row",
       "category": "02-back",
       "file": "02-back/landmine-row.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Bitiş panelinde fazladan ayakkabı ve bacak var."
     },
     {
       "id": "smith-machine-row",
       "name": "Smith Machine Row",
       "category": "02-back",
       "file": "02-back/smith-machine-row.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Bitişte altın vurgu kanat yerine gövdenin ön-yan bölümünde ve gövde yönü değişiyor."
     },
     {
       "id": "dumbbell-pullover",
       "name": "Dumbbell Pullover",
       "category": "02-back",
       "file": "02-back/dumbbell-pullover.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Başın düz sehpaya oturmadığı, özellikle üst pozisyonda belirgin."
     },
     {
       "id": "machine-pullover",
       "name": "Machine Pullover",
       "category": "02-back",
       "file": "02-back/machine-pullover.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Oturarak yapılan hareket, döner makine kolu, sabit gövde ve kanat vurgusu doğrulandı."
     },
     {
       "id": "back-extension",
       "name": "Back Extension",
       "category": "02-back",
       "file": "02-back/back-extension.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Eğimli sehpa, ayak bileği desteği ve gövdenin kalçadan doğrulması doğrulandı."
     },
     {
       "id": "shoulder-press",
