@@ -21,17 +21,17 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "needs-fix": 19,
-    "completed": 41,
-    "missing": 86
+    "needs-fix": 20,
+    "completed": 45,
+    "missing": 81
   },
-  "completionPercent": 23.7,
+  "completionPercent": 26.01,
   "nextBatch": [
-    "reverse-curl",
-    "bayesian-curl",
-    "machine-biceps-curl",
-    "cross-body-hammer-curl",
-    "zottman-curl"
+    "overhead-triceps-extension",
+    "skull-crusher",
+    "rope-pushdown",
+    "reverse-grip-pushdown",
+    "close-grip-bench-press"
   ],
   "exercises": [
     {
@@ -709,35 +709,40 @@
       "name": "Reverse Curl",
       "category": "04-arms",
       "file": "04-arms/reverse-curl.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Ters tutuş doğru. İkinci panelde bar bel hizasına yakın kaldığı için bitiş yerine hareketin ortası gösteriliyor."
     },
     {
       "id": "bayesian-curl",
       "name": "Bayesian Curl",
       "category": "04-arms",
       "file": "04-arms/bayesian-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Kablo arkadaki alt makaraya bağlı, duruş ve çalışan kolun vurgusu doğrulandı."
     },
     {
       "id": "machine-biceps-curl",
       "name": "Machine Biceps Curl",
       "category": "04-arms",
       "file": "04-arms/machine-biceps-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Eğimli destek, sabit pivot, bağlı tutacaklar ve biseps vurgusu doğrulandı."
     },
     {
       "id": "cross-body-hammer-curl",
       "name": "Cross Body Hammer Curl",
       "category": "04-arms",
       "file": "04-arms/cross-body-hammer-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Çapraz yol, sabit serbest kol ve nötr bitiş tutuşu doğrulandı."
     },
     {
       "id": "zottman-curl",
       "name": "Zottman Curl",
       "category": "04-arms",
       "file": "04-arms/zottman-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "İniş fazını gösteren iki poz, farklı bilek yönleri ve iki ayrı dambıl doğrulandı."
     },
     {
       "id": "overhead-triceps-extension",

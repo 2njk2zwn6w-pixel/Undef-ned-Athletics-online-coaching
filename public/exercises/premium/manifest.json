@@ -414,6 +414,46 @@
       ],
       "bytes": 122120,
       "sha256": "2247ae06059fced5fce95e7f70ff2d9505bbe945171916052110e154d1125df2"
+    },
+    {
+      "id": "bayesian-curl",
+      "file": "04-arms/bayesian-curl.webp",
+      "positionLabels": [
+        "Kol gövdenin biraz gerisinde",
+        "Dirsek bükülü, tutacak omuza yakın"
+      ],
+      "bytes": 94928,
+      "sha256": "d1863ca6153800276d6aa124bf8b64db38c4a418ef7166da39a9104838d09973"
+    },
+    {
+      "id": "machine-biceps-curl",
+      "file": "04-arms/machine-biceps-curl.webp",
+      "positionLabels": [
+        "Kollar destek üzerinde uzanmış",
+        "Makine tutacakları yukarıda"
+      ],
+      "bytes": 133976,
+      "sha256": "d8013df87a0324e54b8b7d091d8a41dd2715a8601716da08245fa60aaf17b3bb"
+    },
+    {
+      "id": "cross-body-hammer-curl",
+      "file": "04-arms/cross-body-hammer-curl.webp",
+      "positionLabels": [
+        "Dambıllar aşağıda",
+        "Çalışan kol karşı omuza yakın"
+      ],
+      "bytes": 70406,
+      "sha256": "95b1279a040839af1c6e2099ff1a93ee811147d86ccf4053ca48c8509cf5b97c"
+    },
+    {
+      "id": "zottman-curl",
+      "file": "04-arms/zottman-curl.webp",
+      "positionLabels": [
+        "Üst pozisyon, avuçlar yukarıda",
+        "İnişin sonunda ters tutuş"
+      ],
+      "bytes": 76488,
+      "sha256": "02e7b59fc2f8d228d5d7f7c2569c18ed7d59343380714d3aed5a5207373645a7"
     }
   ]
 }
