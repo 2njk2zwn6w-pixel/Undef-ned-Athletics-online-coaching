@@ -12,6 +12,7 @@ import { ProgressPanel } from "./progress";
 import { MessagesPanel } from "./messages";
 import { ProfilePanel, DailyPanel } from "./profile";
 import { GamePanel } from "./gamification";
+import { CommandCore, type CommandTab, type GameDestination } from "./command-core";
 import CoachInvite from "./coach-invite";
 import { CoachBilling, TrialEnrollment } from "./coach-billing";
 import { AthleteOnlineCoaching, StudentCoachingAdmin } from "./online-coaching";
@@ -37,6 +38,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
   const [stats, setStats] = useState<Stats>({ pending: 0, sessions: 0, weight: null, unread: 0, activePlan: null });
   const [selectedAthlete, setSelectedAthlete] = useState("");
   const [unreadAlerts, setUnreadAlerts] = useState(0);
+  const [gameDestination, setGameDestination] = useState<{ section: GameDestination; sequence: number } | null>(null);
   const [selectedPlan, setSelectedPlan] = useState("");
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
@@ -57,6 +59,11 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
     window.history.replaceState(null, "", `#${next}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [coach]);
+
+  const commandNavigate = useCallback((next: CommandTab, destination?: GameDestination) => {
+    if (next === "game" && destination) setGameDestination(old => ({ section: destination, sequence: (old?.sequence ?? 0) + 1 }));
+    navigate(next);
+  }, [navigate]);
 
   useEffect(() => {
     const sync = () => {
@@ -194,13 +201,14 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
         {!coach && visited.includes("training") && <section hidden={tab !== "training"}>{availableTraining.length > 1 && <label className="v2-field">Program seç<select className="v2-input" value={currentPlan?.id ?? ""} onChange={e => setSelectedPlan(e.target.value)}>{availableTraining.map(p => <option key={p.id} value={p.id}>{p.title}{p.is_active ? "" : " · devam eden seans"}</option>)}</select></label>}{currentPlan ? <WorkoutPanel athleteId={profile.id} plan={currentPlan} onChange={refresh}/> : <div className="v2-empty">Henüz antrenman programın yok. Koçun atadığında burada görünecek.</div>}</section>}
         {!coach && visited.includes("nutrition") && <section hidden={tab !== "nutrition"}><AthleteNutrition athleteId={profile.id} plans={nutrition.filter(p => p.is_active)} onChange={refresh}/></section>}
         {visited.includes("progress") && <section hidden={tab !== "progress"}>{coach && <label className="v2-field">Sporcu seç<select className="v2-input" value={selectedAthlete} onChange={e => setSelectedAthlete(e.target.value)}>{contacts.map(p => <option key={p.id} value={p.id}>{displayName(p)}</option>)}</select></label>}{coach && !athlete ? <div className="v2-empty">Gelişimini incelemek için önce bir sporcu ekle.</div> : <><ProgressPanel key={coach ? selectedAthlete : profile.id} athleteId={coach ? selectedAthlete : profile.id} viewerId={profile.id} coachId={coach ? profile.id : contacts[0]?.id}/><WorkoutHistory key={`history-${coach ? selectedAthlete : profile.id}`} athleteId={coach ? selectedAthlete : profile.id}/>{coach && athlete && <ProfilePanel key={athlete.id} profile={athlete} viewerId={profile.id} canManage onChange={changedProfile}/>}</>}</section>}
-        {visited.includes("game") && <section hidden={tab !== "game"}><GamePanel key={coach ? `coach-${profile.id}` : profile.id} athleteId={profile.id} coach={coach} athletes={contacts} active={tab==="game"}/></section>}
+        {visited.includes("game") && <section hidden={tab !== "game"}><GamePanel key={coach ? `coach-${profile.id}` : profile.id} athleteId={profile.id} coach={coach} athletes={contacts} active={tab==="game"} focusSection={gameDestination}/></section>}
         {visited.includes("messages") && <section hidden={tab !== "messages"}><MessagesPanel active={tab === "messages"} userId={profile.id} contacts={contacts} onUnreadChange={setUnread}/></section>}
         <section hidden={tab !== "notifications"}><NotificationsCenter userId={profile.id} isCoach={coach} onNavigate={navigate} onUnreadChange={setUnreadAlerts}/></section>
         {visited.includes("profile") && <section hidden={tab !== "profile"}><ProfilePanel profile={profile} viewerId={profile.id} onChange={changedProfile}/><button className="v2-button secondary" onClick={signOut} disabled={busy}><Icon name="logout"/>Çıkış yap</button></section>}
       </>}
       <footer className={styles.footer}>UNDEFINED ATHLETICS <span>ANTRENMAN · BESLENME · GELİŞİM</span></footer>
     </main>
+    <CommandCore unreadCount={stats.unread + unreadAlerts} onSelect={commandNavigate}/>
     <nav className={styles.bottomNav} aria-label="Mobil ana menü">{(coach ? ["overview", "athletes", "messages", "notifications", "progress", "billing"] as Tab[] : ["overview", "training", "nutrition", "messages", "coaching"] as Tab[]).map(id => <button key={id} onClick={() => navigate(id)} aria-current={tab === id ? "page" : undefined} className={tab === id ? styles.active : ""}><Icon name={icons[id]}/><span>{id === "overview" ? "Bugün" : id === "athletes" ? "Sporcular" : labels[id]}</span></button>)}</nav>
   </div>;
 }
