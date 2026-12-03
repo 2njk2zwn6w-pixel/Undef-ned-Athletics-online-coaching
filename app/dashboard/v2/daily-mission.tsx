@@ -3,24 +3,19 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { normalizeNutrition } from "@/lib/coaching/nutrition";
+import { adjustWater, dailyCompletion, istanbulDay } from "@/lib/coaching/daily-mission";
 import type { Profile } from "@/lib/coaching/types";
 import styles from "./daily-mission.module.css";
 
 type Draft = { water_liters: string; steps: string; cardio_minutes: string; sleep_hours: string; energy_level: string; notes: string };
 type Summary = { meals: number; eaten: number; workouts: number };
 const empty = (): Draft => ({water_liters:"",steps:"",cardio_minutes:"",sleep_hours:"",energy_level:"",notes:""});
-const trDate = () => {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit"
-  }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-  return values.year + "-" + values.month + "-" + values.day;
-};
+const trDate = istanbulDay;
 const num = (s:string) => Number(s.replace(",",".")||"0");
 const moods = ["","Çok düşük","Düşük","Orta","İyi","Çok iyi"];
 const fail = (e:unknown) => e instanceof Error ? e.message : (e as {message?:string})?.message || "Bir hata oluştu.";
 
-export function DailyMission({athleteId,profile}:{athleteId:string;profile:Profile}){
+export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;profile:Profile;onNavigate?:(tab:"training"|"nutrition")=>void}){
   const [today,setToday]=useState(trDate);
   const [date,setDate]=useState(trDate);
   const [draft,setDraft]=useState<Draft>(empty);
@@ -81,16 +76,16 @@ export function DailyMission({athleteId,profile}:{athleteId:string;profile:Profi
     return()=>{window.clearInterval(id);window.removeEventListener("focus",update);};
   },[]);
   function change(k:keyof Draft,v:string){setDraft(o=>({...o,[k]:v}));setNotice("");}
-  async function save(finalize:boolean){
+  async function save(finalize:boolean,nextDraft:Draft=draft){
     if(inflight.current||loading)return;
     if(date!==trDate()){setError("Günün tarihi değişti. Türkiye saatine göre geçmiş günler düzenlenemez.");setToday(trDate());return;}
-    if(finalize&&!draft.energy_level){setError("Günü tamamlamadan önce enerji seviyeni seç.");return;}
+    if(finalize&&!nextDraft.energy_level){setError("Günü tamamlamadan önce enerji seviyeni seç.");return;}
     const values={
-      water_liters:num(draft.water_liters),
-      steps:num(draft.steps),
-      cardio_minutes:num(draft.cardio_minutes),
-      sleep_hours:num(draft.sleep_hours),
-      energy_level:draft.energy_level?Number(draft.energy_level):null
+      water_liters:num(nextDraft.water_liters),
+      steps:num(nextDraft.steps),
+      cardio_minutes:num(nextDraft.cardio_minutes),
+      sleep_hours:num(nextDraft.sleep_hours),
+      energy_level:nextDraft.energy_level?Number(nextDraft.energy_level):null
     };
     if(!Number.isFinite(values.water_liters)||values.water_liters<0||values.water_liters>15||
        !Number.isInteger(values.steps)||values.steps<0||values.steps>100000||
@@ -101,7 +96,7 @@ export function DailyMission({athleteId,profile}:{athleteId:string;profile:Profi
     }
     inflight.current=true;setBusy(true);setError("");setNotice("");
     try{
-      const data={athlete_id:athleteId,log_date:date,...values,notes:draft.notes.trim(),updated_at:new Date().toISOString(),...(finalize?{closed_at:new Date().toISOString()}:{})};
+      const data={athlete_id:athleteId,log_date:date,...values,notes:nextDraft.notes.trim(),updated_at:new Date().toISOString(),...(finalize?{closed_at:new Date().toISOString()}:{})};
       const r=await createClient().from("daily_logs").upsert(data,{onConflict:"athlete_id,log_date"}).select("id,closed_at").single();
       if(r.error||!r.data)throw r.error||new Error("Kayıt doğrulanamadı.");
       setClosedAt(r.data.closed_at);
@@ -109,16 +104,16 @@ export function DailyMission({athleteId,profile}:{athleteId:string;profile:Profi
     }catch(e){setError(fail(e));}
     finally{inflight.current=false;setBusy(false);}
   }
+  const quickSave = (patch:Partial<Draft>) => {
+    if(busy||loading||!editable)return;
+    const next={...draft,...patch};
+    setDraft(next);
+    void save(false,next);
+  };
   const water=num(draft.water_liters),target=Number(profile.daily_water_target_l||0);
-  const done=[
-    target>0?water>=target:water>0,
-    summary.meals>0&&summary.meals===summary.eaten,
-    num(draft.sleep_hours)>0,
-    !!draft.energy_level,
-    summary.workouts>0
-  ].filter(Boolean).length;
+  const mission=dailyCompletion({water,waterTarget:target,meals:summary.meals,eaten:summary.eaten,sleepHours:num(draft.sleep_hours),energy:draft.energy_level?Number(draft.energy_level):null});
   return <section className={"v2-card "+styles.root} aria-label="Günlük görevler ve gün sonu">
-    <header className={styles.heading}><div><p className={styles.kicker}>UNDEFINED DAILY · MISSION CONTROL</p><h2>Günlük görevlerin</h2>
+    <header className={styles.heading}><div><p className={styles.kicker}>UNDEFINED DAILY · MISSION CONTROL</p><h2>Bugünkü görevlerin</h2>
       <p>Su, öğün, antrenman, enerji ve uyku takibini gece 00.00'dan önce tamamla.</p></div>
       <label className="v2-field">Gün<input className="v2-input" type="date" max={today} value={date} disabled={busy} onChange={e=>setDate(e.target.value)}/></label>
     </header>
@@ -128,8 +123,11 @@ export function DailyMission({athleteId,profile}:{athleteId:string;profile:Profi
       <div><small>😴 UYKU</small><strong>{draft.sleep_hours?draft.sleep_hours+" sa":"—"}</strong><span>Dinlenme süresi</span></div>
       <div><small>⚡ ENERJİ</small><strong>{draft.energy_level?draft.energy_level+"/5":"—"}</strong><span>{draft.energy_level?moods[Number(draft.energy_level)]:"Henüz seçilmedi"}</span></div>
     </div>
-    <div className={styles.progress}><div><strong>Günlük görev ilerlemesi</strong><b>{done}/5</b></div>
-      <progress value={done} max={5} aria-label="Günlük görev ilerlemesi"/><small>Su · Öğünler · Uyku · Enerji · Antrenman ({summary.workouts})</small></div>
+    <div className={styles.progress}><div><strong>Bugünkü ilerlemen</strong><b>{mission.done}/{mission.total} · %{mission.percent}</b></div>
+      <progress value={mission.done} max={mission.total} aria-label="Günlük görev ilerlemesi"/>
+      <small>💧 Su · 😴 Uyku · ⚡ Enerji {summary.meals ? "· 🥗 Öğünler" : ""}</small>
+      <div className={styles.progressActions}><button type="button" disabled={!onNavigate} onClick={()=>onNavigate?.("training")}>🏋️ Antrenmana git</button><span>{summary.workouts ? "✓ "+summary.workouts+" antrenman tamamlandı" : "Antrenmanı programından kaydet"}</span></div>
+    </div>
     {!editable&&<p className={styles.archived} role="status">Bu gün arşivlendi. Geçmiş kayıtları görüntüleyebilirsin, ancak değiştiremezsin.</p>}
     {closedAt&&<p className={styles.success} role="status">✓ Gün sonu tamamlandı · {new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"short",timeStyle:"short"}).format(new Date(closedAt))}</p>}
     <form className={styles.form} onSubmit={(e:FormEvent)=>{e.preventDefault();void save(false);}}>
