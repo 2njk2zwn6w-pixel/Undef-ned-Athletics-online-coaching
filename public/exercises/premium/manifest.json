@@ -44,6 +44,46 @@
       ],
       "bytes": 106522,
       "sha256": "2ef7adbd59d304ab9b7564376e918d02d86d0ace67bfd0a5d140c937478d50f8"
+    },
+    {
+      "id": "single-arm-cable-fly",
+      "file": "01-chest/single-arm-cable-fly.webp",
+      "positionLabels": [
+        "Kol yana açık",
+        "El göğsün önünde"
+      ],
+      "bytes": 88784,
+      "sha256": "fb9af163dd6fc956a463b51015218da83b22b79f2f5ea3779e162c52d81ba302"
+    },
+    {
+      "id": "floor-press",
+      "file": "01-chest/floor-press.webp",
+      "positionLabels": [
+        "Üst kol zeminde",
+        "Halter yukarıda"
+      ],
+      "bytes": 91810,
+      "sha256": "1c58fea28cd67b3b08278190268b81da5f0bf5ca260883d7b9b3a9149322af14"
+    },
+    {
+      "id": "chest-supported-row",
+      "file": "02-back/chest-supported-row.webp",
+      "positionLabels": [
+        "Kollar aşağıda",
+        "Dirsekler geride"
+      ],
+      "bytes": 97746,
+      "sha256": "a88b0b8d690e86db86543a3908ddb1c327e41e4431033957251d5479ccce79dd"
+    },
+    {
+      "id": "one-arm-dumbbell-row",
+      "file": "02-back/one-arm-dumbbell-row.webp",
+      "positionLabels": [
+        "Kol aşağıda",
+        "Dambıl kalçaya yakın"
+      ],
+      "bytes": 107914,
+      "sha256": "bca1dd053061fba07e8117dc6a2a295edd6472ec164eb0c7c23287c4bd135eb8"
     }
   ]
 }

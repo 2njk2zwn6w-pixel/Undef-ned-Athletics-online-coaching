@@ -21,17 +21,17 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "needs-fix": 6,
-    "completed": 4,
-    "missing": 136
+    "needs-fix": 7,
+    "completed": 8,
+    "missing": 131
   },
-  "completionPercent": 2.31,
+  "completionPercent": 4.62,
   "nextBatch": [
-    "single-arm-cable-fly",
-    "floor-press",
-    "t-bar-row",
-    "chest-supported-row",
-    "one-arm-dumbbell-row"
+    "straight-arm-pulldown",
+    "close-grip-lat-pulldown",
+    "wide-grip-lat-pulldown",
+    "reverse-grip-lat-pulldown",
+    "assisted-pull-up"
   ],
   "exercises": [
     {
@@ -219,14 +219,16 @@
       "name": "Single Arm Cable Fly",
       "category": "01-chest",
       "file": "01-chest/single-arm-cable-fly.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Tek makara, aynı tutuş ve tek taraflı göğüs vurgusu doğrulandı."
     },
     {
       "id": "floor-press",
       "name": "Floor Press",
       "category": "01-chest",
       "file": "01-chest/floor-press.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Zemin desteği, her iki fazda aynı halter ve kontrollü dirsek açısı görsel olarak kontrol edildi."
     },
     {
       "id": "landmine-chest-press",
@@ -283,21 +285,24 @@
       "name": "T-Bar Row",
       "category": "02-back",
       "file": "02-back/t-bar-row.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "V tutacağın bar miline mekanik bağlantısı iki panelde görünmüyor."
     },
     {
       "id": "chest-supported-row",
       "name": "Chest Supported Row",
       "category": "02-back",
       "file": "02-back/chest-supported-row.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Sabit sehpa desteği, nötr tutuş ve sırt vurgusu doğrulandı. Bitişte uzaktaki dambıl perspektifte örtülüyor."
     },
     {
       "id": "one-arm-dumbbell-row",
       "name": "One Arm Dumbbell Row",
       "category": "02-back",
       "file": "02-back/one-arm-dumbbell-row.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Sehpada el ve diz desteği, tek dambıl ve aynı kolun çekiş yönü doğrulandı."
     },
     {
       "id": "straight-arm-pulldown",
