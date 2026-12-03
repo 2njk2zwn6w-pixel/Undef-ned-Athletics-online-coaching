@@ -224,6 +224,56 @@
       ],
       "bytes": 78054,
       "sha256": "c4a9fa0a650f5528e0fc091b7d9eecbdd7bb245e6f57d72d270817d6108dc2e8"
+    },
+    {
+      "id": "arnold-press",
+      "file": "03-shoulders/arnold-press.webp",
+      "positionLabels": [
+        "Dambıllar önde, avuçlar içe dönük",
+        "Dambıllar baş üstünde"
+      ],
+      "bytes": 89444,
+      "sha256": "ad16086471a9b6174f9b1f085dbf9c53a68f0c4c098b36ddbc785e5820050420"
+    },
+    {
+      "id": "machine-shoulder-press",
+      "file": "03-shoulders/machine-shoulder-press.webp",
+      "positionLabels": [
+        "Tutacaklar omuz hizasında",
+        "Tutacaklar baş üstünde"
+      ],
+      "bytes": 116960,
+      "sha256": "ccdedf64731b00e89ae42f888417cffd0333ad8099e55264d1ef6cf86300c75b"
+    },
+    {
+      "id": "standing-barbell-overhead-press",
+      "file": "03-shoulders/standing-barbell-overhead-press.webp",
+      "positionLabels": [
+        "Halter üst göğüste",
+        "Halter baş üstünde"
+      ],
+      "bytes": 71522,
+      "sha256": "4375f3934ce20e5d4100b1e7f1e433fed03d0a18b1ea5965fb53bb7fe04ddd20"
+    },
+    {
+      "id": "seated-barbell-shoulder-press",
+      "file": "03-shoulders/seated-barbell-shoulder-press.webp",
+      "positionLabels": [
+        "Halter omuz hizasında",
+        "Halter baş üstünde"
+      ],
+      "bytes": 118172,
+      "sha256": "2f2ea19e5e91793db6c6fea07d28a246d0726f035d41677fe38c49b1b54ea6ab"
+    },
+    {
+      "id": "front-raise",
+      "file": "03-shoulders/front-raise.webp",
+      "positionLabels": [
+        "Dambıllar uyluk önünde",
+        "Kollar önde omuz hizasında"
+      ],
+      "bytes": 64828,
+      "sha256": "4250f703d9bfde5db2ff6f8ffb338c6fb4ff6eb217a04f4592d0515ce0d1c35a"
     }
   ]
 }

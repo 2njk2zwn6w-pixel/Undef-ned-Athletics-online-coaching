@@ -22,16 +22,16 @@
   "counts": {
     "legacy-review": 27,
     "needs-fix": 13,
-    "completed": 22,
-    "missing": 111
+    "completed": 27,
+    "missing": 106
   },
-  "completionPercent": 12.72,
+  "completionPercent": 15.61,
   "nextBatch": [
-    "arnold-press",
-    "machine-shoulder-press",
-    "standing-barbell-overhead-press",
-    "seated-barbell-shoulder-press",
-    "front-raise"
+    "reverse-pec-deck",
+    "cable-lateral-raise",
+    "lean-away-cable-lateral-raise",
+    "rear-delt-fly",
+    "bent-over-reverse-fly"
   ],
   "exercises": [
     {
@@ -489,35 +489,40 @@
       "name": "Arnold Press",
       "category": "03-shoulders",
       "file": "03-shoulders/arnold-press.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "İçten dışa dönen tutuş, gövde desteği ve ayrı dambıllar doğrulandı."
     },
     {
       "id": "machine-shoulder-press",
       "name": "Machine Shoulder Press",
       "category": "03-shoulders",
       "file": "03-shoulders/machine-shoulder-press.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Sırt desteği, makine kolları, dik itiş ve omuz vurgusu doğrulandı."
     },
     {
       "id": "standing-barbell-overhead-press",
       "name": "Standing Barbell Overhead Press",
       "category": "03-shoulders",
       "file": "03-shoulders/standing-barbell-overhead-press.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Ayakta başlangıç, sabit diz pozisyonu ve baş üstü itiş doğrulandı."
     },
     {
       "id": "seated-barbell-shoulder-press",
       "name": "Seated Barbell Shoulder Press",
       "category": "03-shoulders",
       "file": "03-shoulders/seated-barbell-shoulder-press.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Dik sırt desteği, serbest halter ve kontrollü üst pozisyon doğrulandı."
     },
     {
       "id": "front-raise",
       "name": "Front Raise",
       "category": "03-shoulders",
       "file": "03-shoulders/front-raise.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "İki dambıl, sabit ayaklar, öne kaldırış ve ön omuz vurgusu doğrulandı."
     },
     {
       "id": "reverse-pec-deck",
