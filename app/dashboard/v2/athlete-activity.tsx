@@ -8,7 +8,8 @@ import { normalizeNutrition } from "@/lib/coaching/nutrition";
 type SetRecord = { exercise_name: string; weight_kg: number; reps: number; set_index: number; updated_at: string; completed: boolean };
 type MealRecord = { entry_key: string; payload: unknown; log_date: string };
 type SessionRecord = { completed_at: string | null; completed_sets: number; total_volume: number; log_date: string; day_name: string };
-type AthleteActivity = { sets: SetRecord[]; meals: MealRecord[]; sessions: SessionRecord[]; note: string };
+type DailyRecord = { log_date: string; water_liters: number | null; sleep_hours: number | null; energy_level: number | null; steps: number | null; cardio_minutes: number | null; closed_at: string | null };
+type AthleteActivity = { sets: SetRecord[]; meals: MealRecord[]; sessions: SessionRecord[]; daily: DailyRecord[]; note: string };
 
 export default function AthleteActivity({ athletes, plans }: { athletes: Profile[]; plans: CoachingPlan[] }) {
   const [selected, setSelected] = useState("");
@@ -23,13 +24,14 @@ export default function AthleteActivity({ athletes, plans }: { athletes: Profile
     if (!athleteId) { setActivity(null); return; }
     setLoading(true); setError("");
     const db = createClient();
-    const [sets, meals, sessions] = await Promise.all([
+    const [sets, meals, sessions, daily] = await Promise.all([
       db.from("workout_sets").select("exercise_name,weight_kg,reps,set_index,updated_at,completed").eq("athlete_id", athleteId).eq("completed", true).gte("updated_at", `${start}T00:00:00`).order("updated_at", { ascending: false }).limit(30),
       db.from("ua_v2_logs").select("entry_key,payload,log_date").eq("athlete_id", athleteId).eq("kind", "meal").eq("log_date", today).limit(500),
-      db.from("workout_sessions").select("completed_at,completed_sets,total_volume,log_date,day_name").eq("athlete_id", athleteId).gte("log_date", start).order("log_date", { ascending: false }).limit(30)
+      db.from("workout_sessions").select("completed_at,completed_sets,total_volume,log_date,day_name").eq("athlete_id", athleteId).gte("log_date", start).order("log_date", { ascending: false }).limit(30),
+      db.from("daily_logs").select("log_date,water_liters,sleep_hours,energy_level,steps,cardio_minutes,closed_at").eq("athlete_id", athleteId).gte("log_date", start).order("log_date", { ascending: false }).limit(7)
     ]);
-    if (sets.error || meals.error || sessions.error) setError("Sporcu kayıtları alınamadı. Erişim izinlerini kontrol et.");
-    else setActivity({ sets: sets.data as SetRecord[], meals: meals.data as MealRecord[], sessions: sessions.data as SessionRecord[], note: "" });
+    if (sets.error || meals.error || sessions.error || daily.error) setError("Sporcu kayıtları alınamadı. Erişim izinlerini kontrol et.");
+    else setActivity({ sets: sets.data as SetRecord[], meals: meals.data as MealRecord[], sessions: sessions.data as SessionRecord[], daily: (daily.data || []) as DailyRecord[], note: "" });
     setLoading(false);
   }, [athleteId, start, today]);
   useEffect(() => { void load(); }, [load]);
@@ -53,6 +55,11 @@ export default function AthleteActivity({ athletes, plans }: { athletes: Profile
         <div className="v2-card"><span className="v2-muted">7 günde antrenman</span><h3>{workoutsDone}</h3></div>
         <div className="v2-card"><span className="v2-muted">Kaydedilen set (son 30)</span><h3>{activity.sets.length}{activity.sets.length === 30 ? "+" : ""}</h3></div>
       </div>
+      <h3>Gün sonu & sağlık alışkanlıkları</h3>
+      <p className="v2-muted">Öğrencinin su, enerji ve uyku kayıtları · Türkiye saatiyle son 7 gün. Öğün durumu yukarıdaki kartta görünür.</p>
+      {activity.daily.length ? <div style={{overflowX:"auto"}}><table><thead><tr><th>Gün</th><th>Su</th><th>Uyku</th><th>Enerji</th><th>Adım</th><th>Kapanış</th></tr></thead><tbody>
+        {activity.daily.map(entry=><tr key={entry.log_date}><td>{entry.log_date}</td><td>{entry.water_liters ?? "—"} L</td><td>{entry.sleep_hours ?? "—"} sa</td><td>{entry.energy_level ? entry.energy_level + " / 5" : "—"}</td><td>{entry.steps ?? "—"}</td><td>{entry.closed_at ? "✓ Tamamlandı" : "Ara kayıt"}</td></tr>)}
+      </tbody></table></div> : <p className="v2-muted">Henüz günlük takip kaydı bulunmuyor.</p>}
       <h3>Son set kayıtları</h3>
       {activity.sets.length ? <div style={{ overflowX: "auto" }}><table><thead><tr><th>Hareket</th><th>Kg</th><th>Tekrar</th><th>Tarih</th></tr></thead><tbody>
         {activity.sets.slice(0, 12).map((set, index) => <tr key={`${set.updated_at}:${index}`}><td>{set.exercise_name}</td><td>{Number(set.weight_kg).toLocaleString("tr-TR")}</td><td>{set.reps}</td><td>{new Date(set.updated_at).toLocaleDateString("tr-TR")}</td></tr>)}
