@@ -306,6 +306,36 @@
       "sha256": "7beb704483c52a67e991120e88239497051729bfee4c4a2998272f28d8ad542d"
     },
     {
+      "id": "landmine-row",
+      "file": "02-back/landmine-row.webp",
+      "positionLabels": [
+        "Bar aşağıda",
+        "V tutacağı gövdeye çekilir"
+      ],
+      "bytes": 104310,
+      "sha256": "022e48e6252f8626f07940d10fdddf0af5e38bca364cfb7cb035d0109ae2f95c"
+    },
+    {
+      "id": "smith-machine-row",
+      "file": "02-back/smith-machine-row.webp",
+      "positionLabels": [
+        "Kollar uzanmış",
+        "Bar alt kaburgaya çekilir"
+      ],
+      "bytes": 110170,
+      "sha256": "edf559b6a7f074fbbf973e516b8d6725e4705163f8fcedaf6490f5e8092bc273"
+    },
+    {
+      "id": "dumbbell-pullover",
+      "file": "02-back/dumbbell-pullover.webp",
+      "positionLabels": [
+        "Dambıl başın arkasında",
+        "Dambıl göğüs üzerinde"
+      ],
+      "bytes": 86826,
+      "sha256": "6cf4cba8c0b46d9a2f21a8f8ef195709d9ea9a76fd7a8dfacff5ccd7a7c1f0a1"
+    },
+    {
       "id": "machine-pullover",
       "file": "02-back/machine-pullover.webp",
       "positionLabels": [
@@ -386,6 +416,16 @@
       "sha256": "952198a63e7b0aff138b991f5cf1993e91b31c8394a664d5160f746d95956e56"
     },
     {
+      "id": "cable-lateral-raise",
+      "file": "03-shoulders/cable-lateral-raise.webp",
+      "positionLabels": [
+        "Kol yanda",
+        "Kol omuz hizasına açılır"
+      ],
+      "bytes": 87476,
+      "sha256": "3a3e7db838f6659f9e575fc598146f04751591cbb5aab12d2ab31cf95f930e2b"
+    },
+    {
       "id": "lean-away-cable-lateral-raise",
       "file": "03-shoulders/lean-away-cable-lateral-raise.webp",
       "positionLabels": [
@@ -414,6 +454,16 @@
       ],
       "bytes": 90860,
       "sha256": "f40f4bd0e1a77ecae6e984a5c4a257f094c5a7688504c60a372c250b94736e34"
+    },
+    {
+      "id": "cable-rear-delt-fly",
+      "file": "03-shoulders/cable-rear-delt-fly.webp",
+      "positionLabels": [
+        "Kollar göğüs önünde çapraz",
+        "Kollar iki yana açılır"
+      ],
+      "bytes": 112100,
+      "sha256": "21166aa4c4db0e546612bb320bbd8e7ef90040c66848437ee688dbac7012751e"
     },
     {
       "id": "upright-row",

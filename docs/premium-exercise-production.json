@@ -28,16 +28,16 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "completed": 131,
-    "needs-fix": 15
+    "completed": 136,
+    "needs-fix": 10
   },
-  "completionPercent": 75.72,
+  "completionPercent": 78.61,
   "nextBatch": [
-    "landmine-row",
-    "smith-machine-row",
-    "dumbbell-pullover",
-    "cable-lateral-raise",
-    "cable-rear-delt-fly"
+    "face-pull",
+    "single-arm-landmine-press",
+    "dumbbell-high-pull",
+    "hammer-curl",
+    "reverse-curl"
   ],
   "exercises": [
     {
@@ -435,24 +435,24 @@
       "name": "Landmine Row",
       "category": "02-back",
       "file": "02-back/landmine-row.webp",
-      "status": "needs-fix",
-      "review": "Bitiş panelinde fazladan ayakkabı ve bacak var."
+      "status": "completed",
+      "review": "Landmine ankrajı, V tutacak ve sleeve bağlantısı iki pozda görünür; torso sabit ve sırt hedefi doğru."
     },
     {
       "id": "smith-machine-row",
       "name": "Smith Machine Row",
       "category": "02-back",
       "file": "02-back/smith-machine-row.webp",
-      "status": "needs-fix",
-      "review": "Bitişte altın vurgu kanat yerine gövdenin ön-yan bölümünde ve gövde yönü değişiyor."
+      "status": "completed",
+      "review": "Smith rayları, sabit hip hinge, bar yolu ve kanat/orta sırt vurgusu kontrol edildi; fazladan uzuv yok."
     },
     {
       "id": "dumbbell-pullover",
       "name": "Dumbbell Pullover",
       "category": "02-back",
       "file": "02-back/dumbbell-pullover.webp",
-      "status": "needs-fix",
-      "review": "Başın düz sehpaya oturmadığı, özellikle üst pozisyonda belirgin."
+      "status": "completed",
+      "review": "Baş ve üst sırt sehpa desteğinde, tek dambıl iki elle tutuluyor; kontrollü pullover ve lat/serratus vurgusu doğrulandı."
     },
     {
       "id": "machine-pullover",
@@ -543,8 +543,8 @@
       "name": "Cable Lateral Raise",
       "category": "03-shoulders",
       "file": "03-shoulders/cable-lateral-raise.webp",
-      "status": "needs-fix",
-      "review": "Alt makara kaldıran kolun aynı tarafında. Başlangıçta gerilim yönü standart karşı taraftan kablolu yana açışla uyuşmuyor."
+      "status": "completed",
+      "review": "Alçak karşı taraf makarası ve ele uzanan gergin kablo, tek kol yana açış ve lateral deltoid vurgusu doğru."
     },
     {
       "id": "lean-away-cable-lateral-raise",
@@ -575,8 +575,8 @@
       "name": "Cable Rear Delt Fly",
       "category": "03-shoulders",
       "file": "03-shoulders/cable-rear-delt-fly.webp",
-      "status": "needs-fix",
-      "review": "Her iki pozda kablonun uç tutacakları görünmüyor. İki elin tutuşu doğrulanamıyor."
+      "status": "completed",
+      "review": "Her iki tutacak ve kablo uçları görünür, kablolar çapraz ve sürekli; açışta rear delt vurgusu doğrulandı."
     },
     {
       "id": "face-pull",
