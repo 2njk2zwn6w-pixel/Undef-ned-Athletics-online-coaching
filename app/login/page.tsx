@@ -16,8 +16,11 @@ export default function LoginPage() {
   const [message, setMessage] = useState("");
   const [resending, setResending] = useState(false);
   const [confirmationPending, setConfirmationPending] = useState(false);
+  const [afterAuth, setAfterAuth] = useState("/dashboard");
 
   useEffect(() => {
+    const next = new URLSearchParams(window.location.search).get("next") ?? "";
+    if (/^\/join\?token=[a-f0-9]{48}$/.test(next)) setAfterAuth(next);
     const status = new URLSearchParams(window.location.search).get("confirmation");
     if (status === "failed" || status === "invalid") setConfirmationPending(true);
     if (status === "failed") setMessage("Doğrulama bağlantısı geçersiz veya süresi dolmuş olabilir. E-postanı girip yeni bağlantı iste.");
@@ -36,7 +39,7 @@ export default function LoginPage() {
       if (mode === "login") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.replace("/dashboard");
+        router.replace(afterAuth);
         router.refresh();
       } else {
         const { data, error } = await supabase.auth.signUp({
@@ -48,7 +51,7 @@ export default function LoginPage() {
         setConfirmationPending(!data.session);
         setMessage(data.session ? "Hesabın oluşturuldu. Paneline yönlendiriliyorsun." : "Kayıt isteği alındı. Doğrulama e-postası gelmezse Spam klasörünü kontrol et veya yeniden gönder düğmesini kullan.");
         if (data.session) {
-          router.replace("/dashboard");
+          router.replace(afterAuth);
           router.refresh();
         }
       }
