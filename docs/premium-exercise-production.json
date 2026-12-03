@@ -21,17 +21,17 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "needs-fix": 16,
-    "completed": 34,
-    "missing": 96
+    "needs-fix": 19,
+    "completed": 36,
+    "missing": 91
   },
-  "completionPercent": 19.65,
+  "completionPercent": 20.81,
   "nextBatch": [
-    "single-arm-landmine-press",
-    "dumbbell-high-pull",
-    "incline-y-raise",
-    "hammer-curl",
-    "preacher-curl"
+    "ez-bar-curl",
+    "cable-curl",
+    "incline-dumbbell-curl",
+    "concentration-curl",
+    "spider-curl"
   ],
   "exercises": [
     {
@@ -609,21 +609,24 @@
       "name": "Single Arm Landmine Press",
       "category": "03-shoulders",
       "file": "03-shoulders/single-arm-landmine-press.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Ankraj gövdenin yan-arka tarafında okunuyor. İleri-yukarı itişin yönü açık görünmüyor."
     },
     {
       "id": "dumbbell-high-pull",
       "name": "Dumbbell High Pull",
       "category": "03-shoulders",
       "file": "03-shoulders/dumbbell-high-pull.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Altın renkle boyanmış kalça vurgusu şortun üzerine taşıyor."
     },
     {
       "id": "incline-y-raise",
       "name": "Incline Y Raise",
       "category": "03-shoulders",
       "file": "03-shoulders/incline-y-raise.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Göğüs desteği, iki küçük dambıl ve simetrik Y pozisyonu doğrulandı."
     },
     {
       "id": "biceps-curl",
@@ -650,14 +653,16 @@
       "name": "Hammer Curl",
       "category": "04-arms",
       "file": "04-arms/hammer-curl.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Sol panelde dambılların yanında fazladan ağırlık diskleri görünüyor ve alt konum tutuşu belirsiz."
     },
     {
       "id": "preacher-curl",
       "name": "Preacher Curl",
       "category": "04-arms",
       "file": "04-arms/preacher-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Eğimli kol desteği, tek kavisli bar, dirsek bükümü ve biseps vurgusu doğrulandı."
     },
     {
       "id": "ez-bar-curl",

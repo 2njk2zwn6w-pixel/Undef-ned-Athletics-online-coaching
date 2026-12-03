@@ -344,6 +344,26 @@
       ],
       "bytes": 68612,
       "sha256": "3c2bd627b97afe37312c27955ceee4ab43bb45a920d13c0292335573bb3f0884"
+    },
+    {
+      "id": "incline-y-raise",
+      "file": "03-shoulders/incline-y-raise.webp",
+      "positionLabels": [
+        "Kollar aşağıda",
+        "Kollar yukarıda Y biçiminde"
+      ],
+      "bytes": 107404,
+      "sha256": "8ed1f624c26718982d4ff8fe3b79d8552db21647eee7d9a931a2c88c741d664e"
+    },
+    {
+      "id": "preacher-curl",
+      "file": "04-arms/preacher-curl.webp",
+      "positionLabels": [
+        "Kollar destek üzerinde uzanmış",
+        "EZ bar yukarıda"
+      ],
+      "bytes": 100728,
+      "sha256": "c682e64cf94be8a980ce34c6d7207f098749d7d915823f46a2e1d8a4e7dd2b49"
     }
   ]
 }
