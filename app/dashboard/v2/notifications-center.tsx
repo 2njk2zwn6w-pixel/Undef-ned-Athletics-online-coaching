@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
+import PushOptIn from "./push-opt-in";
 
 type Alert = {
   id: string;
@@ -141,6 +142,7 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
     {notice && <p className="v2-muted" role="status">{notice}</p>}
     {showSettings && <div className="v2-card" style={{ marginTop: 14 }}>
       <h3>Bildirim tercihleri</h3>
+      <PushOptIn userId={userId}/>
       <label className="v2-field"><span><input type="checkbox" checked={prefs.message_alerts} onChange={e => setPrefs(old => ({ ...old, message_alerts: e.target.checked }))}/> Yeni mesaj bildirimleri</span></label>
       {permission === "default" && <button type="button" className="v2-button secondary" onClick={() => void enableBrowserNotifications()}>Tarayıcı bildirimlerine izin ver</button>}
       {permission === "denied" && <p className="v2-muted">Tarayıcı bildirimleri engelli. İstersen tarayıcı ayarlarından izin verebilirsin.</p>}
