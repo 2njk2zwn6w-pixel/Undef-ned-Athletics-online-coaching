@@ -29,16 +29,16 @@
   "counts": {
     "legacy-review": 27,
     "needs-fix": 24,
-    "completed": 56,
-    "missing": 66
+    "completed": 61,
+    "missing": 61
   },
-  "completionPercent": 32.37,
+  "completionPercent": 35.26,
   "nextBatch": [
-    "walking-lunge",
-    "reverse-lunge",
-    "seated-leg-curl",
-    "standing-leg-curl",
-    "smith-squat"
+    "front-squat",
+    "goblet-squat",
+    "smith-machine-lunge",
+    "single-leg-press",
+    "horizontal-leg-press"
   ],
   "exercises": [
     {
@@ -948,35 +948,58 @@
       "name": "Walking Lunge",
       "category": "05-legs",
       "file": "05-legs/walking-lunge.webp",
-      "status": "missing"
+      "status": "completed",
+      "rejectedCandidates": [
+        {
+          "file": "exec-ff6a2cf6-1158-42fe-a4ab-9502f73939fb.png",
+          "reason": "Göğüs altın vurgulanmış; hedef kas dışı bölge yanlış renkte."
+        }
+      ],
+      "review": "Yan profilde aynı sporcu ve ölçek; sol ayakta başlangıç, sağ öne adımlı alt poz; diz hizası ve yalnız quadriceps vurgusu doğrulandı."
     },
     {
       "id": "reverse-lunge",
       "name": "Reverse Lunge",
       "category": "05-legs",
       "file": "05-legs/reverse-lunge.webp",
-      "status": "missing"
+      "status": "completed",
+      "rejectedCandidates": [
+        {
+          "file": "exec-f6e8b6c2-bdba-4fc0-9282-b11f43468e04.png",
+          "reason": "Göğüs altın vurgulanmış; hedef kas dışı bölge yanlış renkte."
+        }
+      ],
+      "review": "Yan profilde aynı sporcu; sol ayakta başlangıç, sağ geriye adımlı alt poz; ön diz/ayak hizası ve quadriceps vurgusu kontrol edildi."
     },
     {
       "id": "seated-leg-curl",
       "name": "Seated Leg Curl",
       "category": "05-legs",
       "file": "05-legs/seated-leg-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "rejectedCandidates": [
+        {
+          "file": "exec-cc4d9ed9-5834-4aa6-8e0e-ec07069a1f3e.png",
+          "reason": "Göğüs altın vurgulanmış; hedef kas dışı bölge yanlış renkte."
+        }
+      ],
+      "review": "Diz makine pivotuyla hizalı, uyluk sabit, ayak rulosu iki pozda bağlı; hamstring vurgusu doğru."
     },
     {
       "id": "standing-leg-curl",
       "name": "Standing Leg Curl",
       "category": "05-legs",
       "file": "05-legs/standing-leg-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Ayakta destek, aynı çalışma bacağı ve ayak rulosu; diz fleksiyonu ve hamstring vurgusu doğrulandı."
     },
     {
       "id": "smith-squat",
       "name": "Smith Squat",
       "category": "05-legs",
       "file": "05-legs/smith-squat.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Smith barı dik raylarda ve omuzlarda kalıyor; sol ayakta başlangıç, sağ kontrollü squat altı; ayak duruşu ve quadriceps vurgusu kontrol edildi."
     },
     {
       "id": "front-squat",

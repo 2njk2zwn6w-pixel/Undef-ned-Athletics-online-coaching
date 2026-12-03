@@ -564,6 +564,56 @@
       ],
       "bytes": 85872,
       "sha256": "58b3e2dfc90c59193303e06254acc07cbbc729293467a53139630b82cdd9251c"
+    },
+    {
+      "id": "walking-lunge",
+      "file": "05-legs/walking-lunge.webp",
+      "positionLabels": [
+        "Ayakta duruş",
+        "Adım ve alçalma"
+      ],
+      "bytes": 69800,
+      "sha256": "7bec51c5a04a092a9e64a1a78749c90846f81f4eee890e201357f47c6ff55673"
+    },
+    {
+      "id": "reverse-lunge",
+      "file": "05-legs/reverse-lunge.webp",
+      "positionLabels": [
+        "Ayakta duruş",
+        "Adım ve alçalma"
+      ],
+      "bytes": 55136,
+      "sha256": "a488e1fc3b1f231b1c9106a469156ca4747bfee15db8c086aff66596de8ac880"
+    },
+    {
+      "id": "seated-leg-curl",
+      "file": "05-legs/seated-leg-curl.webp",
+      "positionLabels": [
+        "Bacaklar uzatılmış",
+        "Dizleri bükme"
+      ],
+      "bytes": 106942,
+      "sha256": "11bdf754db123fa18a24c319a07f3dc48e72f483c0ccaf30aa5cfa7084f1ae09"
+    },
+    {
+      "id": "standing-leg-curl",
+      "file": "05-legs/standing-leg-curl.webp",
+      "positionLabels": [
+        "Bacaklar uzatılmış",
+        "Dizleri bükme"
+      ],
+      "bytes": 109118,
+      "sha256": "8090b8e31cf3d3b3ffb1f6e2a21f37552c48aeb188cf4762faf0713a988f61ac"
+    },
+    {
+      "id": "smith-squat",
+      "file": "05-legs/smith-squat.webp",
+      "positionLabels": [
+        "Ayakta duruş",
+        "Alçalma"
+      ],
+      "bytes": 136798,
+      "sha256": "e11a61462cf8d5e0645f9d952f7e8764ad216b7f246a649f158b592d3049671d"
     }
   ]
 }
