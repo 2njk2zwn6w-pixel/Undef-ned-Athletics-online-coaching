@@ -4,11 +4,13 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Undefined Online Coaching",
   description: "Undefined Athletics online coaching platform",
-  applicationName: "Undefined Coaching"
+  applicationName: "Undefined Athletics",
+  appleWebApp: { capable: true, title: "UA Coaching", statusBarStyle: "black-translucent" },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/pwa-192.png", sizes: "192x192", type: "image/png" }], apple: [{ url: "/pwa-192.png", sizes: "192x192", type: "image/png" }] }
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090909",
+  themeColor: "#090b10",
   width: "device-width",
   initialScale: 1
 };
