@@ -28,16 +28,16 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "completed": 126,
-    "needs-fix": 20
+    "completed": 131,
+    "needs-fix": 15
   },
-  "completionPercent": 72.83,
+  "completionPercent": 75.72,
   "nextBatch": [
-    "cable-crossover",
-    "t-bar-row",
-    "assisted-pull-up",
-    "neutral-grip-pull-up",
-    "rack-pull"
+    "landmine-row",
+    "smith-machine-row",
+    "dumbbell-pullover",
+    "cable-lateral-raise",
+    "cable-rear-delt-fly"
   ],
   "exercises": [
     {
@@ -201,8 +201,8 @@
       "name": "Cable Crossover",
       "category": "01-chest",
       "file": "01-chest/cable-crossover.webp",
-      "status": "needs-fix",
-      "review": "Çapraz bitişte kablolar karşı kuleye ulaşmak yerine ekrandaki aynı taraftaki tutacağa bağlanıyor."
+      "status": "completed",
+      "review": "Her iki kule ve makaradan kendi tutacağa giden kablolar kesintisiz; bitişte kollar gövde önünde çapraz, göğüs vurgusu doğru."
     },
     {
       "id": "low-to-high-cable-fly",
@@ -291,8 +291,8 @@
       "name": "T-Bar Row",
       "category": "02-back",
       "file": "02-back/t-bar-row.webp",
-      "status": "needs-fix",
-      "review": "V tutacağın bar miline mekanik bağlantısı iki panelde görünmüyor."
+      "status": "completed",
+      "review": "Bar taban ankrajına bağlı, V tutacak mil ucuna metal bağlantıyla sabit; iki panelde bağlantı ve sırt çekişi doğrulandı."
     },
     {
       "id": "chest-supported-row",
@@ -347,16 +347,16 @@
       "name": "Assisted Pull Up",
       "category": "02-back",
       "file": "02-back/assisted-pull-up.webp",
-      "status": "needs-fix",
-      "review": "Diz platformu ve makine doğru. Üst pozisyonda çene tutuş hizasının altında kalıyor."
+      "status": "completed",
+      "review": "Yardımlı makine diz platformu ve karşı ağırlık geometrisi, üst çekiş, kanat vurgusu kontrol edildi; üst pozisyon yükseltildi."
     },
     {
       "id": "neutral-grip-pull-up",
       "name": "Neutral Grip Pull Up",
       "category": "02-back",
       "file": "02-back/neutral-grip-pull-up.webp",
-      "status": "needs-fix",
-      "review": "Nötr paralel tutacaklar doğru. Üst pozisyonda çene tutuş hizasının altında kalıyor."
+      "status": "completed",
+      "review": "Paralel nötr tutacak, desteksiz asılı pozisyon ve tutacak seviyesini geçen üst çekiş doğrulandı."
     },
     {
       "id": "chin-up",
@@ -411,8 +411,8 @@
       "name": "Rack Pull",
       "category": "02-back",
       "file": "02-back/rack-pull.webp",
-      "status": "needs-fix",
-      "review": "Başlangıçta halter mili emniyet kollarına oturmuyor. Plakalar emniyet kollarıyla örtüşüyor."
+      "status": "completed",
+      "review": "Başlangıçta bar pinler üzerinde; plakalar pin/upright ile çakışmıyor. Bitişte kontrollü kalça-diz ekstansiyonu ve posterior zincir vurgusu doğru."
     },
     {
       "id": "conventional-deadlift",

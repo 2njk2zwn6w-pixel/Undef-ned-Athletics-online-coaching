@@ -76,6 +76,16 @@
       "sha256": "2cc7c93111e02c2b5fd4985999310d8b958aecffb7522fe464e8d4129ac91be5"
     },
     {
+      "id": "cable-crossover",
+      "file": "01-chest/cable-crossover.webp",
+      "positionLabels": [
+        "Kollar iki yana açık",
+        "Eller önde çapraz birleşir"
+      ],
+      "bytes": 112518,
+      "sha256": "54e158c2c63014856677ca0dfdc9e09b279f9f7d1fbf23a8e635d8a26fa04814"
+    },
+    {
       "id": "low-to-high-cable-fly",
       "file": "01-chest/low-to-high-cable-fly.webp",
       "positionLabels": [
@@ -114,6 +124,16 @@
       ],
       "bytes": 91810,
       "sha256": "1c58fea28cd67b3b08278190268b81da5f0bf5ca260883d7b9b3a9149322af14"
+    },
+    {
+      "id": "t-bar-row",
+      "file": "02-back/t-bar-row.webp",
+      "positionLabels": [
+        "Bar aşağıda",
+        "Bar alt kaburgalara çekilir"
+      ],
+      "bytes": 91062,
+      "sha256": "0444e8bb0179d1474e7e85eb1c79ac8a5f1068d744fa19b1f669a0d233865d15"
     },
     {
       "id": "chest-supported-row",
@@ -176,6 +196,26 @@
       "sha256": "c508a39036895ebb190cbe02f544a7cfbf2900cfd818a9d4f0f8ce882a7a948b"
     },
     {
+      "id": "assisted-pull-up",
+      "file": "02-back/assisted-pull-up.webp",
+      "positionLabels": [
+        "Kollar açık alt pozisyon",
+        "Üst çekiş pozisyonu"
+      ],
+      "bytes": 94534,
+      "sha256": "11a4d7d9858b0c632814d95aec75a56cd83e1a210607175dd683d6475d8c08b9"
+    },
+    {
+      "id": "neutral-grip-pull-up",
+      "file": "02-back/neutral-grip-pull-up.webp",
+      "positionLabels": [
+        "Serbest asılı başlangıç",
+        "Çene tutacakların üzerine çıkar"
+      ],
+      "bytes": 65508,
+      "sha256": "0768ffa7f60d4fcf65100ff141f812a4bce619ce6a4de242b049ecc62a6abe50"
+    },
+    {
       "id": "chin-up",
       "file": "02-back/chin-up.webp",
       "positionLabels": [
@@ -234,6 +274,16 @@
       ],
       "bytes": 92050,
       "sha256": "0647d173bd9750830d933e1b41679d0e68e299fc7a6800963f9758a5067263ea"
+    },
+    {
+      "id": "rack-pull",
+      "file": "02-back/rack-pull.webp",
+      "positionLabels": [
+        "Bar emniyet pinlerinde",
+        "Deadlift kilitlenişi"
+      ],
+      "bytes": 106176,
+      "sha256": "9286567bceadd4804f304fe3670d008ccb829eb713a3a0c7ad18b03e917585e3"
     },
     {
       "id": "conventional-deadlift",
