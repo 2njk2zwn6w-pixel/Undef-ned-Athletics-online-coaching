@@ -29,16 +29,16 @@
   "counts": {
     "legacy-review": 27,
     "needs-fix": 24,
-    "completed": 76,
-    "missing": 46
+    "completed": 81,
+    "missing": 41
   },
-  "completionPercent": 43.93,
+  "completionPercent": 46.82,
   "nextBatch": [
-    "single-leg-extension",
-    "kettlebell-swing",
-    "split-squat",
-    "wall-sit",
-    "box-squat"
+    "glute-ham-raise",
+    "cable-pull-through",
+    "reverse-sled-drag",
+    "glute-bridge",
+    "cable-glute-kickback"
   ],
   "exercises": [
     {
@@ -1138,35 +1138,40 @@
       "name": "Single Leg Extension",
       "category": "05-legs",
       "file": "05-legs/single-leg-extension.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Çalışan tek bacak ve makara temas noktası aynı; diğer bacak destek dışı; quadriceps vurgusu doğrulandı."
     },
     {
       "id": "kettlebell-swing",
       "name": "Kettlebell Swing",
       "category": "05-legs",
       "file": "05-legs/kettlebell-swing.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Tek kettlebell; nötr sırtla kalça menteşesi ve üstte patlayıcı kalça ekstansiyonu; kol salınımı omuz hizasında; glute/hamstring vurgusu doğru."
     },
     {
       "id": "split-squat",
       "name": "Split Squat",
       "category": "05-legs",
       "file": "05-legs/split-squat.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Sabit split stance, iki ayak zeminde; öndeki diz ayak yönünde bükülüyor; quadriceps vurgusu kontrol edildi."
     },
     {
       "id": "wall-sit",
       "name": "Wall Sit",
       "category": "05-legs",
       "file": "05-legs/wall-sit.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Sırt duvarda, dizler yaklaşık 90 derece, ayaklar yerde; ekipman yok; quadriceps vurgusu doğru."
     },
     {
       "id": "box-squat",
       "name": "Box Squat",
       "category": "05-legs",
       "file": "05-legs/box-squat.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Halter üst sırtta, kutu kalça arkasında; alt pozda hafif temas, diz/ayak hizası ve quadriceps vurgusu doğrulandı."
     },
     {
       "id": "glute-ham-raise",

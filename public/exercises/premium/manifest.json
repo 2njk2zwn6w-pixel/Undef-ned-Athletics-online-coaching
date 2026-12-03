@@ -764,6 +764,56 @@
       ],
       "bytes": 101776,
       "sha256": "87a14da30525518505dc53945ccdae731c8fb38132f26aed91992593e5cc1993"
+    },
+    {
+      "id": "single-leg-extension",
+      "file": "05-legs/single-leg-extension.webp",
+      "positionLabels": [
+        "Dizler bükülü",
+        "Dizi uzatma"
+      ],
+      "bytes": 113916,
+      "sha256": "adc21452e728fb2d4dd1b1e3f9cc77ef3be78f1ddc24a1bd288875e39319626f"
+    },
+    {
+      "id": "kettlebell-swing",
+      "file": "05-legs/kettlebell-swing.webp",
+      "positionLabels": [
+        "Kalçadan hinge",
+        "Ayakta kilitleme"
+      ],
+      "bytes": 63184,
+      "sha256": "84376c4baa4028ef53350638c526f96c33bc54dd217fc946590a9f5eca1f0688"
+    },
+    {
+      "id": "split-squat",
+      "file": "05-legs/split-squat.webp",
+      "positionLabels": [
+        "Ayakta duruş",
+        "Adım ve alçalma"
+      ],
+      "bytes": 66964,
+      "sha256": "3e0add8b628661d22a6e80aafcc875566e50ce25b394894ea4024ed330b6c52a"
+    },
+    {
+      "id": "wall-sit",
+      "file": "05-legs/wall-sit.webp",
+      "positionLabels": [
+        "Ayakta duruş",
+        "Duvar oturuşu"
+      ],
+      "bytes": 63744,
+      "sha256": "a4598086652ff3e888348b85027c2d4433e7594e7b325fd94da2da9b921272ee"
+    },
+    {
+      "id": "box-squat",
+      "file": "05-legs/box-squat.webp",
+      "positionLabels": [
+        "Ayakta duruş",
+        "Kutuya kontrollü oturuş"
+      ],
+      "bytes": 104538,
+      "sha256": "fd623304ad8523d817da403cde5fd76f7a415db2075e7fd82af30a74c418eb9e"
     }
   ]
 }
