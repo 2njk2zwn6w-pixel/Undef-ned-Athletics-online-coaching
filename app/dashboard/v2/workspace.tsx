@@ -13,13 +13,15 @@ import { MessagesPanel } from "./messages";
 import { ProfilePanel, DailyPanel } from "./profile";
 import { GamePanel } from "./gamification";
 import CoachInvite from "./coach-invite";
+import AthleteActivity from "./athlete-activity";
+import NotificationsCenter from "./notifications-center";
 import styles from "./workspace.module.css";
 
-type Tab = "overview" | "athletes" | "training" | "nutrition" | "progress" | "game" | "messages" | "profile";
+type Tab = "overview" | "athletes" | "training" | "nutrition" | "progress" | "game" | "messages" | "notifications" | "profile";
 type Stats = { pending: number; sessions: number; weight: number | null; unread: number; activePlan: string | null };
-const labels: Record<Tab, string> = { overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman", nutrition: "Beslenme", progress: "Gelişim", game: "Oyun", messages: "Mesajlar", profile: "Profil" };
-const pageTitles: Record<Tab, string> = { overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman stüdyosu", nutrition: "Beslenme stüdyosu", progress: "Form & gelişim", game: "Undefined Arena", messages: "Mesajlar", profile: "Profilim" };
-const icons: Record<Tab, IconName> = { overview: "home", athletes: "people", training: "training", nutrition: "nutrition", progress: "progress", game: "trophy", messages: "message", profile: "profile" };
+const labels: Record<Tab, string> = { overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman", nutrition: "Beslenme", progress: "Gelişim", game: "Oyun", messages: "Mesajlar", notifications: "Bildirimler", profile: "Profil" };
+const pageTitles: Record<Tab, string> = { overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman stüdyosu", nutrition: "Beslenme stüdyosu", progress: "Form & gelişim", game: "Undefined Arena", messages: "Mesajlar", notifications: "Bildirim merkezi", profile: "Profilim" };
+const icons: Record<Tab, IconName> = { overview: "home", athletes: "people", training: "training", nutrition: "nutrition", progress: "progress", game: "trophy", messages: "message", notifications: "calendar", profile: "profile" };
 
 export default function Workspace({ initialProfile }: { initialProfile: Profile }) {
   const router = useRouter();
@@ -32,6 +34,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
   const [nutrition, setNutrition] = useState<CoachingPlan[]>([]);
   const [stats, setStats] = useState<Stats>({ pending: 0, sessions: 0, weight: null, unread: 0, activePlan: null });
   const [selectedAthlete, setSelectedAthlete] = useState("");
+  const [unreadAlerts, setUnreadAlerts] = useState(0);
   const [selectedPlan, setSelectedPlan] = useState("");
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
@@ -138,7 +141,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
     catch { setError("Çıkış yapılamadı. Tekrar dene."); setBusy(false); }
   }
 
-  const nav: Tab[] = coach ? ["overview", "athletes", "training", "nutrition", "progress", "game", "messages", "profile"] : ["overview", "training", "nutrition", "progress", "game", "profile"];
+  const nav: Tab[] = coach ? ["overview", "athletes", "training", "nutrition", "progress", "game", "messages", "notifications", "profile"] : ["overview", "training", "nutrition", "progress", "game", "messages", "notifications", "profile"];
   const athlete = contacts.find(p => p.id === selectedAthlete);
   const activeTraining = training.filter(p => p.is_active);
   const availableTraining = training.filter(p => p.is_active || p.id === stats.activePlan);
@@ -156,11 +159,11 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
     <aside className={styles.sidebar}>
       <div className={styles.brand}>UNDEFINED<span>.</span><small>{coach ? "COACH STUDIO" : "ATHLETE CLUB"}</small></div>
       <div className={styles.navCaption}>{coach ? "ÇALIŞMA ALANIN" : "SENİN ALANIN"}</div>
-      <nav className={styles.nav} aria-label="Ana menü">{nav.map(id => <button type="button" key={id} className={tab === id ? styles.active : ""} aria-current={tab === id ? "page" : undefined} onClick={() => navigate(id)}><Icon name={icons[id]}/><span>{id === "overview" && !coach ? "Bugün" : labels[id]}</span>{id === "messages" && stats.unread > 0 && <b className={styles.badge}>{stats.unread}</b>}</button>)}</nav>
+      <nav className={styles.nav} aria-label="Ana menü">{nav.map(id => <button type="button" key={id} className={tab === id ? styles.active : ""} aria-current={tab === id ? "page" : undefined} onClick={() => navigate(id)}><Icon name={icons[id]}/><span>{id === "overview" && !coach ? "Bugün" : labels[id]}</span>{id === "messages" && stats.unread > 0 && <b className={styles.badge}>{stats.unread}</b>}{id === "notifications" && unreadAlerts > 0 && <b className={styles.badge}>{unreadAlerts}</b>}</button>)}</nav>
       <div className={styles.sidebarFoot}><div className={styles.avatar}>{displayName(profile).slice(0, 2).toLocaleUpperCase("tr-TR")}</div><div><strong>{displayName(profile)}</strong><small>{coach ? "Koç hesabı" : "Sporcu hesabı"}</small></div><button type="button" title="Çıkış yap" aria-label="Çıkış yap" disabled={busy} onClick={signOut}><Icon name="logout"/></button></div>
     </aside>
     <main className={styles.main} id="workspace-content" aria-busy={!ready && syncing}>
-      <header className={styles.topbar}><div><span className={styles.mobileBrand}>UNDEFINED<span>.</span></span><span className={styles.breadcrumb}>{coach ? "Koç stüdyosu" : "Sporcu alanı"}<span>/</span><b>{tab === "overview" && !coach ? "Bugün" : labels[tab]}</b></span></div><div className={styles.headerActions}><button type="button" aria-label="Paneli yenile" title="Yenile" onClick={refresh} disabled={syncing}><Icon name="refresh"/></button><button type="button" aria-label={`Mesajlar${stats.unread ? `, ${stats.unread} okunmamış` : ""}`} onClick={() => navigate("messages")}><Icon name="message"/>{stats.unread > 0 && <b className={styles.badge}>{stats.unread}</b>}</button><button type="button" aria-label="Profilimi aç" className={styles.avatar} onClick={() => navigate("profile")}>{name.slice(0, 1).toLocaleUpperCase("tr-TR")}</button></div></header>
+      <header className={styles.topbar}><div><span className={styles.mobileBrand}>UNDEFINED<span>.</span></span><span className={styles.breadcrumb}>{coach ? "Koç stüdyosu" : "Sporcu alanı"}<span>/</span><b>{tab === "overview" && !coach ? "Bugün" : labels[tab]}</b></span></div><div className={styles.headerActions}><button type="button" aria-label="Paneli yenile" title="Yenile" onClick={refresh} disabled={syncing}><Icon name="refresh"/></button><button type="button" aria-label={`Bildirimler${unreadAlerts ? `, ${unreadAlerts} okunmamış` : ""}`} onClick={() => navigate("notifications")}><Icon name="calendar"/>{unreadAlerts > 0 && <b className={styles.badge}>{unreadAlerts}</b>}</button><button type="button" aria-label={`Mesajlar${stats.unread ? `, ${stats.unread} okunmamış` : ""}`} onClick={() => navigate("messages")}><Icon name="message"/>{stats.unread > 0 && <b className={styles.badge}>{stats.unread}</b>}</button><button type="button" aria-label="Profilimi aç" className={styles.avatar} onClick={() => navigate("profile")}>{name.slice(0, 1).toLocaleUpperCase("tr-TR")}</button></div></header>
       <section className={styles.pageHeading}><div><p className={styles.eyebrow}>{coach ? "UNDEFINED · COACHING STUDIO" : "UNDEFINED · ATHLETE CLUB"}</p><h1>{tab === "overview" ? `Merhaba, ${name}.` : !coach && tab === "training" ? "Antrenmanım" : !coach && tab === "nutrition" ? "Beslenmem" : pageTitles[tab]}</h1><p>{tab === "overview" ? coach ? "Bugünün planı, sporcuların ve gelişimlerinin tamamı burada." : "Planına odaklan. Her setini, her adımını kaydet." : tab === "athletes" ? "Sporcularını tanı, programlarını ve gelişimlerini yönet." : tab === "training" ? coach ? "Her sporcuya özel, net ve takip edilebilir antrenmanlar." : "Hedeflerini gör; kaldırdığın ağırlığı ve tekrarını kendin kaydet." : tab === "nutrition" ? "Öğünlerin, porsiyonların ve günlük beslenme takibin." : tab === "progress" ? "Ölçümler, haftalık değerlendirmeler ve değişimin." : tab === "game" ? "Antrenman ve öğün kayıtlarını puana çevir, haftalık hedefini tamamla." : tab === "messages" ? "Koçunla ve sporcularınla aynı konuşmada kal." : "Seni tanıyalım. Bilgilerini buradan güncelleyebilirsin."}</p></div><span className={styles.date}><Icon name="calendar" width={17} height={17}/>{todayLabel}</span></section>
       {error && <div className="v2-error" role="alert">{error} <button className="v2-button secondary" onClick={refresh}>Tekrar dene</button></div>}
       {!ready && <div className="v2-empty" role="status">{syncing ? "Çalışma alanın yükleniyor…" : "Verileri almak için tekrar dene."}</div>}
@@ -177,6 +180,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
         {coach && visited.includes("athletes") && <section hidden={tab !== "athletes"}>
           <div className={styles.toolbar}><label className={styles.search}><Icon name="search"/><input placeholder="İsim veya e-posta ile ara" aria-label="Sporcu ara" value={search} onChange={e => setSearch(e.target.value)}/></label><button className="v2-button" onClick={() => setAdding(v => !v)}><Icon name="plus"/>Sporcu ekle</button></div>
           <CoachInvite/>
+          <AthleteActivity athletes={contacts} plans={nutrition}/>
           {adding && <form className="v2-card" onSubmit={addAthlete}><h2>Bir sporcuyu ekle</h2><p className="v2-muted">Sporcunun önce uygulamada kendi hesabını oluşturması gerekir.</p><div className={styles.inlineForm}><label className="v2-field">Sporcunun e-posta adresi<input className="v2-input" type="email" required maxLength={254} placeholder="sporcu@ornek.com" value={email} onChange={e => setEmail(e.target.value)}/></label><button className="v2-button" disabled={busy}>{busy ? "Ekleniyor…" : "Sporcuyu bağla"}</button></div>{addMessage && <p role="status">{addMessage}</p>}</form>}
           <div className={styles.athleteGrid}>{contacts.filter(p => `${p.full_name ?? ""} ${p.email ?? ""}`.toLocaleLowerCase("tr-TR").includes(search.toLocaleLowerCase("tr-TR"))).map(person => <article className={styles.athleteCard} key={person.id}><div className={styles.personHeader}><div className={styles.avatar}>{displayName(person).slice(0, 2).toLocaleUpperCase("tr-TR")}</div><span className={styles.pill}>{person.status === "inactive" ? "Duraklatıldı" : "Aktif"}</span></div><h2>{displayName(person)}</h2><p>{person.email}</p><div className={styles.personGoal}>{person.goal || "Hedef henüz eklenmedi"}</div><div className={styles.personStats}><span><b>{training.filter(p => p.athlete_id === person.id && p.is_active).length}</b> Antrenman</span><span><b>{nutrition.filter(p => p.athlete_id === person.id && p.is_active).length}</b> Beslenme</span></div><div className={styles.cardActions}><button className="v2-button" onClick={() => { setSelectedAthlete(person.id); navigate("training"); }}>Program yaz</button><button className="v2-button secondary" onClick={() => { setSelectedAthlete(person.id); navigate("progress"); }}>Profili aç</button></div></article>)}</div>
           {!contacts.length && <div className="v2-empty">Henüz sporcu eklenmedi.</div>}
@@ -188,11 +192,12 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
         {visited.includes("progress") && <section hidden={tab !== "progress"}>{coach && <label className="v2-field">Sporcu seç<select className="v2-input" value={selectedAthlete} onChange={e => setSelectedAthlete(e.target.value)}>{contacts.map(p => <option key={p.id} value={p.id}>{displayName(p)}</option>)}</select></label>}{coach && !athlete ? <div className="v2-empty">Gelişimini incelemek için önce bir sporcu ekle.</div> : <><ProgressPanel key={coach ? selectedAthlete : profile.id} athleteId={coach ? selectedAthlete : profile.id} viewerId={profile.id} coachId={coach ? profile.id : contacts[0]?.id}/><WorkoutHistory key={`history-${coach ? selectedAthlete : profile.id}`} athleteId={coach ? selectedAthlete : profile.id}/>{coach && athlete && <ProfilePanel key={athlete.id} profile={athlete} viewerId={profile.id} canManage onChange={changedProfile}/>}</>}</section>}
         {visited.includes("game") && <section hidden={tab !== "game"}><GamePanel key={coach ? `coach-${profile.id}` : profile.id} athleteId={profile.id} coach={coach} athletes={contacts} active={tab==="game"}/></section>}
         {visited.includes("messages") && <section hidden={tab !== "messages"}><MessagesPanel active={tab === "messages"} userId={profile.id} contacts={contacts} onUnreadChange={setUnread}/></section>}
+        <section hidden={tab !== "notifications"}><NotificationsCenter userId={profile.id} isCoach={coach} onNavigate={navigate} onUnreadChange={setUnreadAlerts}/></section>
         {visited.includes("profile") && <section hidden={tab !== "profile"}><ProfilePanel profile={profile} viewerId={profile.id} onChange={changedProfile}/><button className="v2-button secondary" onClick={signOut} disabled={busy}><Icon name="logout"/>Çıkış yap</button></section>}
       </>}
       <footer className={styles.footer}>UNDEFINED ATHLETICS <span>ANTRENMAN · BESLENME · GELİŞİM</span></footer>
     </main>
-    <nav className={styles.bottomNav} aria-label="Mobil ana menü">{(coach ? ["overview", "athletes", "training", "nutrition", "progress"] as Tab[] : nav).map(id => <button key={id} onClick={() => navigate(id)} aria-current={tab === id ? "page" : undefined} className={tab === id ? styles.active : ""}><Icon name={icons[id]}/><span>{id === "overview" ? "Bugün" : id === "athletes" ? "Sporcular" : labels[id]}</span></button>)}</nav>
+    <nav className={styles.bottomNav} aria-label="Mobil ana menü">{(coach ? ["overview", "athletes", "messages", "notifications", "progress"] as Tab[] : nav).map(id => <button key={id} onClick={() => navigate(id)} aria-current={tab === id ? "page" : undefined} className={tab === id ? styles.active : ""}><Icon name={icons[id]}/><span>{id === "overview" ? "Bugün" : id === "athletes" ? "Sporcular" : labels[id]}</span></button>)}</nav>
   </div>;
 }
 
