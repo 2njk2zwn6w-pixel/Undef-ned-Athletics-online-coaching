@@ -13,7 +13,9 @@ import { MessagesPanel } from "./messages";
 import { ProfilePanel, DailyPanel } from "./profile";
 import { GamePanel } from "./gamification";
 import styles from "./workspace.module.css";
+import { CommandCore } from "./command-core";
 
+type GameView = "character" | "inventory" | "achievements" | "boss";
 type Tab = "overview" | "athletes" | "training" | "nutrition" | "progress" | "game" | "messages" | "profile";
 type Stats = { pending: number; sessions: number; weight: number | null; unread: number; activePlan: string | null };
 const labels: Record<Tab, string> = { overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman", nutrition: "Beslenme", progress: "Gelişim", game: "Oyun", messages: "Mesajlar", profile: "Profil" };
@@ -24,6 +26,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
   const router = useRouter();
   const [profile, setProfile] = useState(initialProfile);
   const coach = profile.role === "coach";
+  const [gameView,setGameView]=useState<GameView>("character");
   const [tab, setTab] = useState<Tab>("overview");
   const [visited, setVisited] = useState<Tab[]>(["overview"]);
   const [contacts, setContacts] = useState<Profile[]>([]);
@@ -184,13 +187,14 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
         {!coach && visited.includes("training") && <section hidden={tab !== "training"}>{availableTraining.length > 1 && <label className="v2-field">Program seç<select className="v2-input" value={currentPlan?.id ?? ""} onChange={e => setSelectedPlan(e.target.value)}>{availableTraining.map(p => <option key={p.id} value={p.id}>{p.title}{p.is_active ? "" : " · devam eden seans"}</option>)}</select></label>}{currentPlan ? <WorkoutPanel athleteId={profile.id} plan={currentPlan} onChange={refresh}/> : <div className="v2-empty">Henüz antrenman programın yok. Koçun atadığında burada görünecek.</div>}</section>}
         {!coach && visited.includes("nutrition") && <section hidden={tab !== "nutrition"}><AthleteNutrition athleteId={profile.id} plans={nutrition.filter(p => p.is_active)} onChange={refresh}/></section>}
         {visited.includes("progress") && <section hidden={tab !== "progress"}>{coach && <label className="v2-field">Sporcu seç<select className="v2-input" value={selectedAthlete} onChange={e => setSelectedAthlete(e.target.value)}>{contacts.map(p => <option key={p.id} value={p.id}>{displayName(p)}</option>)}</select></label>}{coach && !athlete ? <div className="v2-empty">Gelişimini incelemek için önce bir sporcu ekle.</div> : <><ProgressPanel key={coach ? selectedAthlete : profile.id} athleteId={coach ? selectedAthlete : profile.id} viewerId={profile.id} coachId={coach ? profile.id : contacts[0]?.id}/><WorkoutHistory key={`history-${coach ? selectedAthlete : profile.id}`} athleteId={coach ? selectedAthlete : profile.id}/>{coach && athlete && <ProfilePanel key={athlete.id} profile={athlete} viewerId={profile.id} canManage onChange={changedProfile}/>}</>}</section>}
-        {visited.includes("game") && <section hidden={tab !== "game"}><GamePanel key={coach ? `coach-${profile.id}` : profile.id} athleteId={profile.id} coach={coach} athletes={contacts} active={tab==="game"}/></section>}
+        {visited.includes("game") && <section hidden={tab !== "game"}><GamePanel key={coach ? `coach-${profile.id}` : profile.id} athleteId={profile.id} coach={coach} athletes={contacts} active={tab==="game"} view={gameView}/></section>}
         {visited.includes("messages") && <section hidden={tab !== "messages"}><MessagesPanel active={tab === "messages"} userId={profile.id} contacts={contacts} onUnreadChange={setUnread}/></section>}
         {visited.includes("profile") && <section hidden={tab !== "profile"}><ProfilePanel profile={profile} viewerId={profile.id} onChange={changedProfile}/><button className="v2-button secondary" onClick={signOut} disabled={busy}><Icon name="logout"/>Çıkış yap</button></section>}
       </>}
       <footer className={styles.footer}>UNDEFINED ATHLETICS <span>ANTRENMAN · BESLENME · GELİŞİM</span></footer>
     </main>
-    <nav className={styles.bottomNav} aria-label="Mobil ana menü">{(coach ? ["overview", "athletes", "training", "nutrition", "progress"] as Tab[] : nav).map(id => <button key={id} onClick={() => navigate(id)} aria-current={tab === id ? "page" : undefined} className={tab === id ? styles.active : ""}><Icon name={icons[id]}/><span>{id === "overview" ? "Bugün" : id === "athletes" ? "Sporcular" : labels[id]}</span></button>)}</nav>
+    <CommandCore<Tab | GameView> current={tab==="game"?gameView:tab} onNavigate={id=>{if(id==="character"||id==="inventory"||id==="achievements"||id==="boss"){setGameView(id);navigate("game");}else navigate(id);}} entries={coach ? [{id:"athletes",label:"Sporcular",icon:"people"},{id:"progress",label:"Gelişim",icon:"progress"},{id:"boss",label:"Boss Arena",icon:"trophy"},{id:"achievements",label:"Koç ligi",icon:"trophy"},{id:"messages",label:"Mesajlar",icon:"message",badge:stats.unread},{id:"profile",label:"Profil",icon:"profile"}] : [{id:"character",label:"Karakter",icon:"profile"},{id:"inventory",label:"Envanter",icon:"training"},{id:"achievements",label:"Başarımlar",icon:"trophy"},{id:"boss",label:"Boss Arena",icon:"trophy"},{id:"progress",label:"Gelişim",icon:"progress"},{id:"profile",label:"Profil",icon:"profile"}]}/> 
+    <nav className={styles.bottomNav} aria-label="Mobil ana menü">{(["overview", "training", "nutrition"] as Tab[]).map(id => <button key={id} onClick={() => navigate(id)} aria-current={tab === id ? "page" : undefined} className={tab === id ? styles.active : ""}><Icon name={icons[id]}/><span>{id === "overview" ? "Bugün" : id === "athletes" ? "Sporcular" : labels[id]}</span></button>)}</nav>
   </div>;
 }
 
