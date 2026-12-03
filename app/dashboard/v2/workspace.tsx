@@ -13,6 +13,7 @@ import { MessagesPanel } from "./messages";
 import { ProfilePanel, DailyPanel } from "./profile";
 import { GamePanel } from "./gamification";
 import styles from "./workspace.module.css";
+import { CommandCore } from "./command-core";
 
 type Tab = "overview" | "athletes" | "training" | "nutrition" | "progress" | "game" | "messages" | "profile";
 type Stats = { pending: number; sessions: number; weight: number | null; unread: number; activePlan: string | null };
@@ -190,6 +191,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
       </>}
       <footer className={styles.footer}>UNDEFINED ATHLETICS <span>ANTRENMAN · BESLENME · GELİŞİM</span></footer>
     </main>
+    <CommandCore<Tab> current={tab} onNavigate={navigate} entries={(coach ? ["athletes","progress","game","messages","profile"] as Tab[] : ["progress","game","messages","profile"] as Tab[]).map(id=>({id,label:labels[id],icon:icons[id],badge:id==="messages"?stats.unread:undefined}))}/>
     <nav className={styles.bottomNav} aria-label="Mobil ana menü">{(coach ? ["overview", "athletes", "training", "nutrition", "progress"] as Tab[] : nav).map(id => <button key={id} onClick={() => navigate(id)} aria-current={tab === id ? "page" : undefined} className={tab === id ? styles.active : ""}><Icon name={icons[id]}/><span>{id === "overview" ? "Bugün" : id === "athletes" ? "Sporcular" : labels[id]}</span></button>)}</nav>
   </div>;
 }
