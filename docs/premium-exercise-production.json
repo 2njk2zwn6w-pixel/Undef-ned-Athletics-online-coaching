@@ -28,17 +28,17 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "needs-fix": 24,
-    "completed": 81,
-    "missing": 41
+    "needs-fix": 25,
+    "completed": 100,
+    "missing": 21
   },
-  "completionPercent": 46.82,
+  "completionPercent": 57.8,
   "nextBatch": [
-    "glute-ham-raise",
-    "cable-pull-through",
-    "reverse-sled-drag",
-    "glute-bridge",
-    "cable-glute-kickback"
+    "cable-crunch",
+    "hanging-leg-raise",
+    "hanging-knee-raise",
+    "russian-twist",
+    "mountain-climber"
   ],
   "exercises": [
     {
@@ -1178,21 +1178,24 @@
       "name": "Glute Ham Raise",
       "category": "05-legs",
       "file": "05-legs/glute-ham-raise.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Ayak bileği GHD silindirlerinde sabit; gövde dizden omuza düz, kontrollü öne iniş; hamstring/glute vurgusu doğrulandı."
     },
     {
       "id": "cable-pull-through",
       "name": "Cable Pull Through",
       "category": "05-legs",
       "file": "05-legs/cable-pull-through.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Sporcu makaradan uzağa bakıyor; kablo bacakların arasından kesintisiz bağlı; nötr sırtla hinge ve kalçayla dikleşme kontrol edildi."
     },
     {
       "id": "reverse-sled-drag",
       "name": "Reverse Sled Drag",
       "category": "05-legs",
       "file": "05-legs/reverse-sled-drag.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "İki kayış sleda bağlı; gövde dik, geriye adımla sled kişiye doğru çekiliyor; quadriceps vurgusu doğru."
     },
     {
       "id": "hip-thrust",
@@ -1209,70 +1212,96 @@
       "name": "Glute Bridge",
       "category": "06-glutes",
       "file": "06-glutes/glute-bridge.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Ayaklar yerde, dizler bükülü; üstte omuz-kalça-diz hattı, aşırı bel kavsi yok; glute vurgusu doğru."
     },
     {
       "id": "cable-glute-kickback",
       "name": "Cable Glute Kickback",
       "category": "06-glutes",
       "file": "06-glutes/cable-glute-kickback.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Çalışan ayak bileği kayışı düşük makaraya bağlı; denge eli sabit; kalçadan geriye uzatma ve tek glute vurgusu doğrulandı."
     },
     {
       "id": "abductor-machine",
       "name": "Abductor Machine",
       "category": "06-glutes",
       "file": "06-glutes/abductor-machine.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Dış uyluk pedleri, destekli oturuş ve dışa açış sırası doğru; glute medius vurgusu kontrol edildi."
     },
     {
       "id": "adductor-machine",
       "name": "Adductor Machine",
       "category": "06-glutes",
       "file": "06-glutes/adductor-machine.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "İç uyluk pedleri ve genişten kapalıya hareket doğru; adductor vurgusu doğru."
     },
     {
       "id": "cable-hip-abduction",
       "name": "Cable Hip Abduction",
       "category": "06-glutes",
       "file": "06-glutes/cable-hip-abduction.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Ankle strap düşük makaraya bağlı; destek bacağı sabit; çalışma bacağı yana açılıyor; dış kalça vurgusu doğru."
     },
     {
       "id": "cable-hip-adduction",
       "name": "Cable Hip Adduction",
       "category": "06-glutes",
       "file": "06-glutes/cable-hip-adduction.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Kablo çalışma ayağına takılı; bacak orta hattı geçerek içe geliyor; iç uyluk vurgusu doğrulandı."
     },
     {
       "id": "smith-hip-thrust",
       "name": "Smith Hip Thrust",
       "category": "06-glutes",
       "file": "06-glutes/smith-hip-thrust.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Üst sırt sehpada, yastıklı Smith barı pelviste ve raylarda; ayaklar sabit, kalça üstte uzanıyor; glute vurgusu doğru."
     },
     {
       "id": "frog-pump",
       "name": "Frog Pump",
       "category": "06-glutes",
       "file": "06-glutes/frog-pump.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "İki üretimde de tabanların birleştirildiği, dizlerin yana açıldığı teknik Frog Pump pozisyonu oluşmadı; doğru anatomik pozisyonla yeniden üretilecek.",
+      "rejectedCandidates": [
+        {
+          "file": "exec-68350aa0-5250-48e3-b715-ade6e6dc159d.png",
+          "reason": "Normal glute bridge; frog-pump için tabanlar birleştirilmiş ve dizler geniş açılmış değil."
+        },
+        {
+          "file": "exec-383d7326-0db8-441d-81fb-396b9cb2e9ad.png",
+          "reason": "İkinci üretim de standart köprüye yakın; tabanlar temas etmiyor ve frog pozisyonu net değil."
+        }
+      ]
     },
     {
       "id": "reverse-hyperextension",
       "name": "Reverse Hyperextension",
       "category": "06-glutes",
       "file": "06-glutes/reverse-hyperextension.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Ters hiperekstansiyon sehpası, gövde desteği, bacakların geriye kaldırılması ve kalça/hamstring altın vurgusu doğrulandı."
     },
     {
       "id": "banded-lateral-walk",
       "name": "Banded Lateral Walk",
       "category": "06-glutes",
       "file": "06-glutes/banded-lateral-walk.webp",
-      "status": "missing"
+      "status": "completed",
+      "rejectedCandidates": [
+        {
+          "file": "exec-d96f3ed4-27e6-4463-8492-2d37ca2d58f0.png",
+          "reason": "Dört poz içeriyor ve fazla panel; iki pozlu aynı açı standardını karşılamıyor."
+        }
+      ],
+      "review": "Diz üstündeki direnç bandı, sığ squat, yana adım ve gluteus medius vurgusu kontrol edildi."
     },
     {
       "id": "calf-raise",
@@ -1289,42 +1318,48 @@
       "name": "Seated Calf Raise",
       "category": "07-calves",
       "file": "07-calves/seated-calf-raise.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Diz pedi, oturarak baldır makinesi, topuk hareketi ve soleus vurgusu doğrulandı."
     },
     {
       "id": "standing-machine-calf-raise",
       "name": "Standing Machine Calf Raise",
       "category": "07-calves",
       "file": "07-calves/standing-machine-calf-raise.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Makine omuz pedleri, ayak platformu, iki pozda aynı açı ve gastroknemius vurgusu kontrol edildi."
     },
     {
       "id": "donkey-calf-raise",
       "name": "Donkey Calf Raise",
       "category": "07-calves",
       "file": "07-calves/donkey-calf-raise.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Öne destekli donkey calf machine, sabit gövde desteği, topuk yükselişi ve gastroknemius/soleus vurgusu doğrulandı."
     },
     {
       "id": "single-leg-calf-raise",
       "name": "Single Leg Calf Raise",
       "category": "07-calves",
       "file": "07-calves/single-leg-calf-raise.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Tek ayak step üzerinde, diğer bacak havada, destek kolu sabit ve tek baldır hedefi vurgulanmış olarak kontrol edildi."
     },
     {
       "id": "leg-press-calf-raise",
       "name": "Leg Press Calf Raise",
       "category": "07-calves",
       "file": "07-calves/leg-press-calf-raise.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "45 derece leg press, sabit oturuş ve ayak teması, baldır hareket aralığı ve hedef kaslar doğrulandı."
     },
     {
       "id": "smith-calf-raise",
       "name": "Smith Calf Raise",
       "category": "07-calves",
       "file": "07-calves/smith-calf-raise.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Smith rayları ve bar, yükselti bloğu, ayak yerleşimi ve baldır vurgusu kontrol edildi."
     },
     {
       "id": "plank",
@@ -1341,7 +1376,8 @@
       "name": "Crunch",
       "category": "08-core",
       "file": "08-core/crunch.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Dizler bükülü, ayaklar yerde, boyun nötr ve yalnız gövde fleksiyonu; rectus abdominis vurgusu kontrol edildi."
     },
     {
       "id": "cable-crunch",

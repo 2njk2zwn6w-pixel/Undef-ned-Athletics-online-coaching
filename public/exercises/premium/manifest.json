@@ -814,6 +814,196 @@
       ],
       "bytes": 104538,
       "sha256": "fd623304ad8523d817da403cde5fd76f7a415db2075e7fd82af30a74c418eb9e"
+    },
+    {
+      "id": "glute-ham-raise",
+      "file": "05-legs/glute-ham-raise.webp",
+      "positionLabels": [
+        "Dik diz çöküş",
+        "Kontrollü öne iniş"
+      ],
+      "bytes": 85700,
+      "sha256": "29d747717a823e800f700b08859702a3fb3bd37fb810db89bbf8a487f9ef4499"
+    },
+    {
+      "id": "cable-pull-through",
+      "file": "05-legs/cable-pull-through.webp",
+      "positionLabels": [
+        "Kalçadan eğilme",
+        "Ayakta kalça ekstansiyonu"
+      ],
+      "bytes": 85206,
+      "sha256": "bf718d3bd8bcea20addb837b0ed5f82b2d2236658cd4951d67b9ca436a734bea"
+    },
+    {
+      "id": "reverse-sled-drag",
+      "file": "05-legs/reverse-sled-drag.webp",
+      "positionLabels": [
+        "Sled karşısında başlangıç",
+        "Geri adım ve çekiş"
+      ],
+      "bytes": 107604,
+      "sha256": "5a3a20bffc60d7ec3b0e79dc8ae19de85b8b8bdc937ff30d3157a8920c73a341"
+    },
+    {
+      "id": "glute-bridge",
+      "file": "06-glutes/glute-bridge.webp",
+      "positionLabels": [
+        "Kalçalar yerde",
+        "Kalça köprüsü üstü"
+      ],
+      "bytes": 87636,
+      "sha256": "f565df46de1fbfa771a03cf2de1cfc1643fb3710344a745790927302b4c483d1"
+    },
+    {
+      "id": "cable-glute-kickback",
+      "file": "06-glutes/cable-glute-kickback.webp",
+      "positionLabels": [
+        "Ayaklar yan yana",
+        "Kalçadan geriye itiş"
+      ],
+      "bytes": 92154,
+      "sha256": "8a6b9125aafd2fde2447378077efe52ccae819f46609b177c41a4e9bc855ad63"
+    },
+    {
+      "id": "abductor-machine",
+      "file": "06-glutes/abductor-machine.webp",
+      "positionLabels": [
+        "Dizler kapalı",
+        "Dizleri dışa açma"
+      ],
+      "bytes": 131944,
+      "sha256": "f53363455b5fe80cf73efe463769994b116fceef88e89e88fa2621eeb0119282"
+    },
+    {
+      "id": "adductor-machine",
+      "file": "06-glutes/adductor-machine.webp",
+      "positionLabels": [
+        "Bacaklar açık",
+        "Bacakları içe kapatma"
+      ],
+      "bytes": 141820,
+      "sha256": "8461402fc0a275185413d3ea7a194610b6b83b38586b4a1e5b2e5dc11de0c4e1"
+    },
+    {
+      "id": "cable-hip-abduction",
+      "file": "06-glutes/cable-hip-abduction.webp",
+      "positionLabels": [
+        "Ayaklar yan yana",
+        "Bacağı yana açma"
+      ],
+      "bytes": 83488,
+      "sha256": "d1ffc91d2f36cb6f5d9a3a8211ca216afa0e98c37dd566451392f631dd811a1a"
+    },
+    {
+      "id": "cable-hip-adduction",
+      "file": "06-glutes/cable-hip-adduction.webp",
+      "positionLabels": [
+        "Bacak hafif açık",
+        "Bacağı içe çekme"
+      ],
+      "bytes": 82896,
+      "sha256": "323115c1ebf04402aadb3609e05bbed4a010cc247b8fadb9f57b798e59cbc711"
+    },
+    {
+      "id": "smith-hip-thrust",
+      "file": "06-glutes/smith-hip-thrust.webp",
+      "positionLabels": [
+        "Kalçalar aşağıda",
+        "Kalça ekstansiyonu üstü"
+      ],
+      "bytes": 132166,
+      "sha256": "5e09ef5263cb53ecbfc204bda5acfbb1992dfd8ff9fac0ca9715c3753b88dc11"
+    },
+    {
+      "id": "reverse-hyperextension",
+      "file": "06-glutes/reverse-hyperextension.webp",
+      "positionLabels": [
+        "Bacaklar aşağıda",
+        "Kalça ekstansiyonu"
+      ],
+      "bytes": 100214,
+      "sha256": "c33043b77593bf582bbe995f4d8ca1c1ad791550d98d9acf125bc8b8d1e0c32c"
+    },
+    {
+      "id": "banded-lateral-walk",
+      "file": "06-glutes/banded-lateral-walk.webp",
+      "positionLabels": [
+        "Başlangıç duruşu",
+        "Yana adım"
+      ],
+      "bytes": 75800,
+      "sha256": "f8bb00554d5facf3223f71e92add9c839c83c5d0ec26eac3388410125b0c612e"
+    },
+    {
+      "id": "seated-calf-raise",
+      "file": "07-calves/seated-calf-raise.webp",
+      "positionLabels": [
+        "Topuklar aşağıda",
+        "Parmak ucuna yükseliş"
+      ],
+      "bytes": 112042,
+      "sha256": "24b43c883dad117aed6dd1ec90345369df7f0df858b158d08ce0aa1c7129ba26"
+    },
+    {
+      "id": "standing-machine-calf-raise",
+      "file": "07-calves/standing-machine-calf-raise.webp",
+      "positionLabels": [
+        "Topuklar aşağıda",
+        "Parmak ucuna yükseliş"
+      ],
+      "bytes": 91748,
+      "sha256": "4993f499198bd05d0a94f7f65438d54e925643034b771ef00ada6752036d4eec"
+    },
+    {
+      "id": "donkey-calf-raise",
+      "file": "07-calves/donkey-calf-raise.webp",
+      "positionLabels": [
+        "Topuklar aşağıda",
+        "Parmak ucuna yükseliş"
+      ],
+      "bytes": 121114,
+      "sha256": "08de41ef4a5b185205d905464aef645cfc55320fb3591ea22d8618787b9f40ae"
+    },
+    {
+      "id": "single-leg-calf-raise",
+      "file": "07-calves/single-leg-calf-raise.webp",
+      "positionLabels": [
+        "Topuk aşağıda",
+        "Tek ayak parmak ucuna yükseliş"
+      ],
+      "bytes": 61298,
+      "sha256": "714d30c3bff5ae3b324cb0b6dd342081627ba8b369e2232006b5f9949978ec48"
+    },
+    {
+      "id": "leg-press-calf-raise",
+      "file": "07-calves/leg-press-calf-raise.webp",
+      "positionLabels": [
+        "Topuklar aşağıda",
+        "Ayak bileği plantar fleksiyonda"
+      ],
+      "bytes": 108150,
+      "sha256": "054922f797e37e7a799083447d803b886a677b9c0c02c182f6f21e2a3ef2f7f4"
+    },
+    {
+      "id": "smith-calf-raise",
+      "file": "07-calves/smith-calf-raise.webp",
+      "positionLabels": [
+        "Topuklar aşağıda",
+        "Parmak ucuna yükseliş"
+      ],
+      "bytes": 99426,
+      "sha256": "4a30a7cfbb6071edbec5e10436210beae53c4284ddaa099f80586c55c9e61404"
+    },
+    {
+      "id": "crunch",
+      "file": "08-core/crunch.webp",
+      "positionLabels": [
+        "Omuzlar yerde",
+        "Kürek kemikleri yerden kalkık"
+      ],
+      "bytes": 86582,
+      "sha256": "d813dc1b5258c849f3f532a3fc3ddd24c66330c7dbef387d4345442b6d30033d"
     }
   ]
 }
