@@ -714,6 +714,56 @@
       ],
       "bytes": 68340,
       "sha256": "a66c072d287a5cd145e9e446ba7ed65ce6d8bdacdfa86f89b7c0f89bd5c410c2"
+    },
+    {
+      "id": "sumo-deadlift",
+      "file": "05-legs/sumo-deadlift.webp",
+      "positionLabels": [
+        "Halter zeminde",
+        "Ayakta kilitleme"
+      ],
+      "bytes": 101780,
+      "sha256": "5030ac0eea1000d35dbb8c077d059482f4da5a769085c17ae191b69dadccb535"
+    },
+    {
+      "id": "good-morning",
+      "file": "05-legs/good-morning.webp",
+      "positionLabels": [
+        "Dik duruş",
+        "Kalçadan eğilme"
+      ],
+      "bytes": 71628,
+      "sha256": "bc55dbc23ce21a55d19085ece79a2d5c833765060c6e95322590f45e517c2db2"
+    },
+    {
+      "id": "step-up",
+      "file": "05-legs/step-up.webp",
+      "positionLabels": [
+        "Yerde duruş",
+        "Platforma çıkış"
+      ],
+      "bytes": 70060,
+      "sha256": "543089d68e54d3cf9e9086b02766e63a82d04f5d5726c46ea3b4739f0aa8dac0"
+    },
+    {
+      "id": "reverse-nordic-curl",
+      "file": "05-legs/reverse-nordic-curl.webp",
+      "positionLabels": [
+        "Dik diz çöküş",
+        "Gövde geriye eğik"
+      ],
+      "bytes": 83780,
+      "sha256": "64ccaa7ab8ad5b93e9a38677b0c471ce66841c2c61738776cc803eec61f1f08b"
+    },
+    {
+      "id": "nordic-hamstring-curl",
+      "file": "05-legs/nordic-hamstring-curl.webp",
+      "positionLabels": [
+        "Dik diz çöküş",
+        "Kontrollü öne eğilme"
+      ],
+      "bytes": 101776,
+      "sha256": "87a14da30525518505dc53945ccdae731c8fb38132f26aed91992593e5cc1993"
     }
   ]
 }

@@ -29,16 +29,16 @@
   "counts": {
     "legacy-review": 27,
     "needs-fix": 24,
-    "completed": 71,
-    "missing": 51
+    "completed": 76,
+    "missing": 46
   },
-  "completionPercent": 41.04,
+  "completionPercent": 43.93,
   "nextBatch": [
-    "sumo-deadlift",
-    "good-morning",
-    "step-up",
-    "reverse-nordic-curl",
-    "nordic-hamstring-curl"
+    "single-leg-extension",
+    "kettlebell-swing",
+    "split-squat",
+    "wall-sit",
+    "box-squat"
   ],
   "exercises": [
     {
@@ -1098,35 +1098,40 @@
       "name": "Sumo Deadlift",
       "category": "05-legs",
       "file": "05-legs/sumo-deadlift.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Geniş duruş ve dışa açık ayaklar; eller dizlerin içinde; bar aynı taban hattında zeminden dik bitişe; alt vücut vurgusu doğrulandı."
     },
     {
       "id": "good-morning",
       "name": "Good Morning",
       "category": "05-legs",
       "file": "05-legs/good-morning.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Bar üst trapezlerde kalıyor; küçük diz bükümü, kalça geriye ve nötr sırt; hamstring/glute vurgusu kontrol edildi."
     },
     {
       "id": "step-up",
       "name": "Step Up",
       "category": "05-legs",
       "file": "05-legs/step-up.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Sol panel yerde, sağ panel öndeki ayak platformda ve diğer ayak havada; öndeki quadriceps vurgusu doğru."
     },
     {
       "id": "reverse-nordic-curl",
       "name": "Reverse Nordic Curl",
       "category": "05-legs",
       "file": "05-legs/reverse-nordic-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Dizler mat üzerinde, kalça açık; gövde tek parça geriye eğiliyor; quadriceps vurgusu kontrol edildi."
     },
     {
       "id": "nordic-hamstring-curl",
       "name": "Nordic Hamstring Curl",
       "category": "05-legs",
       "file": "05-legs/nordic-hamstring-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Ayak bilekleri roller altında sabit; gövde diz-kalça-omuz hattını koruyarak öne iniyor; hamstring vurgusu doğru."
     },
     {
       "id": "single-leg-extension",
