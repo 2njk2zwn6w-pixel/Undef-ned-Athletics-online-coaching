@@ -222,3 +222,48 @@ begin
 end; $$;
 revoke all on function public.ua_admin_review_payment(uuid,boolean) from public,anon;
 grant execute on function public.ua_admin_review_payment(uuid,boolean) to authenticated;
+
+
+-- Founder account never downgrades to a paid plan.
+create or replace function public.ua_request_coach_plan(p_plan text,p_phone text)
+returns uuid language plpgsql security definer set search_path=''
+as $$
+declare actor uuid:=auth.uid(); price integer; phone text; request_id uuid;
+begin
+ if actor is null or not exists(select 1 from public.profiles where id=actor and role='coach' and status='active') then
+  raise exception 'Paket talebi için aktif koç hesabı gerekli.';
+ end if;
+ if exists(select 1 from public.ua_coach_subscriptions where coach_id=actor and plan_code='founder') then
+  raise exception 'Kurucu hesabı süresiz ve sınırsızdır; paket satın alma gerektirmez.';
+ end if;
+ price:=case p_plan when 'starter' then 249 when 'pro' then 499 when 'elite' then 899 else null end;
+ if price is null then raise exception 'Geçersiz paket.'; end if;
+ phone:=regexp_replace(coalesce(p_phone,''),'[^0-9]','','g');
+ if length(phone)<10 or length(phone)>15 then raise exception 'WhatsApp numaranı ülke koduyla gir.'; end if;
+ insert into public.ua_coach_payment_requests(coach_id,plan_code,amount_try,whatsapp_phone)
+ values(actor,p_plan,price,phone)
+ on conflict(coach_id) where status='pending'
+ do update set plan_code=excluded.plan_code,amount_try=excluded.amount_try,whatsapp_phone=excluded.whatsapp_phone,created_at=now()
+ returning id into request_id;
+ return request_id;
+end; $$;
+revoke all on function public.ua_request_coach_plan(text,text) from public,anon;
+grant execute on function public.ua_request_coach_plan(text,text) to authenticated;
+
+-- Tell the founder when a trainer creates or changes an application.
+create or replace function internal.ua_new_coach_payment_notification()
+returns trigger language plpgsql security definer set search_path=''
+as $$
+begin
+ if new.status='pending' then
+   insert into public.notifications(user_id,actor_id,type,title,body,link_tab)
+   select a.user_id,new.coach_id,'coach_billing_request','Yeni koç paketi talebi',
+   'Yeni '||upper(new.plan_code)||' koç paketi başvurusu. Abonelik bölümünden kontrol et.','billing'
+   from internal.ua_platform_admins a;
+ end if;
+ return new;
+end; $$;
+drop trigger if exists ua_new_coach_payment_notification on public.ua_coach_payment_requests;
+create trigger ua_new_coach_payment_notification
+after insert or update of plan_code,whatsapp_phone on public.ua_coach_payment_requests
+for each row execute function internal.ua_new_coach_payment_notification();
