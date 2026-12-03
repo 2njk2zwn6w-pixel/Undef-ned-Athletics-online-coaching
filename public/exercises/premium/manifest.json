@@ -494,6 +494,36 @@
       ],
       "bytes": 88060,
       "sha256": "2fa14d40441654a6763a2e16eac502cb336c82c7e4e1a92abbef7ce504945d2e"
+    },
+    {
+      "id": "single-arm-cable-pushdown",
+      "file": "04-arms/single-arm-cable-pushdown.webp",
+      "positionLabels": [
+        "Tek kol dirsekten bükülü",
+        "Tutacak uyluk hizasında"
+      ],
+      "bytes": 87524,
+      "sha256": "229e48a76a5abea4fcda0248b9f4c42939d2397fc10c885430722ea2741e23f0"
+    },
+    {
+      "id": "cable-overhead-extension",
+      "file": "04-arms/cable-overhead-extension.webp",
+      "positionLabels": [
+        "Dirsekler bükülü, ip başın arkasında",
+        "Kollar öne ve yukarıda uzanmış"
+      ],
+      "bytes": 87582,
+      "sha256": "a657c02e9fe3a6b0aaa24b8fc8d0a8664b61f357dc313c4c3d489bdbf23d4c31"
+    },
+    {
+      "id": "french-press",
+      "file": "04-arms/french-press.webp",
+      "positionLabels": [
+        "EZ bar başın arkasında",
+        "EZ bar baş üstünde"
+      ],
+      "bytes": 89306,
+      "sha256": "efbaa884529a7caf36fdc26ba07ce4219711fbd3421edba17b882b86c6b88473"
     }
   ]
 }

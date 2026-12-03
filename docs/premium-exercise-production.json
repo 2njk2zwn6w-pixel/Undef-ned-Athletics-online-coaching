@@ -18,20 +18,27 @@
     ],
     "note": "İlk 10 uygulama görselinin dosyası, boyutu ve içerik benzersizliği doğrulandı. Önceki onaylar, bu koleksiyonun referans karakteriyle eşleşme ve son kalite kontrolü yerine geçmez."
   },
+  "previousArchiveAudit": {
+    "file": "undefined-athletics-premium-gorseller.zip",
+    "webpFiles": 6,
+    "byteIdenticalToRepository": 5,
+    "differentVersion": "dumbbell-bench-press.webp",
+    "note": "Arşivdeki varyantlar uygulamadaki mevcut hareketlerle eşleşiyor. Farklı Dumbbell Bench Press sürümü ek bir egzersiz sayılmadı."
+  },
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "needs-fix": 21,
-    "completed": 49,
-    "missing": 76
+    "needs-fix": 23,
+    "completed": 52,
+    "missing": 71
   },
-  "completionPercent": 28.32,
+  "completionPercent": 30.06,
   "nextBatch": [
-    "triceps-dips",
-    "single-arm-cable-pushdown",
-    "cable-overhead-extension",
-    "french-press",
-    "diamond-push-up"
+    "bench-dips",
+    "triceps-kickback",
+    "cross-body-triceps-extension",
+    "hack-squat",
+    "bulgarian-split-squat"
   ],
   "exercises": [
     {
@@ -789,35 +796,40 @@
       "name": "Triceps Dips",
       "category": "04-arms",
       "file": "04-arms/triceps-dips.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Alt pozda kameraya yakın dirsek neredeyse düz kalırken uzak dirsek bükülüyor."
     },
     {
       "id": "single-arm-cable-pushdown",
       "name": "Single Arm Cable Pushdown",
       "category": "04-arms",
       "file": "04-arms/single-arm-cable-pushdown.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Tek üst kablo, aynı tek el ve triseps vurgusu doğrulandı."
     },
     {
       "id": "cable-overhead-extension",
       "name": "Cable Overhead Extension",
       "category": "04-arms",
       "file": "04-arms/cable-overhead-extension.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Arkadan kablo, iki ip ucu, sabit adım duruşu ve triseps vurgusu doğrulandı."
     },
     {
       "id": "french-press",
       "name": "French Press",
       "category": "04-arms",
       "file": "04-arms/french-press.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Oturarak yapılan EZ bar varyantı, dirsekten açılma ve triseps vurgusu doğrulandı."
     },
     {
       "id": "diamond-push-up",
       "name": "Diamond Push Up",
       "category": "04-arms",
       "file": "04-arms/diamond-push-up.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Boyun pozisyonu ve göğüs vurgusu düzeltilmeli. Triseps birincil kas olarak daha belirgin olmalı."
     },
     {
       "id": "bench-dips",
