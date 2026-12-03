@@ -194,3 +194,49 @@
 @media (prefers-reduced-motion: reduce) {
   .workspace * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* Premium UI v3: restrained matte-gold hierarchy across coach & athlete workspaces. */
+.workspace {
+  --v2-gold: #d6b574;
+  --v2-text: #f6f1e7;
+  --v2-muted: #abb1bd;
+  background: radial-gradient(ellipse at 85% -4%, #aa854f16, transparent 38%), linear-gradient(160deg, #0e1117 0%, #0a0c10 75%);
+}
+.main { padding-bottom: 132px; }
+.topbar { border-bottom: 1px solid #d4b77c20; }
+.pageHeading { padding-top: 27px; padding-bottom: 25px; }
+.pageHeading h1 { font-weight: 700; letter-spacing: -.06em; }
+.pageHeading p:last-child { max-width: 710px; line-height: 1.7; }
+.stats { gap: 15px; }
+.statCard {
+  background: radial-gradient(circle at 100% 0, #d4b77c10, transparent 58%), linear-gradient(135deg,#1b1d22,#101319);
+  border-color: #d4b77c24;
+  border-radius: 21px;
+  box-shadow: inset 0 1px #ffffff07, 0 14px 32px #00000016;
+}
+.statCard > strong { color: #f7eedf; }
+.focusCard { border-color: #d4b77c6a; box-shadow: 0 20px 65px #0003, inset 0 1px #ffe5ab10; }
+.weekCard { border-color: #d4b77c24; }
+.nav button { border-radius: 13px; }
+.nav button.active { background: linear-gradient(110deg,#d4b77c23,#d4b77c08); }
+.sidebar { border-right-color: #d4b77c1f; }
+.sidebarFoot { border-top-color: #d4b77c22; }
+.quickList > button { transition: background .17s ease, transform .17s ease; }
+.quickList > button:hover { transform: translateX(3px); }
+.athleteCard { border-color: #d4b77c26; border-radius: 22px; }
+.search, .toolbar, .inlineForm { min-width: 0; }
+@media (max-width: 850px) {
+ .main { padding-bottom: calc(154px + env(safe-area-inset-bottom)); }
+ .pageHeading { padding-top: 22px; padding-bottom: 22px; }
+ .bottomNav { padding-right: 79px; border-top-color: #d4b77c31; }
+ .bottomNav button { font-size: .7rem; min-width: 0; overflow: hidden; }
+ .bottomNav button span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }
+}
+@media (max-width: 420px) {
+ .bottomNav { padding-right: 73px; }
+ .bottomNav button { font-size: .64rem; }
+ .statCard { border-radius: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .quickList > button:hover { transform: none; }
+}
