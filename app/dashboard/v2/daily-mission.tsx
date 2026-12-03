@@ -9,7 +9,13 @@ import styles from "./daily-mission.module.css";
 type Draft = { water_liters: string; steps: string; cardio_minutes: string; sleep_hours: string; energy_level: string; notes: string };
 type Summary = { meals: number; eaten: number; workouts: number };
 const empty = (): Draft => ({water_liters:"",steps:"",cardio_minutes:"",sleep_hours:"",energy_level:"",notes:""});
-const trDate = () => new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const trDate = () => {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return values.year + "-" + values.month + "-" + values.day;
+};
 const num = (s:string) => Number(s.replace(",",".")||"0");
 const moods = ["","Çok düşük","Düşük","Orta","İyi","Çok iyi"];
 const fail = (e:unknown) => e instanceof Error ? e.message : (e as {message?:string})?.message || "Bir hata oluştu.";
