@@ -26,6 +26,7 @@ function motion(name: string, category: string): string {
 
 function equipment(name: string, category: string): string {
  const n = name.toLowerCase();
+ if (n === "weighted push up") return "Ağırlık plakası";
  if (/smith/.test(n)) return "Smith makinesi";
  if (/machine|hack|pendulum|leg press|pec deck|abductor|adductor|belt squat|reverse hyper/.test(n)) return "Spor makinesi";
  if (/cable|pushdown|pulldown|crossover|face pull|bayesian|pallof|woodchop|straight arm/.test(n)) return "Kablo istasyonu";

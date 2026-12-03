@@ -21,17 +21,17 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "needs-fix": 9,
-    "completed": 16,
-    "missing": 121
+    "needs-fix": 10,
+    "completed": 20,
+    "missing": 116
   },
-  "completionPercent": 9.25,
+  "completionPercent": 11.56,
   "nextBatch": [
-    "pendlay-row",
-    "meadows-row",
-    "rack-pull",
-    "conventional-deadlift",
-    "wide-grip-seated-row"
+    "landmine-row",
+    "smith-machine-row",
+    "dumbbell-pullover",
+    "machine-pullover",
+    "back-extension"
   ],
   "exercises": [
     {
@@ -389,35 +389,40 @@
       "name": "Pendlay Row",
       "category": "02-back",
       "file": "02-back/pendlay-row.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Zeminden başlayan halter, sabit gövde eğimi ve sırt vurgusu doğrulandı."
     },
     {
       "id": "meadows-row",
       "name": "Meadows Row",
       "category": "02-back",
       "file": "02-back/meadows-row.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Yüklü uçtan tutuş, sabit tek ankraj ve tek taraflı çekiş doğrulandı."
     },
     {
       "id": "rack-pull",
       "name": "Rack Pull",
       "category": "02-back",
       "file": "02-back/rack-pull.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Başlangıçta halter mili emniyet kollarına oturmuyor. Plakalar emniyet kollarıyla örtüşüyor."
     },
     {
       "id": "conventional-deadlift",
       "name": "Conventional Deadlift",
       "category": "02-back",
       "file": "02-back/conventional-deadlift.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Plakalar zeminden başlıyor. Dar duruş, aynı bilek hizası ve dik bitiş doğrulandı."
     },
     {
       "id": "wide-grip-seated-row",
       "name": "Wide Grip Seated Row",
       "category": "02-back",
       "file": "02-back/wide-grip-seated-row.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Uzun bar, alt makara, aynı oturma konumu ve iki faz doğrulandı."
     },
     {
       "id": "landmine-row",

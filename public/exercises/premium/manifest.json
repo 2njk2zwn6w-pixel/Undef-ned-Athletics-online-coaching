@@ -164,6 +164,46 @@
       ],
       "bytes": 78306,
       "sha256": "93581e8f083eeaa3c401e27fe1806aaed5f3fd5cb3846ca74680b224179673d8"
+    },
+    {
+      "id": "pendlay-row",
+      "file": "02-back/pendlay-row.webp",
+      "positionLabels": [
+        "Halter zeminde",
+        "Halter gövdenin altında"
+      ],
+      "bytes": 103634,
+      "sha256": "f3f469833356aea457a7472aba4ba6958f83a6cb32d54be1665616cd6d7f7504"
+    },
+    {
+      "id": "meadows-row",
+      "file": "02-back/meadows-row.webp",
+      "positionLabels": [
+        "Kol aşağıda",
+        "Yüklü bar ucu gövdeye yakın"
+      ],
+      "bytes": 92050,
+      "sha256": "0647d173bd9750830d933e1b41679d0e68e299fc7a6800963f9758a5067263ea"
+    },
+    {
+      "id": "conventional-deadlift",
+      "file": "02-back/conventional-deadlift.webp",
+      "positionLabels": [
+        "Halter zeminde",
+        "Ayakta, halter uyluk önünde"
+      ],
+      "bytes": 90274,
+      "sha256": "90a7e292fb56607dcd7de0abe91284203f631f568212e68f9eb190d859e2eb9e"
+    },
+    {
+      "id": "wide-grip-seated-row",
+      "file": "02-back/wide-grip-seated-row.webp",
+      "positionLabels": [
+        "Geniş tutuşta kollar önde",
+        "Dirsekler geride"
+      ],
+      "bytes": 132004,
+      "sha256": "7beb704483c52a67e991120e88239497051729bfee4c4a2998272f28d8ad542d"
     }
   ]
 }
