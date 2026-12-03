@@ -364,6 +364,56 @@
       ],
       "bytes": 100728,
       "sha256": "c682e64cf94be8a980ce34c6d7207f098749d7d915823f46a2e1d8a4e7dd2b49"
+    },
+    {
+      "id": "ez-bar-curl",
+      "file": "04-arms/ez-bar-curl.webp",
+      "positionLabels": [
+        "EZ bar uyluk önünde",
+        "EZ bar gövde önünde yukarıda"
+      ],
+      "bytes": 71328,
+      "sha256": "3a1d8837b9229b029922597186f7c64c23c1d10b504f410c40410b625f743ffc"
+    },
+    {
+      "id": "cable-curl",
+      "file": "04-arms/cable-curl.webp",
+      "positionLabels": [
+        "Kollar aşağıda",
+        "Tutacak gövde önünde yukarıda"
+      ],
+      "bytes": 89954,
+      "sha256": "6a82e18e6b54f1d18c326b683362c8d26af4d5295c2b483443e04e17321d8064"
+    },
+    {
+      "id": "incline-dumbbell-curl",
+      "file": "04-arms/incline-dumbbell-curl.webp",
+      "positionLabels": [
+        "Kollar sehpanın yanında aşağıda",
+        "Dambıllar omuzlara yakın"
+      ],
+      "bytes": 94152,
+      "sha256": "8c13113527ec92a910c8bb85b9946e6648f0f069764aa2a7e576607837e214b0"
+    },
+    {
+      "id": "concentration-curl",
+      "file": "04-arms/concentration-curl.webp",
+      "positionLabels": [
+        "Dambıl aşağıda",
+        "Dambıl omuza yakın"
+      ],
+      "bytes": 96862,
+      "sha256": "95c6a190d7c85801dd2cca6b0e88b18f2737c3ccc54ca604fc1fe08938bea7f4"
+    },
+    {
+      "id": "spider-curl",
+      "file": "04-arms/spider-curl.webp",
+      "positionLabels": [
+        "Kollar aşağıda",
+        "Dambıllar gövdenin önünde yukarıda"
+      ],
+      "bytes": 122120,
+      "sha256": "2247ae06059fced5fce95e7f70ff2d9505bbe945171916052110e154d1125df2"
     }
   ]
 }

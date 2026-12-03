@@ -22,16 +22,16 @@
   "counts": {
     "legacy-review": 27,
     "needs-fix": 19,
-    "completed": 36,
-    "missing": 91
+    "completed": 41,
+    "missing": 86
   },
-  "completionPercent": 20.81,
+  "completionPercent": 23.7,
   "nextBatch": [
-    "ez-bar-curl",
-    "cable-curl",
-    "incline-dumbbell-curl",
-    "concentration-curl",
-    "spider-curl"
+    "reverse-curl",
+    "bayesian-curl",
+    "machine-biceps-curl",
+    "cross-body-hammer-curl",
+    "zottman-curl"
   ],
   "exercises": [
     {
@@ -669,35 +669,40 @@
       "name": "EZ Bar Curl",
       "category": "04-arms",
       "file": "04-arms/ez-bar-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Ayakta sabit duruş, kavisli bar ve biseps vurgusu doğrulandı."
     },
     {
       "id": "cable-curl",
       "name": "Cable Curl",
       "category": "04-arms",
       "file": "04-arms/cable-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Alt makara, tek kablo, düz tutacak ve sabit üst kol pozisyonu doğrulandı."
     },
     {
       "id": "incline-dumbbell-curl",
       "name": "Incline Dumbbell Curl",
       "category": "04-arms",
       "file": "04-arms/incline-dumbbell-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Eğimli sırt desteği, dirsek bükümü ve biseps vurgusu doğrulandı."
     },
     {
       "id": "concentration-curl",
       "name": "Concentration Curl",
       "category": "04-arms",
       "file": "04-arms/concentration-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Tek dambıl, sabit uyluk desteği ve çalışan kolda biseps vurgusu doğrulandı."
     },
     {
       "id": "spider-curl",
       "name": "Spider Curl",
       "category": "04-arms",
       "file": "04-arms/spider-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Yüzüstü göğüs desteği, iki dambıl ve serbest dirsek bükümü doğrulandı."
     },
     {
       "id": "reverse-curl",
