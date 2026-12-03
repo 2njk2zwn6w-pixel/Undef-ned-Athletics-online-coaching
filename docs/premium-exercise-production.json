@@ -1,0 +1,1340 @@
+{
+  "date": "2026-12-03",
+  "catalogTotal": 173,
+  "legacyWebPVerified": 27,
+  "previousChestCheckpoint": {
+    "webpFilesVerified": 10,
+    "exercises": [
+      "bench-press",
+      "incline-dumbbell-press",
+      "cable-fly",
+      "dumbbell-bench-press",
+      "incline-barbell-press",
+      "decline-bench-press",
+      "decline-dumbbell-press",
+      "machine-chest-press",
+      "incline-machine-chest-press",
+      "pec-deck-fly"
+    ],
+    "note": "İlk 10 uygulama görselinin dosyası, boyutu ve içerik benzersizliği doğrulandı. Önceki onaylar, bu koleksiyonun referans karakteriyle eşleşme ve son kalite kontrolü yerine geçmez."
+  },
+  "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
+  "counts": {
+    "legacy-review": 27,
+    "needs-fix": 6,
+    "completed": 4,
+    "missing": 136
+  },
+  "completionPercent": 2.31,
+  "nextBatch": [
+    "single-arm-cable-fly",
+    "floor-press",
+    "t-bar-row",
+    "chest-supported-row",
+    "one-arm-dumbbell-row"
+  ],
+  "exercises": [
+    {
+      "id": "bench-press",
+      "name": "Bench Press",
+      "category": "01-chest",
+      "file": "01-chest/bench-press.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/bench-press.webp",
+      "currentAppAssetSha256": "b3cec54540fabd34e8646fa9a6d65c711d524109cbca9b1f4421ca416dcc381c",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "incline-dumbbell-press",
+      "name": "Incline Dumbbell Press",
+      "category": "01-chest",
+      "file": "01-chest/incline-dumbbell-press.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/incline-dumbbell-press.webp",
+      "currentAppAssetSha256": "c12e932bd617ff5317bd3e43d31c87ea7a982fd9a2da8b8ac9a56069bd9df99c",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "cable-fly",
+      "name": "Cable Fly",
+      "category": "01-chest",
+      "file": "01-chest/cable-fly.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/cable-fly.webp",
+      "currentAppAssetSha256": "04d0dd640a7ae628cf6a40fbb411ac1d287c90dbfece7adb6e48c6766d65ba30",
+      "review": "Kablo hatlarının iki durakta kola ve makaraya kesintisiz bağlandığını doğrula."
+    },
+    {
+      "id": "dumbbell-bench-press",
+      "name": "Dumbbell Bench Press",
+      "category": "01-chest",
+      "file": "01-chest/dumbbell-bench-press.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/dumbbell-bench-press.webp",
+      "currentAppAssetSha256": "344b720244952fb11a8ac07ddd6ed5b62844ac0269975ae33ae2fd392f07ba19",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "incline-barbell-press",
+      "name": "Incline Barbell Press",
+      "category": "01-chest",
+      "file": "01-chest/incline-barbell-press.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/incline-barbell-press.webp",
+      "currentAppAssetSha256": "81feaf9d48f8d7c90cab702986a71a5d5a212d111c73e004c3af471ac7145d28",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "decline-bench-press",
+      "name": "Decline Bench Press",
+      "category": "01-chest",
+      "file": "01-chest/decline-bench-press.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/decline-bench-press.webp",
+      "currentAppAssetSha256": "79cd3d4128eccdc16d0911fe2f28ef1f10f671251d21b56e15ad2df835f98e41",
+      "review": "Bar uçları ve ayak sabitlemesinin iki pozdaki geometrisi tutarsız."
+    },
+    {
+      "id": "decline-dumbbell-press",
+      "name": "Decline Dumbbell Press",
+      "category": "01-chest",
+      "file": "01-chest/decline-dumbbell-press.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/decline-dumbbell-press.webp",
+      "currentAppAssetSha256": "7f2e30689338b7212ae2804b15215a3df3af07d076cd9538f2d871b503727fc8",
+      "review": "Ayak sabitlemesinin ve dambıl uçlarının geometrisi incelenmeli."
+    },
+    {
+      "id": "machine-chest-press",
+      "name": "Machine Chest Press",
+      "category": "01-chest",
+      "file": "01-chest/machine-chest-press.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/machine-chest-press.webp",
+      "currentAppAssetSha256": "04f052627093db460fe0460da036dd5636d7a9c434164657689a48bb78ad9616",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "incline-machine-chest-press",
+      "name": "Incline Machine Chest Press",
+      "category": "01-chest",
+      "file": "01-chest/incline-machine-chest-press.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/incline-machine-chest-press.webp",
+      "currentAppAssetSha256": "a7abe6c9829b98157962f75484b8471b5162d2e48ac8b2c12634523b340c1377",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "pec-deck-fly",
+      "name": "Pec Deck Fly",
+      "category": "01-chest",
+      "file": "01-chest/pec-deck-fly.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/pec-deck-fly.webp",
+      "currentAppAssetSha256": "0117248f2b2e4c22deb0ef4b5659ca43cc7c0062e570e632d289325343d285a4",
+      "review": "Bitişte kollar ve makinenin hareketli gövdesi kısmen örtüşüyor, tutuşu doğrula."
+    },
+    {
+      "id": "dumbbell-fly",
+      "name": "Dumbbell Fly",
+      "category": "01-chest",
+      "file": "01-chest/dumbbell-fly.webp",
+      "status": "needs-fix",
+      "review": "Baş ve üst sırt desteği ile düz sehpa geometrisi iki panelde yeterince belirgin görünmüyor."
+    },
+    {
+      "id": "incline-dumbbell-fly",
+      "name": "Incline Dumbbell Fly",
+      "category": "01-chest",
+      "file": "01-chest/incline-dumbbell-fly.webp",
+      "status": "completed",
+      "review": "Eğimli sehpa, aynı kamera açısı, iki ayrı dambıl, hafif dirsek bükümü ve göğüs vurgusu görsel olarak kontrol edildi."
+    },
+    {
+      "id": "smith-machine-bench-press",
+      "name": "Smith Machine Bench Press",
+      "category": "01-chest",
+      "file": "01-chest/smith-machine-bench-press.webp",
+      "status": "needs-fix",
+      "review": "Alt konumda bar göğüs yerine boğaz hizasında okunuyor. Düz sehpanın profili görünmüyor."
+    },
+    {
+      "id": "smith-machine-incline-press",
+      "name": "Smith Machine Incline Press",
+      "category": "01-chest",
+      "file": "01-chest/smith-machine-incline-press.webp",
+      "status": "needs-fix",
+      "review": "Bar alt pozda üst göğüs yerine boyun hizasında okunuyor."
+    },
+    {
+      "id": "push-up",
+      "name": "Push Up",
+      "category": "01-chest",
+      "file": "01-chest/push-up.webp",
+      "status": "needs-fix",
+      "review": "Boyun ekstansiyonu ve parlak omuz vurgusu düzeltilmeli. Önceki adayın panelleri üst üste."
+    },
+    {
+      "id": "weighted-push-up",
+      "name": "Weighted Push Up",
+      "category": "01-chest",
+      "file": "01-chest/weighted-push-up.webp",
+      "status": "completed",
+      "review": "Her iki pozda tek plaka, sabit el ve ayak temas noktaları ve göğüs vurgusu doğrulandı."
+    },
+    {
+      "id": "chest-dips",
+      "name": "Chest Dips",
+      "category": "01-chest",
+      "file": "01-chest/chest-dips.webp",
+      "status": "completed",
+      "review": "Paralel bar, ayakların havada kalması ve alt pozda gövdenin öne eğimi doğrulandı."
+    },
+    {
+      "id": "cable-crossover",
+      "name": "Cable Crossover",
+      "category": "01-chest",
+      "file": "01-chest/cable-crossover.webp",
+      "status": "needs-fix",
+      "review": "Çapraz bitişte kablolar karşı kuleye ulaşmak yerine ekrandaki aynı taraftaki tutacağa bağlanıyor."
+    },
+    {
+      "id": "low-to-high-cable-fly",
+      "name": "Low to High Cable Fly",
+      "category": "01-chest",
+      "file": "01-chest/low-to-high-cable-fly.webp",
+      "status": "needs-fix",
+      "review": "Bitiş pozunda dirsek açısı başlangıca göre fazla kapanıyor. Dambıl curl benzeri bir dirsek bükümü oluşuyor."
+    },
+    {
+      "id": "high-to-low-cable-fly",
+      "name": "High to Low Cable Fly",
+      "category": "01-chest",
+      "file": "01-chest/high-to-low-cable-fly.webp",
+      "status": "completed",
+      "review": "Yüksek makara, gergin kablo, aynı duruş ve aşağı-içe çekiş doğrulandı."
+    },
+    {
+      "id": "single-arm-cable-fly",
+      "name": "Single Arm Cable Fly",
+      "category": "01-chest",
+      "file": "01-chest/single-arm-cable-fly.webp",
+      "status": "missing"
+    },
+    {
+      "id": "floor-press",
+      "name": "Floor Press",
+      "category": "01-chest",
+      "file": "01-chest/floor-press.webp",
+      "status": "missing"
+    },
+    {
+      "id": "landmine-chest-press",
+      "name": "Landmine Chest Press",
+      "category": "01-chest",
+      "file": "01-chest/landmine-chest-press.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/landmine-chest-press.webp",
+      "currentAppAssetSha256": "8472082ede1744380397540b34fa6ed864f40f2bedccd560900189dc08028a46",
+      "review": "Bitiş panelinde bar zemindeki tek ankrajla tutarlı görünmüyor."
+    },
+    {
+      "id": "lat-pulldown",
+      "name": "Lat Pulldown",
+      "category": "02-back",
+      "file": "02-back/lat-pulldown.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/lat-pulldown.webp",
+      "currentAppAssetSha256": "57acf7b4eb2263ec90c1a365937b02cbe33a85efb7425a9af0ebc902e01975d6",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "pull-up",
+      "name": "Pull Up",
+      "category": "02-back",
+      "file": "02-back/pull-up.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/pull-up.webp",
+      "currentAppAssetSha256": "fe8ce0113198badf1446ae74211ce76bb49ecab539644deeca251311aedbbe9e",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "barbell-row",
+      "name": "Barbell Row",
+      "category": "02-back",
+      "file": "02-back/barbell-row.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/barbell-row.webp",
+      "currentAppAssetSha256": "5ac12d16c9a7365592b74df9c96a491c94606f301d15f157127f4e2cb5143329",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "seated-cable-row",
+      "name": "Seated Cable Row",
+      "category": "02-back",
+      "file": "02-back/seated-cable-row.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/seated-cable-row.webp",
+      "currentAppAssetSha256": "1b753f426ac891c86076de33f989293d2e1dc70bbb405b323a2d32d3870b5563",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "t-bar-row",
+      "name": "T-Bar Row",
+      "category": "02-back",
+      "file": "02-back/t-bar-row.webp",
+      "status": "missing"
+    },
+    {
+      "id": "chest-supported-row",
+      "name": "Chest Supported Row",
+      "category": "02-back",
+      "file": "02-back/chest-supported-row.webp",
+      "status": "missing"
+    },
+    {
+      "id": "one-arm-dumbbell-row",
+      "name": "One Arm Dumbbell Row",
+      "category": "02-back",
+      "file": "02-back/one-arm-dumbbell-row.webp",
+      "status": "missing"
+    },
+    {
+      "id": "straight-arm-pulldown",
+      "name": "Straight Arm Pulldown",
+      "category": "02-back",
+      "file": "02-back/straight-arm-pulldown.webp",
+      "status": "missing"
+    },
+    {
+      "id": "close-grip-lat-pulldown",
+      "name": "Close Grip Lat Pulldown",
+      "category": "02-back",
+      "file": "02-back/close-grip-lat-pulldown.webp",
+      "status": "missing"
+    },
+    {
+      "id": "wide-grip-lat-pulldown",
+      "name": "Wide Grip Lat Pulldown",
+      "category": "02-back",
+      "file": "02-back/wide-grip-lat-pulldown.webp",
+      "status": "missing"
+    },
+    {
+      "id": "reverse-grip-lat-pulldown",
+      "name": "Reverse Grip Lat Pulldown",
+      "category": "02-back",
+      "file": "02-back/reverse-grip-lat-pulldown.webp",
+      "status": "missing"
+    },
+    {
+      "id": "assisted-pull-up",
+      "name": "Assisted Pull Up",
+      "category": "02-back",
+      "file": "02-back/assisted-pull-up.webp",
+      "status": "missing"
+    },
+    {
+      "id": "neutral-grip-pull-up",
+      "name": "Neutral Grip Pull Up",
+      "category": "02-back",
+      "file": "02-back/neutral-grip-pull-up.webp",
+      "status": "missing"
+    },
+    {
+      "id": "chin-up",
+      "name": "Chin Up",
+      "category": "02-back",
+      "file": "02-back/chin-up.webp",
+      "status": "missing"
+    },
+    {
+      "id": "machine-row",
+      "name": "Machine Row",
+      "category": "02-back",
+      "file": "02-back/machine-row.webp",
+      "status": "missing"
+    },
+    {
+      "id": "single-arm-cable-row",
+      "name": "Single Arm Cable Row",
+      "category": "02-back",
+      "file": "02-back/single-arm-cable-row.webp",
+      "status": "missing"
+    },
+    {
+      "id": "seal-row",
+      "name": "Seal Row",
+      "category": "02-back",
+      "file": "02-back/seal-row.webp",
+      "status": "missing"
+    },
+    {
+      "id": "pendlay-row",
+      "name": "Pendlay Row",
+      "category": "02-back",
+      "file": "02-back/pendlay-row.webp",
+      "status": "missing"
+    },
+    {
+      "id": "meadows-row",
+      "name": "Meadows Row",
+      "category": "02-back",
+      "file": "02-back/meadows-row.webp",
+      "status": "missing"
+    },
+    {
+      "id": "rack-pull",
+      "name": "Rack Pull",
+      "category": "02-back",
+      "file": "02-back/rack-pull.webp",
+      "status": "missing"
+    },
+    {
+      "id": "conventional-deadlift",
+      "name": "Conventional Deadlift",
+      "category": "02-back",
+      "file": "02-back/conventional-deadlift.webp",
+      "status": "missing"
+    },
+    {
+      "id": "wide-grip-seated-row",
+      "name": "Wide Grip Seated Row",
+      "category": "02-back",
+      "file": "02-back/wide-grip-seated-row.webp",
+      "status": "missing"
+    },
+    {
+      "id": "landmine-row",
+      "name": "Landmine Row",
+      "category": "02-back",
+      "file": "02-back/landmine-row.webp",
+      "status": "missing"
+    },
+    {
+      "id": "smith-machine-row",
+      "name": "Smith Machine Row",
+      "category": "02-back",
+      "file": "02-back/smith-machine-row.webp",
+      "status": "missing"
+    },
+    {
+      "id": "dumbbell-pullover",
+      "name": "Dumbbell Pullover",
+      "category": "02-back",
+      "file": "02-back/dumbbell-pullover.webp",
+      "status": "missing"
+    },
+    {
+      "id": "machine-pullover",
+      "name": "Machine Pullover",
+      "category": "02-back",
+      "file": "02-back/machine-pullover.webp",
+      "status": "missing"
+    },
+    {
+      "id": "back-extension",
+      "name": "Back Extension",
+      "category": "02-back",
+      "file": "02-back/back-extension.webp",
+      "status": "missing"
+    },
+    {
+      "id": "shoulder-press",
+      "name": "Shoulder Press",
+      "category": "03-shoulders",
+      "file": "03-shoulders/shoulder-press.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/shoulder-press.webp",
+      "currentAppAssetSha256": "0782933333feb8c860d6b7d56e8e1174274ef8052e94706d25c32b141e7b98bb",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "lateral-raise",
+      "name": "Lateral Raise",
+      "category": "03-shoulders",
+      "file": "03-shoulders/lateral-raise.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/lateral-raise.webp",
+      "currentAppAssetSha256": "f8fd3e04bb0d9114a7ef15a17bbf7a98e107c2afbb638008926425b0e624f3a4",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "arnold-press",
+      "name": "Arnold Press",
+      "category": "03-shoulders",
+      "file": "03-shoulders/arnold-press.webp",
+      "status": "missing"
+    },
+    {
+      "id": "machine-shoulder-press",
+      "name": "Machine Shoulder Press",
+      "category": "03-shoulders",
+      "file": "03-shoulders/machine-shoulder-press.webp",
+      "status": "missing"
+    },
+    {
+      "id": "standing-barbell-overhead-press",
+      "name": "Standing Barbell Overhead Press",
+      "category": "03-shoulders",
+      "file": "03-shoulders/standing-barbell-overhead-press.webp",
+      "status": "missing"
+    },
+    {
+      "id": "seated-barbell-shoulder-press",
+      "name": "Seated Barbell Shoulder Press",
+      "category": "03-shoulders",
+      "file": "03-shoulders/seated-barbell-shoulder-press.webp",
+      "status": "missing"
+    },
+    {
+      "id": "front-raise",
+      "name": "Front Raise",
+      "category": "03-shoulders",
+      "file": "03-shoulders/front-raise.webp",
+      "status": "missing"
+    },
+    {
+      "id": "reverse-pec-deck",
+      "name": "Reverse Pec Deck",
+      "category": "03-shoulders",
+      "file": "03-shoulders/reverse-pec-deck.webp",
+      "status": "missing"
+    },
+    {
+      "id": "cable-lateral-raise",
+      "name": "Cable Lateral Raise",
+      "category": "03-shoulders",
+      "file": "03-shoulders/cable-lateral-raise.webp",
+      "status": "missing"
+    },
+    {
+      "id": "lean-away-cable-lateral-raise",
+      "name": "Lean Away Cable Lateral Raise",
+      "category": "03-shoulders",
+      "file": "03-shoulders/lean-away-cable-lateral-raise.webp",
+      "status": "missing"
+    },
+    {
+      "id": "rear-delt-fly",
+      "name": "Rear Delt Fly",
+      "category": "03-shoulders",
+      "file": "03-shoulders/rear-delt-fly.webp",
+      "status": "missing"
+    },
+    {
+      "id": "bent-over-reverse-fly",
+      "name": "Bent Over Reverse Fly",
+      "category": "03-shoulders",
+      "file": "03-shoulders/bent-over-reverse-fly.webp",
+      "status": "missing"
+    },
+    {
+      "id": "cable-rear-delt-fly",
+      "name": "Cable Rear Delt Fly",
+      "category": "03-shoulders",
+      "file": "03-shoulders/cable-rear-delt-fly.webp",
+      "status": "missing"
+    },
+    {
+      "id": "face-pull",
+      "name": "Face Pull",
+      "category": "03-shoulders",
+      "file": "03-shoulders/face-pull.webp",
+      "status": "missing"
+    },
+    {
+      "id": "upright-row",
+      "name": "Upright Row",
+      "category": "03-shoulders",
+      "file": "03-shoulders/upright-row.webp",
+      "status": "missing"
+    },
+    {
+      "id": "dumbbell-shrug",
+      "name": "Dumbbell Shrug",
+      "category": "03-shoulders",
+      "file": "03-shoulders/dumbbell-shrug.webp",
+      "status": "missing"
+    },
+    {
+      "id": "barbell-shrug",
+      "name": "Barbell Shrug",
+      "category": "03-shoulders",
+      "file": "03-shoulders/barbell-shrug.webp",
+      "status": "missing"
+    },
+    {
+      "id": "single-arm-landmine-press",
+      "name": "Single Arm Landmine Press",
+      "category": "03-shoulders",
+      "file": "03-shoulders/single-arm-landmine-press.webp",
+      "status": "missing"
+    },
+    {
+      "id": "dumbbell-high-pull",
+      "name": "Dumbbell High Pull",
+      "category": "03-shoulders",
+      "file": "03-shoulders/dumbbell-high-pull.webp",
+      "status": "missing"
+    },
+    {
+      "id": "incline-y-raise",
+      "name": "Incline Y Raise",
+      "category": "03-shoulders",
+      "file": "03-shoulders/incline-y-raise.webp",
+      "status": "missing"
+    },
+    {
+      "id": "biceps-curl",
+      "name": "Biceps Curl",
+      "category": "04-arms",
+      "file": "04-arms/biceps-curl.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/biceps-curl.webp",
+      "currentAppAssetSha256": "70dce8892897a5d1636d39f142f0118a9ceb1dc79b1dc232030c36230489e12f",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "triceps-pushdown",
+      "name": "Triceps Pushdown",
+      "category": "04-arms",
+      "file": "04-arms/triceps-pushdown.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/triceps-pushdown.webp",
+      "currentAppAssetSha256": "a228ffe49ce330eb28b4fd4f6d4b9e6a4b7a4874366b32224258ab4430cc4cd3",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "hammer-curl",
+      "name": "Hammer Curl",
+      "category": "04-arms",
+      "file": "04-arms/hammer-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "preacher-curl",
+      "name": "Preacher Curl",
+      "category": "04-arms",
+      "file": "04-arms/preacher-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "ez-bar-curl",
+      "name": "EZ Bar Curl",
+      "category": "04-arms",
+      "file": "04-arms/ez-bar-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "cable-curl",
+      "name": "Cable Curl",
+      "category": "04-arms",
+      "file": "04-arms/cable-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "incline-dumbbell-curl",
+      "name": "Incline Dumbbell Curl",
+      "category": "04-arms",
+      "file": "04-arms/incline-dumbbell-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "concentration-curl",
+      "name": "Concentration Curl",
+      "category": "04-arms",
+      "file": "04-arms/concentration-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "spider-curl",
+      "name": "Spider Curl",
+      "category": "04-arms",
+      "file": "04-arms/spider-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "reverse-curl",
+      "name": "Reverse Curl",
+      "category": "04-arms",
+      "file": "04-arms/reverse-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "bayesian-curl",
+      "name": "Bayesian Curl",
+      "category": "04-arms",
+      "file": "04-arms/bayesian-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "machine-biceps-curl",
+      "name": "Machine Biceps Curl",
+      "category": "04-arms",
+      "file": "04-arms/machine-biceps-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "cross-body-hammer-curl",
+      "name": "Cross Body Hammer Curl",
+      "category": "04-arms",
+      "file": "04-arms/cross-body-hammer-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "zottman-curl",
+      "name": "Zottman Curl",
+      "category": "04-arms",
+      "file": "04-arms/zottman-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "overhead-triceps-extension",
+      "name": "Overhead Triceps Extension",
+      "category": "04-arms",
+      "file": "04-arms/overhead-triceps-extension.webp",
+      "status": "missing"
+    },
+    {
+      "id": "skull-crusher",
+      "name": "Skull Crusher",
+      "category": "04-arms",
+      "file": "04-arms/skull-crusher.webp",
+      "status": "missing"
+    },
+    {
+      "id": "rope-pushdown",
+      "name": "Rope Pushdown",
+      "category": "04-arms",
+      "file": "04-arms/rope-pushdown.webp",
+      "status": "missing"
+    },
+    {
+      "id": "reverse-grip-pushdown",
+      "name": "Reverse Grip Pushdown",
+      "category": "04-arms",
+      "file": "04-arms/reverse-grip-pushdown.webp",
+      "status": "missing"
+    },
+    {
+      "id": "close-grip-bench-press",
+      "name": "Close Grip Bench Press",
+      "category": "04-arms",
+      "file": "04-arms/close-grip-bench-press.webp",
+      "status": "missing"
+    },
+    {
+      "id": "triceps-dips",
+      "name": "Triceps Dips",
+      "category": "04-arms",
+      "file": "04-arms/triceps-dips.webp",
+      "status": "missing"
+    },
+    {
+      "id": "single-arm-cable-pushdown",
+      "name": "Single Arm Cable Pushdown",
+      "category": "04-arms",
+      "file": "04-arms/single-arm-cable-pushdown.webp",
+      "status": "missing"
+    },
+    {
+      "id": "cable-overhead-extension",
+      "name": "Cable Overhead Extension",
+      "category": "04-arms",
+      "file": "04-arms/cable-overhead-extension.webp",
+      "status": "missing"
+    },
+    {
+      "id": "french-press",
+      "name": "French Press",
+      "category": "04-arms",
+      "file": "04-arms/french-press.webp",
+      "status": "missing"
+    },
+    {
+      "id": "diamond-push-up",
+      "name": "Diamond Push Up",
+      "category": "04-arms",
+      "file": "04-arms/diamond-push-up.webp",
+      "status": "missing"
+    },
+    {
+      "id": "bench-dips",
+      "name": "Bench Dips",
+      "category": "04-arms",
+      "file": "04-arms/bench-dips.webp",
+      "status": "missing"
+    },
+    {
+      "id": "triceps-kickback",
+      "name": "Triceps Kickback",
+      "category": "04-arms",
+      "file": "04-arms/triceps-kickback.webp",
+      "status": "missing"
+    },
+    {
+      "id": "cross-body-triceps-extension",
+      "name": "Cross Body Triceps Extension",
+      "category": "04-arms",
+      "file": "04-arms/cross-body-triceps-extension.webp",
+      "status": "missing"
+    },
+    {
+      "id": "squat",
+      "name": "Squat",
+      "category": "05-legs",
+      "file": "05-legs/squat.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/squat.webp",
+      "currentAppAssetSha256": "ac87ee483ce850d31483784e17989e8601bee85e1dbd77885d03abb6bdf41f81",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "leg-press",
+      "name": "Leg Press",
+      "category": "05-legs",
+      "file": "05-legs/leg-press.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/leg-press.webp",
+      "currentAppAssetSha256": "f1f6b2c5e8386657b54bf5ed1c30a2255162e39c5d5723ce52102dc9c38f8eec",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "romanian-deadlift",
+      "name": "Romanian Deadlift",
+      "category": "05-legs",
+      "file": "05-legs/romanian-deadlift.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/romanian-deadlift.webp",
+      "currentAppAssetSha256": "41b3e13328e453121a6e92a12973461ace7e2e2652eca35a6db409810d014a59",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "leg-extension",
+      "name": "Leg Extension",
+      "category": "05-legs",
+      "file": "05-legs/leg-extension.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/leg-extension.webp",
+      "currentAppAssetSha256": "ba2fb565ac7f8752effbdfb68b703e6b0e14e1af6125f787f1191428c69f7ef4",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "leg-curl",
+      "name": "Leg Curl",
+      "category": "05-legs",
+      "file": "05-legs/leg-curl.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/leg-curl.webp",
+      "currentAppAssetSha256": "12e6bff27a0bc6487ea7dd3cb19ffc5d5d5622ec0a53b82f2f0d4de17e69eb1f",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "hack-squat",
+      "name": "Hack Squat",
+      "category": "05-legs",
+      "file": "05-legs/hack-squat.webp",
+      "status": "missing"
+    },
+    {
+      "id": "bulgarian-split-squat",
+      "name": "Bulgarian Split Squat",
+      "category": "05-legs",
+      "file": "05-legs/bulgarian-split-squat.webp",
+      "status": "missing"
+    },
+    {
+      "id": "walking-lunge",
+      "name": "Walking Lunge",
+      "category": "05-legs",
+      "file": "05-legs/walking-lunge.webp",
+      "status": "missing"
+    },
+    {
+      "id": "reverse-lunge",
+      "name": "Reverse Lunge",
+      "category": "05-legs",
+      "file": "05-legs/reverse-lunge.webp",
+      "status": "missing"
+    },
+    {
+      "id": "seated-leg-curl",
+      "name": "Seated Leg Curl",
+      "category": "05-legs",
+      "file": "05-legs/seated-leg-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "standing-leg-curl",
+      "name": "Standing Leg Curl",
+      "category": "05-legs",
+      "file": "05-legs/standing-leg-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "smith-squat",
+      "name": "Smith Squat",
+      "category": "05-legs",
+      "file": "05-legs/smith-squat.webp",
+      "status": "missing"
+    },
+    {
+      "id": "front-squat",
+      "name": "Front Squat",
+      "category": "05-legs",
+      "file": "05-legs/front-squat.webp",
+      "status": "missing"
+    },
+    {
+      "id": "goblet-squat",
+      "name": "Goblet Squat",
+      "category": "05-legs",
+      "file": "05-legs/goblet-squat.webp",
+      "status": "missing"
+    },
+    {
+      "id": "smith-machine-lunge",
+      "name": "Smith Machine Lunge",
+      "category": "05-legs",
+      "file": "05-legs/smith-machine-lunge.webp",
+      "status": "missing"
+    },
+    {
+      "id": "single-leg-press",
+      "name": "Single Leg Press",
+      "category": "05-legs",
+      "file": "05-legs/single-leg-press.webp",
+      "status": "missing"
+    },
+    {
+      "id": "horizontal-leg-press",
+      "name": "Horizontal Leg Press",
+      "category": "05-legs",
+      "file": "05-legs/horizontal-leg-press.webp",
+      "status": "missing"
+    },
+    {
+      "id": "pendulum-squat",
+      "name": "Pendulum Squat",
+      "category": "05-legs",
+      "file": "05-legs/pendulum-squat.webp",
+      "status": "missing"
+    },
+    {
+      "id": "belt-squat",
+      "name": "Belt Squat",
+      "category": "05-legs",
+      "file": "05-legs/belt-squat.webp",
+      "status": "missing"
+    },
+    {
+      "id": "sissy-squat",
+      "name": "Sissy Squat",
+      "category": "05-legs",
+      "file": "05-legs/sissy-squat.webp",
+      "status": "missing"
+    },
+    {
+      "id": "dumbbell-romanian-deadlift",
+      "name": "Dumbbell Romanian Deadlift",
+      "category": "05-legs",
+      "file": "05-legs/dumbbell-romanian-deadlift.webp",
+      "status": "missing"
+    },
+    {
+      "id": "stiff-leg-deadlift",
+      "name": "Stiff Leg Deadlift",
+      "category": "05-legs",
+      "file": "05-legs/stiff-leg-deadlift.webp",
+      "status": "missing"
+    },
+    {
+      "id": "sumo-deadlift",
+      "name": "Sumo Deadlift",
+      "category": "05-legs",
+      "file": "05-legs/sumo-deadlift.webp",
+      "status": "missing"
+    },
+    {
+      "id": "good-morning",
+      "name": "Good Morning",
+      "category": "05-legs",
+      "file": "05-legs/good-morning.webp",
+      "status": "missing"
+    },
+    {
+      "id": "step-up",
+      "name": "Step Up",
+      "category": "05-legs",
+      "file": "05-legs/step-up.webp",
+      "status": "missing"
+    },
+    {
+      "id": "reverse-nordic-curl",
+      "name": "Reverse Nordic Curl",
+      "category": "05-legs",
+      "file": "05-legs/reverse-nordic-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "nordic-hamstring-curl",
+      "name": "Nordic Hamstring Curl",
+      "category": "05-legs",
+      "file": "05-legs/nordic-hamstring-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "single-leg-extension",
+      "name": "Single Leg Extension",
+      "category": "05-legs",
+      "file": "05-legs/single-leg-extension.webp",
+      "status": "missing"
+    },
+    {
+      "id": "kettlebell-swing",
+      "name": "Kettlebell Swing",
+      "category": "05-legs",
+      "file": "05-legs/kettlebell-swing.webp",
+      "status": "missing"
+    },
+    {
+      "id": "split-squat",
+      "name": "Split Squat",
+      "category": "05-legs",
+      "file": "05-legs/split-squat.webp",
+      "status": "missing"
+    },
+    {
+      "id": "wall-sit",
+      "name": "Wall Sit",
+      "category": "05-legs",
+      "file": "05-legs/wall-sit.webp",
+      "status": "missing"
+    },
+    {
+      "id": "box-squat",
+      "name": "Box Squat",
+      "category": "05-legs",
+      "file": "05-legs/box-squat.webp",
+      "status": "missing"
+    },
+    {
+      "id": "glute-ham-raise",
+      "name": "Glute Ham Raise",
+      "category": "05-legs",
+      "file": "05-legs/glute-ham-raise.webp",
+      "status": "missing"
+    },
+    {
+      "id": "cable-pull-through",
+      "name": "Cable Pull Through",
+      "category": "05-legs",
+      "file": "05-legs/cable-pull-through.webp",
+      "status": "missing"
+    },
+    {
+      "id": "reverse-sled-drag",
+      "name": "Reverse Sled Drag",
+      "category": "05-legs",
+      "file": "05-legs/reverse-sled-drag.webp",
+      "status": "missing"
+    },
+    {
+      "id": "hip-thrust",
+      "name": "Hip Thrust",
+      "category": "06-glutes",
+      "file": "06-glutes/hip-thrust.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/hip-thrust.webp",
+      "currentAppAssetSha256": "92555a7d6d93bcaac8bb4867efb0bda574cae0a10360673efe116adbe730404a",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "glute-bridge",
+      "name": "Glute Bridge",
+      "category": "06-glutes",
+      "file": "06-glutes/glute-bridge.webp",
+      "status": "missing"
+    },
+    {
+      "id": "cable-glute-kickback",
+      "name": "Cable Glute Kickback",
+      "category": "06-glutes",
+      "file": "06-glutes/cable-glute-kickback.webp",
+      "status": "missing"
+    },
+    {
+      "id": "abductor-machine",
+      "name": "Abductor Machine",
+      "category": "06-glutes",
+      "file": "06-glutes/abductor-machine.webp",
+      "status": "missing"
+    },
+    {
+      "id": "adductor-machine",
+      "name": "Adductor Machine",
+      "category": "06-glutes",
+      "file": "06-glutes/adductor-machine.webp",
+      "status": "missing"
+    },
+    {
+      "id": "cable-hip-abduction",
+      "name": "Cable Hip Abduction",
+      "category": "06-glutes",
+      "file": "06-glutes/cable-hip-abduction.webp",
+      "status": "missing"
+    },
+    {
+      "id": "cable-hip-adduction",
+      "name": "Cable Hip Adduction",
+      "category": "06-glutes",
+      "file": "06-glutes/cable-hip-adduction.webp",
+      "status": "missing"
+    },
+    {
+      "id": "smith-hip-thrust",
+      "name": "Smith Hip Thrust",
+      "category": "06-glutes",
+      "file": "06-glutes/smith-hip-thrust.webp",
+      "status": "missing"
+    },
+    {
+      "id": "frog-pump",
+      "name": "Frog Pump",
+      "category": "06-glutes",
+      "file": "06-glutes/frog-pump.webp",
+      "status": "missing"
+    },
+    {
+      "id": "reverse-hyperextension",
+      "name": "Reverse Hyperextension",
+      "category": "06-glutes",
+      "file": "06-glutes/reverse-hyperextension.webp",
+      "status": "missing"
+    },
+    {
+      "id": "banded-lateral-walk",
+      "name": "Banded Lateral Walk",
+      "category": "06-glutes",
+      "file": "06-glutes/banded-lateral-walk.webp",
+      "status": "missing"
+    },
+    {
+      "id": "calf-raise",
+      "name": "Calf Raise",
+      "category": "07-calves",
+      "file": "07-calves/calf-raise.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/calf-raise.webp",
+      "currentAppAssetSha256": "8e0ac1b7b5a0327a8197d4a7d6b2c1c489e48b500b44d3d3a513ed075fe44964",
+      "review": "Siyah spor ayakkabı eksik."
+    },
+    {
+      "id": "seated-calf-raise",
+      "name": "Seated Calf Raise",
+      "category": "07-calves",
+      "file": "07-calves/seated-calf-raise.webp",
+      "status": "missing"
+    },
+    {
+      "id": "standing-machine-calf-raise",
+      "name": "Standing Machine Calf Raise",
+      "category": "07-calves",
+      "file": "07-calves/standing-machine-calf-raise.webp",
+      "status": "missing"
+    },
+    {
+      "id": "donkey-calf-raise",
+      "name": "Donkey Calf Raise",
+      "category": "07-calves",
+      "file": "07-calves/donkey-calf-raise.webp",
+      "status": "missing"
+    },
+    {
+      "id": "single-leg-calf-raise",
+      "name": "Single Leg Calf Raise",
+      "category": "07-calves",
+      "file": "07-calves/single-leg-calf-raise.webp",
+      "status": "missing"
+    },
+    {
+      "id": "leg-press-calf-raise",
+      "name": "Leg Press Calf Raise",
+      "category": "07-calves",
+      "file": "07-calves/leg-press-calf-raise.webp",
+      "status": "missing"
+    },
+    {
+      "id": "smith-calf-raise",
+      "name": "Smith Calf Raise",
+      "category": "07-calves",
+      "file": "07-calves/smith-calf-raise.webp",
+      "status": "missing"
+    },
+    {
+      "id": "plank",
+      "name": "Plank",
+      "category": "08-core",
+      "file": "08-core/plank.webp",
+      "status": "legacy-review",
+      "currentAppAsset": "/exercises/3d/plank.webp",
+      "currentAppAssetSha256": "9e566719506f0281ce548302dd80ded200e544af8e072d6fcc0e3b6bf7ba8ce4",
+      "review": "1774 × 887 WebP doğrulandı. Eski karakter modeli yeni saçlı referansla eşleşmiyor."
+    },
+    {
+      "id": "crunch",
+      "name": "Crunch",
+      "category": "08-core",
+      "file": "08-core/crunch.webp",
+      "status": "missing"
+    },
+    {
+      "id": "cable-crunch",
+      "name": "Cable Crunch",
+      "category": "08-core",
+      "file": "08-core/cable-crunch.webp",
+      "status": "missing"
+    },
+    {
+      "id": "hanging-leg-raise",
+      "name": "Hanging Leg Raise",
+      "category": "08-core",
+      "file": "08-core/hanging-leg-raise.webp",
+      "status": "missing"
+    },
+    {
+      "id": "hanging-knee-raise",
+      "name": "Hanging Knee Raise",
+      "category": "08-core",
+      "file": "08-core/hanging-knee-raise.webp",
+      "status": "missing"
+    },
+    {
+      "id": "russian-twist",
+      "name": "Russian Twist",
+      "category": "08-core",
+      "file": "08-core/russian-twist.webp",
+      "status": "missing"
+    },
+    {
+      "id": "mountain-climber",
+      "name": "Mountain Climber",
+      "category": "08-core",
+      "file": "08-core/mountain-climber.webp",
+      "status": "missing"
+    },
+    {
+      "id": "ab-wheel-rollout",
+      "name": "Ab Wheel Rollout",
+      "category": "08-core",
+      "file": "08-core/ab-wheel-rollout.webp",
+      "status": "missing"
+    },
+    {
+      "id": "dead-bug",
+      "name": "Dead Bug",
+      "category": "08-core",
+      "file": "08-core/dead-bug.webp",
+      "status": "missing"
+    },
+    {
+      "id": "bird-dog",
+      "name": "Bird Dog",
+      "category": "08-core",
+      "file": "08-core/bird-dog.webp",
+      "status": "missing"
+    },
+    {
+      "id": "side-plank",
+      "name": "Side Plank",
+      "category": "08-core",
+      "file": "08-core/side-plank.webp",
+      "status": "missing"
+    },
+    {
+      "id": "reverse-crunch",
+      "name": "Reverse Crunch",
+      "category": "08-core",
+      "file": "08-core/reverse-crunch.webp",
+      "status": "missing"
+    },
+    {
+      "id": "decline-sit-up",
+      "name": "Decline Sit Up",
+      "category": "08-core",
+      "file": "08-core/decline-sit-up.webp",
+      "status": "missing"
+    },
+    {
+      "id": "pallof-press",
+      "name": "Pallof Press",
+      "category": "08-core",
+      "file": "08-core/pallof-press.webp",
+      "status": "missing"
+    },
+    {
+      "id": "bicycle-crunch",
+      "name": "Bicycle Crunch",
+      "category": "08-core",
+      "file": "08-core/bicycle-crunch.webp",
+      "status": "missing"
+    },
+    {
+      "id": "flutter-kick",
+      "name": "Flutter Kick",
+      "category": "08-core",
+      "file": "08-core/flutter-kick.webp",
+      "status": "missing"
+    },
+    {
+      "id": "hollow-body-hold",
+      "name": "Hollow Body Hold",
+      "category": "08-core",
+      "file": "08-core/hollow-body-hold.webp",
+      "status": "missing"
+    },
+    {
+      "id": "cable-woodchopper",
+      "name": "Cable Woodchopper",
+      "category": "08-core",
+      "file": "08-core/cable-woodchopper.webp",
+      "status": "missing"
+    },
+    {
+      "id": "weighted-plank",
+      "name": "Weighted Plank",
+      "category": "08-core",
+      "file": "08-core/weighted-plank.webp",
+      "status": "missing"
+    },
+    {
+      "id": "wrist-curl",
+      "name": "Wrist Curl",
+      "category": "09-forearms",
+      "file": "09-forearms/wrist-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "reverse-wrist-curl",
+      "name": "Reverse Wrist Curl",
+      "category": "09-forearms",
+      "file": "09-forearms/reverse-wrist-curl.webp",
+      "status": "missing"
+    },
+    {
+      "id": "farmer-s-carry",
+      "name": "Farmer's Carry",
+      "category": "09-forearms",
+      "file": "09-forearms/farmer-s-carry.webp",
+      "status": "missing"
+    },
+    {
+      "id": "plate-pinch-hold",
+      "name": "Plate Pinch Hold",
+      "category": "09-forearms",
+      "file": "09-forearms/plate-pinch-hold.webp",
+      "status": "missing"
+    }
+  ]
+}

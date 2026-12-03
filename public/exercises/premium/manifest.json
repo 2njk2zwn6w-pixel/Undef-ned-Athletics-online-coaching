@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "width": 1774,
+  "height": 887,
+  "format": "webp",
+  "catalogTotal": 173,
+  "assets": [
+    {
+      "id": "incline-dumbbell-fly",
+      "file": "01-chest/incline-dumbbell-fly.webp",
+      "positionLabels": [
+        "Kollar açık",
+        "Dambıllar üst göğüs üzerinde"
+      ],
+      "bytes": 103586,
+      "sha256": "c9d365807b4af8dee0c8924507c31427d72f0196964f26b94dff1eec8055951f"
+    },
+    {
+      "id": "weighted-push-up",
+      "file": "01-chest/weighted-push-up.webp",
+      "positionLabels": [
+        "Üst pozisyon",
+        "Alt pozisyon"
+      ],
+      "bytes": 65526,
+      "sha256": "9c3d77d43d388320b1dc636a23daccca7c207bdbcf152995ab3600d482b7135d"
+    },
+    {
+      "id": "chest-dips",
+      "file": "01-chest/chest-dips.webp",
+      "positionLabels": [
+        "Üst pozisyon",
+        "Gövde önde, alt pozisyon"
+      ],
+      "bytes": 71506,
+      "sha256": "2cc7c93111e02c2b5fd4985999310d8b958aecffb7522fe464e8d4129ac91be5"
+    },
+    {
+      "id": "high-to-low-cable-fly",
+      "file": "01-chest/high-to-low-cable-fly.webp",
+      "positionLabels": [
+        "Kollar açık ve yukarıda",
+        "Eller aşağıda birleşir"
+      ],
+      "bytes": 106522,
+      "sha256": "2ef7adbd59d304ab9b7564376e918d02d86d0ace67bfd0a5d140c937478d50f8"
+    }
+  ]
+}

@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { EXERCISE_GUIDES, ORIGINAL_EXERCISE_GUIDES, findExerciseGuide, normalizeExerciseAlias } from "../lib/coaching/exercise-guides";
+import { GET as getExerciseArt } from "../app/api/exercise-art/[id]/route";
+import premiumManifest from "../public/exercises/premium/manifest.json";
+import production from "../docs/premium-exercise-production.json";
 
 function staticWebPSize(bytes: Buffer): { width: number; height: number } {
   assert.ok(bytes.length >= 30, "image must contain a WebP header and pixel data");
@@ -63,13 +66,19 @@ test("Turkish accents and common names match while unknown variants stay unmatch
 test("every catalog image has its own local path and meaningful position metadata", () => {
   const paths = new Set<string>();
   for (const guide of EXERCISE_GUIDES) {
-    assert.equal(guide.image.src, guide.image.renderMode === "svg-diagram" ? `/exercises/diagrams/${guide.id}.svg` : `/exercises/3d/${guide.id}.webp`);
+    const premium = premiumManifest.assets.find(asset => asset.id === guide.id);
+    const expected = premium
+      ? `/exercises/premium/${premium.file}`
+      : guide.image.renderMode === "svg-diagram"
+        ? `/api/exercise-art/${guide.id}`
+        : `/exercises/3d/${guide.id}.webp`;
+    assert.equal(guide.image.src, expected);
     assert.ok(!paths.has(guide.image.src), `${guide.name} must not reuse another movement's image path`);
     paths.add(guide.image.src);
     assert.ok(guide.image.alt.includes(guide.name), "image alt text must identify the movement");
     assert.equal(guide.positionLabels.length, 2);
     for (const label of guide.positionLabels) assert.ok(label.trim().length > 3, "position labels must describe the image");
-    assert.ok(guide.equipment && guide.variant && guide.cues.length > 0 && (guide.image.src.startsWith("/exercises/3d/") || guide.image.renderMode === "svg-diagram"));
+    assert.ok(guide.equipment && guide.variant && guide.cues.length > 0);
   }
   assert.deepEqual(findExerciseGuide("Plank")?.positionLabels, ["Yan görünüm", "Ön çapraz görünüm"]);
   assert.match(findExerciseGuide("Plank")?.variant ?? "", /izometrik/);
@@ -92,12 +101,14 @@ test("all 19 static WebP assets exist and match their declared intrinsic dimensi
   }
 });
 
-test("expanded exercise variations are unique and have valid diagrams", () => {
+test("expanded exercise variations are unique and have valid diagrams", async () => {
  const newGuides=EXERCISE_GUIDES.filter(g=>g.image.renderMode==="svg-diagram");
  assert.equal(newGuides.length, 154 - EXERCISE_GUIDES.filter(g => !ORIGINAL_EXERCISE_GUIDES.includes(g) && g.image.renderMode !== "svg-diagram").length);
  for(const guide of newGuides){
-   assert.equal(guide.image.src, "/exercises/diagrams/" + guide.id + ".svg");
-   const svg = readFileSync(new URL(`../public${guide.image.src}`, import.meta.url), "utf8");
+   const response = await getExerciseArt(new Request(`https://example.test${guide.image.src}`), { params: Promise.resolve({ id: guide.id }) });
+   assert.equal(response.status, 200);
+   assert.match(response.headers.get("content-type") ?? "", /^image\/svg\+xml/);
+   const svg = await response.text();
    assert.match(svg, /^<svg /);
    assert.match(svg, /<\/svg>$/);
    assert.ok(svg.includes(guide.name.replace(/&/g, "&amp;").replace(/\x27/g, "&apos;")), "diagram should contain its exercise name");
@@ -111,11 +122,33 @@ test("every added premium WebP asset is valid, local and unique", () => {
  const newPremium=EXERCISE_GUIDES.filter(g => !ORIGINAL_EXERCISE_GUIDES.includes(g) && g.image.renderMode !== "svg-diagram");
  const imageHashes=new Set<string>();
  for(const guide of newPremium){
-   assert.equal(guide.image.src,"/exercises/3d/"+guide.id+".webp");
    const bytes=readFileSync(new URL(`../public${guide.image.src}`,import.meta.url));
    assert.deepEqual(staticWebPSize(bytes),{width:guide.image.width,height:guide.image.height});
    const hash=createHash("sha256").update(bytes).digest("hex");
    assert.ok(!imageHashes.has(hash),guide.name+" must have an original distinct image");
    imageHashes.add(hash);
  }
+});
+
+test("the premium manifest and production tracker agree with the shipped WebPs", () => {
+  assert.equal(production.exercises.length, EXERCISE_GUIDES.length);
+  assert.deepEqual(new Set(production.exercises.map(row => row.id)), new Set(EXERCISE_GUIDES.map(guide => guide.id)));
+  const completed = production.exercises.filter(row => row.status === "completed");
+  assert.deepEqual(completed.map(row => row.id), premiumManifest.assets.map(asset => asset.id));
+  const hashes = new Set<string>();
+  for (const asset of premiumManifest.assets) {
+    const row = completed.find(exercise => exercise.id === asset.id);
+    assert.ok(row);
+    assert.equal(asset.file, `${row.category}/${asset.id}.webp`);
+    const guide = EXERCISE_GUIDES.find(exercise => exercise.id === asset.id);
+    assert.deepEqual(guide?.positionLabels, asset.positionLabels);
+    assert.equal(guide?.image.renderMode, undefined);
+    const file = readFileSync(new URL(`../public/exercises/premium/${asset.file}`, import.meta.url));
+    assert.equal(file.length, asset.bytes);
+    assert.deepEqual(staticWebPSize(file), { width: 1774, height: 887 });
+    const hash = createHash("sha256").update(file).digest("hex");
+    assert.equal(hash, asset.sha256);
+    assert.ok(!hashes.has(hash), asset.id + " reuses another premium image");
+    hashes.add(hash);
+  }
 });
