@@ -13,15 +13,16 @@ import { MessagesPanel } from "./messages";
 import { ProfilePanel, DailyPanel } from "./profile";
 import { GamePanel } from "./gamification";
 import CoachInvite from "./coach-invite";
+import { CoachBilling, TrialEnrollment } from "./coach-billing";
 import AthleteActivity from "./athlete-activity";
 import NotificationsCenter from "./notifications-center";
 import styles from "./workspace.module.css";
 
-type Tab = "overview" | "athletes" | "training" | "nutrition" | "progress" | "game" | "messages" | "notifications" | "profile";
+type Tab = "overview" | "athletes" | "training" | "nutrition" | "progress" | "game" | "messages" | "notifications" | "billing" | "profile";
 type Stats = { pending: number; sessions: number; weight: number | null; unread: number; activePlan: string | null };
-const labels: Record<Tab, string> = { overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman", nutrition: "Beslenme", progress: "Gelişim", game: "Oyun", messages: "Mesajlar", notifications: "Bildirimler", profile: "Profil" };
-const pageTitles: Record<Tab, string> = { overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman stüdyosu", nutrition: "Beslenme stüdyosu", progress: "Form & gelişim", game: "Undefined Arena", messages: "Mesajlar", notifications: "Bildirim merkezi", profile: "Profilim" };
-const icons: Record<Tab, IconName> = { overview: "home", athletes: "people", training: "training", nutrition: "nutrition", progress: "progress", game: "trophy", messages: "message", notifications: "calendar", profile: "profile" };
+const labels: Record<Tab, string> = { overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman", nutrition: "Beslenme", progress: "Gelişim", game: "Oyun", messages: "Mesajlar", notifications: "Bildirimler", billing: "Abonelik", profile: "Profil" };
+const pageTitles: Record<Tab, string> = { overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman stüdyosu", nutrition: "Beslenme stüdyosu", progress: "Form & gelişim", game: "Undefined Arena", messages: "Mesajlar", notifications: "Bildirim merkezi", billing: "Abonelik & paketler", profile: "Profilim" };
+const icons: Record<Tab, IconName> = { overview: "home", athletes: "people", training: "training", nutrition: "nutrition", progress: "progress", game: "trophy", messages: "message", notifications: "calendar", billing: "calendar", profile: "profile" };
 
 export default function Workspace({ initialProfile }: { initialProfile: Profile }) {
   const router = useRouter();
@@ -49,7 +50,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
   const previousTab = useRef<Tab>("overview");
 
   const navigate = useCallback((next: Tab) => {
-    if (!coach && next === "athletes") next = "overview";
+    if (!coach && (next === "athletes" || next === "billing")) next = "overview";
     setTab(next);
     setVisited(old => old.includes(next) ? old : [...old, next]);
     window.history.replaceState(null, "", `#${next}`);
@@ -59,7 +60,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
   useEffect(() => {
     const sync = () => {
       const next = window.location.hash.slice(1) as Tab;
-      if (Object.prototype.hasOwnProperty.call(labels, next) && (coach || next !== "athletes")) {
+      if (Object.prototype.hasOwnProperty.call(labels, next) && (coach || (next !== "athletes" && next !== "billing"))) {
         setTab(next); setVisited(old => old.includes(next) ? old : [...old, next]);
       }
     };
@@ -141,7 +142,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
     catch { setError("Çıkış yapılamadı. Tekrar dene."); setBusy(false); }
   }
 
-  const nav: Tab[] = coach ? ["overview", "athletes", "training", "nutrition", "progress", "game", "messages", "notifications", "profile"] : ["overview", "training", "nutrition", "progress", "game", "messages", "notifications", "profile"];
+  const nav: Tab[] = coach ? ["overview", "athletes", "training", "nutrition", "progress", "game", "messages", "notifications", "billing", "profile"] : ["overview", "training", "nutrition", "progress", "game", "messages", "notifications", "profile"];
   const athlete = contacts.find(p => p.id === selectedAthlete);
   const activeTraining = training.filter(p => p.is_active);
   const availableTraining = training.filter(p => p.is_active || p.id === stats.activePlan);
@@ -175,8 +176,9 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
             <Stat icon="progress" label={coach ? "Bekleyen check-in" : "Son kilo kaydın"} value={coach ? stats.pending : stats.weight === null ? "—" : `${stats.weight} kg`} detail={coach ? "Değerlendirmeni bekliyor" : "Gelişim alanından kaydet"}/>
           </div>
           <div className={styles.overviewGrid}><div className={styles.focusCard}><div className={styles.focusIcon}><Icon name="training" width={40} height={40}/></div><span className={styles.eyebrow}>{coach ? "PROGRAM STÜDYOSU" : stats.activePlan ? "KALDIĞIN YERDEN" : "BUGÜNKÜ ODAĞIN"}</span><h2>{coach ? "Her sporcuya özel." : currentPlan?.title || "Yeni bir başlangıç."}</h2><p>{coach ? "Antrenman ve beslenme programlarını oluştur, sporcularına ata, sonuçlarını birlikte takip et." : currentPlan ? "Koçunun hedefleri yanında. Gerçek ağırlık ve tekrarlarını her setin sonunda kaydet." : "Koçun program atadığında burada göreceksin. Bu sırada profilini ve başlangıç ölçümlerini tamamlayabilirsin."}</p><div className={styles.heroActions}><button className="v2-button" onClick={() => navigate(coach || currentPlan ? "training" : "profile")}><Icon name={coach ? "plus" : "training"}/>{coach ? "Antrenman yaz" : stats.activePlan ? "Antrenmana devam et" : currentPlan ? "Programımı aç" : "Profilimi tamamla"}</button><button className="v2-button secondary" onClick={() => navigate("nutrition")}><Icon name="nutrition"/>{coach ? "Beslenme yaz" : "Öğünlerim"}</button></div></div><div className={styles.weekCard}><span className={styles.eyebrow}>SON 7 GÜN</span><h2>Antrenman ritmi</h2><div className={styles.largeNumber}>{stats.sessions}<span>tamamlanan antrenman</span></div><p>{coach ? "Sporcularının tamamladığı antrenmanları gelişim alanında inceleyebilirsin." : "Her tamamlanan antrenman, gelişim geçmişine kaydedilir."}</p><button className="v2-button secondary" onClick={() => navigate("progress")}>Gelişimi incele</button></div></div>
-          {coach ? <section className="v2-card"><div className="v2-section-heading"><h2>Sporcularına bir bakış</h2><button className="v2-button secondary" onClick={() => navigate("athletes")}>Tüm sporcular</button></div>{contacts.length ? <div className={styles.quickList}>{contacts.slice(0, 5).map(person => <button key={person.id} onClick={() => { setSelectedAthlete(person.id); navigate("progress"); }}><span className={styles.avatar}>{displayName(person).slice(0, 2).toLocaleUpperCase("tr-TR")}</span><span><strong>{displayName(person)}</strong><small>{person.goal || person.email}</small></span><span className={styles.pill}>{training.filter(p => p.athlete_id === person.id && p.is_active).length} program</span></button>)}</div> : <Empty title="İlk sporcunu ekle" text="Davet bağlantını WhatsApp’tan paylaş veya e-posta ile sporcu ekle." action="Sporcu ekle" onClick={() => { setAdding(true); navigate("athletes"); }}/>}</section> : <DailyPanel athleteId={profile.id} profile={profile}/>}
+          {coach ? <section className="v2-card"><div className="v2-section-heading"><h2>Sporcularına bir bakış</h2><button className="v2-button secondary" onClick={() => navigate("athletes")}>Tüm sporcular</button></div>{contacts.length ? <div className={styles.quickList}>{contacts.slice(0, 5).map(person => <button key={person.id} onClick={() => { setSelectedAthlete(person.id); navigate("progress"); }}><span className={styles.avatar}>{displayName(person).slice(0, 2).toLocaleUpperCase("tr-TR")}</span><span><strong>{displayName(person)}</strong><small>{person.goal || person.email}</small></span><span className={styles.pill}>{training.filter(p => p.athlete_id === person.id && p.is_active).length} program</span></button>)}</div> : <Empty title="İlk sporcunu ekle" text="Davet bağlantını WhatsApp’tan paylaş veya e-posta ile sporcu ekle." action="Sporcu ekle" onClick={() => { setAdding(true); navigate("athletes"); }}/>}</section> : <><DailyPanel athleteId={profile.id} profile={profile}/>{contacts.length === 0 && <TrialEnrollment userId={profile.id} onActivated={() => { router.refresh(); window.location.reload(); }}/>}</>}
         </section>
+        {coach && visited.includes("billing") && <section hidden={tab !== "billing"}><CoachBilling userId={profile.id} studentCount={contacts.length}/></section>}
         {coach && visited.includes("athletes") && <section hidden={tab !== "athletes"}>
           <div className={styles.toolbar}><label className={styles.search}><Icon name="search"/><input placeholder="İsim veya e-posta ile ara" aria-label="Sporcu ara" value={search} onChange={e => setSearch(e.target.value)}/></label><button className="v2-button" onClick={() => setAdding(v => !v)}><Icon name="plus"/>Sporcu ekle</button></div>
           <CoachInvite/>
