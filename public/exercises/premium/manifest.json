@@ -1104,6 +1104,116 @@
       ],
       "bytes": 76850,
       "sha256": "07588f7fadd734f6ecb7baa57baac37b4e9f56614e732b92b431476d6ab6dd85"
+    },
+    {
+      "id": "decline-sit-up",
+      "file": "08-core/decline-sit-up.webp",
+      "positionLabels": [
+        "Gövde sehpa üzerinde yatık",
+        "Gövde kontrollü yükselir"
+      ],
+      "bytes": 86028,
+      "sha256": "6a0447f3082d00da432266f1f8fe8150538f51f116850105d43193808891989a"
+    },
+    {
+      "id": "pallof-press",
+      "file": "08-core/pallof-press.webp",
+      "positionLabels": [
+        "Tutacak göğüste",
+        "Kollar öne uzatılır"
+      ],
+      "bytes": 51978,
+      "sha256": "c96df8ae565622511ec564a950165a23217bbb7476acb496e7809aa7791ad9f9"
+    },
+    {
+      "id": "bicycle-crunch",
+      "file": "08-core/bicycle-crunch.webp",
+      "positionLabels": [
+        "Karşı diz ve dirsek yaklaşır",
+        "Taraf değişir"
+      ],
+      "bytes": 100876,
+      "sha256": "0444476cdd9b80d94856ad5af6ae706eb40571627d4f7bc8cbff2b1f0b3db677"
+    },
+    {
+      "id": "flutter-kick",
+      "file": "08-core/flutter-kick.webp",
+      "positionLabels": [
+        "Bacaklar alçak",
+        "Alternatif küçük tekme"
+      ],
+      "bytes": 91286,
+      "sha256": "07df4b917249993785a67bb9b8b647d9cc82de6792987aa55991e54d4857d8b2"
+    },
+    {
+      "id": "hollow-body-hold",
+      "file": "08-core/hollow-body-hold.webp",
+      "positionLabels": [
+        "Tucked hollow başlangıç",
+        "Uzun hollow pozisyonu"
+      ],
+      "bytes": 83546,
+      "sha256": "14854d03463d1cc60c15c60526a555df4870683135a5257fd57191e199b07b26"
+    },
+    {
+      "id": "cable-woodchopper",
+      "file": "08-core/cable-woodchopper.webp",
+      "positionLabels": [
+        "Kablo yüksek ve gövde dönük",
+        "Kablo karşı kalçaya çekilir"
+      ],
+      "bytes": 100810,
+      "sha256": "c843e33f69a1da7d065ee296e7d14eb74a5aa6e2281a860118c3d3e2eff1a877"
+    },
+    {
+      "id": "weighted-plank",
+      "file": "08-core/weighted-plank.webp",
+      "positionLabels": [
+        "Ağırlıkla plank hizası",
+        "Plank sabit tutulur"
+      ],
+      "bytes": 103762,
+      "sha256": "c886cfe65e10d59251c325378ffddbe071ed85889e849d8a0b7bd65c77828d27"
+    },
+    {
+      "id": "wrist-curl",
+      "file": "09-forearms/wrist-curl.webp",
+      "positionLabels": [
+        "Bilekler aşağıda",
+        "Avuç içi yukarı kıvrılır"
+      ],
+      "bytes": 114720,
+      "sha256": "9fec1bed51f03c5ec238bd0f88a6123b6067a75470701c0e42a3658b6627d093"
+    },
+    {
+      "id": "reverse-wrist-curl",
+      "file": "09-forearms/reverse-wrist-curl.webp",
+      "positionLabels": [
+        "Bilekler aşağıda",
+        "Avuç içi aşağı uzatılır"
+      ],
+      "bytes": 104952,
+      "sha256": "4ddcf04ad47220e347bce180563aecdb350ef250332fc4d11f3a586fe8fb6a9d"
+    },
+    {
+      "id": "farmer-s-carry",
+      "file": "09-forearms/farmer-s-carry.webp",
+      "positionLabels": [
+        "İki dambılla dik duruş",
+        "Kontrollü adım"
+      ],
+      "bytes": 75932,
+      "sha256": "bee995936a0dfa0882ae0ab9a224bf0e11d26209b195db5b8e3f7eb05cb72a20"
+    },
+    {
+      "id": "plate-pinch-hold",
+      "file": "09-forearms/plate-pinch-hold.webp",
+      "positionLabels": [
+        "Plakalar parmak ve başparmakla sıkıştırılır",
+        "Aynı pinch grip tutulur"
+      ],
+      "bytes": 75336,
+      "sha256": "6cb1574b514b94022fbd7e203a49e14491febd4e6d34fc3061a1846dfc1ba4c5"
     }
   ]
 }

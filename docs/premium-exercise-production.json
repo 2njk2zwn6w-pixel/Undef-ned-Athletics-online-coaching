@@ -29,16 +29,15 @@
   "counts": {
     "legacy-review": 27,
     "needs-fix": 25,
-    "completed": 110,
-    "missing": 11
+    "completed": 121
   },
-  "completionPercent": 63.58,
+  "completionPercent": 69.94,
   "nextBatch": [
-    "decline-sit-up",
-    "pallof-press",
-    "bicycle-crunch",
-    "flutter-kick",
-    "hollow-body-hold"
+    "dumbbell-fly",
+    "smith-machine-bench-press",
+    "smith-machine-incline-press",
+    "push-up",
+    "cable-crossover"
   ],
   "exercises": [
     {
@@ -1464,77 +1463,88 @@
       "name": "Decline Sit Up",
       "category": "08-core",
       "file": "08-core/decline-sit-up.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Decline bench, ayak sabitleme, gövde mekaniği ve rectus abdominis vurgusu kontrol edildi."
     },
     {
       "id": "pallof-press",
       "name": "Pallof Press",
       "category": "08-core",
       "file": "08-core/pallof-press.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Yan kablo çekişi, uzatılmış kol, sabit gövde/pelvis ve oblik vurgusu doğrulandı."
     },
     {
       "id": "bicycle-crunch",
       "name": "Bicycle Crunch",
       "category": "08-core",
       "file": "08-core/bicycle-crunch.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Supine bisiklet hareketi, çapraz gövde rotasyonu, bacak değişimi ve oblik/rectus hedefi incelendi."
     },
     {
       "id": "flutter-kick",
       "name": "Flutter Kick",
       "category": "08-core",
       "file": "08-core/flutter-kick.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Sırtüstü pozisyon, omuzlar yerde, küçük kontrollü makas tekmesi ve alt karın vurgusu doğrulandı."
     },
     {
       "id": "hollow-body-hold",
       "name": "Hollow Body Hold",
       "category": "08-core",
       "file": "08-core/hollow-body-hold.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Alt belin zeminde tutulduğu tucked-to-extended hollow pozisyonu ve rectus abdominis vurgusu kontrol edildi."
     },
     {
       "id": "cable-woodchopper",
       "name": "Cable Woodchopper",
       "category": "08-core",
       "file": "08-core/cable-woodchopper.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Yüksek makara ve kesintisiz kablo hattı, diyagonal aşağı rotasyon ve oblik hedefi doğrulandı."
     },
     {
       "id": "weighted-plank",
       "name": "Weighted Plank",
       "category": "08-core",
       "file": "08-core/weighted-plank.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Tek plaka kürek kemikleri üzerinde, nötr plank gövdesi ve core hedefi kontrol edildi."
     },
     {
       "id": "wrist-curl",
       "name": "Wrist Curl",
       "category": "09-forearms",
       "file": "09-forearms/wrist-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Ön kollar destekli, supinasyon tutuşu, dirseklerin sabitliği ve fleksör vurgusu incelendi."
     },
     {
       "id": "reverse-wrist-curl",
       "name": "Reverse Wrist Curl",
       "category": "09-forearms",
       "file": "09-forearms/reverse-wrist-curl.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Ön kol desteği ve pronasyon tutuşu belirgin; ekstansör vurgusu doğrulandı."
     },
     {
       "id": "farmer-s-carry",
       "name": "Farmer's Carry",
       "category": "09-forearms",
       "file": "09-forearms/farmer-s-carry.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "İki dambıl, dik gövde, kontrollü yürüyüş ve kavrama/ön kol vurgusu kontrol edildi."
     },
     {
       "id": "plate-pinch-hold",
       "name": "Plate Pinch Hold",
       "category": "09-forearms",
       "file": "09-forearms/plate-pinch-hold.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "İki elde plaka pinch grip, plaka teması ve kavrama/ön kol vurgusu görsel olarak kontrol edildi."
     }
   ]
 }
