@@ -41,7 +41,7 @@ const badges = [
 ];
 const weeklyGoals = [{label:"Antrenman",field:"weekWorkouts" as const,goal:3},{label:"Yedim kaydı",field:"weekMeals" as const,goal:18},{label:"Haftalık kontrol",field:"weekChecks" as const,goal:1}];
 
-export function GamePanel({athleteId,coach,athletes,active}:{athleteId:string;coach:boolean;athletes:Profile[];active:boolean}) {
+export function GamePanel({athleteId,coach,athletes,active,view="character"}:{athleteId:string;coach:boolean;athletes:Profile[];active:boolean;view?:"character"|"inventory"|"achievements"|"boss"}) {
  const [all,setAll]=useState<Result[]>([]);
  const [loading,setLoading]=useState(true),[error,setError]=useState("");
  const reload=useCallback(async()=>{
@@ -69,8 +69,9 @@ export function GamePanel({athleteId,coach,athletes,active}:{athleteId:string;co
  const league=personal?personal.points>=2000?"Altın":personal.points>=750?"Gümüş":"Bronz":"—";
  const score=useMemo(()=>all.map((r,i)=>({r,name:coach?displayName(athletes.find(a=>a.id===r.athlete_id) ?? {full_name:"Sporcu"} as Profile):"Sen",rank:i+1})),[all,coach,athletes]);
  return <div className={styles.root}>
-  <CharacterPanel userId={athleteId} active={active}/>
-  <RaidPanel userId={athleteId} coach={coach} active={active} />
+  <div hidden={view!=="character"&&view!=="inventory"}><CharacterPanel userId={athleteId} active={active&&(view==="character"||view==="inventory")} view={view==="inventory"?"inventory":"character"}/></div>
+  <div hidden={view!=="boss"}><RaidPanel userId={athleteId} coach={coach} active={active&&view==="boss"} /></div>
+  <div hidden={view!=="achievements"}>
   <section className={styles.hero}><div><span className={styles.overline}>UNDEFINED ARENA · GERÇEK PERFORMANS</span><h2>Her tekrar, bir seviye.</h2><p>Sadece kaydettiğin antrenmanlar, tamamlanan öğünler ve haftalık kontroller puan kazandırır. Sanal puanlar finansal değer taşımaz.</p></div><div className={styles.icon}><Icon name="trophy" width={44} height={44}/></div></section>
   <div className={styles.toolbar}><span>XP: Antrenman 100 · Öğün 15 · Check-in 50</span><button className="v2-button secondary" onClick={()=>void reload()} disabled={loading}><Icon name="refresh" width={17}/>{loading?"Yükleniyor":"Yenile"}</button></div>
   {error&&<div className="v2-error" role="alert">{error}</div>}
@@ -79,5 +80,6 @@ export function GamePanel({athleteId,coach,athletes,active}:{athleteId:string;co
    <section className={styles.boss}><span className={styles.overline}>HAFTALIK BOSS</span><h2>{defeated?"Boss yenildi!":"Disiplin Sınavı"}</h2><p>Bu hafta üç görevi tamamla. Hedefler, pazartesi başlayan takvim haftasına göre yenilenir.</p>{weeklyGoals.map(g=>{const value=personal[g.field];return <div key={g.field} className={styles.goal}><div><strong>{g.label}</strong><span>{value}/{g.goal}</span></div><progress value={Math.min(value,g.goal)} max={g.goal}/></div>})}</section>
    <section className="v2-card"><h2>Rozet koleksiyonum</h2><div className={styles.badges}>{badges.map(b=><article className={b.done(personal)?styles.unlocked:styles.locked} key={b.title}><Icon name={b.done(personal)?"trophy":"calendar"} width={23}/><strong>{b.title}</strong><p>{b.desc}</p><small>{b.done(personal)?"Kazanıldı":"Henüz kilitli"}</small></article>)}</div></section>
   </>}
+  </div>
  </div>;
 }
