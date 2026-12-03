@@ -31,3 +31,14 @@
 .modal p{white-space:pre-wrap;color:#d7d7d9;line-height:1.8}
 @media(max-width:580px){.noticeBar{gap:8px;padding:8px}.prefix{font-size:9px}.pinned{max-width:35%}.all{padding:6px 9px}.adminTitle{align-items:flex-start}.adminTitle>button{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.board *{animation:none!important;scroll-behavior:auto!important}}
+/* Premium ticker: a real slow marquee, paused for reading and accessible with reduced motion. */
+.ticker { position: relative; }
+.marquee { flex: 1 1 auto; display: flex; overflow: hidden; min-width: 0; }
+.marqueeText { display: inline-block; min-width: max-content; padding-left: 100%; will-change: transform;
+  animation: uaTicker 21s linear infinite; }
+.marquee:hover .marqueeText, .marquee:focus-visible .marqueeText { animation-play-state: paused; }
+.marquee span { flex-shrink: 0; }
+@keyframes uaTicker { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) {
+ .marqueeText { animation: none; padding-left: 0; white-space: normal; min-width: 0; }
+}
