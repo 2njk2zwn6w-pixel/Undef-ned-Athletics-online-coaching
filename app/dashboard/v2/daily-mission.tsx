@@ -69,7 +69,13 @@ export function DailyMission({athleteId,profile}:{athleteId:string;profile:Profi
   },[athleteId,date]);
   useEffect(()=>{void getData();return()=>{version.current++;};},[getData,revision]);
   useEffect(()=>{
-    const update=()=>setToday(trDate());
+    const update=()=>{
+      const next=trDate();
+      setToday(previous => {
+        if (previous!==next) setDate(current => current===previous ? next : current);
+        return next;
+      });
+    };
     const id=window.setInterval(update,15000);
     window.addEventListener("focus",update);
     return()=>{window.clearInterval(id);window.removeEventListener("focus",update);};
