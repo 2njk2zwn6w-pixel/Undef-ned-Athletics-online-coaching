@@ -64,7 +64,7 @@ export function AnnouncementBoard({isCoach}:{isCoach:boolean}){
      <div className={styles.ticker}>
        {pinned.length>0&&<strong className={styles.pinned}>{pinned[0].title}</strong>}
        {rolling.length>0&&<button type="button" onClick={()=>setSelected(rolling[0])}
-        className={styles.marquee}>{rolling.map(n=>n.title).join("  ✦  ")} <span>Detaylar</span></button>}
+        className={styles.marquee}><span className={styles.marqueeText}>{rolling.map(n=>n.title).join("  ✦  ")}</span> <span>Detaylar</span></button>}
        {pinned.length>0&&rolling.length===0&&<button type="button" className={styles.detail} onClick={()=>setSelected(pinned[0])}>Görüntüle</button>}
      </div>
      <button type="button" className={styles.all} onClick={()=>setSelected(visible[0])}>Aç</button>
