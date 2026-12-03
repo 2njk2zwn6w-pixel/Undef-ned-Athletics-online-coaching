@@ -84,6 +84,46 @@
       ],
       "bytes": 107914,
       "sha256": "bca1dd053061fba07e8117dc6a2a295edd6472ec164eb0c7c23287c4bd135eb8"
+    },
+    {
+      "id": "straight-arm-pulldown",
+      "file": "02-back/straight-arm-pulldown.webp",
+      "positionLabels": [
+        "Kollar önde uzanmış",
+        "Bar uylukların önünde"
+      ],
+      "bytes": 87940,
+      "sha256": "96724d6e14f787a169f06e7c82ddfb0e949f9d9f74577fe0e6108e6f4d87efdb"
+    },
+    {
+      "id": "close-grip-lat-pulldown",
+      "file": "02-back/close-grip-lat-pulldown.webp",
+      "positionLabels": [
+        "Kollar yukarıda",
+        "V tutacak üst göğüste"
+      ],
+      "bytes": 92926,
+      "sha256": "78cd00b3b941618e63e7e65a9937c40bd04f0f7c707f87e7c30e9310df4b26a6"
+    },
+    {
+      "id": "wide-grip-lat-pulldown",
+      "file": "02-back/wide-grip-lat-pulldown.webp",
+      "positionLabels": [
+        "Kollar yukarıda",
+        "Bar üst göğüs hizasında"
+      ],
+      "bytes": 102724,
+      "sha256": "10e4dfa12cc5264aec7a45cf58f55990a5558bce2b341bbf717f82288182f2bf"
+    },
+    {
+      "id": "reverse-grip-lat-pulldown",
+      "file": "02-back/reverse-grip-lat-pulldown.webp",
+      "positionLabels": [
+        "Kollar yukarıda",
+        "Ters tutuşla göğse çekiş"
+      ],
+      "bytes": 96090,
+      "sha256": "c508a39036895ebb190cbe02f544a7cfbf2900cfd818a9d4f0f8ce882a7a948b"
     }
   ]
 }

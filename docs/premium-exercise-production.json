@@ -21,17 +21,17 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "needs-fix": 7,
-    "completed": 8,
-    "missing": 131
+    "needs-fix": 8,
+    "completed": 12,
+    "missing": 126
   },
-  "completionPercent": 4.62,
+  "completionPercent": 6.94,
   "nextBatch": [
-    "straight-arm-pulldown",
-    "close-grip-lat-pulldown",
-    "wide-grip-lat-pulldown",
-    "reverse-grip-lat-pulldown",
-    "assisted-pull-up"
+    "neutral-grip-pull-up",
+    "chin-up",
+    "machine-row",
+    "single-arm-cable-row",
+    "seal-row"
   ],
   "exercises": [
     {
@@ -309,35 +309,40 @@
       "name": "Straight Arm Pulldown",
       "category": "02-back",
       "file": "02-back/straight-arm-pulldown.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Tek üst makara, uzun kol pozisyonu ve aynı kablo bağlantısı doğrulandı."
     },
     {
       "id": "close-grip-lat-pulldown",
       "name": "Close Grip Lat Pulldown",
       "category": "02-back",
       "file": "02-back/close-grip-lat-pulldown.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Dar nötr V tutuş, uyluk desteği ve üst göğse çekiş doğrulandı."
     },
     {
       "id": "wide-grip-lat-pulldown",
       "name": "Wide Grip Lat Pulldown",
       "category": "02-back",
       "file": "02-back/wide-grip-lat-pulldown.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Geniş bar, aynı tutuş, sabit uyluk desteği ve sırt vurgusu doğrulandı."
     },
     {
       "id": "reverse-grip-lat-pulldown",
       "name": "Reverse Grip Lat Pulldown",
       "category": "02-back",
       "file": "02-back/reverse-grip-lat-pulldown.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Omuz genişliğinde ters tutuş, kısa bar ve sabit uyluk desteği doğrulandı."
     },
     {
       "id": "assisted-pull-up",
       "name": "Assisted Pull Up",
       "category": "02-back",
       "file": "02-back/assisted-pull-up.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Diz platformu ve makine doğru. Üst pozisyonda çene tutuş hizasının altında kalıyor."
     },
     {
       "id": "neutral-grip-pull-up",
