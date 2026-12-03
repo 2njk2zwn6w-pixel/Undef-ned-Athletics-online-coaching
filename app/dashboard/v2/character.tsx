@@ -25,7 +25,7 @@ const OPTIONS={
  build:[["athletic","Atletik"],["power","Güçlü"],["lean","Çevik"]]
 } as const;
 const rarityLabel:Record<string,string>={common:"Başlangıç",rare:"Nadir",epic:"Epik",legendary:"Efsanevi"};
-export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
+export function CharacterPanel({userId,active,view="character"}:{userId:string;active:boolean;view?:"character"|"inventory"}){
  const [inventory,setInventory]=useState<Inventory|null>(null);
  const [character,setCharacter]=useState<Character>(defaultCharacter);
  const [loading,setLoading]=useState(false),[saving,setSaving]=useState(false);
@@ -94,7 +94,7 @@ export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
   <div className={styles.heading}><div><p className={styles.kicker}>UNDEFEAT · CHARACTER VAULT</p><h2>Şampiyonunu inşa et.</h2><p>Antrenman karakterine kimlik kazandırır. Kozmetikler hasar veya XP artırmaz.</p></div><button className="v2-button secondary" disabled={loading||saving} onClick={()=>void reload()}>Yenile</button></div>
   {error&&<p className="v2-error" role="alert">{error}</p>}
   {loading&&!inventory?<p role="status">Undefeat envanteri yükleniyor…</p>:inventory&&<>
-  <div className={styles.layout}>
+  <div className={styles.layout} style={view==="inventory"?{display:"none"}:undefined}>
    <div className={styles.studio}>
     <div className={styles.avatar} data-origin={character.origin} data-build={character.build} aria-label="UNDEFEAT tam boy savaşçı görünümü">
      {portraitMode==="cinematic"?<img className={styles.portrait} src={`/arena/characters/${character.origin==="crown"?"crowned-ascendant":character.origin==="iron"?"iron-disciple":"void-runner"}.svg`} alt={`${ORIGINS.find(o=>o.id===character.origin)?.name} sinematik karakter portresi`} width={220} height={293} />:<WarriorAvatar origin={character.origin} skin={character.skin} hair={character.hair} build={character.build} equipped={character.equipped}/>}
@@ -123,8 +123,9 @@ export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
     {message&&<p role="status" className={styles.success}>{message}</p>}
    </div>
   </div>
-  <div className={styles.collection}>
+  <div className={styles.collection} style={view==="character"?{display:"none"}:undefined}>
     <div className={styles.collectionHeading}><div><h3>Undefeat koleksiyonu <small>{owned}/{inventory.items.length} açıldı</small></h3><p className={styles.collectionNote}>Açılan bir itemı kuşanmak için kartına dokun. Seçimini kaydetmeyi unutma.</p></div><div className={styles.collectionMeter}><progress value={owned} max={Math.max(1,inventory.items.length)} aria-label="Açılan item oranı"/><small>%{Math.round(owned/Math.max(1,inventory.items.length)*100)} tamamlandı</small></div></div>
+    {view==="inventory"&&<button className="v2-button" disabled={saving||loading||!dirty} onClick={()=>void save()}>{saving?"Kaydediliyor…":"Kuşanımı kaydet"}</button>}
     <div className={styles.filters}><label>Durum<select value={itemFilter} onChange={e=>setItemFilter(e.target.value as typeof itemFilter)}><option value="all">Tüm itemlar</option><option value="unlocked">Açılanlar</option><option value="locked">Kilitliler</option></select></label><label>Yuva<select value={slotFilter} onChange={e=>setSlotFilter(e.target.value as Slot|"all")}><option value="all">Tüm yuvalar</option>{SLOTS.map(slot=><option key={slot} value={slot}>{SLOT_NAMES[slot]}</option>)}</select></label></div>
     <div className={styles.items}>{filtered.map(i=>{
       const compatible=i.origin==="all"||i.origin===character.origin;
