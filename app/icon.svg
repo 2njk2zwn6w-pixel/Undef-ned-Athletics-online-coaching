@@ -1,7 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Undefined Athletics">
-  <rect width="512" height="512" rx="112" fill="#090b10"/>
-  <rect x="30" y="30" width="452" height="452" rx="91" fill="none" stroke="#b99758" stroke-width="8"/>
-  <path d="M116 151V304c0 91 67 135 140 135s140-44 140-135V151" fill="none" stroke="#e2c184" stroke-width="40" stroke-linecap="round"/>
-  <path d="M190 150h132M256 151v185" fill="none" stroke="#e2c184" stroke-width="32" stroke-linecap="round"/>
-  <path d="M219 364h74" stroke="#e2c184" stroke-width="20" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Undefined Athletics UA">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="22%" r="93%"><stop offset="0" stop-color="#282721"/><stop offset=".58" stop-color="#12151b"/><stop offset="1" stop-color="#090b10"/></radialGradient>
+    <linearGradient id="gold" x1=".08" y1="0" x2=".94" y2="1"><stop offset="0" stop-color="#fff1cb"/><stop offset=".32" stop-color="#e2c184"/><stop offset=".65" stop-color="#c59b56"/><stop offset="1" stop-color="#946a35"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="url(#bg)"/>
+  <rect x="29" y="29" width="454" height="454" rx="99" fill="none" stroke="#c8a45d" stroke-opacity=".75" stroke-width="7"/>
+  <circle cx="256" cy="255" r="181" fill="none" stroke="#e2c184" stroke-opacity=".24" stroke-width="3"/>
+  <circle cx="256" cy="255" r="161" fill="none" stroke="#e2c184" stroke-opacity=".15" stroke-width="2"/>
+  <path d="M124 170v143c0 76 55 123 122 123s121-47 121-123V170" fill="none" stroke="url(#gold)" stroke-width="32" stroke-linecap="round"/>
+  <path d="M246 169h102M246 169l-61 126m61-126 60 126m-100-42h85" fill="none" stroke="url(#gold)" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="256" cy="71" r="5" fill="#e2c184"/>
 </svg>
