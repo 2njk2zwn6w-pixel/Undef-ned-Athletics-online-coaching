@@ -29,16 +29,16 @@
   "counts": {
     "legacy-review": 27,
     "needs-fix": 25,
-    "completed": 105,
-    "missing": 16
+    "completed": 110,
+    "missing": 11
   },
-  "completionPercent": 60.69,
+  "completionPercent": 63.58,
   "nextBatch": [
-    "ab-wheel-rollout",
-    "dead-bug",
-    "bird-dog",
-    "side-plank",
-    "reverse-crunch"
+    "decline-sit-up",
+    "pallof-press",
+    "bicycle-crunch",
+    "flutter-kick",
+    "hollow-body-hold"
   ],
   "exercises": [
     {
@@ -1424,35 +1424,40 @@
       "name": "Ab Wheel Rollout",
       "category": "08-core",
       "file": "08-core/ab-wheel-rollout.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Kneeling start, stable ab wheel, knees grounded, neutral lumbar spine and abdominal bracing vurgusu kontrol edildi."
     },
     {
       "id": "dead-bug",
       "name": "Dead Bug",
       "category": "08-core",
       "file": "08-core/dead-bug.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Supine tabletop, kontrollü contralateral extension, bel pozisyonu ve abdominal vurgusu incelendi."
     },
     {
       "id": "bird-dog",
       "name": "Bird Dog",
       "category": "08-core",
       "file": "08-core/bird-dog.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Eller omuz altında, dizler kalça altında, karşı kol-bacak uzaması ve pelvis hizası kontrol edildi."
     },
     {
       "id": "side-plank",
       "name": "Side Plank",
       "category": "08-core",
       "file": "08-core/side-plank.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Dirsek omuz altında, dizler bükülü modifiye yan plank, gövde hizası ve oblik vurgusu doğrulandı."
     },
     {
       "id": "reverse-crunch",
       "name": "Reverse Crunch",
       "category": "08-core",
       "file": "08-core/reverse-crunch.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Omuzlar zeminde kalırken kontrollü posterior pelvic curl ve alt karın vurgusu doğrulandı."
     },
     {
       "id": "decline-sit-up",

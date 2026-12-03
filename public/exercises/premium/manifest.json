@@ -1054,6 +1054,56 @@
       ],
       "bytes": 108508,
       "sha256": "55ae39080258c69824795c9c70287bb554c33e5c0701742163b452e7a5669506"
+    },
+    {
+      "id": "ab-wheel-rollout",
+      "file": "08-core/ab-wheel-rollout.webp",
+      "positionLabels": [
+        "Wheel under shoulders",
+        "Wheel rolled forward"
+      ],
+      "bytes": 95668,
+      "sha256": "ca13462fa5b97ca909c105819a17ee480b4693bf6fed07d173ed383516b454a1"
+    },
+    {
+      "id": "dead-bug",
+      "file": "08-core/dead-bug.webp",
+      "positionLabels": [
+        "Tabletop başlangıç",
+        "Karşı kol ve bacak uzatılır"
+      ],
+      "bytes": 101472,
+      "sha256": "486e471eff98166f88510c204d0425a5e3c9908a18997a6585280fd23505c3e8"
+    },
+    {
+      "id": "bird-dog",
+      "file": "08-core/bird-dog.webp",
+      "positionLabels": [
+        "Dört nokta başlangıç",
+        "Karşı kol ve bacak uzatılır"
+      ],
+      "bytes": 86200,
+      "sha256": "59c0e2b878fd9959904dca4f6aa3eb0af460951ede392ca916f222512688c53b"
+    },
+    {
+      "id": "side-plank",
+      "file": "08-core/side-plank.webp",
+      "positionLabels": [
+        "Yan yatış başlangıç",
+        "Kalça hizaya kaldırılır"
+      ],
+      "bytes": 96564,
+      "sha256": "3fa2de8de6194e7a311e8aae606ee7b2e4b900266f8722498040834dfb366a20"
+    },
+    {
+      "id": "reverse-crunch",
+      "file": "08-core/reverse-crunch.webp",
+      "positionLabels": [
+        "Dizler bükülü",
+        "Pelvis yerden kıvrılır"
+      ],
+      "bytes": 76850,
+      "sha256": "07588f7fadd734f6ecb7baa57baac37b4e9f56614e732b92b431476d6ab6dd85"
     }
   ]
 }
