@@ -40,7 +40,7 @@ export function CommandCore({
         window.requestAnimationFrame(() => core.current?.focus());
       }
       if (event.key !== "Tab") return;
-      const buttons = Array.from(host.current?.querySelectorAll<HTMLButtonElement>("button:not([disabled])") ?? []);
+      const buttons = Array.from(host.current?.querySelectorAll<HTMLButtonElement>('button:not([disabled]):not([tabindex="-1"])') ?? []);
       if (!buttons.length) return;
       const first = buttons[0];
       const last = buttons[buttons.length - 1];
