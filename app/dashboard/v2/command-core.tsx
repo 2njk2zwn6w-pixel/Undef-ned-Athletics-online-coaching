@@ -4,11 +4,11 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Icon, type IconName } from "./icons";
 import styles from "./command-core.module.css";
 
-export type CommandTab = "game" | "progress" | "profile" | "notifications";
+export type CommandTab = "overview" | "athletes" | "nutrition" | "game" | "progress" | "profile" | "notifications" | "billing" | "coaching";
 export type GameDestination = "character" | "inventory" | "achievements" | "boss";
 
 type Action = { label: string; icon: IconName; tab: CommandTab; destination?: GameDestination };
-const actions: Action[] = [
+const athleteActions: Action[] = [
   { label: "Karakter", icon: "profile", tab: "game", destination: "character" },
   { label: "Envanter", icon: "backpack", tab: "game", destination: "inventory" },
   { label: "Başarımlar", icon: "medal", tab: "game", destination: "achievements" },
@@ -16,12 +16,22 @@ const actions: Action[] = [
   { label: "Gelişim", icon: "progress", tab: "progress" },
   { label: "Ayarlar", icon: "settings", tab: "profile" },
 ];
+const coachActions: Action[] = [
+  { label: "Sporcular", icon: "people", tab: "athletes" },
+  { label: "Beslenme", icon: "nutrition", tab: "nutrition" },
+  { label: "Gelişim", icon: "progress", tab: "progress" },
+  { label: "Abonelik", icon: "calendar", tab: "billing" },
+  { label: "Arena", icon: "swords", tab: "game", destination: "boss" },
+  { label: "Ayarlar", icon: "settings", tab: "profile" },
+];
 
 export function CommandCore({
   unreadCount,
+  coach,
   onSelect,
 }: {
   unreadCount: number;
+  coach: boolean;
   onSelect: (tab: CommandTab, destination?: GameDestination) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -29,6 +39,7 @@ export function CommandCore({
   const host = useRef<HTMLDivElement>(null);
   const firstItem = useRef<HTMLButtonElement>(null);
   const count = Math.max(0, unreadCount);
+  const actions = coach ? coachActions : athleteActions;
 
   useEffect(() => {
     if (!open) return;
@@ -86,15 +97,22 @@ export function CommandCore({
           <span className={styles.actionLabel}>{action.label}</span>
         </button>)}
     </nav>}
-    {open && <button type="button" className={styles.notifications}
-      onClick={() => choose("notifications")} aria-label="Bildirim merkezine git">
-      <Icon name="calendar" width={17} height={17}/>
-      Bildirimler{count ? " · " + (count > 99 ? "99+" : count) : ""}
-    </button>}
+    {open && <div className={styles.shortcuts} aria-label="Diğer hızlı bağlantılar">
+      <button type="button" className={styles.notifications}
+        onClick={() => choose(coach ? "overview" : "coaching")}>
+        <Icon name={coach ? "home" : "training"} width={17} height={17}/>
+        {coach ? "Koç ana ekranı" : "Uzaktan Eğitim"}
+      </button>
+      <button type="button" className={styles.notifications}
+        onClick={() => choose("notifications")} aria-label="Bildirim merkezine git">
+        <Icon name="calendar" width={17} height={17}/>
+        Bildirimler{count ? " · " + (count > 99 ? "99+" : count) : ""}
+      </button>
+    </div>}
     <button ref={core} type="button"
       className={[styles.core, count > 0 ? styles.hasUnread : ""].join(" ")}
       aria-expanded={open} aria-controls="ua-command-wheel"
-      aria-label={open ? "UA dairesel menüyü kapat" : "UA Command Core dairesel menüyü aç" +
+      aria-label={open ? "UA dairesel menüyü kapat" : "Tüm sayfalar: UA dairesel menüyü aç" +
         (count ? ", " + count + " okunmamış bildirim veya mesaj" : "")}
       onClick={() => setOpen(v => !v)}>
       <span className={styles.coreGlow} aria-hidden="true"/>
