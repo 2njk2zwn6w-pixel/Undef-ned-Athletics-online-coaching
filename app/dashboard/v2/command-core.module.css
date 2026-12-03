@@ -232,3 +232,19 @@
 @media (prefers-reduced-motion: reduce) {
   .host *, .host *::before, .host *::after { animation: none !important; transition: none !important; }
 }
+
+/* Central UA hub replaces clutter in mobile bottom navigation. */
+.shortcuts{position:fixed;left:50%;bottom:max(7vh,18px);z-index:3;transform:translateX(-50%);
+ display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 22px);}
+.shortcuts .notifications{position:static;left:auto;bottom:auto;transform:none;max-width:100%;}
+@media(max-width:850px){
+ .core{left:50%;right:auto;bottom:calc(24px + env(safe-area-inset-bottom));width:62px;height:62px;
+   transform:translateX(-50%);z-index:45;}
+ .core:hover{transform:translateX(-50%);}
+ .expanded .core{left:50%;right:auto;bottom:calc(48vh - 31px);}
+ .wheel{--radius:112px;}
+ .shortcuts{bottom:max(12vh,75px);}
+ .shortcuts .notifications{min-height:39px;padding:7px 12px;font-size:11px;}
+}
+@media(max-width:355px){.core{width:57px;height:57px;bottom:calc(26px + env(safe-area-inset-bottom));}.expanded .core{bottom:calc(48vh - 28px);}}
+@media(max-height:580px){.shortcuts{bottom:12px;}}
