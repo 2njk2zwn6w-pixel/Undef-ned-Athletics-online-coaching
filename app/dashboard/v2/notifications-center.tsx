@@ -16,6 +16,9 @@ type Alert = {
 type Prefs = {
   user_id: string;
   message_alerts: boolean;
+  plan_alerts: boolean;
+  feedback_alerts: boolean;
+  arena_alerts: boolean;
   training_enabled: boolean;
   training_time: string;
   meals_enabled: boolean;
@@ -27,7 +30,7 @@ type Prefs = {
   checkin_time: string;
 };
 const defaultPrefs = (id: string): Prefs => ({
-  user_id: id, message_alerts: true, training_enabled: true, training_time: "18:00",
+  user_id: id, message_alerts: true, plan_alerts: true, feedback_alerts: true, arena_alerts: true, training_enabled: true, training_time: "18:00",
   meals_enabled: true, breakfast_time: "09:00", lunch_time: "13:00", dinner_time: "19:00",
   checkin_enabled: true, checkin_weekday: 1, checkin_time: "09:00"
 });
@@ -37,7 +40,7 @@ function humanTime(value: string) { return value.slice(0, 5); }
 export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnreadChange }: {
   userId: string;
   isCoach: boolean;
-  onNavigate: (tab: "messages" | "training" | "nutrition" | "progress") => void;
+  onNavigate: (tab: "messages" | "training" | "nutrition" | "progress" | "game") => void;
   onUnreadChange?: (value: number) => void;
 }) {
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -97,7 +100,7 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
     let active = true;
     void (async () => {
       const { data, error: fetchError } = await createClient().from("reminder_preferences")
-        .select("user_id,message_alerts,training_enabled,training_time,meals_enabled,breakfast_time,lunch_time,dinner_time,checkin_enabled,checkin_weekday,checkin_time")
+        .select("user_id,message_alerts,plan_alerts,feedback_alerts,arena_alerts,training_enabled,training_time,meals_enabled,breakfast_time,lunch_time,dinner_time,checkin_enabled,checkin_weekday,checkin_time")
         .eq("user_id", userId).maybeSingle();
       if (!active) return;
       if (fetchError) setError("Hatırlatıcı ayarların alınamadı.");
@@ -133,7 +136,7 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
       if (updateError) setError("Bildirim okundu olarak işaretlenemedi.");
       else void refresh(false);
     }
-    if (alert.link_tab && ["messages", "training", "nutrition", "progress"].includes(alert.link_tab)) onNavigate(alert.link_tab as "messages" | "training" | "nutrition" | "progress");
+    if (alert.link_tab && ["messages", "training", "nutrition", "progress", "game"].includes(alert.link_tab)) onNavigate(alert.link_tab as "messages" | "training" | "nutrition" | "progress" | "game");
   }
   const unread = alerts.filter(item => !item.read_at).length;
   return <section className="v2-card" aria-label="Bildirimler ve hatırlatıcılar">
@@ -144,6 +147,9 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
       <h3>Bildirim tercihleri</h3>
       <PushOptIn userId={userId}/>
       <label className="v2-field"><span><input type="checkbox" checked={prefs.message_alerts} onChange={e => setPrefs(old => ({ ...old, message_alerts: e.target.checked }))}/> Yeni mesaj bildirimleri</span></label>
+      <label className="v2-field"><span><input type="checkbox" checked={prefs.plan_alerts} onChange={e => setPrefs(old => ({ ...old, plan_alerts: e.target.checked }))}/> Yeni antrenman ve beslenme programları</span></label>
+      <label className="v2-field"><span><input type="checkbox" checked={prefs.feedback_alerts} onChange={e => setPrefs(old => ({ ...old, feedback_alerts: e.target.checked }))}/> Koçun check-in geri bildirimi</span></label>
+      <label className="v2-field"><span><input type="checkbox" checked={prefs.arena_alerts} onChange={e => setPrefs(old => ({ ...old, arena_alerts: e.target.checked }))}/> Arena boss zaferleri</span></label>
       {permission === "default" && <button type="button" className="v2-button secondary" onClick={() => void enableBrowserNotifications()}>Tarayıcı bildirimlerine izin ver</button>}
       {permission === "denied" && <p className="v2-muted">Tarayıcı bildirimleri engelli. İstersen tarayıcı ayarlarından izin verebilirsin.</p>}
       {permission === "unsupported" && <p className="v2-muted">Bu tarayıcı sistem bildirimlerini desteklemiyor. Uygulama içi bildirimler kullanılabilir.</p>}
@@ -160,7 +166,7 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
           <label className="v2-field">Saat<input type="time" className="v2-input" value={prefs.checkin_time} onChange={e => setPrefs(old => ({ ...old, checkin_time: e.target.value }))}/></label>
         </div>}
       </>}
-      <p className="v2-muted">Saatler Türkiye saatine göredir. Hatırlatıcılar uygulama içi bildirim oluşturur; uygulama tamamen kapalıyken telefonuna anlık bildirim gönderimi ayrıca yapılandırılmalıdır.</p>
+      <p className="v2-muted">Saatler Türkiye saatine göredir. Tamamlanan öğünler ve haftalık check-in için gereksiz hatırlatma gönderilmez. Telefon bildirimlerini etkinleştirdiğinde desteklenen cihazlarda uygulama kapalıyken de bildirim alabilirsin.</p>
       <button type="button" className="v2-button" onClick={() => void savePrefs()} disabled={loading || !prefsLoaded}>{loading ? "Kaydediliyor…" : "Tercihlerimi kaydet"}</button>
     </div>}
     <div style={{ display: "grid", gap: 10, marginTop: 18 }}>
