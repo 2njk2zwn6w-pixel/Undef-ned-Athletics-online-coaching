@@ -1004,6 +1004,56 @@
       ],
       "bytes": 86582,
       "sha256": "d813dc1b5258c849f3f532a3fc3ddd24c66330c7dbef387d4345442b6d30033d"
+    },
+    {
+      "id": "cable-crunch",
+      "file": "08-core/cable-crunch.webp",
+      "positionLabels": [
+        "Gövde dik",
+        "Kabloya karşı karın fleksiyonu"
+      ],
+      "bytes": 101392,
+      "sha256": "13cd0ba1c9e4551da5bd351f3087ac69581bb3373e77251ee74af762cc3c7e5b"
+    },
+    {
+      "id": "hanging-leg-raise",
+      "file": "08-core/hanging-leg-raise.webp",
+      "positionLabels": [
+        "Bacaklar aşağıda",
+        "Düz bacaklar önde yükselir"
+      ],
+      "bytes": 69504,
+      "sha256": "d50b202ca18e3a2b85ba3e0e195584fccf0025b2b8bc3af6ea1c8afc91b39924"
+    },
+    {
+      "id": "hanging-knee-raise",
+      "file": "08-core/hanging-knee-raise.webp",
+      "positionLabels": [
+        "Bacaklar aşağıda",
+        "Dizler göğse doğru"
+      ],
+      "bytes": 70312,
+      "sha256": "b1dd3ac4ae7038348bc7d3a7229dd513183776bbf111a72f38a3efe79e7d4d67"
+    },
+    {
+      "id": "russian-twist",
+      "file": "08-core/russian-twist.webp",
+      "positionLabels": [
+        "Gövde bir yana döner",
+        "Gövde karşı yana döner"
+      ],
+      "bytes": 90384,
+      "sha256": "b6697b4a16f7d019cb00a51fc423736239d28d55d2f50628c4fb38c7cc0ce4b8"
+    },
+    {
+      "id": "mountain-climber",
+      "file": "08-core/mountain-climber.webp",
+      "positionLabels": [
+        "Yüksek plank",
+        "Diz gövde altına gelir"
+      ],
+      "bytes": 108508,
+      "sha256": "55ae39080258c69824795c9c70287bb554c33e5c0701742163b452e7a5669506"
     }
   ]
 }

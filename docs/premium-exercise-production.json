@@ -29,16 +29,16 @@
   "counts": {
     "legacy-review": 27,
     "needs-fix": 25,
-    "completed": 100,
-    "missing": 21
+    "completed": 105,
+    "missing": 16
   },
-  "completionPercent": 57.8,
+  "completionPercent": 60.69,
   "nextBatch": [
-    "cable-crunch",
-    "hanging-leg-raise",
-    "hanging-knee-raise",
-    "russian-twist",
-    "mountain-climber"
+    "ab-wheel-rollout",
+    "dead-bug",
+    "bird-dog",
+    "side-plank",
+    "reverse-crunch"
   ],
   "exercises": [
     {
@@ -1384,35 +1384,40 @@
       "name": "Cable Crunch",
       "category": "08-core",
       "file": "08-core/cable-crunch.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Diz üstü yüksek makara, sabit kalça, ip tutuşu ve rectus abdominis vurgusu kontrol edildi."
     },
     {
       "id": "hanging-leg-raise",
       "name": "Hanging Leg Raise",
       "category": "08-core",
       "file": "08-core/hanging-leg-raise.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Sabit bar, kontrollü düz bacak kaldırışı, doğal tutuş ve karın vurgusu doğrulandı."
     },
     {
       "id": "hanging-knee-raise",
       "name": "Hanging Knee Raise",
       "category": "08-core",
       "file": "08-core/hanging-knee-raise.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Bar tutuşu ve bükülü diz kaldırışı net; straight-leg raise görselinden ayrıştığı doğrulandı."
     },
     {
       "id": "russian-twist",
       "name": "Russian Twist",
       "category": "08-core",
       "file": "08-core/russian-twist.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Oturur pozisyon, hafif geriye eğim, iki tarafa rotasyon ve oblik vurgusu incelendi."
     },
     {
       "id": "mountain-climber",
       "name": "Mountain Climber",
       "category": "08-core",
       "file": "08-core/mountain-climber.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Omuzların altında eller, düz plank hattı, tek diz sürüşü ve karın vurgusu kontrol edildi."
     },
     {
       "id": "ab-wheel-rollout",
