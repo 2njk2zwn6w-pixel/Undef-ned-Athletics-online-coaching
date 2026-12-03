@@ -109,6 +109,7 @@ test("expanded exercise variations are unique and have valid diagrams", () => {
 
 test("every added premium WebP asset is valid, local and unique", () => {
  const newPremium=EXERCISE_GUIDES.filter(g => !ORIGINAL_EXERCISE_GUIDES.includes(g) && g.image.renderMode !== "svg-diagram");
+ assert.equal(newPremium.length, 154, "all additional guides must use their premium WebP");
  const imageHashes=new Set<string>();
  for(const guide of newPremium){
    assert.equal(guide.image.src,"/exercises/3d/"+guide.id+".webp");

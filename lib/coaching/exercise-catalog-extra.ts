@@ -1,9 +1,8 @@
 /**
- * Additional exercise variants. Original 19 WebP guides remain untouched.
- * Every new variant receives an original, self-hosted, two-pose SVG illustration.
- * These are stylized posture diagrams, not filmed animations or clinical technique references.
+ * Additional exercise variants with self-hosted WebP guides and SVG fallback diagrams.
  */
 import type { ExerciseGuide } from "./exercise-guides";
+import { PREMIUM_POSITION_LABELS } from "./premium-exercise-images";
 
 const GROUPS: readonly (readonly [string, string])[] = [["Göğüs","Dumbbell Bench Press;Incline Barbell Press;Decline Bench Press;Decline Dumbbell Press;Machine Chest Press;Incline Machine Chest Press;Pec Deck Fly;Dumbbell Fly;Incline Dumbbell Fly;Smith Machine Bench Press;Smith Machine Incline Press;Push Up;Weighted Push Up;Chest Dips;Cable Crossover;Low to High Cable Fly;High to Low Cable Fly;Single Arm Cable Fly;Floor Press;Landmine Chest Press"],["Sırt","T-Bar Row;Chest Supported Row;One Arm Dumbbell Row;Straight Arm Pulldown;Close Grip Lat Pulldown;Wide Grip Lat Pulldown;Reverse Grip Lat Pulldown;Assisted Pull Up;Neutral Grip Pull Up;Chin Up;Machine Row;Single Arm Cable Row;Seal Row;Pendlay Row;Meadows Row;Rack Pull;Conventional Deadlift;Wide Grip Seated Row;Landmine Row;Smith Machine Row;Dumbbell Pullover;Machine Pullover;Back Extension"],["Omuz","Arnold Press;Machine Shoulder Press;Standing Barbell Overhead Press;Seated Barbell Shoulder Press;Front Raise;Reverse Pec Deck;Cable Lateral Raise;Lean Away Cable Lateral Raise;Rear Delt Fly;Bent Over Reverse Fly;Cable Rear Delt Fly;Face Pull;Upright Row;Dumbbell Shrug;Barbell Shrug;Single Arm Landmine Press;Dumbbell High Pull;Incline Y Raise"],["Kol","Hammer Curl;Preacher Curl;EZ Bar Curl;Cable Curl;Incline Dumbbell Curl;Concentration Curl;Spider Curl;Reverse Curl;Bayesian Curl;Machine Biceps Curl;Cross Body Hammer Curl;Zottman Curl;Overhead Triceps Extension;Skull Crusher;Rope Pushdown;Reverse Grip Pushdown;Close Grip Bench Press;Triceps Dips;Single Arm Cable Pushdown;Cable Overhead Extension;French Press;Diamond Push Up;Bench Dips;Triceps Kickback;Cross Body Triceps Extension"],["Bacak","Hack Squat;Bulgarian Split Squat;Walking Lunge;Reverse Lunge;Seated Leg Curl;Standing Leg Curl;Smith Squat;Front Squat;Goblet Squat;Smith Machine Lunge;Single Leg Press;Horizontal Leg Press;Pendulum Squat;Belt Squat;Sissy Squat;Dumbbell Romanian Deadlift;Stiff Leg Deadlift;Sumo Deadlift;Good Morning;Step Up;Reverse Nordic Curl;Nordic Hamstring Curl;Single Leg Extension;Kettlebell Swing;Split Squat;Wall Sit;Box Squat;Glute Ham Raise;Cable Pull Through;Reverse Sled Drag"],["Kalça","Glute Bridge;Cable Glute Kickback;Abductor Machine;Adductor Machine;Cable Hip Abduction;Cable Hip Adduction;Smith Hip Thrust;Frog Pump;Reverse Hyperextension;Banded Lateral Walk"],["Baldır","Seated Calf Raise;Standing Machine Calf Raise;Donkey Calf Raise;Single Leg Calf Raise;Leg Press Calf Raise;Smith Calf Raise"],["Merkez","Crunch;Cable Crunch;Hanging Leg Raise;Hanging Knee Raise;Russian Twist;Mountain Climber;Ab Wheel Rollout;Dead Bug;Bird Dog;Side Plank;Reverse Crunch;Decline Sit Up;Pallof Press;Bicycle Crunch;Flutter Kick;Hollow Body Hold;Cable Woodchopper;Weighted Plank"],["Ön Kol","Wrist Curl;Reverse Wrist Curl;Farmer's Carry;Plate Pinch Hold"]];
 const slug = (name: string) => name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i")
@@ -97,12 +96,13 @@ const CUES: Record<string, readonly [string,string,string]> = {
 };
 const GROUP_MUSCLES: Record<string,string> = {"Göğüs":"Göğüs · ön omuz · triseps","Sırt":"Kanat · üst sırt · biseps","Omuz":"Omuz · üst sırt","Kol":"Biseps · triseps","Bacak":"Ön / arka bacak · kalça","Kalça":"Kalça · stabilizatörler","Baldır":"Baldır","Merkez":"Karın · gövde stabilizasyonu","Ön Kol":"Ön kol · kavrama"};
 const GENERIC: readonly [string,string,string] = ["Duruşunu ve ekipmanı kendine uygun ayarla.","Vücudunu savurmadan kontrollü tekrarla.","Ağrısız hareket açıklığında çalış."];
-const PREMIUM_IMAGES = new Set(["pec-deck-fly", "landmine-chest-press", "machine-chest-press", "dumbbell-bench-press", "incline-machine-chest-press", "incline-barbell-press", "decline-bench-press", "decline-dumbbell-press"]);
 export const EXTRA_EXERCISE_GUIDES: readonly ExerciseGuide[] = EXTRA_MOVEMENTS.map(item => ({
  id:item.id,name:item.name,category:item.category,
  muscles:item.category === "Kol" ? (item.motion === "curl" ? "Biseps" : "Triseps") : GROUP_MUSCLES[item.category] || item.category,
  equipment:item.equipment, variant:item.name+" · "+item.equipment,aliases:item.aliases,
  cues:CUES[item.motion] || GENERIC,sourceUrls:[],
- image:PREMIUM_IMAGES.has(item.id) ? {src:"/exercises/3d/"+item.id+".webp",width:1774,height:887,alt:item.name+" hareketi için iki pozisyonlu 3D tarzı egzersiz görseli."} : {src:"/exercises/diagrams/"+item.id+".svg",width:1774,height:887,alt:item.name+" hareketi için iki pozisyonlu stilize şematik egzersiz illüstrasyonu.",renderMode:"svg-diagram" as const},
- positionLabels:LABELS[item.motion] || ["Başlangıç pozisyonu","Bitiş pozisyonu"]
+ image:PREMIUM_POSITION_LABELS[item.id]
+  ? {src:"/exercises/3d/"+item.id+".webp",width:1774,height:887,alt:item.name+" hareketi için iki pozisyonlu 3D tarzı egzersiz görseli."}
+  : {src:"/exercises/diagrams/"+item.id+".svg",width:1774,height:887,alt:item.name+" hareketi için iki pozisyonlu stilize şematik egzersiz illüstrasyonu.",renderMode:"svg-diagram" as const},
+ positionLabels:PREMIUM_POSITION_LABELS[item.id] ?? LABELS[item.motion] ?? ["Başlangıç pozisyonu","Bitiş pozisyonu"]
 }));
