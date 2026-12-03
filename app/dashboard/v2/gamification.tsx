@@ -7,6 +7,7 @@ import { Icon } from "./icons";
 import styles from "./gamification.module.css";
 import { RaidPanel } from "./raid";
 import { CharacterPanel } from "./character";
+import type { GameDestination } from "./command-core";
 
 type Session = { athlete_id: string; log_date: string; completed_at: string | null };
 type Meal = { athlete_id: string; log_date: string; payload: unknown };
@@ -41,8 +42,15 @@ const badges = [
 ];
 const weeklyGoals = [{label:"Antrenman",field:"weekWorkouts" as const,goal:3},{label:"Yedim kaydı",field:"weekMeals" as const,goal:18},{label:"Haftalık kontrol",field:"weekChecks" as const,goal:1}];
 
-export function GamePanel({athleteId,coach,athletes,active}:{athleteId:string;coach:boolean;athletes:Profile[];active:boolean}) {
+export function GamePanel({athleteId,coach,athletes,active,focusSection}:{athleteId:string;coach:boolean;athletes:Profile[];active:boolean;focusSection?:{section:GameDestination;sequence:number}|null}) {
  const [all,setAll]=useState<Result[]>([]);
+ useEffect(()=>{
+   if(!active||!focusSection)return;
+   const frame=window.requestAnimationFrame(()=>{
+     document.getElementById(`ua-core-${focusSection.section}`)?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+   });
+   return ()=>window.cancelAnimationFrame(frame);
+ },[active,focusSection]);
  const [loading,setLoading]=useState(true),[error,setError]=useState("");
  const reload=useCallback(async()=>{
    setLoading(true);setError("");
@@ -69,15 +77,15 @@ export function GamePanel({athleteId,coach,athletes,active}:{athleteId:string;co
  const league=personal?personal.points>=2000?"Altın":personal.points>=750?"Gümüş":"Bronz":"—";
  const score=useMemo(()=>all.map((r,i)=>({r,name:coach?displayName(athletes.find(a=>a.id===r.athlete_id) ?? {full_name:"Sporcu"} as Profile):"Sen",rank:i+1})),[all,coach,athletes]);
  return <div className={styles.root}>
-  <CharacterPanel userId={athleteId} active={active}/>
-  <RaidPanel userId={athleteId} coach={coach} active={active} />
+  <div id="ua-core-character" style={{scrollMarginTop:24}}><CharacterPanel userId={athleteId} active={active}/></div>
+  <div id="ua-core-boss" style={{scrollMarginTop:24}}><RaidPanel userId={athleteId} coach={coach} active={active} /></div>
   <section className={styles.hero}><div><span className={styles.overline}>UNDEFINED ARENA · GERÇEK PERFORMANS</span><h2>Her tekrar, bir seviye.</h2><p>Sadece kaydettiğin antrenmanlar, tamamlanan öğünler ve haftalık kontroller puan kazandırır. Sanal puanlar finansal değer taşımaz.</p></div><div className={styles.icon}><Icon name="trophy" width={44} height={44}/></div></section>
   <div className={styles.toolbar}><span>XP: Antrenman 100 · Öğün 15 · Check-in 50</span><button className="v2-button secondary" onClick={()=>void reload()} disabled={loading}><Icon name="refresh" width={17}/>{loading?"Yükleniyor":"Yenile"}</button></div>
   {error&&<div className="v2-error" role="alert">{error}</div>}
   {loading?<div className="v2-empty" role="status">Oyun istatistikleri hazırlanıyor…</div>:coach?<div className="v2-card"><h2>Koç ligi</h2><p className={styles.muted}>Yalnızca kendi sporcuların; oyun puanları gerçek kayıtlarından hesaplanır. Başka koçun sporcuları burada görünmez.</p>{score.length?<ol className={styles.ranking}>{score.map(({r,name,rank})=><li key={r.athlete_id}><span className={styles.rank}>{String(rank).padStart(2,"0")}</span><strong>{name}</strong><span>{r.workouts} antrenman · {r.meals} öğün</span><b>{r.points.toLocaleString("tr-TR")} XP</b></li>)}</ol>:<div className="v2-empty">Sporcu eklediğinde lig burada oluşacak.</div>}</div>:personal&&<>
    <div className={styles.metrics}><div className="v2-card"><small>TOPLAM XP</small><strong>{personal.points.toLocaleString("tr-TR")}</strong><span>{league} lig</span></div><div className="v2-card"><small>TAKİP SERİSİ</small><strong>{personal.streak} gün</strong><span>Aralıksız kayıt</span></div><div className="v2-card"><small>ROZETLER</small><strong>{completed}/{badges.length}</strong><span>Kazanılan rozet</span></div></div>
    <section className={styles.boss}><span className={styles.overline}>HAFTALIK BOSS</span><h2>{defeated?"Boss yenildi!":"Disiplin Sınavı"}</h2><p>Bu hafta üç görevi tamamla. Hedefler, pazartesi başlayan takvim haftasına göre yenilenir.</p>{weeklyGoals.map(g=>{const value=personal[g.field];return <div key={g.field} className={styles.goal}><div><strong>{g.label}</strong><span>{value}/{g.goal}</span></div><progress value={Math.min(value,g.goal)} max={g.goal}/></div>})}</section>
-   <section className="v2-card"><h2>Rozet koleksiyonum</h2><div className={styles.badges}>{badges.map(b=><article className={b.done(personal)?styles.unlocked:styles.locked} key={b.title}><Icon name={b.done(personal)?"trophy":"calendar"} width={23}/><strong>{b.title}</strong><p>{b.desc}</p><small>{b.done(personal)?"Kazanıldı":"Henüz kilitli"}</small></article>)}</div></section>
+   <section className="v2-card" id="ua-core-achievements" style={{scrollMarginTop:24}}><h2>Rozet koleksiyonum</h2><div className={styles.badges}>{badges.map(b=><article className={b.done(personal)?styles.unlocked:styles.locked} key={b.title}><Icon name={b.done(personal)?"trophy":"calendar"} width={23}/><strong>{b.title}</strong><p>{b.desc}</p><small>{b.done(personal)?"Kazanıldı":"Henüz kilitli"}</small></article>)}</div></section>
   </>}
  </div>;
 }
