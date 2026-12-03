@@ -274,6 +274,46 @@
       ],
       "bytes": 64828,
       "sha256": "4250f703d9bfde5db2ff6f8ffb338c6fb4ff6eb217a04f4592d0515ce0d1c35a"
+    },
+    {
+      "id": "reverse-pec-deck",
+      "file": "03-shoulders/reverse-pec-deck.webp",
+      "positionLabels": [
+        "Eller makinenin önünde",
+        "Kollar yanlara açık"
+      ],
+      "bytes": 112520,
+      "sha256": "952198a63e7b0aff138b991f5cf1993e91b31c8394a664d5160f746d95956e56"
+    },
+    {
+      "id": "lean-away-cable-lateral-raise",
+      "file": "03-shoulders/lean-away-cable-lateral-raise.webp",
+      "positionLabels": [
+        "Kol aşağıda, gövde eğik",
+        "Kol omuz hizasında"
+      ],
+      "bytes": 97774,
+      "sha256": "67896baaa02f3288a4e980e07c35434e6b75555a123b582f8f135e6bc6315850"
+    },
+    {
+      "id": "rear-delt-fly",
+      "file": "03-shoulders/rear-delt-fly.webp",
+      "positionLabels": [
+        "Dambıllar sehpanın yanında aşağıda",
+        "Kollar yanlara açık"
+      ],
+      "bytes": 101388,
+      "sha256": "0934a6348f8d220dbedef6d0c2ecf1c1faddd4599d28c439767ce608a20a7f1b"
+    },
+    {
+      "id": "bent-over-reverse-fly",
+      "file": "03-shoulders/bent-over-reverse-fly.webp",
+      "positionLabels": [
+        "Kollar aşağıda",
+        "Dambıllar yana açık"
+      ],
+      "bytes": 90860,
+      "sha256": "f40f4bd0e1a77ecae6e984a5c4a257f094c5a7688504c60a372c250b94736e34"
     }
   ]
 }

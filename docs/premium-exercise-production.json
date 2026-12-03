@@ -21,17 +21,17 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "needs-fix": 13,
-    "completed": 27,
-    "missing": 106
+    "needs-fix": 14,
+    "completed": 31,
+    "missing": 101
   },
-  "completionPercent": 15.61,
+  "completionPercent": 17.92,
   "nextBatch": [
-    "reverse-pec-deck",
-    "cable-lateral-raise",
-    "lean-away-cable-lateral-raise",
-    "rear-delt-fly",
-    "bent-over-reverse-fly"
+    "cable-rear-delt-fly",
+    "face-pull",
+    "upright-row",
+    "dumbbell-shrug",
+    "barbell-shrug"
   ],
   "exercises": [
     {
@@ -529,35 +529,40 @@
       "name": "Reverse Pec Deck",
       "category": "03-shoulders",
       "file": "03-shoulders/reverse-pec-deck.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Ters oturuş, göğüs desteği, çift mafsallı kol ve arka omuz vurgusu doğrulandı."
     },
     {
       "id": "cable-lateral-raise",
       "name": "Cable Lateral Raise",
       "category": "03-shoulders",
       "file": "03-shoulders/cable-lateral-raise.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Alt makara kaldıran kolun aynı tarafında. Başlangıçta gerilim yönü standart karşı taraftan kablolu yana açışla uyuşmuyor."
     },
     {
       "id": "lean-away-cable-lateral-raise",
       "name": "Lean Away Cable Lateral Raise",
       "category": "03-shoulders",
       "file": "03-shoulders/lean-away-cable-lateral-raise.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "İki pozda sabit eğim ve destek, alt makara ve çalışan omuz doğrulandı."
     },
     {
       "id": "rear-delt-fly",
       "name": "Rear Delt Fly",
       "category": "03-shoulders",
       "file": "03-shoulders/rear-delt-fly.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Göğüs destekli varyant, çift dambıl ve arka omuz vurgusu doğrulandı."
     },
     {
       "id": "bent-over-reverse-fly",
       "name": "Bent Over Reverse Fly",
       "category": "03-shoulders",
       "file": "03-shoulders/bent-over-reverse-fly.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Ayakta sehpasız varyant, sabit kalça menteşesi ve arka omuz vurgusu doğrulandı."
     },
     {
       "id": "cable-rear-delt-fly",
