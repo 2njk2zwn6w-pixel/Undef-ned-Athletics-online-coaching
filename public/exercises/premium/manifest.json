@@ -664,6 +664,56 @@
       ],
       "bytes": 134066,
       "sha256": "7afde3b48cfbd2c95be49befdeecdf6c6b4a7dcbf58af717bceae3eda1cab84f"
+    },
+    {
+      "id": "pendulum-squat",
+      "file": "05-legs/pendulum-squat.webp",
+      "positionLabels": [
+        "Ayakta duruş",
+        "Alçalma"
+      ],
+      "bytes": 119006,
+      "sha256": "4501520664277187ddbfe5a878e61ec83b2e331c71e3f60f72a5bdb4589de6e9"
+    },
+    {
+      "id": "belt-squat",
+      "file": "05-legs/belt-squat.webp",
+      "positionLabels": [
+        "Ayakta duruş",
+        "Alçalma"
+      ],
+      "bytes": 106340,
+      "sha256": "8dd3a73e793092228b2aaddaef08572912c40ac9acd9c090697f69547ac50831"
+    },
+    {
+      "id": "sissy-squat",
+      "file": "05-legs/sissy-squat.webp",
+      "positionLabels": [
+        "Dik duruş",
+        "Dizlerden geriye yatış"
+      ],
+      "bytes": 86466,
+      "sha256": "6f6d9001330b79e6063af73b19d98a08ef3c32540b5ca73985063b4076831140"
+    },
+    {
+      "id": "dumbbell-romanian-deadlift",
+      "file": "05-legs/dumbbell-romanian-deadlift.webp",
+      "positionLabels": [
+        "Ayakta duruş",
+        "Kalçadan eğilme"
+      ],
+      "bytes": 65378,
+      "sha256": "0c3000616621e7e9747dbf1117ded357010505da48ae848a11a287a1087e93d6"
+    },
+    {
+      "id": "stiff-leg-deadlift",
+      "file": "05-legs/stiff-leg-deadlift.webp",
+      "positionLabels": [
+        "Ayakta duruş",
+        "Kalçadan eğilme"
+      ],
+      "bytes": 68340,
+      "sha256": "a66c072d287a5cd145e9e446ba7ed65ce6d8bdacdfa86f89b7c0f89bd5c410c2"
     }
   ]
 }

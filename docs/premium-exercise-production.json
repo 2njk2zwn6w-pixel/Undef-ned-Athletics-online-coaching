@@ -29,16 +29,16 @@
   "counts": {
     "legacy-review": 27,
     "needs-fix": 24,
-    "completed": 66,
-    "missing": 56
+    "completed": 71,
+    "missing": 51
   },
-  "completionPercent": 38.15,
+  "completionPercent": 41.04,
   "nextBatch": [
-    "pendulum-squat",
-    "belt-squat",
-    "sissy-squat",
-    "dumbbell-romanian-deadlift",
-    "stiff-leg-deadlift"
+    "sumo-deadlift",
+    "good-morning",
+    "step-up",
+    "reverse-nordic-curl",
+    "nordic-hamstring-curl"
   ],
   "exercises": [
     {
@@ -1052,35 +1052,46 @@
       "name": "Pendulum Squat",
       "category": "05-legs",
       "file": "05-legs/pendulum-squat.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Makinenin omuz pedleri ve tek pivot kolu tutarlı; ayaklar platformda; sol ayakta, sağ derin squat; quadriceps vurgusu doğrulandı."
     },
     {
       "id": "belt-squat",
       "name": "Belt Squat",
       "category": "05-legs",
       "file": "05-legs/belt-squat.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Yük kemeri belde, zincir ve plaka kalça altına bağlı; omuzda bar yok; iki panelde bağlantı ve quadriceps vurgusu kontrol edildi."
     },
     {
       "id": "sissy-squat",
       "name": "Sissy Squat",
       "category": "05-legs",
       "file": "05-legs/sissy-squat.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Ayak/ayak bileği desteği ve diz pedi tutarlı; dizler öne giderken gövde geriye yatıyor; quadriceps hedefi kontrol edildi."
     },
     {
       "id": "dumbbell-romanian-deadlift",
       "name": "Dumbbell Romanian Deadlift",
       "category": "05-legs",
       "file": "05-legs/dumbbell-romanian-deadlift.webp",
-      "status": "missing"
+      "status": "completed",
+      "rejectedCandidates": [
+        {
+          "file": "exec-cca9a18c-b576-4d2c-ad73-68e71f772395.png",
+          "reason": "Yan profilde ikinci dambıl seçilemiyor; çift dambıl kullanımı net değildi."
+        }
+      ],
+      "review": "Her iki panelde iki ayrı dambıl ve iki el görünür; kalça geriye, sırt nötr, dizler hafif bükülü; hamstring/glute vurgusu doğrulandı."
     },
     {
       "id": "stiff-leg-deadlift",
       "name": "Stiff Leg Deadlift",
       "category": "05-legs",
       "file": "05-legs/stiff-leg-deadlift.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Halter aynı, dizler az bükülü ve sabit; kalça menteşesi, nötr omurga ve hamstring vurgusu kontrol edildi."
     },
     {
       "id": "sumo-deadlift",
