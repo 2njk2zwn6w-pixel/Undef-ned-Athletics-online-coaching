@@ -137,13 +137,24 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
        <label className="v2-field">Kardiyo (dk)<input className="v2-input" type="number" min="0" max="1440" step="1" value={draft.cardio_minutes} disabled={!editable||busy||loading} onChange={e=>change("cardio_minutes",e.target.value)} placeholder="30"/></label>
        <label className="v2-field">Uyku (saat)<input className="v2-input" type="number" min="0" max="24" step=".5" value={draft.sleep_hours} disabled={!editable||busy||loading} onChange={e=>change("sleep_hours",e.target.value)} placeholder="7.5"/></label>
       </div>
-      {editable&&<div className={styles.quickWater}><small>Hızlı su ekle</small>{[.25,.5,1].map(v=><button key={v} type="button" disabled={busy||loading||water+v>15} onClick={()=>change("water_liters",String(Math.round((water+v)*100)/100))}>+{v*1000} ml</button>)}</div>}
-      <fieldset className={styles.energy} disabled={!editable||busy||loading}><legend>Bugün enerjin nasıldı?</legend><div>{[1,2,3,4,5].map(n=><label key={n} className={Number(draft.energy_level)===n?styles.chosen:""}>
-        <input type="radio" name="energy" value={n} checked={Number(draft.energy_level)===n} onChange={()=>change("energy_level",String(n))}/><strong>{n}</strong><small>{moods[n]}</small></label>)}</div></fieldset>
-      <div className={styles.meals}><strong>🥗 Öğün kontrolü: {summary.eaten}/{summary.meals}</strong><p>Öğünlerini Beslenme ekranında “Yedim” olarak işaretlemen yeterli; durum burada otomatik hesaplanır.</p><button type="button" className="v2-button secondary" onClick={()=>setRevision(v=>v+1)} disabled={busy||loading}>Günü yenile</button></div>
+      {editable&&<div className={styles.quickWater}><small>💧 Tek dokunuşla su ekle · otomatik kaydeder</small>
+        {[.25,.5,1].map(v=><button key={v} type="button" disabled={busy||loading||water+v>15} onClick={()=>quickSave({water_liters:String(adjustWater(water,v))})}>+{v*1000} ml</button>)}
+        <button type="button" disabled={busy||loading||water<=0} onClick={()=>quickSave({water_liters:String(adjustWater(water,-.25))})}>↶ 250 ml geri al</button>
+      </div>}
+      {editable&&<div className={styles.sleepPresets}><small>😴 Uyku için hızlı seçim · otomatik kaydeder</small>
+        {[6,7,8,9].map(hours=><button key={hours} type="button" disabled={busy||loading}
+          aria-pressed={num(draft.sleep_hours)===hours} onClick={()=>quickSave({sleep_hours:String(hours)})}>{hours} saat</button>)}
+      </div>}
+      <fieldset className={styles.energy} disabled={!editable||busy||loading}><legend>⚡ Bugün enerjin nasıldı? · Seçince kaydeder</legend><div>{[1,2,3,4,5].map(n=><label key={n} className={Number(draft.energy_level)===n?styles.chosen:""}>
+        <input type="radio" name="energy" value={n} checked={Number(draft.energy_level)===n} onChange={()=>quickSave({energy_level:String(n)})}/><strong>{n}</strong><small>{moods[n]}</small></label>)}</div></fieldset>
+      <div className={styles.meals}><strong>🥗 Öğünler · {summary.eaten}/{summary.meals}</strong>
+        <p>Öğünlerini Beslenme ekranından bir dokunuşla işaretle, burada otomatik sayılır.</p>
+        <button type="button" className="v2-button secondary" onClick={()=>onNavigate?.("nutrition")} disabled={!onNavigate}>Öğünlere git</button>
+        <button type="button" className="v2-button secondary" onClick={()=>setRevision(v=>v+1)} disabled={busy||loading}>↻ Yenile</button>
+      </div>
       <label className="v2-field">Günün notu<textarea className="v2-input" rows={2} maxLength={2000} value={draft.notes} disabled={!editable||busy||loading} onChange={e=>change("notes",e.target.value)} placeholder="Bugün nasıl hissettin?"/></label>
       {editable&&<div className={styles.actions}>
-        <button className="v2-button secondary" type="submit" disabled={busy||loading}>{loading?"Yükleniyor…":busy?"Kaydediliyor…":"Ara kaydet"}</button>
+        <button className="v2-button secondary" type="submit" disabled={busy||loading}>{loading?"Yükleniyor…":busy?"Kaydediliyor…":"Diğer bilgileri kaydet"}</button>
         <button className="v2-button" type="button" onClick={()=>void save(true)} disabled={busy||loading}>{busy?"Kaydediliyor…":"✓ Günü tamamla"}</button>
       </div>}
       <p className={styles.hint}>Günlük veriler Türkiye saatiyle 00.00'da yeni güne geçer; geçmiş kayıtların korunur.</p>
