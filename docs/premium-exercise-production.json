@@ -21,17 +21,17 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "needs-fix": 20,
-    "completed": 45,
-    "missing": 81
+    "needs-fix": 21,
+    "completed": 49,
+    "missing": 76
   },
-  "completionPercent": 26.01,
+  "completionPercent": 28.32,
   "nextBatch": [
-    "overhead-triceps-extension",
-    "skull-crusher",
-    "rope-pushdown",
-    "reverse-grip-pushdown",
-    "close-grip-bench-press"
+    "triceps-dips",
+    "single-arm-cable-pushdown",
+    "cable-overhead-extension",
+    "french-press",
+    "diamond-push-up"
   ],
   "exercises": [
     {
@@ -749,35 +749,40 @@
       "name": "Overhead Triceps Extension",
       "category": "04-arms",
       "file": "04-arms/overhead-triceps-extension.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Tek dik dambıl, iki el, benzer üst kol açısı ve triseps vurgusu doğrulandı."
     },
     {
       "id": "skull-crusher",
       "name": "Skull Crusher",
       "category": "04-arms",
       "file": "04-arms/skull-crusher.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Düz sehpa, baş desteği, EZ bar ve dirsekten açılma doğrulandı."
     },
     {
       "id": "rope-pushdown",
       "name": "Rope Pushdown",
       "category": "04-arms",
       "file": "04-arms/rope-pushdown.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Y ip, üst makara, iki ayrı tutuş ve triseps vurgusu doğrulandı."
     },
     {
       "id": "reverse-grip-pushdown",
       "name": "Reverse Grip Pushdown",
       "category": "04-arms",
       "file": "04-arms/reverse-grip-pushdown.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Kısa düz bar, üst makara, ters tutuş ve sabit üst kol doğrulandı."
     },
     {
       "id": "close-grip-bench-press",
       "name": "Close Grip Bench Press",
       "category": "04-arms",
       "file": "04-arms/close-grip-bench-press.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Baş sehpadan belirgin şekilde havada. Alt pozisyonda bar göğüs yerine üst göğüs-boyun sınırında okunuyor."
     },
     {
       "id": "triceps-dips",

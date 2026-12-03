@@ -454,6 +454,46 @@
       ],
       "bytes": 76488,
       "sha256": "02e7b59fc2f8d228d5d7f7c2569c18ed7d59343380714d3aed5a5207373645a7"
+    },
+    {
+      "id": "overhead-triceps-extension",
+      "file": "04-arms/overhead-triceps-extension.webp",
+      "positionLabels": [
+        "Dambıl başın arkasında",
+        "Dambıl baş üstünde"
+      ],
+      "bytes": 85256,
+      "sha256": "686600b0936f3d91e6fe907c4400cfde8eb21deb82626c1cee1107c98ae3f7c2"
+    },
+    {
+      "id": "skull-crusher",
+      "file": "04-arms/skull-crusher.webp",
+      "positionLabels": [
+        "Bar alnın üzerinde, dirsekler bükülü",
+        "Kollar yukarıda uzanmış"
+      ],
+      "bytes": 95668,
+      "sha256": "8438f689478f71d266ae982141e4a4300529f6429a289d00ea2f7b5b637d90f2"
+    },
+    {
+      "id": "rope-pushdown",
+      "file": "04-arms/rope-pushdown.webp",
+      "positionLabels": [
+        "Dirsekler bükülü",
+        "İp uçları aşağıda"
+      ],
+      "bytes": 94042,
+      "sha256": "cc5a827f4cecb7e36d34b5a5d27af06bed260d005627e0c33a222d2a89f42ff3"
+    },
+    {
+      "id": "reverse-grip-pushdown",
+      "file": "04-arms/reverse-grip-pushdown.webp",
+      "positionLabels": [
+        "Dirsekler bükülü, avuçlar yukarı dönük",
+        "Ters tutuş, bar uyluk hizasında"
+      ],
+      "bytes": 88060,
+      "sha256": "2fa14d40441654a6763a2e16eac502cb336c82c7e4e1a92abbef7ce504945d2e"
     }
   ]
 }
