@@ -98,10 +98,10 @@ export default function LoginPage() {
       </form>
       {mode === "login" && <Link className="text-btn" href="/forgot-password">Şifremi unuttum</Link>}
       {message && <p className="form-message" role="status">{message}</p>}
-      {(mode === "signup" || confirmationPending) && <button type="button" className="text-btn" disabled={resending || busy} onClick={resendConfirmation}>
+      {confirmationPending && <button type="button" className="text-btn" disabled={resending || busy} onClick={resendConfirmation}>
         {resending ? "Gönderiliyor..." : "Doğrulama e-postasını tekrar gönder"}
       </button>}
-      <button className="text-btn" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setMessage(""); }}>
+      <button className="text-btn" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setMessage(""); setConfirmationPending(false); }}>
         {mode === "login" ? "İlk kez mi buradasın? Hesap oluştur" : "Zaten hesabın var mı? Giriş yap"}
       </button>
     </section>
