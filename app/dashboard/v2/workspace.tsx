@@ -211,8 +211,18 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
       </>}
       <footer className={styles.footer}>UNDEFINED ATHLETICS <span>ANTRENMAN · BESLENME · GELİŞİM</span></footer>
     </main>
-    <CommandCore unreadCount={stats.unread + unreadAlerts} onSelect={commandNavigate}/>
-    <nav className={styles.bottomNav} aria-label="Mobil ana menü">{(coach ? ["overview", "athletes", "messages", "notifications", "progress", "billing"] as Tab[] : ["overview", "training", "nutrition", "messages", "coaching"] as Tab[]).map(id => <button key={id} onClick={() => navigate(id)} aria-current={tab === id ? "page" : undefined} className={tab === id ? styles.active : ""}><Icon name={icons[id]}/><span>{id === "overview" ? "Bugün" : id === "athletes" ? "Sporcular" : labels[id]}</span></button>)}</nav>
+    <CommandCore coach={coach} unreadCount={stats.unread + unreadAlerts} onSelect={commandNavigate}/>
+    <nav className={styles.bottomNav} aria-label="Mobil hızlı menü">
+      {(coach ? ["overview","athletes","training","messages"] as Tab[] : ["overview","training","nutrition","messages"] as Tab[]).map((id,index)=>
+        <button key={id} type="button" onClick={()=>navigate(id)}
+          aria-current={tab===id?"page":undefined}
+          className={[tab===id?styles.active:"",index===2?styles.afterCore:""].filter(Boolean).join(" ")}>
+          <Icon name={icons[id]} width={21} height={21}/>
+          <span>{id==="overview"?"Bugün":id==="athletes"?"Sporcular":id==="training"?(coach?"Programlar":"Antrenman"):id==="nutrition"?"Öğünler":"Mesajlar"}</span>
+          {id==="messages"&&stats.unread>0&&<b className={styles.mobileUnread}>{stats.unread>99?"99+":stats.unread}</b>}
+        </button>
+      )}
+    </nav>
   </div>;
 }
 
