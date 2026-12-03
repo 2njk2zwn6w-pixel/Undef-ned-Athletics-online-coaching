@@ -13,6 +13,15 @@ const empty = (): Draft => ({water_liters:"",steps:"",cardio_minutes:"",sleep_ho
 const trDate = istanbulDay;
 const num = (s:string) => Number(s.replace(",",".")||"0");
 const moods = ["","Çok düşük","Düşük","Orta","İyi","Çok iyi"];
+type CounterKey=Exclude<keyof Draft,"notes">;
+type CounterSpec={key:CounterKey;label:string;icon:string;unit:string;step:number;max:number};
+const counters:CounterSpec[]=[
+  {key:"water_liters",label:"Su",icon:"💧",unit:"L",step:.25,max:15},
+  {key:"steps",label:"Adım",icon:"👣",unit:"",step:500,max:100000},
+  {key:"cardio_minutes",label:"Kardiyo",icon:"🏃",unit:"dk",step:5,max:1440},
+  {key:"sleep_hours",label:"Uyku",icon:"😴",unit:"sa",step:.5,max:24},
+  {key:"energy_level",label:"Enerji",icon:"⚡",unit:"/5",step:1,max:5}
+];
 const fail = (e:unknown) => e instanceof Error ? e.message : (e as {message?:string})?.message || "Bir hata oluştu.";
 
 export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;profile:Profile;onNavigate?:(tab:"training"|"nutrition")=>void}){
@@ -110,6 +119,17 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
     setDraft(next);
     void save(false,next);
   };
+  const adjustCounter=(spec:CounterSpec,delta:number)=>{
+    if(busy||loading||!editable)return;
+    const before=num(draft[spec.key]);
+    const rounded=spec.key==="water_liters"
+      ?adjustWater(before,delta)
+      :Math.min(spec.max,Math.max(0,Math.round((before+delta)*100)/100));
+    const after=spec.key==="steps"||spec.key==="cardio_minutes"||spec.key==="energy_level"
+      ?Math.round(rounded):rounded;
+    const value=spec.key==="energy_level"&&after===0?"":String(after);
+    quickSave({[spec.key]:value});
+  };
   const water=num(draft.water_liters),target=Number(profile.daily_water_target_l||0);
   const mission=dailyCompletion({water,waterTarget:target,meals:summary.meals,eaten:summary.eaten,sleepHours:num(draft.sleep_hours),energy:draft.energy_level?Number(draft.energy_level):null});
   return <section className={"v2-card "+styles.root} aria-label="Günlük görevler ve gün sonu">
@@ -117,11 +137,44 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
       <p>Su, öğün, antrenman, enerji ve uyku takibini gece 00.00'dan önce tamamla.</p></div>
       <label className="v2-field">Gün<input className="v2-input" type="date" max={today} value={date} disabled={busy} onChange={e=>setDate(e.target.value)}/></label>
     </header>
-    <div className={styles.metrics}>
-      <div><small>💧 SU</small><strong>{water.toLocaleString("tr-TR",{maximumFractionDigits:2})} L</strong><span>{target?target+" L hedef":"Hedef belirlenmedi"}</span></div>
-      <div><small>🥗 ÖĞÜNLER</small><strong>{summary.eaten}/{summary.meals}</strong><span>{summary.meals?Math.round(summary.eaten/summary.meals*100)+"% tamamlandı":"Henüz plan yok"}</span></div>
-      <div><small>😴 UYKU</small><strong>{draft.sleep_hours?draft.sleep_hours+" sa":"—"}</strong><span>Dinlenme süresi</span></div>
-      <div><small>⚡ ENERJİ</small><strong>{draft.energy_level?draft.energy_level+"/5":"—"}</strong><span>{draft.energy_level?moods[Number(draft.energy_level)]:"Henüz seçilmedi"}</span></div>
+    <div className={styles.metrics} aria-label="Günlük takip kısa kontrolleri">
+      {counters.map(spec=>{
+        const value=num(draft[spec.key]);
+        const display=spec.key==="energy_level"&&!draft.energy_level?"—"
+          :spec.key==="steps"?value.toLocaleString("tr-TR")
+          :value.toLocaleString("tr-TR",{maximumFractionDigits:2});
+        const hint=spec.key==="water_liters"
+          ?(Number(profile.daily_water_target_l||0)>0
+            ?String(profile.daily_water_target_l)+" L hedef · ±250 ml"
+            :"±250 ml")
+          :spec.key==="energy_level"?(draft.energy_level?moods[value]:"Bugün nasıl hissediyorsun?")
+          :"±"+spec.step.toLocaleString("tr-TR")+" "+(spec.unit||"adım");
+        return <div className={styles.metricCompact} key={spec.key}>
+          <div className={styles.metricHeader}>
+            <span className={styles.metricIcon} aria-hidden="true">{spec.icon}</span>
+            <span>{spec.label}</span>
+          </div>
+          <div className={styles.metricStepper} role="group" aria-label={spec.label+" miktarını ayarla"}>
+            <button type="button" className={styles.metricAdjust}
+              aria-label={spec.label+" azalt ("+spec.step+" "+spec.unit+")"}
+              disabled={!editable||busy||loading||value<=0}
+              onClick={()=>adjustCounter(spec,-spec.step)}>−</button>
+            <output className={styles.metricValue} aria-label={spec.label+" değeri"}>
+              <strong>{loading?"…":display}</strong>{spec.unit&&<small>{spec.unit}</small>}
+            </output>
+            <button type="button" className={styles.metricAdjust}
+              aria-label={spec.label+" artır ("+spec.step+" "+spec.unit+")"}
+              disabled={!editable||busy||loading||value>=spec.max}
+              onClick={()=>adjustCounter(spec,spec.step)}>+</button>
+          </div>
+          <small className={styles.metricHint}>{hint}</small>
+        </div>;
+      })}
+      <div className={styles.missionShortcut}>
+        <span aria-hidden="true">🥗</span>
+        <div><strong>Öğünler</strong><small>{loading?"…":summary.eaten+" / "+summary.meals+" tamamlandı"}</small></div>
+        <button type="button" onClick={()=>onNavigate?.("nutrition")} disabled={!onNavigate}>Aç ↗</button>
+      </div>
     </div>
     <div className={styles.progress}><div><strong>Bugünkü ilerlemen</strong><b>{mission.done}/{mission.total} · %{mission.percent}</b></div>
       <progress value={mission.done} max={mission.total} aria-label="Günlük görev ilerlemesi"/>
@@ -131,28 +184,17 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
     {!editable&&<p className={styles.archived} role="status">Bu gün arşivlendi. Geçmiş kayıtları görüntüleyebilirsin, ancak değiştiremezsin.</p>}
     {closedAt&&<p className={styles.success} role="status">✓ Gün sonu tamamlandı · {new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"short",timeStyle:"short"}).format(new Date(closedAt))}</p>}
     <form className={styles.form} onSubmit={(e:FormEvent)=>{e.preventDefault();void save(false);}}>
-      <div className={styles.fields}>
-       <label className="v2-field">Su (litre)<input className="v2-input" type="number" min="0" max="15" step=".05" value={draft.water_liters} disabled={!editable||busy||loading} onChange={e=>change("water_liters",e.target.value)} placeholder="2.50"/></label>
-       <label className="v2-field">Adım<input className="v2-input" type="number" min="0" max="100000" step="1" value={draft.steps} disabled={!editable||busy||loading} onChange={e=>change("steps",e.target.value)} placeholder="8000"/></label>
-       <label className="v2-field">Kardiyo (dk)<input className="v2-input" type="number" min="0" max="1440" step="1" value={draft.cardio_minutes} disabled={!editable||busy||loading} onChange={e=>change("cardio_minutes",e.target.value)} placeholder="30"/></label>
-       <label className="v2-field">Uyku (saat)<input className="v2-input" type="number" min="0" max="24" step=".5" value={draft.sleep_hours} disabled={!editable||busy||loading} onChange={e=>change("sleep_hours",e.target.value)} placeholder="7.5"/></label>
-      </div>
-      {editable&&<div className={styles.quickWater}><small>💧 Tek dokunuşla su ekle · otomatik kaydeder</small>
-        {[.25,.5,1].map(v=><button key={v} type="button" disabled={busy||loading||water+v>15} onClick={()=>quickSave({water_liters:String(adjustWater(water,v))})}>+{v*1000} ml</button>)}
-        <button type="button" disabled={busy||loading||water<=0} onClick={()=>quickSave({water_liters:String(adjustWater(water,-.25))})}>↶ 250 ml geri al</button>
-      </div>}
-      {editable&&<div className={styles.sleepPresets}><small>😴 Uyku için hızlı seçim · otomatik kaydeder</small>
-        {[6,7,8,9].map(hours=><button key={hours} type="button" disabled={busy||loading}
-          aria-pressed={num(draft.sleep_hours)===hours} onClick={()=>quickSave({sleep_hours:String(hours)})}>{hours} saat</button>)}
-      </div>}
-      <fieldset className={styles.energy} disabled={!editable||busy||loading}><legend>⚡ Bugün enerjin nasıldı? · Seçince kaydeder</legend><div>{[1,2,3,4,5].map(n=><label key={n} className={Number(draft.energy_level)===n?styles.chosen:""}>
-        <input type="radio" name="energy" value={n} checked={Number(draft.energy_level)===n} onChange={()=>quickSave({energy_level:String(n)})}/><strong>{n}</strong><small>{moods[n]}</small></label>)}</div></fieldset>
       <div className={styles.meals}><strong>🥗 Öğünler · {summary.eaten}/{summary.meals}</strong>
         <p>Öğünlerini Beslenme ekranından bir dokunuşla işaretle, burada otomatik sayılır.</p>
         <button type="button" className="v2-button secondary" onClick={()=>onNavigate?.("nutrition")} disabled={!onNavigate}>Öğünlere git</button>
         <button type="button" className="v2-button secondary" onClick={()=>setRevision(v=>v+1)} disabled={busy||loading}>↻ Yenile</button>
       </div>
-      <label className="v2-field">Günün notu<textarea className="v2-input" rows={2} maxLength={2000} value={draft.notes} disabled={!editable||busy||loading} onChange={e=>change("notes",e.target.value)} placeholder="Bugün nasıl hissettin?"/></label>
+      <details className={styles.optionalNote}>
+        <summary>✍️ Günlük not ekle <span>(isteğe bağlı)</span></summary>
+        <label className="v2-field">Günün notu<textarea className="v2-input" rows={2} maxLength={2000}
+          value={draft.notes} disabled={!editable||busy||loading}
+          onChange={e=>change("notes",e.target.value)} placeholder="Bugün nasıl hissettin?"/></label>
+      </details>
       {editable&&<div className={styles.actions}>
         <button className="v2-button secondary" type="submit" disabled={busy||loading}>{loading?"Yükleniyor…":busy?"Kaydediliyor…":"Diğer bilgileri kaydet"}</button>
         <button className="v2-button" type="button" onClick={()=>void save(true)} disabled={busy||loading}>{busy?"Kaydediliyor…":"✓ Günü tamamla"}</button>
