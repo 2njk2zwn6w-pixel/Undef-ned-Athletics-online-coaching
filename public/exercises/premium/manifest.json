@@ -314,6 +314,36 @@
       ],
       "bytes": 90860,
       "sha256": "f40f4bd0e1a77ecae6e984a5c4a257f094c5a7688504c60a372c250b94736e34"
+    },
+    {
+      "id": "upright-row",
+      "file": "03-shoulders/upright-row.webp",
+      "positionLabels": [
+        "Bar uylukların önünde",
+        "Dirsekler yana ve yukarıda"
+      ],
+      "bytes": 82942,
+      "sha256": "41436f7df442d56510e1b2bef86bbf92df960a88c9c9cade83938ca0e16857b7"
+    },
+    {
+      "id": "dumbbell-shrug",
+      "file": "03-shoulders/dumbbell-shrug.webp",
+      "positionLabels": [
+        "Omuzlar başlangıç konumunda",
+        "Omuzlar yukarıda"
+      ],
+      "bytes": 66306,
+      "sha256": "283cbc80a3e59a69b0838ec322d7b828ede947211f6249f52f925f023e8ad9eb"
+    },
+    {
+      "id": "barbell-shrug",
+      "file": "03-shoulders/barbell-shrug.webp",
+      "positionLabels": [
+        "Omuzlar başlangıç konumunda",
+        "Omuzlar yukarıda"
+      ],
+      "bytes": 68612,
+      "sha256": "3c2bd627b97afe37312c27955ceee4ab43bb45a920d13c0292335573bb3f0884"
     }
   ]
 }

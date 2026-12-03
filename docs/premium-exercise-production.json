@@ -21,17 +21,17 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "needs-fix": 14,
-    "completed": 31,
-    "missing": 101
+    "needs-fix": 16,
+    "completed": 34,
+    "missing": 96
   },
-  "completionPercent": 17.92,
+  "completionPercent": 19.65,
   "nextBatch": [
-    "cable-rear-delt-fly",
-    "face-pull",
-    "upright-row",
-    "dumbbell-shrug",
-    "barbell-shrug"
+    "single-arm-landmine-press",
+    "dumbbell-high-pull",
+    "incline-y-raise",
+    "hammer-curl",
+    "preacher-curl"
   ],
   "exercises": [
     {
@@ -569,35 +569,40 @@
       "name": "Cable Rear Delt Fly",
       "category": "03-shoulders",
       "file": "03-shoulders/cable-rear-delt-fly.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Her iki pozda kablonun uç tutacakları görünmüyor. İki elin tutuşu doğrulanamıyor."
     },
     {
       "id": "face-pull",
       "name": "Face Pull",
       "category": "03-shoulders",
       "file": "03-shoulders/face-pull.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Kanat kası parlak vurgulanıyor. Bitişte ip yüzün bir tarafında gereğinden uzun kalıyor."
     },
     {
       "id": "upright-row",
       "name": "Upright Row",
       "category": "03-shoulders",
       "file": "03-shoulders/upright-row.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Kavisli bar, sabit duruş, bileklerin üstündeki dirsekler ve omuz vurgusu doğrulandı."
     },
     {
       "id": "dumbbell-shrug",
       "name": "Dumbbell Shrug",
       "category": "03-shoulders",
       "file": "03-shoulders/dumbbell-shrug.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "İki dambıl, dirsek açısının korunması ve üst trapez vurgusu doğrulandı."
     },
     {
       "id": "barbell-shrug",
       "name": "Barbell Shrug",
       "category": "03-shoulders",
       "file": "03-shoulders/barbell-shrug.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Tek halter, sabit dirsekler ve üst trapez vurgusu doğrulandı."
     },
     {
       "id": "single-arm-landmine-press",
