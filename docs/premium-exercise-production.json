@@ -28,17 +28,17 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "needs-fix": 23,
-    "completed": 52,
-    "missing": 71
+    "needs-fix": 24,
+    "completed": 56,
+    "missing": 66
   },
-  "completionPercent": 30.06,
+  "completionPercent": 32.37,
   "nextBatch": [
-    "bench-dips",
-    "triceps-kickback",
-    "cross-body-triceps-extension",
-    "hack-squat",
-    "bulgarian-split-squat"
+    "walking-lunge",
+    "reverse-lunge",
+    "seated-leg-curl",
+    "standing-leg-curl",
+    "smith-squat"
   ],
   "exercises": [
     {
@@ -836,21 +836,34 @@
       "name": "Bench Dips",
       "category": "04-arms",
       "file": "04-arms/bench-dips.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "İki panelde aynı bank, el ve ayak yerleşimi; dirsek bükme/uzatma sırası ve triseps vurgusu kontrol edildi."
     },
     {
       "id": "triceps-kickback",
       "name": "Triceps Kickback",
       "category": "04-arms",
       "file": "04-arms/triceps-kickback.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Destek eli sehpayı tutuyor; çalışma üst kolu sabit, dambıl ve dirsek hareketi iki panelde doğru; triseps vurgusu kontrol edildi."
     },
     {
       "id": "cross-body-triceps-extension",
       "name": "Cross Body Triceps Extension",
       "category": "04-arms",
       "file": "04-arms/cross-body-triceps-extension.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "İki üretimde hareket/hedef kas doğrulanamadı: ilk görsel normal tek kol pushdown gibi, ikinci görsel triseps yerine biceps vurguluyor. Yeniden üretim öncesi poz ve hedef kas düzeltilmeli.",
+      "rejectedCandidates": [
+        {
+          "file": "exec-7a6f268c-6c8c-4cab-80ee-91f2a24e6c85.png",
+          "reason": "Tek istasyon ve aşağı uzatma normal tek kol pushdown gibi görünüyor; gövde çapraz hareketi belirgin değil."
+        },
+        {
+          "file": "exec-c4dfad36-aa9c-4bd5-b67b-33466c75452b.png",
+          "reason": "Çapraz kablo hattı var ancak altın hedef kas biceps; triseps vurgusu yok."
+        }
+      ]
     },
     {
       "id": "squat",
@@ -907,14 +920,28 @@
       "name": "Hack Squat",
       "category": "05-legs",
       "file": "05-legs/hack-squat.webp",
-      "status": "missing"
+      "status": "completed",
+      "rejectedCandidates": [
+        {
+          "file": "exec-f7954345-2593-4844-bd6b-f1072c3c4524.png",
+          "reason": "Poz sırası catalogue labels ile ters: sol panel squat altı, sağ panel ayakta."
+        }
+      ],
+      "review": "Düzeltilmiş görselde sol panel ayakta başlangıç, sağ panel kontrollü alçalma; omuz pedleri, raylar, ayak platformu ve quadriceps vurgusu kontrol edildi."
     },
     {
       "id": "bulgarian-split-squat",
       "name": "Bulgarian Split Squat",
       "category": "05-legs",
       "file": "05-legs/bulgarian-split-squat.webp",
-      "status": "missing"
+      "status": "completed",
+      "rejectedCandidates": [
+        {
+          "file": "exec-7e9f3d27-7675-4609-8f79-8008bbce16c6.png",
+          "reason": "Poz sırası catalogue labels ile ters: sol panel alçak split squat, sağ panel ayakta."
+        }
+      ],
+      "review": "Düzeltilmiş görselde sol panel dik split duruş, sağ panel kontrollü alçalma; arka ayak bankta, ön diz/ayak hizası ve quadriceps vurgusu kontrol edildi."
     },
     {
       "id": "walking-lunge",

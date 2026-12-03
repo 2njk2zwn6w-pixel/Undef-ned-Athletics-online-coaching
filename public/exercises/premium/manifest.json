@@ -524,6 +524,46 @@
       ],
       "bytes": 89306,
       "sha256": "efbaa884529a7caf36fdc26ba07ce4219711fbd3421edba17b882b86c6b88473"
+    },
+    {
+      "id": "bench-dips",
+      "file": "04-arms/bench-dips.webp",
+      "positionLabels": [
+        "Alçış",
+        "Yukarı itiş"
+      ],
+      "bytes": 83020,
+      "sha256": "a8be4ae92bc7445eb1f22ec3c944938e3fb2e76c966f944a46113a1b5345e0db"
+    },
+    {
+      "id": "triceps-kickback",
+      "file": "04-arms/triceps-kickback.webp",
+      "positionLabels": [
+        "Dirsek bükülü",
+        "Dirseği geriye uzatma"
+      ],
+      "bytes": 125314,
+      "sha256": "9b0563e432cba7adda84075d20f2184402309cfb51eaae1f543d81e5a8d44dbf"
+    },
+    {
+      "id": "hack-squat",
+      "file": "05-legs/hack-squat.webp",
+      "positionLabels": [
+        "Ayakta duruş",
+        "Alçalma"
+      ],
+      "bytes": 140308,
+      "sha256": "03fac09dd9579b38277f4a95245cf60ddea2492010c83090e93564b6b94a46e4"
+    },
+    {
+      "id": "bulgarian-split-squat",
+      "file": "05-legs/bulgarian-split-squat.webp",
+      "positionLabels": [
+        "Ayakta split duruş",
+        "Alçalma"
+      ],
+      "bytes": 85872,
+      "sha256": "58b3e2dfc90c59193303e06254acc07cbbc729293467a53139630b82cdd9251c"
     }
   ]
 }
