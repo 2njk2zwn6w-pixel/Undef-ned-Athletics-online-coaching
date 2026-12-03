@@ -614,6 +614,56 @@
       ],
       "bytes": 136798,
       "sha256": "e11a61462cf8d5e0645f9d952f7e8764ad216b7f246a649f158b592d3049671d"
+    },
+    {
+      "id": "front-squat",
+      "file": "05-legs/front-squat.webp",
+      "positionLabels": [
+        "Ayakta duruş",
+        "Alçalma"
+      ],
+      "bytes": 84518,
+      "sha256": "3f430d651929ce30e69ec29d3d9f4b25cf75fe4dbaaa12dc50033e5e782a0ccb"
+    },
+    {
+      "id": "goblet-squat",
+      "file": "05-legs/goblet-squat.webp",
+      "positionLabels": [
+        "Ayakta duruş",
+        "Alçalma"
+      ],
+      "bytes": 75784,
+      "sha256": "56ca95a87925556f6c5febda8107d938d7ae42bcd01d620c05b15e1c1603859a"
+    },
+    {
+      "id": "smith-machine-lunge",
+      "file": "05-legs/smith-machine-lunge.webp",
+      "positionLabels": [
+        "Ayakta duruş",
+        "Adım ve alçalma"
+      ],
+      "bytes": 119638,
+      "sha256": "925a3cf5791ef35ed519747c61fd50c11a4c2e10ea22e77ec25ef36adaf0dc48"
+    },
+    {
+      "id": "single-leg-press",
+      "file": "05-legs/single-leg-press.webp",
+      "positionLabels": [
+        "Dizler bükülü",
+        "Dizleri uzatma"
+      ],
+      "bytes": 154922,
+      "sha256": "9a8929220d0d51931c67f44b5cafb0bca7e4f6b11bd09b2735d851dfb0ca8ba6"
+    },
+    {
+      "id": "horizontal-leg-press",
+      "file": "05-legs/horizontal-leg-press.webp",
+      "positionLabels": [
+        "Dizler bükülü",
+        "Dizleri uzatma"
+      ],
+      "bytes": 134066,
+      "sha256": "7afde3b48cfbd2c95be49befdeecdf6c6b4a7dcbf58af717bceae3eda1cab84f"
     }
   ]
 }

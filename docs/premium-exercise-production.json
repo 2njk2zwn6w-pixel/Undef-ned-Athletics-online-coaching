@@ -29,16 +29,16 @@
   "counts": {
     "legacy-review": 27,
     "needs-fix": 24,
-    "completed": 61,
-    "missing": 61
+    "completed": 66,
+    "missing": 56
   },
-  "completionPercent": 35.26,
+  "completionPercent": 38.15,
   "nextBatch": [
-    "front-squat",
-    "goblet-squat",
-    "smith-machine-lunge",
-    "single-leg-press",
-    "horizontal-leg-press"
+    "pendulum-squat",
+    "belt-squat",
+    "sissy-squat",
+    "dumbbell-romanian-deadlift",
+    "stiff-leg-deadlift"
   ],
   "exercises": [
     {
@@ -1006,35 +1006,46 @@
       "name": "Front Squat",
       "category": "05-legs",
       "file": "05-legs/front-squat.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Ön rack bar konumu, dirsek yüksekliği, aynı halter ve squat altı; quadriceps vurgusu ve ayak diz hizası kontrol edildi."
     },
     {
       "id": "goblet-squat",
       "name": "Goblet Squat",
       "category": "05-legs",
       "file": "05-legs/goblet-squat.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Tek kettlebell göğüs önünde sabit; topuklar yerde ve dizler ayak yönünde; quadriceps vurgusu doğrulandı."
     },
     {
       "id": "smith-machine-lunge",
       "name": "Smith Machine Lunge",
       "category": "05-legs",
       "file": "05-legs/smith-machine-lunge.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Smith barı dik raylarda; ön ayak sabit, arka diz alçalıyor; ön quadriceps vurgusu kontrol edildi."
     },
     {
       "id": "single-leg-press",
       "name": "Single Leg Press",
       "category": "05-legs",
       "file": "05-legs/single-leg-press.webp",
-      "status": "missing"
+      "status": "completed",
+      "rejectedCandidates": [
+        {
+          "file": "exec-95d6be1e-12d9-436c-861c-4b5358e010c9.png",
+          "reason": "Başlangıç adayında iki ayağın da footplate üzerinde göründüğü izlenimi var; tek ayaklı hareket net değildi."
+        }
+      ],
+      "review": "Her iki panelde tek çalışma ayağı platformda; diğer ayak boşta; quadriceps vurgusu ve diz uzatma sırası doğrulandı."
     },
     {
       "id": "horizontal-leg-press",
       "name": "Horizontal Leg Press",
       "category": "05-legs",
       "file": "05-legs/horizontal-leg-press.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Yatay kızak, destekli sırt/kalça, başlangıçta dizler bükülü ve bitişte kontrollü uzatma; quadriceps vurgusu doğrulandı."
     },
     {
       "id": "pendulum-squat",
