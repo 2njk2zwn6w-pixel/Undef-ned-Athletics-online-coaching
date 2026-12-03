@@ -1,0 +1,33 @@
+.board {position:relative; margin:0 0 18px;}
+.noticeBar {display:flex; align-items:center; gap:14px; min-height:52px; padding:9px 13px;
+ border-radius:14px; background:linear-gradient(105deg,#26221b,#17191e 65%);border:1px solid #d4b77c60;box-shadow:0 8px 30px #0003;overflow:hidden;}
+.prefix {color:#e9c98f;font:800 10px Manrope,sans-serif;letter-spacing:.15em;white-space:nowrap}
+.prefix span {color:#fff8}
+.ticker {display:flex;align-items:center;gap:15px;flex:1;min-width:0;overflow:hidden}
+.pinned {font-size:12px;color:#f6e3bd;white-space:nowrap;max-width:44%;overflow:hidden;text-overflow:ellipsis}
+.marquee,.detail {color:#d9d2c4;background:none;border:0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;text-align:left}
+.marquee span {color:#d9b66d;text-decoration:underline}
+.all {background:#d4b77c18;border:1px solid #d4b77c60;border-radius:7px;color:#e8cf99;padding:7px 12px}
+.admin {margin-top:12px;border:1px solid #d4b77c24;border-radius:17px;padding:18px;background:linear-gradient(125deg,#1d1c1a,#14181e)}
+.adminTitle {display:flex;justify-content:space-between;align-items:center;gap:12px}
+.adminTitle>div{display:grid;gap:2px}
+.adminTitle small {color:#c9a96f;letter-spacing:.11em;font-weight:700}
+.adminTitle strong {font-size:18px;font-family:Manrope,sans-serif}
+.adminTitle span {color:#aeb2be;font-size:12px}
+.form {margin-top:18px;display:grid;gap:12px}
+.options {display:flex;gap:22px;flex-wrap:wrap;color:#d4d2cf;font-size:13px}
+.options label{display:flex;align-items:center;gap:8px}
+.history {margin-top:14px;display:grid;gap:8px}
+.history>div{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff12;padding-top:8px;gap:12px}
+.history>div>span{display:grid;gap:3px;min-width:0}
+.history b {font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.history small {font-size:11px;color:#9ca5b4}
+.history button{color:#d9c08b;background:#d4b77c10;border:1px solid #d4b77c38;padding:7px 10px;border-radius:9px}
+.status{color:#e4cc9b;font-size:13px}
+.modalOverlay{position:fixed;inset:0;z-index:150;display:grid;place-items:center;background:#050607dc;backdrop-filter:blur(9px);padding:20px}
+.modal{width:min(100%,540px);border:1px solid #d4b77c66;background:linear-gradient(140deg,#24221d,#11151c);padding:28px;border-radius:23px;box-shadow:0 24px 90px #000a}
+.modal small{letter-spacing:.18em;color:#d4b77c;font-weight:700}
+.modal h2{margin-top:14px}
+.modal p{white-space:pre-wrap;color:#d7d7d9;line-height:1.8}
+@media(max-width:580px){.noticeBar{gap:8px;padding:8px}.prefix{font-size:9px}.pinned{max-width:35%}.all{padding:6px 9px}.adminTitle{align-items:flex-start}.adminTitle>button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.board *{animation:none!important;scroll-behavior:auto!important}}
