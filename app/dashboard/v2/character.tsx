@@ -123,7 +123,7 @@ export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
     {message&&<p role="status" className={styles.success}>{message}</p>}
    </div>
   </div>
-  <div className={styles.collection}>
+  <div id="ua-core-inventory" className={styles.collection} style={{scrollMarginTop:24}}>
     <div className={styles.collectionHeading}><div><h3>Undefeat koleksiyonu <small>{owned}/{inventory.items.length} açıldı</small></h3><p className={styles.collectionNote}>Açılan bir itemı kuşanmak için kartına dokun. Seçimini kaydetmeyi unutma.</p></div><div className={styles.collectionMeter}><progress value={owned} max={Math.max(1,inventory.items.length)} aria-label="Açılan item oranı"/><small>%{Math.round(owned/Math.max(1,inventory.items.length)*100)} tamamlandı</small></div></div>
     <div className={styles.filters}><label>Durum<select value={itemFilter} onChange={e=>setItemFilter(e.target.value as typeof itemFilter)}><option value="all">Tüm itemlar</option><option value="unlocked">Açılanlar</option><option value="locked">Kilitliler</option></select></label><label>Yuva<select value={slotFilter} onChange={e=>setSlotFilter(e.target.value as Slot|"all")}><option value="all">Tüm yuvalar</option>{SLOTS.map(slot=><option key={slot} value={slot}>{SLOT_NAMES[slot]}</option>)}</select></label></div>
     <div className={styles.items}>{filtered.map(i=>{
