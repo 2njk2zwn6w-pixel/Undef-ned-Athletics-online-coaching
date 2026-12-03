@@ -124,6 +124,46 @@
       ],
       "bytes": 96090,
       "sha256": "c508a39036895ebb190cbe02f544a7cfbf2900cfd818a9d4f0f8ce882a7a948b"
+    },
+    {
+      "id": "chin-up",
+      "file": "02-back/chin-up.webp",
+      "positionLabels": [
+        "Asılı pozisyon",
+        "Çene barın üzerinde"
+      ],
+      "bytes": 69156,
+      "sha256": "3e040cf604d6bdb9dc1953ec78639e3bcdcc64693847f599e758c97550c47479"
+    },
+    {
+      "id": "machine-row",
+      "file": "02-back/machine-row.webp",
+      "positionLabels": [
+        "Kollar önde",
+        "Dirsekler geride"
+      ],
+      "bytes": 125336,
+      "sha256": "da8c480d63efafedc8da76364e827ed535412537eeb1fe82c7527b2380ee16e7"
+    },
+    {
+      "id": "single-arm-cable-row",
+      "file": "02-back/single-arm-cable-row.webp",
+      "positionLabels": [
+        "Kol önde uzanmış",
+        "Tutacak gövdeye yakın"
+      ],
+      "bytes": 115890,
+      "sha256": "c1c93d11a5bcee156e0bd311007cd185ce7f0d01de61d31025dadb09210af6bf"
+    },
+    {
+      "id": "seal-row",
+      "file": "02-back/seal-row.webp",
+      "positionLabels": [
+        "Kollar aşağıda",
+        "Halter sehpanın altında"
+      ],
+      "bytes": 78306,
+      "sha256": "93581e8f083eeaa3c401e27fe1806aaed5f3fd5cb3846ca74680b224179673d8"
     }
   ]
 }

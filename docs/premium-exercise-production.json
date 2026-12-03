@@ -21,17 +21,17 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "needs-fix": 8,
-    "completed": 12,
-    "missing": 126
+    "needs-fix": 9,
+    "completed": 16,
+    "missing": 121
   },
-  "completionPercent": 6.94,
+  "completionPercent": 9.25,
   "nextBatch": [
-    "neutral-grip-pull-up",
-    "chin-up",
-    "machine-row",
-    "single-arm-cable-row",
-    "seal-row"
+    "pendlay-row",
+    "meadows-row",
+    "rack-pull",
+    "conventional-deadlift",
+    "wide-grip-seated-row"
   ],
   "exercises": [
     {
@@ -349,35 +349,40 @@
       "name": "Neutral Grip Pull Up",
       "category": "02-back",
       "file": "02-back/neutral-grip-pull-up.webp",
-      "status": "missing"
+      "status": "needs-fix",
+      "review": "Nötr paralel tutacaklar doğru. Üst pozisyonda çene tutuş hizasının altında kalıyor."
     },
     {
       "id": "chin-up",
       "name": "Chin Up",
       "category": "02-back",
       "file": "02-back/chin-up.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Ters tutuş, sabit düz bar ve çenenin barı aşması doğrulandı."
     },
     {
       "id": "machine-row",
       "name": "Machine Row",
       "category": "02-back",
       "file": "02-back/machine-row.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Göğüs desteği, makine kolları ve tutacağın gövdeye yaklaşması doğrulandı."
     },
     {
       "id": "single-arm-cable-row",
       "name": "Single Arm Cable Row",
       "category": "02-back",
       "file": "02-back/single-arm-cable-row.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Bir kablo ve bir tutacak, iki sabit ayak desteği ve aynı kolun çekişi doğrulandı."
     },
     {
       "id": "seal-row",
       "name": "Seal Row",
       "category": "02-back",
       "file": "02-back/seal-row.webp",
-      "status": "missing"
+      "status": "completed",
+      "review": "Yatay yüksek sehpa, ayakların zeminden kesik olması ve halterle çekiş doğrulandı."
     },
     {
       "id": "pendlay-row",
