@@ -6,6 +6,16 @@
   "catalogTotal": 173,
   "assets": [
     {
+      "id": "dumbbell-fly",
+      "file": "01-chest/dumbbell-fly.webp",
+      "positionLabels": [
+        "Kollar göğüs hizasında açık",
+        "Dambıllar göğüs üzerinde birleşir"
+      ],
+      "bytes": 119938,
+      "sha256": "3be61edd6cd12dea5c5ce422939469374b697164f077838e4cb16eceb12579a4"
+    },
+    {
       "id": "incline-dumbbell-fly",
       "file": "01-chest/incline-dumbbell-fly.webp",
       "positionLabels": [
@@ -14,6 +24,36 @@
       ],
       "bytes": 103586,
       "sha256": "c9d365807b4af8dee0c8924507c31427d72f0196964f26b94dff1eec8055951f"
+    },
+    {
+      "id": "smith-machine-bench-press",
+      "file": "01-chest/smith-machine-bench-press.webp",
+      "positionLabels": [
+        "Bar orta göğüste",
+        "Bar göğüs üzerinde yükselir"
+      ],
+      "bytes": 101366,
+      "sha256": "b44bd148877585f06bcb5e482eb50f879c75eaa4b51a45bdce61a92f408a973d"
+    },
+    {
+      "id": "smith-machine-incline-press",
+      "file": "01-chest/smith-machine-incline-press.webp",
+      "positionLabels": [
+        "Bar üst göğüs altında",
+        "Bar üst göğüs üzerinden yükselir"
+      ],
+      "bytes": 109434,
+      "sha256": "56e54107d3bb4312030d03a9bdf19735352d56988992dc265be18efbe9c784a6"
+    },
+    {
+      "id": "push-up",
+      "file": "01-chest/push-up.webp",
+      "positionLabels": [
+        "Düz plank üst pozisyonu",
+        "Göğüs yere yaklaşır"
+      ],
+      "bytes": 62678,
+      "sha256": "e9b039bfb0998002668046cbb2360055bef877897c0429a81f416e91b69abf14"
     },
     {
       "id": "weighted-push-up",
@@ -34,6 +74,16 @@
       ],
       "bytes": 71506,
       "sha256": "2cc7c93111e02c2b5fd4985999310d8b958aecffb7522fe464e8d4129ac91be5"
+    },
+    {
+      "id": "low-to-high-cable-fly",
+      "file": "01-chest/low-to-high-cable-fly.webp",
+      "positionLabels": [
+        "Kollar alçakta ve açık",
+        "Eller üst göğüste birleşir"
+      ],
+      "bytes": 111886,
+      "sha256": "e54cd715e64ff3e1d3ea4eaa2687b8c5539d7d9ee23d734d359f67e2ed77311e"
     },
     {
       "id": "high-to-low-cable-fly",

@@ -28,16 +28,16 @@
   "reference": "Altın Vurgulu Kas Anatomisi Turnaround.png",
   "counts": {
     "legacy-review": 27,
-    "needs-fix": 25,
-    "completed": 121
+    "completed": 126,
+    "needs-fix": 20
   },
-  "completionPercent": 69.94,
+  "completionPercent": 72.83,
   "nextBatch": [
-    "dumbbell-fly",
-    "smith-machine-bench-press",
-    "smith-machine-incline-press",
-    "push-up",
-    "cable-crossover"
+    "cable-crossover",
+    "t-bar-row",
+    "assisted-pull-up",
+    "neutral-grip-pull-up",
+    "rack-pull"
   ],
   "exercises": [
     {
@@ -145,8 +145,8 @@
       "name": "Dumbbell Fly",
       "category": "01-chest",
       "file": "01-chest/dumbbell-fly.webp",
-      "status": "needs-fix",
-      "review": "Baş ve üst sırt desteği ile düz sehpa geometrisi iki panelde yeterince belirgin görünmüyor."
+      "status": "completed",
+      "review": "Düz sehpa, baş ve sırt desteği, iki dambıl, sabit dirsek açısı ve pectoralis vurgusu doğrulandı; baştaki sehpa geometrisi düzeltildi."
     },
     {
       "id": "incline-dumbbell-fly",
@@ -161,24 +161,24 @@
       "name": "Smith Machine Bench Press",
       "category": "01-chest",
       "file": "01-chest/smith-machine-bench-press.webp",
-      "status": "needs-fix",
-      "review": "Alt konumda bar göğüs yerine boğaz hizasında okunuyor. Düz sehpanın profili görünmüyor."
+      "status": "completed",
+      "review": "Düz sehpa ve baş desteği, Smith rayı, barın göğüs hizasında başlangıcı ve göğüs hedefi kontrol edildi; boğaz hattı sorunu giderildi."
     },
     {
       "id": "smith-machine-incline-press",
       "name": "Smith Machine Incline Press",
       "category": "01-chest",
       "file": "01-chest/smith-machine-incline-press.webp",
-      "status": "needs-fix",
-      "review": "Bar alt pozda üst göğüs yerine boyun hizasında okunuyor."
+      "status": "completed",
+      "review": "30 derece eğimli sehpa ve baş desteği, Smith rayı ve üst göğüs hizasındaki bar yolu doğrulandı; boyun hizası düzeltildi."
     },
     {
       "id": "push-up",
       "name": "Push Up",
       "category": "01-chest",
       "file": "01-chest/push-up.webp",
-      "status": "needs-fix",
-      "review": "Boyun ekstansiyonu ve parlak omuz vurgusu düzeltilmeli. Önceki adayın panelleri üst üste."
+      "status": "completed",
+      "review": "Boyun nötr, baş-gövde hizası düz, ayrı paneller ve pectoralis vurgusu kontrol edildi; önceki panel örtüşmesi giderildi."
     },
     {
       "id": "weighted-push-up",
@@ -209,8 +209,8 @@
       "name": "Low to High Cable Fly",
       "category": "01-chest",
       "file": "01-chest/low-to-high-cable-fly.webp",
-      "status": "needs-fix",
-      "review": "Bitiş pozunda dirsek açısı başlangıca göre fazla kapanıyor. Dambıl curl benzeri bir dirsek bükümü oluşuyor."
+      "status": "completed",
+      "review": "Alt makaralar ve kesintisiz kablolar, sabit hafif dirsek bükümü ve yukarı-içe göğüs yayı doğrulandı; curl benzeri dirsek kapanışı yok."
     },
     {
       "id": "high-to-low-cable-fly",
