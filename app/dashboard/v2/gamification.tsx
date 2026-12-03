@@ -46,10 +46,22 @@ export function GamePanel({athleteId,coach,athletes,active,focusSection}:{athlet
  const [all,setAll]=useState<Result[]>([]);
  useEffect(()=>{
    if(!active||!focusSection)return;
-   const frame=window.requestAnimationFrame(()=>{
-     document.getElementById(`ua-core-${focusSection.section}`)?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+   const targetId=`ua-core-${focusSection.section}`;
+   const scroll=()=>{
+     const section=document.getElementById(targetId);
+     if(!section)return false;
+     section.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+     return true;
+   };
+   if(scroll())return;
+   // Inventory and achievement cards mount after the authenticated Arena data arrives.
+   // Observe only while the destination is pending, and stop if its panel is closed.
+   const observer=new MutationObserver(()=>{
+     if(scroll())observer.disconnect();
    });
-   return ()=>window.cancelAnimationFrame(frame);
+   observer.observe(document.body,{childList:true,subtree:true});
+   const timeout=window.setTimeout(()=>observer.disconnect(),6000);
+   return ()=>{observer.disconnect();window.clearTimeout(timeout);};
  },[active,focusSection]);
  const [loading,setLoading]=useState(true),[error,setError]=useState("");
  const reload=useCallback(async()=>{
