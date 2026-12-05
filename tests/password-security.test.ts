@@ -10,7 +10,7 @@ test("short or predictable passwords are rejected before new registration", () =
 });
 
 test("a strong password satisfies the client-side guidance", () => {
-  assert.equal(assessPassword("LongUnique#Key2026"), { valid: true, message: "" });
+  assert.deepEqual(assessPassword("LongUnique#Key2026"), { valid: true, message: "" });
 });
 
 test("registration and password recovery share strong password validation", () => {
