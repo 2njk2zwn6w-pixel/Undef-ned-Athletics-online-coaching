@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
 import { explainAuthError } from "@/lib/coaching/auth-errors";
+import { assessPassword } from "@/lib/coaching/password-security";
 import "./auth-cinematic.css";
 
 export default function LoginPage() {
@@ -48,6 +49,8 @@ export default function LoginPage() {
         router.replace(afterAuth);
         router.refresh();
       } else {
+        const assessment = assessPassword(password);
+        if (!assessment.valid) { setMessage(assessment.message); return; }
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -121,12 +124,13 @@ export default function LoginPage() {
         <div className="cinematic-auth__eyebrow">UNDEFINED / {signup ? "NEW ACCOUNT" : coach ? "COACH LOGIN" : "ATHLETE LOGIN"}</div>
         <h1>{heading}</h1>
         <p className="cinematic-auth__sub">{signup ? "Sporcu hesabını oluştur ve yeni seviyene adım at. Koç yetkisi yönetici tarafından tanımlanır." : coach ? "Koç hesabınla güvenle giriş yap, sporcularını ve planlarını yönet." : "Sporcu hesabınla giriş yap, antrenmanına kaldığın yerden devam et."}</p>
+        {signup && <p className="cinematic-auth__sub">Güçlü şifre: en az 12 karakter, büyük/küçük harf, rakam ve özel karakter.</p>}
         <form onSubmit={submit} className="cinematic-auth__form">
           <label htmlFor="auth-email">E-POSTA ADRESİN</label>
           <input id="auth-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="ornek@email.com" />
           <div className="cinematic-auth__field-row"><label htmlFor="auth-password">ŞİFREN</label>{!signup && <Link href="/forgot-password">Şifremi unuttum</Link>}</div>
           <div className="cinematic-auth__password">
-            <input id="auth-password" type={showPassword ? "text" : "password"} autoComplete={signup ? "new-password" : "current-password"} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} placeholder={signup ? "En az 8 karakter" : "Şifreni gir"} />
+            <input id="auth-password" type={showPassword ? "text" : "password"} autoComplete={signup ? "new-password" : "current-password"} minLength={signup ? 12 : 8} required value={password} onChange={e => setPassword(e.target.value)} placeholder={signup ? "12+ karakter · büyük/küçük harf, rakam, sembol" : "Şifreni gir"} />
             <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}>{showPassword ? "Gizle" : "Göster"}</button>
           </div>
           <button className="cinematic-auth__submit" disabled={busy}>{busy ? "İşleniyor..." : signup ? "HESABIMI OLUŞTUR  ↗" : coach ? "KOÇ PANELİNE GİR  ↗" : "SPORCU PANELİNE GİR  ↗"}</button>
