@@ -19,7 +19,9 @@ export default function LoginPage() {
   const [afterAuth, setAfterAuth] = useState("/dashboard");
 
   useEffect(() => {
-    const next = new URLSearchParams(window.location.search).get("next") ?? "";
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "signup") setMode("signup");
+    const next = params.get("next") ?? "";
     if (/^\/join\?token=[a-f0-9]{48}$/.test(next)) setAfterAuth(next);
     const status = new URLSearchParams(window.location.search).get("confirmation");
     if (status === "failed" || status === "invalid") setConfirmationPending(true);
