@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
 import { explainAuthError } from "@/lib/coaching/auth-errors";
+import { assessPassword } from "@/lib/coaching/password-security";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -29,7 +30,8 @@ export default function ResetPasswordPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if(password.length<8){setMessage("Yeni şifren en az 8 karakter olmalı.");return;}
+    const assessment = assessPassword(password);
+    if (!assessment.valid) { setMessage(assessment.message); return; }
     if(password!==confirmation){setMessage("İki şifre aynı değil.");return;}
     setBusy(true);setMessage("");
     try{
@@ -54,9 +56,9 @@ export default function ResetPasswordPage() {
       <div className="eyebrow">ATHLETICS · SECURE RECOVERY</div>
       <h1>Yeni şifreni belirle.</h1>
       {checking?<p className="sub" role="status">Bağlantı doğrulanıyor…</p>:!allowed?<><p className="sub" role="alert">Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.</p><Link className="primary-link" href="/forgot-password">Yeni bağlantı iste</Link></>:<>
-        <p className="sub">Şifren en az 8 karakter olmalı.</p>
+        <p className="sub">Şifren en az 12 karakter olmalı; büyük/küçük harf, rakam ve özel karakter içermeli.</p>
         <form className="auth-form" onSubmit={submit}>
-          <label>Yeni şifre<input type="password" autoComplete="new-password" required minLength={8} value={password} onChange={e=>setPassword(e.target.value)}/></label>
+          <label>Yeni şifre<input type="password" autoComplete="new-password" required minLength={12} value={password} onChange={e=>setPassword(e.target.value)}/></label>
           <label>Yeni şifre (tekrar)<input type="password" autoComplete="new-password" required minLength={8} value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label>
           <button className="primary-btn" type="submit" disabled={busy}>{busy?"Kaydediliyor…":"Yeni şifremi kaydet"}</button>
         </form>
