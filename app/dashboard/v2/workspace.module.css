@@ -282,3 +282,22 @@
 .formCheckShortcutButton{display:flex;justify-content:center;align-items:center;gap:13px;border:0;border-radius:12px;min-height:52px;padding:13px 20px;background:linear-gradient(110deg,#b99154,#f2d69f);color:#17130c;font-size:14px;font-weight:800;white-space:nowrap}
 .formCheckShortcutButton:hover{filter:brightness(1.08)}
 @media(max-width:650px){.formCheckShortcut{padding:17px;gap:12px;flex-wrap:wrap}.formCheckShortcutIcon{width:48px;height:48px;border-radius:13px}.formCheckShortcutText{flex-basis:calc(100% - 62px)}.formCheckShortcutButton{width:100%}}
+
+/* Simple navigation: primary tasks first, secondary tools on demand. */
+.navDivider{height:1px;background:#d4b77c26;margin:8px 12px}
+.nav button.moreActive{background:#d4b77c13;color:#ebd0a0}
+.moreChevron{margin-left:auto;color:#d6b574;font-weight:800}
+.secondaryNav{display:flex;flex-direction:column;gap:4px;padding-left:12px}
+.secondaryNav button{font-size:.875rem;min-height:44px;padding:10px 12px}
+.secondaryNav button svg{width:19px;height:19px}
+.coachQuickActions{border:1px solid #d4b77c43;border-radius:21px;padding:23px;margin-bottom:23px;background:linear-gradient(120deg,#201e19,#12161c)}
+.coachQuickActions h2{margin:2px 0 7px;color:#f6eddc}
+.coachQuickActions p{margin:0 0 18px;font-size:13px;color:#aeb3be}
+.quickActionGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.quickActionGrid button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:17px 15px;min-height:126px;background:#11151b;border:1px solid #d4b77c29;border-radius:15px;color:#f7efe1;transition:background .15s,border-color .15s}
+.quickActionGrid button:hover{background:#24231f;border-color:#d4b77c83}
+.quickActionGrid button svg{color:#e0bf80;width:23px;height:23px;margin-bottom:7px}
+.quickActionGrid button span{font-size:14px;font-weight:800}
+.quickActionGrid button small{color:#abb0bb;font-size:11px;line-height:1.35}
+@media(max-width:1100px){.quickActionGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.coachQuickActions{padding:17px}.quickActionGrid{gap:9px}.quickActionGrid button{padding:14px 12px;min-height:111px}.quickActionGrid button span{font-size:13px}}
