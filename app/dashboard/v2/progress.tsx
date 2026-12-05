@@ -19,7 +19,7 @@ type Checkin = {
 type LegacyCheckin = { id: string; log_date: string; payload: { weight?: number; waist?: number; notes?: string } };
 type Photo = { id: string; taken_on: string; angle: PhotoAngle; storage_path: string; note: string | null; created_at: string };
 type Notice = { text: string; error?: boolean } | null;
-type ProgressProps = { athleteId: string; viewerId: string; coachId?: string };
+type ProgressProps = { athleteId: string; viewerId: string; coachId?: string; initialTab?: "measurements" | "checkins" | "photos" };
 const measurementKeys = Object.keys(measurementLabels) as MeasurementKey[];
 const numberFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 const checkinColumns = "id,coach_id,athlete_id,check_in_date,body_weight,waist_cm,chest_cm,arm_cm,leg_cm,nutrition_adherence,training_adherence,sleep_hours_avg,notes,status,coach_feedback,reviewed_at,created_at";
@@ -100,12 +100,12 @@ function TrendChart({ points }: { points: ProgressPoint[] }) {
 }
 
 export function ProgressPanel(props: ProgressProps) {
-  return <ProgressContent key={`${props.athleteId}:${props.viewerId}`} {...props} />;
+  return <ProgressContent key={`${props.athleteId}:${props.viewerId}:${props.initialTab ?? "measurements"}`} {...props} />;
 }
 
-function ProgressContent({ athleteId, viewerId, coachId }: ProgressProps) {
+function ProgressContent({ athleteId, viewerId, coachId, initialTab = "measurements" }: ProgressProps) {
   const self = athleteId === viewerId;
-  const [tab, setTab] = useState<"measurements" | "checkins" | "photos">("measurements");
+  const [tab, setTab] = useState<"measurements" | "checkins" | "photos">(initialTab);
   const [measurements, setMeasurements] = useState<Measurement[]>([]);
   const [checks, setChecks] = useState<Checkin[]>([]);
   const [legacy, setLegacy] = useState<LegacyCheckin[]>([]);
