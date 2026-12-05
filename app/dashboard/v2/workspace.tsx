@@ -43,6 +43,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
   const [gameDestination, setGameDestination] = useState<{ section: GameDestination; sequence: number } | null>(null);
   const [selectedPlan, setSelectedPlan] = useState("");
   const [search, setSearch] = useState("");
+  const [showMoreNavigation, setShowMoreNavigation] = useState(false);
   const [busy, setBusy] = useState(false);
   const [syncing, setSyncing] = useState(true);
   const [ready, setReady] = useState(false);
@@ -136,7 +137,14 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
     catch { setError("Çıkış yapılamadı. Tekrar dene."); setBusy(false); }
   }
 
-  const nav: Tab[] = coach ? ["overview", "athletes", "training", "nutrition", "progress", "game", "messages", "notifications", "billing", "profile"] : ["overview", "training", "nutrition", "formcheck", "progress", "game", "messages", "notifications", "coaching", "profile"];
+  // Keep essential tasks visible; advanced features stay reachable under "Diğer".
+  const primaryNav: Tab[] = coach
+    ? ["overview", "athletes", "training", "progress", "messages"]
+    : ["overview", "training", "nutrition", "formcheck", "messages"];
+  const secondaryNav: Tab[] = coach
+    ? ["nutrition", "game", "notifications", "billing", "profile"]
+    : ["progress", "game", "notifications", "coaching", "profile"];
+  const moreActive = secondaryNav.includes(tab);
   const athlete = contacts.find(p => p.id === selectedAthlete);
   const activeTraining = training.filter(p => p.is_active);
   const availableTraining = training.filter(p => p.is_active || p.id === stats.activePlan);
@@ -154,7 +162,14 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
     <aside className={styles.sidebar}>
       <div className={styles.brand}>UNDEFINED<span>.</span><small>{coach ? "COACH STUDIO" : "ATHLETE CLUB"}</small></div>
       <div className={styles.navCaption}>{coach ? "ÇALIŞMA ALANIN" : "SENİN ALANIN"}</div>
-      <nav className={styles.nav} aria-label="Ana menü">{nav.map(id => <button type="button" key={id} className={tab === id ? styles.active : ""} aria-current={tab === id ? "page" : undefined} onClick={() => navigate(id)}><Icon name={icons[id]}/><span>{id === "overview" && !coach ? "Bugün" : labels[id]}</span>{id === "messages" && stats.unread > 0 && <b className={styles.badge}>{stats.unread}</b>}{id === "notifications" && unreadAlerts > 0 && <b className={styles.badge}>{unreadAlerts}</b>}</button>)}</nav>
+      <nav className={styles.nav} aria-label="Ana menü">
+        {primaryNav.map(id => <button type="button" key={id} className={tab === id ? styles.active : ""} aria-current={tab === id ? "page" : undefined} onClick={() => navigate(id)}><Icon name={icons[id]}/><span>{id === "overview" ? "Ana sayfa" : id === "formcheck" ? "Form Check" : labels[id]}</span>{id === "messages" && stats.unread > 0 && <b className={styles.badge}>{stats.unread}</b>}</button>)}
+        <div className={styles.navDivider} aria-hidden="true" />
+        <button type="button" className={moreActive ? styles.moreActive : ""} aria-expanded={showMoreNavigation || moreActive} aria-controls="ua-secondary-nav" onClick={() => setShowMoreNavigation(value => !value)}><Icon name="plus"/><span>Diğer özellikler</span><span className={styles.moreChevron} aria-hidden="true">{showMoreNavigation || moreActive ? "−" : "+"}</span></button>
+        {(showMoreNavigation || moreActive) && <div id="ua-secondary-nav" className={styles.secondaryNav}>
+          {secondaryNav.map(id => <button type="button" key={id} className={tab === id ? styles.active : ""} aria-current={tab === id ? "page" : undefined} onClick={() => navigate(id)}><Icon name={icons[id]}/><span>{labels[id]}</span>{id === "notifications" && unreadAlerts > 0 && <b className={styles.badge}>{unreadAlerts}</b>}</button>)}
+        </div>}
+      </nav>
       <div className={styles.sidebarFoot}><div className={styles.avatar}>{displayName(profile).slice(0, 2).toLocaleUpperCase("tr-TR")}</div><div><strong>{displayName(profile)}</strong><small>{coach ? "Koç hesabı" : "Sporcu hesabı"}</small></div><button type="button" title="Çıkış yap" aria-label="Çıkış yap" disabled={busy} onClick={signOut}><Icon name="logout"/></button></div>
     </aside>
     <main className={styles.main} id="workspace-content" aria-busy={!ready && syncing}>
@@ -171,6 +186,15 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
             <button type="button" className={styles.formCheckShortcutButton} onClick={() => navigate("formcheck")}>Form Check Gönder <span aria-hidden="true">→</span></button>
           </section>}
           {!coach && <DailyMission athleteId={profile.id} profile={profile} onNavigate={navigate}/> }
+          {coach && <section className={styles.coachQuickActions} aria-label="Koç hızlı işlemleri">
+            <div><span className={styles.eyebrow}>HIZLI İŞLEMLER</span><h2>Bugün ne yapmak istersin?</h2><p>Sporcularını yönetmek ve takip etmek için ihtiyacın olanlar burada.</p></div>
+            <div className={styles.quickActionGrid}>
+              <button type="button" onClick={() => navigate("athletes")}><Icon name="people"/><span>Sporcularım</span><small>Liste ve davetler</small></button>
+              <button type="button" onClick={() => navigate("training")}><Icon name="training"/><span>Program Yaz</span><small>Antrenman planları</small></button>
+              <button type="button" onClick={() => navigate("progress")}><Icon name="camera"/><span>Form Kontrol</span><small>Check-in incele</small></button>
+              <button type="button" onClick={() => navigate("messages")}><Icon name="message"/><span>Mesajlar</span><small>Sporcularla iletişim</small></button>
+            </div>
+          </section>}
           <div className={styles.stats}>
             <Stat icon={coach ? "people" : "training"} label={coach ? "Sporcuların" : "Antrenman planın"} value={coach ? contacts.length : activeTraining.length} detail={coach ? "Birlikte gelişiyoruz" : stats.activePlan ? "Antrenmanın devam ediyor" : "Sana özel planlar"}/>
             <Stat icon={coach ? "training" : "nutrition"} label={coach ? "Aktif programlar" : "Beslenme planın"} value={coach ? activeTraining.length : nutrition.filter(p => p.is_active).length} detail={coach ? "Sporcularına atanan" : "Günlük öğün planların"}/>
