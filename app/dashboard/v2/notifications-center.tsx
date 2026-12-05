@@ -40,7 +40,7 @@ function humanTime(value: string) { return value.slice(0, 5); }
 export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnreadChange }: {
   userId: string;
   isCoach: boolean;
-  onNavigate: (tab: "messages" | "training" | "nutrition" | "progress" | "game" | "billing") => void;
+  onNavigate: (tab: "messages" | "training" | "nutrition" | "progress" | "game" | "athletes") => void;
   onUnreadChange?: (value: number) => void;
 }) {
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -136,7 +136,8 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
       if (updateError) setError("Bildirim okundu olarak işaretlenemedi.");
       else void refresh(false);
     }
-    if (alert.link_tab && ["messages", "training", "nutrition", "progress", "game", "billing"].includes(alert.link_tab)) onNavigate(alert.link_tab as "messages" | "training" | "nutrition" | "progress" | "game" | "billing");
+    if (alert.link_tab === "billing") onNavigate(isCoach ? "athletes" : "progress");
+    else if (alert.link_tab && ["messages", "training", "nutrition", "progress", "game"].includes(alert.link_tab)) onNavigate(alert.link_tab as "messages" | "training" | "nutrition" | "progress" | "game");
   }
   const unread = alerts.filter(item => !item.read_at).length;
   return <section className="v2-card" aria-label="Bildirimler ve hatırlatıcılar">
