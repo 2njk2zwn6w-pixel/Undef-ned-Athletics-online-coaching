@@ -1,26 +1,23 @@
 import Link from "next/link";
-
-function ArrowUpRight() {
-  return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>;
-}
+import "./cinematic.css";
 
 export default function Home() {
-  return <main className="shell">
-    <header className="topbar">
-      <div><div className="brand">UNDEFINED<span>.</span></div><div className="eyebrow">ATHLETICS · ONLINE COACHING</div></div>
-      <Link className="lang" href="/login" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>Giriş yap <ArrowUpRight /></Link>
-    </header>
-    <section className="hero">
-      <div className="kicker">DISCIPLINE BUILDS RESULTS</div>
-      <h1>Gelişimin.<br/>Takibimiz.</h1>
-      <p className="sub">Antrenman, beslenme ve ölçülebilir gelişim için kişisel koçluk alanın. Koç ve sporcu süreçleri tek platformda.</p>
-      <div className="hero-actions"><Link className="primary-link" href="/login">Platforma giriş yap <ArrowUpRight /></Link><span className="secure-note">KOÇ & SPORCU PANELİ</span></div>
+  return <main className="cinematic-entry">
+    <div className="cinematic-entry__photo" aria-hidden="true" />
+    <div className="cinematic-entry__vignette" aria-hidden="true" />
+    <div className="cinematic-entry__beam" aria-hidden="true" />
+    <div className="cinematic-entry__grain" aria-hidden="true" />
+    <section className="cinematic-entry__content" aria-label="Undefined Athletics karşılama">
+      <div className="cinematic-entry__symbol" aria-hidden="true">◢◤</div>
+      <p className="cinematic-entry__brand">UNDEFINED</p>
+      <p className="cinematic-entry__caption">ATHLETICS · ONLINE COACHING</p>
+      <h1 className="cinematic-entry__tagline">NO LIMITS. <span>JUST PROGRESS.</span></h1>
+      <nav className="cinematic-entry__actions" aria-label="Hesap işlemleri">
+        <Link href="/login?role=athlete">Sporcu Girişi</Link>
+        <Link className="cinematic-entry__primary" href="/login?role=coach">Koç Girişi</Link>
+        <Link href="/login?mode=signup">Kayıt Ol</Link>
+      </nav>
     </section>
-    <section className="feature-grid">
-      <article className="feature-card"><div className="kicker">01 / TRAINING</div><h2>Antrenman yönetimi</h2><p>Planlar, hareket detayları ve antrenman takibi.</p></article>
-      <article className="feature-card"><div className="kicker">02 / NUTRITION</div><h2>Beslenme planı</h2><p>Kişiye özel öğünler ve hedef makro takibi.</p></article>
-      <article className="feature-card"><div className="kicker">03 / PROGRESS</div><h2>Gelişim kontrolü</h2><p>Kilo, ölçüm ve haftalık check-in kayıtları.</p></article>
-    </section>
-    <div className="footer">UNDEFINED ATHLETICS · BUILT FOR PROGRESS</div>
+    <p className="cinematic-entry__footer">UNDEFINED ATHLETICS · THE NEXT LEVEL</p>
   </main>;
 }
