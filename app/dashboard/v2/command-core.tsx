@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Icon, type IconName } from "./icons";
 import styles from "./command-core.module.css";
 
-export type CommandTab = "overview" | "athletes" | "nutrition" | "game" | "progress" | "profile" | "notifications" | "billing" | "coaching";
+export type CommandTab = "overview" | "athletes" | "nutrition" | "game" | "progress" | "profile" | "notifications" | "coaching";
 export type GameDestination = "character" | "inventory" | "achievements" | "boss";
 
 type Action = { label: string; icon: IconName; tab: CommandTab; destination?: GameDestination };
@@ -20,7 +20,6 @@ const coachActions: Action[] = [
   { label: "Sporcular", icon: "people", tab: "athletes" },
   { label: "Beslenme", icon: "nutrition", tab: "nutrition" },
   { label: "Gelişim", icon: "progress", tab: "progress" },
-  { label: "Abonelik", icon: "calendar", tab: "billing" },
   { label: "Arena", icon: "swords", tab: "game", destination: "boss" },
   { label: "Ayarlar", icon: "settings", tab: "profile" },
 ];
