@@ -271,3 +271,14 @@
  .bottomNav button svg{width:21px;height:21px;}
 }
 @media(max-width:350px){.bottomNav{grid-template-columns:repeat(2,minmax(0,1fr)) 62px repeat(2,minmax(0,1fr));}.bottomNav button{font-size:9px;}}
+
+/* One-tap athlete weekly form check shortcut. */
+.formCheckShortcut{display:flex;align-items:center;gap:20px;margin-bottom:22px;padding:23px 25px;border:1px solid #d4b77c6b;border-radius:21px;background:linear-gradient(115deg,#30271a,#1a1b1e 52%,#111418);box-shadow:0 12px 36px #0002}
+.formCheckShortcutIcon{display:grid;place-items:center;flex-shrink:0;width:58px;height:58px;border-radius:17px;background:#d4b77c1b;border:1px solid #d4b77c4d;color:#eaca8a}
+.formCheckShortcutText{flex:1;min-width:0}
+.formCheckShortcutText .eyebrow{font-size:10px;margin-bottom:5px}
+.formCheckShortcutText h2{font-size:clamp(18px,2.5vw,24px);margin:0 0 3px;color:#f5e9d3}
+.formCheckShortcutText p{font-size:13px;color:#c5beb0;margin:0;line-height:1.55}
+.formCheckShortcutButton{display:flex;justify-content:center;align-items:center;gap:13px;border:0;border-radius:12px;min-height:52px;padding:13px 20px;background:linear-gradient(110deg,#b99154,#f2d69f);color:#17130c;font-size:14px;font-weight:800;white-space:nowrap}
+.formCheckShortcutButton:hover{filter:brightness(1.08)}
+@media(max-width:650px){.formCheckShortcut{padding:17px;gap:12px;flex-wrap:wrap}.formCheckShortcutIcon{width:48px;height:48px;border-radius:13px}.formCheckShortcutText{flex-basis:calc(100% - 62px)}.formCheckShortcutButton{width:100%}}
