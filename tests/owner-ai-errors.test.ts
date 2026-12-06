@@ -8,7 +8,7 @@ test("API errors are categorized without passing raw provider payload to client"
  assert.match(route,/invalid_api_key/);
  assert.match(route,/insufficient_quota/);
  assert.match(route,/model_not_found/);
- assert.match(route,/response\.status===/);
+ assert.match(route,/status===401/);
  assert.match(route,/error:safeProviderError\(response\.status,details\)/);
  assert.doesNotMatch(route,/JSON\.stringify\(details\)/);
  assert.match(route,/Cache-Control":"no-store"/);
