@@ -11,6 +11,7 @@ import { ExercisePicker } from "./exercise-picker";
 import styles from "./programs.module.css";
 
 type Kind = "training" | "nutrition";
+type TrainingTemplate = { id:string; coach_id:string; title:string; notes:string; plan_data:TrainingDay[]; updated_at:string };
 type Targets = Record<keyof Nutrients, string>;
 type Draft = {
   id: string | null; revision: string | null; kind: Kind; title: string; notes: string;
@@ -173,6 +174,8 @@ export function CoachPrograms({ coachId, athletes, initialAthleteId, initialKind
   const [error, setError] = useState(""); const [notice, setNotice] = useState(""); const [archived, setArchived] = useState(false);
   const [library, setLibrary] = useState<LibraryFood[]>([]); const [libraryError, setLibraryError] = useState("");
   const [planSearch, setPlanSearch] = useState("");
+  const [templates, setTemplates] = useState<TrainingTemplate[]>([]);
+  const [templateBusy, setTemplateBusy] = useState(false);
   const context = `${athleteId}:${kind}`; const draft = drafts[context];
   useEffect(() => { if (initialAthleteId) setAthleteId(initialAthleteId); }, [initialAthleteId]);
   useEffect(() => { setKind(initialKind); setNotice(""); }, [initialKind]);
@@ -200,6 +203,38 @@ export function CoachPrograms({ coachId, athletes, initialAthleteId, initialKind
     catch (error) { setLibraryError(`Besin kütüphanesi yüklenemedi: ${errText(error)}`); }
   }, [coachId]);
   useEffect(() => { void loadLibrary(); }, [loadLibrary]);
+  const loadTemplates = useCallback(async()=>{
+    const response=await createClient().from("ua_training_templates").select("id,coach_id,title,notes,plan_data,updated_at").eq("coach_id",coachId).order("updated_at",{ascending:false}).limit(100);
+    if(response.error)throw response.error;
+    setTemplates((response.data||[]) as TrainingTemplate[]);
+  },[coachId]);
+  useEffect(()=>{void loadTemplates().catch(e=>setError("Şablonlar yüklenemedi: "+errText(e)));},[loadTemplates]);
+  async function storeTemplate(plan:CoachingPlan){
+    if(templateBusy)return;
+    setTemplateBusy(true);setError("");setNotice("");
+    try{
+      const db=await assertCoach(coachId);
+      const days=normalizeTraining(plan.plan_data,plan.id);
+      if(validateTraining(days))throw new Error("Program şablon olarak kaydedilemedi.");
+      const result=await db.from("ua_training_templates").insert({coach_id:coachId,title:plan.title,notes:plan.description||"",plan_data:days.map(day=>({...day,exercises:day.exercises.map(e=>({...e,imageUrl:safeExerciseImageUrl(e.imageUrl)}))}))}).select("id").single();
+      if(result.error)throw result.error;
+      await loadTemplates();setNotice("Program şablonlara kaydedildi. Öğrenci programı değişmedi.");
+    }catch(e){setError("Şablon kaydedilemedi: "+errText(e));}finally{setTemplateBusy(false);}
+  }
+  function fromTemplate(template:TrainingTemplate){
+    if(!discardAllowed())return;
+    const days=normalizeTraining(template.plan_data,template.id).map(day=>({...day,id:newId(),exercises:day.exercises.map(({legacy_entry:_legacy,...exercise})=>({...exercise,id:newId()}))}));
+    setKind("training");
+    setDrafts(current=>({...current,[`${athleteId}:training`]:{id:null,revision:null,kind:"training",title:template.title,notes:template.notes,athleteId,days,meals:[],targets:emptyTargets(),dirty:true}}));
+    setNotice("Şablon taslağa aktarıldı. Sporcuyu seç ve programı kaydet.");setError("");
+  }
+  async function deleteTemplate(template:TrainingTemplate){
+    if(templateBusy||!confirm(`“${template.title}” şablonu silinsin mi? Atanan programlar korunur.`))return;
+    setTemplateBusy(true);setError("");try{
+      const db=await assertCoach(coachId);const r=await db.from("ua_training_templates").delete().eq("id",template.id).eq("coach_id",coachId).select("id").single();
+      if(r.error)throw r.error;await loadTemplates();setNotice("Şablon silindi. Atanmış programlar değişmedi.");
+    }catch(e){setError(errText(e));}finally{setTemplateBusy(false);}
+  }
   function updateDraft(patch: Partial<Draft>) { setDrafts(current => current[context] ? { ...current, [context]: { ...current[context], ...patch, dirty: true } } : current); setNotice(""); }
   function discardAllowed() { return !draft?.dirty || confirm("Bu taslaktaki kaydedilmemiş değişiklikler silinsin mi?"); }
   function createDraft() {
@@ -275,10 +310,14 @@ export function CoachPrograms({ coachId, athletes, initialAthleteId, initialKind
       <div className={styles.studioIntro}><span className={styles.studioIcon}><Icon name={kind === "training" ? "training" : "nutrition"} width={28} height={28}/></span><div><span className={styles.eyebrow}>UNDEFINED · Program stüdyosu</span><h2>{kind === "training" ? "Her hareketin bir planı var." : "Her öğün, sporcuna özel."}</h2><p>{kind === "training" ? "Günleri oluştur, hareketleri seç, hedefleri netleştir." : "Öğünleri kur, porsiyonları ayarla, makroları birlikte gör."}</p></div></div>
       <div className={styles.toolbar}><div className={styles.athleteSelect}><span className={styles.athleteAvatar}>{selectedAthlete ? displayName(selectedAthlete).slice(0, 2).toLocaleUpperCase("tr") : ""}</span><Field label="Programlarını yönettiğin sporcu"><select className="v2-input" value={athleteId} disabled={busy} onChange={e => { setAthleteId(e.target.value); setNotice(""); }}>{athletes.map(athlete => <option key={athlete.id} value={athlete.id}>{displayName(athlete)}</option>)}</select></Field></div><div className={styles.segmented} aria-label="Program türü">{(["training", "nutrition"] as const).map(value => <button key={value} type="button" aria-pressed={kind === value} disabled={busy} onClick={() => { setKind(value); setNotice(""); }}><Icon name={value === "training" ? "training" : "nutrition"} width={18} height={18}/>{value === "training" ? "Antrenman" : "Beslenme"}</button>)}</div></div>
     </header>
+    {kind === "training" && <section className="v2-card" aria-label="Program şablonlarım" style={{marginBottom:18}}>
+      <div className="v2-section-heading"><div><h3>Şablonlarım</h3><p className="v2-muted">Kaydettiğin antrenmanları farklı sporculara yeniden ata.</p></div><span className="v2-muted">{templates.length} şablon</span></div>
+      {templates.length===0?<p className="v2-muted">Kayıtlı şablon yok. Bir programın yanındaki “Şablon kaydet” seçeneğini kullan.</p>:<div style={{display:"grid",gap:9}}>{templates.map(t=><div key={t.id} style={{border:"1px solid #ffffff22",padding:12,borderRadius:12,display:"flex",justifyContent:"space-between",flexWrap:"wrap",alignItems:"center",gap:10}}><div><strong>{t.title}</strong><p className="v2-muted" style={{margin:0}}>{Array.isArray(t.plan_data)?t.plan_data.length:0} gün</p></div><div style={{display:"flex",gap:8}}><button className="v2-button secondary" type="button" disabled={templateBusy||busy} onClick={()=>fromTemplate(t)}>Şablondan ata</button><button type="button" className="v2-button secondary" disabled={templateBusy||busy} onClick={()=>void deleteTemplate(t)}>Sil</button></div></div>)}</div>}
+    </section>}
     {kind === "nutrition" && <FoodLibrary coachId={coachId} foods={library} onRefresh={loadLibrary} />}
     {kind === "nutrition" && libraryError && <div className="v2-error" role="alert">{libraryError} <button type="button" className="v2-button secondary" onClick={() => void loadLibrary()}>Tekrar dene</button></div>}
     <div className={styles.layout}><aside className={styles.planRail}><div className={styles.libraryHead}><h3>Program kitaplığı</h3><span>{loading ? "—" : plans.length}</span></div><button type="button" className={`v2-button ${styles.newProgram}`} disabled={busy} onClick={createDraft}><Icon name="plus" width={18} height={18}/>Yeni program</button><label className={styles.planSearch}><Icon name="search" width={18} height={18}/><input aria-label="Program ara" value={planSearch} onChange={e => setPlanSearch(e.target.value)} placeholder="Program ara"/></label><div className={styles.allProgramsHead}><label><input type="checkbox" checked={archived} onChange={e => setArchived(e.target.checked)} /> Arşivdekiler</label><button type="button" className={styles.refreshButton} aria-label="Program listesini yenile" title="Yenile" disabled={loading || busy} onClick={() => void loadPlans()}><Icon name="refresh" width={18} height={18}/></button></div><div className={styles.libraryList}>
-      {loading ? <div className="v2-empty" role="status">Programlar yükleniyor…</div> : visiblePlans.length ? visiblePlans.map(plan => <article className={`${styles.planCard} ${draft?.id === plan.id ? styles.selectedPlan : ""} ${plan.is_active ? "" : styles.archived}`} key={plan.id}><div className={styles.planMeta}><span>{plan.is_active ? "Aktif" : "Arşivde"}</span><time>{formatDate(plan.updated_at || plan.created_at)}</time></div><button type="button" className={styles.planOpen} disabled={busy} aria-pressed={draft?.id === plan.id} onClick={() => openPlan(plan, false)}><h4>{plan.title}</h4><span>{draft?.id === plan.id ? "Düzenleniyor" : "Programı düzenle"}</span></button><div className={styles.planActions}><button type="button" disabled={busy} onClick={() => openPlan(plan, true)}>Kopyala</button><button type="button" disabled={busy} onClick={() => void toggleActive(plan)}>{plan.is_active ? "Arşivle" : "Aktif et"}</button></div></article>) : <div className="v2-empty">{planSearch ? "Aramana uygun program yok." : archived ? "Henüz program yok." : "Henüz aktif program yok."}</div>}
+      {loading ? <div className="v2-empty" role="status">Programlar yükleniyor…</div> : visiblePlans.length ? visiblePlans.map(plan => <article className={`${styles.planCard} ${draft?.id === plan.id ? styles.selectedPlan : ""} ${plan.is_active ? "" : styles.archived}`} key={plan.id}><div className={styles.planMeta}><span>{plan.is_active ? "Aktif" : "Arşivde"}</span><time>{formatDate(plan.updated_at || plan.created_at)}</time></div><button type="button" className={styles.planOpen} disabled={busy} aria-pressed={draft?.id === plan.id} onClick={() => openPlan(plan, false)}><h4>{plan.title}</h4><span>{draft?.id === plan.id ? "Düzenleniyor" : "Programı düzenle"}</span></button><div className={styles.planActions}><button type="button" disabled={busy} onClick={() => openPlan(plan, true)}>Kopyala</button>{kind === "training" && <button type="button" disabled={busy||templateBusy} onClick={()=>void storeTemplate(plan)}>Şablon kaydet</button>}<button type="button" disabled={busy} onClick={() => void toggleActive(plan)}>{plan.is_active ? "Arşivle" : "Aktif et"}</button></div></article>) : <div className="v2-empty">{planSearch ? "Aramana uygun program yok." : archived ? "Henüz program yok." : "Henüz aktif program yok."}</div>}
     </div><div className={styles.railNote}><Icon name="check" width={17} height={17}/><p>Kaydettiğin aktif program sporcunun panelinde görünür.</p></div></aside><div className={styles.editor}>
       {notice && <p className={styles.success} role="status">{notice}</p>}{error && <div className="v2-error" role="alert">{error}</div>}
       {!draft ? <div className={styles.emptyEditor}><span className={styles.emptyIcon}><Icon name={kind === "training" ? "training" : "nutrition"} width={38} height={38}/></span><span className={styles.eyebrow}>{kind === "training" ? "Antrenman stüdyosu" : "Beslenme stüdyosu"}</span><h3>İyi bir plan, burada başlar.</h3><p>{kind === "training" ? "Sporcuna özel antrenman günleri, net hedefler ve hareket rehberleriyle programını hazırla." : "Öğünlerini ve alternatiflerini hazırla. Gram değiştikçe besin değerleri birlikte hesaplansın."}</p><button type="button" className="v2-button" onClick={createDraft}><Icon name="plus" width={18} height={18}/>Program oluştur</button><span className={styles.emptyFoot}>Kayıtlı programlarından birini açarak da devam edebilirsin.</span></div> : <>
