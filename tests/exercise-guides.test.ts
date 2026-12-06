@@ -36,10 +36,10 @@ function staticWebPSize(bytes: Buffer): { width: number; height: number } {
   return size;
 }
 
-test("all 173 library exercises resolve to their own distinct guide", () => {
+test("all 216 library exercises resolve to their own distinct guide", () => {
   const names = ["Bench Press", "Incline Dumbbell Press", "Cable Fly", "Shoulder Press", "Lateral Raise", "Lat Pulldown", "Pull Up", "Barbell Row", "Seated Cable Row", "Squat", "Leg Press", "Romanian Deadlift", "Leg Extension", "Leg Curl", "Hip Thrust", "Calf Raise", "Biceps Curl", "Triceps Pushdown", "Plank"];
   assert.equal(ORIGINAL_EXERCISE_GUIDES.length, names.length);
-  assert.equal(EXERCISE_GUIDES.length, 173);
+  assert.equal(EXERCISE_GUIDES.length, 216);
   assert.equal(new Set(EXERCISE_GUIDES.map(guide => guide.id)).size, EXERCISE_GUIDES.length);
   for (const name of names) assert.equal(findExerciseGuide(name)?.name, name);
   const seen = new Map<string, string>();
@@ -53,6 +53,9 @@ test("all 173 library exercises resolve to their own distinct guide", () => {
 test("Turkish accents and common names match while unknown variants stay unmatched", () => {
   assert.equal(findExerciseGuide("  EĞİMLİ   DAMBIL PRESS  ")?.id, "incline-dumbbell-press");
   assert.equal(findExerciseGuide("Lat Pull-down")?.id, "lat-pulldown");
+  assert.equal(findExerciseGuide("Hex Press (Dumbbell Squeeze Press)")?.id, "hex-press");
+  assert.equal(findExerciseGuide("Kickstand RDL")?.id, "b-stance-romanian-deadlift");
+  assert.notEqual(findExerciseGuide("Kelso Shrug")?.id, findExerciseGuide("Chest Supported Kelso Shrug")?.id);
   assert.equal(findExerciseGuide("ÖN KOL PLANK")?.id, "plank");
   for (const name of ["Seated Leg Curl","Dumbbell Bench Press","Front Squat","Incline Barbell Press","Hammer Curl"]) assert.ok(findExerciseGuide(name), name + " should have its own variation");
   for (const name of ["Unknown Row", "Bench", "", "Imaginary Machine Curl"]) {
@@ -94,7 +97,7 @@ test("all 19 static WebP assets exist and match their declared intrinsic dimensi
 
 test("expanded exercise variations are unique and have valid diagrams", () => {
  const newGuides=EXERCISE_GUIDES.filter(g=>g.image.renderMode==="svg-diagram");
- assert.equal(newGuides.length, 154 - EXERCISE_GUIDES.filter(g => !ORIGINAL_EXERCISE_GUIDES.includes(g) && g.image.renderMode !== "svg-diagram").length);
+ assert.equal(newGuides.length, 197 - EXERCISE_GUIDES.filter(g => !ORIGINAL_EXERCISE_GUIDES.includes(g) && g.image.renderMode !== "svg-diagram").length);
  for(const guide of newGuides){
    assert.equal(guide.image.src, "/exercises/diagrams/" + guide.id + ".svg");
    const svg = readFileSync(new URL(`../public${guide.image.src}`, import.meta.url), "utf8");
@@ -109,7 +112,7 @@ test("expanded exercise variations are unique and have valid diagrams", () => {
 
 test("every added premium WebP asset is valid, local and unique", () => {
  const newPremium=EXERCISE_GUIDES.filter(g => !ORIGINAL_EXERCISE_GUIDES.includes(g) && g.image.renderMode !== "svg-diagram");
- assert.equal(newPremium.length, 154, "all additional guides must use their premium WebP");
+ assert.equal(newPremium.length, 197, "all additional guides must use their premium WebP");
  const imageHashes=new Set<string>();
  for(const guide of newPremium){
    assert.equal(guide.image.src,"/exercises/3d/"+guide.id+".webp");
