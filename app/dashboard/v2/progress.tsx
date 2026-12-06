@@ -206,7 +206,7 @@ function ProgressContent({ athleteId, viewerId, coachId, initialTab = "measureme
     </div>
 
     <div hidden={tab !== "checkins"} className={styles.stack}>
-      {self && <WeeklyForm athleteId={athleteId} coachId={coachId} checks={checks} photos={photos} loading={loading} onSaved={load} />}
+      {self && <WeeklyForm athleteId={athleteId} coachId={coachId} checks={checks} photos={photos} loading={loading} onSaved={load} onOpenPhotos={() => setTab("photos")} />}
       <section className="v2-card"><div className="v2-section-heading"><div><span className={styles.eyebrow}>KONTROL GEÇMİŞİ</span><h3>{self ? "Gönderimlerin ve koç geri bildirimin" : "Kontroller ve geri bildirim"}</h3></div></div>
         {!loading && !checks.length && <div className="v2-empty">Henüz haftalık kontrol gönderilmedi.</div>}
         <div className={styles.checkinList}>{checks.map(item => <CheckinCard key={item.id} item={item} canReview={!self && item.coach_id === viewerId} viewerId={viewerId} onSaved={load} />)}</div>
@@ -218,7 +218,7 @@ function ProgressContent({ athleteId, viewerId, coachId, initialTab = "measureme
   </div>;
 }
 
-function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved }: { athleteId: string; coachId?: string; checks: Checkin[]; photos: Photo[]; loading: boolean; onSaved: () => Promise<void> }) {
+function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOpenPhotos }: { athleteId: string; coachId?: string; checks: Checkin[]; photos: Photo[]; loading: boolean; onSaved: () => Promise<void>; onOpenPhotos: () => void }) {
   const [date, setDate] = useState(localDate());
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
