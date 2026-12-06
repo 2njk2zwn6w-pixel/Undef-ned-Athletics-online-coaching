@@ -315,3 +315,6 @@
 @media (prefers-reduced-motion: reduce) {
   .scaleOption > span { transition: none; }
 }
+
+/* Five clearly spaced scores for weekly form check on every screen width. */
+.adherenceScale .scaleOptions { grid-template-columns: repeat(5, minmax(0, 1fr)); }
