@@ -60,6 +60,32 @@ function FoodLibrary({ coachId, foods, onRefresh }: { coachId: string; foods: Li
   const [name, setName] = useState(""); const [brand, setBrand] = useState(""); const [source, setSource] = useState("");
   const [values, setValues] = useState<Targets>(emptyTargets); const [busy, setBusy] = useState(false); const pending = useRef(false);
   const [notice, setNotice] = useState(""); const [error, setError] = useState(""); const [search, setSearch] = useState("");
+  const [usdaQuery, setUsdaQuery] = useState("");
+  const [usdaResults, setUsdaResults] = useState<{source_id:string;source_name:string;source_url:string;nutrients_per_100g:Partial<Nutrients>}[]>([]);
+  const [usdaBusy, setUsdaBusy] = useState(false);
+  const [usdaError, setUsdaError] = useState("");
+  async function lookupUsda(event: FormEvent) {
+    event.preventDefault();
+    if (usdaBusy || usdaQuery.trim().length < 2) return;
+    setUsdaBusy(true); setUsdaError(""); setUsdaResults([]);
+    try {
+      const response = await fetch("/api/foods/usda?q=" + encodeURIComponent(usdaQuery.trim()), { cache: "no-store" });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "USDA araması başarısız.");
+      setUsdaResults(Array.isArray(payload.foods) ? payload.foods : []);
+    } catch (error) { setUsdaError(errText(error)); }
+    finally { setUsdaBusy(false); }
+  }
+  function selectUsda(item: {source_name:string;source_url:string;nutrients_per_100g:Partial<Nutrients>}) {
+    const data = item.nutrients_per_100g;
+    if (NUTRIENTS.some(key => !Number.isFinite(data[key]) || Number(data[key]) < 0 || Number(data[key]) > (key === "calories" ? 1000 : 100))) {
+      setUsdaError("Bu kayıtta dört temel makro eksik veya geçersiz. Başka bir sonuç seç.");
+      return;
+    }
+    setEditing(null); setName(item.source_name.slice(0, 120)); setBrand(""); setSource(item.source_url);
+    setValues(Object.fromEntries(NUTRIENTS.map(key => [key, String(data[key])])) as Targets);
+    setUsdaError(""); setNotice("USDA değerleri forma aktarıldı. Besinin çiğ/pişmiş durumunu kontrol edip kütüphaneye kaydet.");
+  }
   const reset = () => { setEditing(null); setName(""); setBrand(""); setSource(""); setValues(emptyTargets()); };
   async function save(event: FormEvent) {
     event.preventDefault(); if (pending.current) return; pending.current = true; setBusy(true); setError(""); setNotice("");
@@ -84,6 +110,13 @@ function FoodLibrary({ coachId, foods, onRefresh }: { coachId: string; foods: Li
     catch (error) { setError(errText(error)); } finally { pending.current = false; setBusy(false); }
   }
   return <details className={styles.foodManager}><summary><span className={styles.summaryIcon}><Icon name="nutrition"/></span><span><strong>Besin kütüphanem</strong><small>Etiket değerlerini sakla, öğünlerde tekrar kullan.</small></span><span className={styles.summaryCount}>{foods.length} besin</span></summary><div className={styles.managerBody}>
+    <form onSubmit={lookupUsda} style={{display:"grid",gap:8,marginBottom:16}}>
+      <label htmlFor="usda-search" style={{fontWeight:700}}>USDA besin veritabanında ara</label>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><input id="usda-search" className="v2-input" style={{flex:"1 1 200px"}} value={usdaQuery} minLength={2} maxLength={100} placeholder="Örn. oats, chicken breast, banana" onChange={event => setUsdaQuery(event.target.value)} /><button type="submit" className="v2-button secondary" disabled={usdaBusy || busy || usdaQuery.trim().length<2}>{usdaBusy?"Aranıyor…":"USDA'da ara"}</button></div>
+      <small className={styles.hint}>Sonuçlar 100 gram içindir. USDA araması İngilizce besin adlarıyla daha iyi çalışır.</small>
+    </form>
+    {usdaError && <p className="v2-error" role="alert">{usdaError}</p>}
+    {usdaResults.length>0 && <div className={styles.managerList} aria-label="USDA besin sonuçları">{usdaResults.map(item=><div key={item.source_id} className={styles.managerItem}><div><strong>{item.source_name}</strong><small>{NUTRIENTS.every(key=>Number.isFinite(item.nutrients_per_100g[key])) ? `${formatNutrient(Number(item.nutrients_per_100g.calories))} kcal · P ${formatNutrient(Number(item.nutrients_per_100g.protein_g))} · K ${formatNutrient(Number(item.nutrients_per_100g.carbs_g))} · Y ${formatNutrient(Number(item.nutrients_per_100g.fats_g))} /100 g` : "Temel besin değerleri eksik"}</small></div><button type="button" className="v2-button secondary" disabled={busy} onClick={()=>selectUsda(item)}>Forma aktar</button></div>)}</div>}
     <p className={styles.note}>Ürün etiketindeki veya kullandığın kaynaktaki <strong>100 g değerlerini</strong> bir kez kaydet. Öğünlere eklediğinde gram miktarı üzerinden hesaplanır.</p>
     <input className="v2-input" aria-label="Kütüphanede besin ara" placeholder="Besin veya marka ara" value={search} onChange={e => setSearch(e.target.value)} />
     <div className={styles.managerList}>{foods.filter(food => `${food.name} ${food.brand}`.toLocaleLowerCase("tr").includes(search.toLocaleLowerCase("tr"))).map(food => <div className={styles.managerItem} key={food.id}><div><strong>{food.name} {food.brand && `· ${food.brand}`}</strong><small>{formatNutrient(food.calories)} kcal / 100 g · {food.source}</small></div><div className={styles.planActions}><button type="button" disabled={busy} onClick={() => { setEditing(food.id); setName(food.name); setBrand(food.brand); setSource(food.source); setValues(Object.fromEntries(NUTRIENTS.map(key => [key, String(food[key])])) as Targets); setError(""); setNotice(""); }}>Düzenle</button><button type="button" disabled={busy} className={styles.deleteButton} onClick={() => void remove(food)}>Kaldır</button></div></div>)}{!foods.length && <p className={styles.hint}>Kütüphanen henüz boş. İlk besinini aşağıdan ekleyebilirsin.</p>}</div>
