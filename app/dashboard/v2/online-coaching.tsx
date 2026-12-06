@@ -52,14 +52,13 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
 
   const load = useCallback(async () => {
     const db = createClient();
-    const [r, e, owner, links, p] = await Promise.all([
+    const [r, e, owner, p] = await Promise.all([
       db.from("ua_student_coaching_requests").select("id,plan_code,coaching_level,amount_try,status,created_at").eq("athlete_id", athleteId).order("created_at", { ascending: false }).limit(10),
       db.from("ua_student_coaching_enrollments").select("plan_code,coaching_level,started_at,ends_at").eq("athlete_id", athleteId).maybeSingle(),
       db.rpc("ua_coach_price_catalog"),
-      db.from("athlete_coaches").select("coach_id").eq("athlete_id", athleteId),
       db.from("profiles").select("full_name,goal").eq("id", athleteId).maybeSingle(),
     ]);
-    if (r.error || e.error || owner.error || links.error || p.error) throw new Error("Koçluk bilgilerin yüklenemedi.");
+    if (r.error || e.error || owner.error || p.error) throw new Error("Koçluk bilgilerin yüklenemedi.");
     setRequests((r.data ?? []) as Application[]);
     setEnrollment(e.data as Enrollment | null);
     const fresh = owner.data as Catalog;
@@ -145,7 +144,7 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
     </section>
     <section className="v2-card" aria-label="Online koçluk başvurusu">
       <h2>Başvurunu tamamla</h2>
-      <p className="v2-muted">Seçtiğin paket: <strong>{level === "advanced" ? "İleri Seviye" : "Normal"} · {packages.find(p => p.code === selected)?.title} · {money(priceFor(selected, level))}</strong></p>
+      <p className="v2-muted">Seçtiğin paket: <strong>{level === "advanced" ? "İleri Seviye" : "Normal"} · {packages.find(p => p.code === selected)?.title} · {money(priceFor(catalog,selected, level))}</strong></p>
       <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
         <label className="v2-field">Ad soyad<input className="v2-input" required minLength={2} maxLength={100} value={name} onChange={e => setName(e.target.value)} autoComplete="name" /></label>
         <label className="v2-field">WhatsApp numaran (ülke koduyla)<input className="v2-input" type="tel" required placeholder="905xxxxxxxxx" autoComplete="tel" maxLength={22} value={phone} onChange={e => setPhone(e.target.value)} /></label>
@@ -153,7 +152,7 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
           <option value="beginner">Yeni başlıyorum</option><option value="intermediate">Orta seviye</option><option value="advanced">İleri seviye</option>
         </select></label>
         <label className="v2-field">Hedefin<textarea className="v2-input" rows={3} required minLength={5} maxLength={500} placeholder="Örn. kas kazanımı, yağ kaybı, yarışma hazırlığı…" value={goal} onChange={e => setGoal(e.target.value)}/></label>
-        <p className="v2-muted" style={{ fontSize: 13 }}>Başvuru bilgilerin, paket ve ödeme görüşmesi amacıyla koçun tarafından incelenir. Bu form ödeme almaz; üyelik ancak banka transferi yönetici tarafından doğrulandıktan sonra açılır.</p>
+        <p className="v2-muted" style={{ fontSize: 13 }}>Başvuru bilgilerin, paket ve ödeme görüşmesi amacıyla koçun tarafından incelenir. Bu form ödeme almaz; üyelik ancak banka transferi koçun tarafından doğrulandıktan sonra açılır.</p>
         <button className="v2-button" type="submit" disabled={loading || sending || !catalog}>{sending ? "Gönderiliyor…" : pending ? "Başvurumu güncelle" : "Koçluk başvurusu gönder"}</button>
       </form>
       {message && <p role="status" style={{ marginTop: 12, color: "#e6d0a0" }}>{message}</p>}
