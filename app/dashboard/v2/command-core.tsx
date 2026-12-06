@@ -22,7 +22,7 @@ const coachActions: Action[] = [
   { label: "Gelişim", icon: "progress", tab: "progress" },
   { label: "Arena", icon: "swords", tab: "game", destination: "boss" },
   { label: "Ayarlar", icon: "settings", tab: "profile" },
-  { label: "PT Randevuları", icon: "calendar", tab: "appointments" },
+  { label: "Bildirimler", icon: "calendar", tab: "notifications" },
 ];
 
 export function CommandCore({
