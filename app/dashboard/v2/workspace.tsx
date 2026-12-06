@@ -17,7 +17,6 @@ import { GamePanel } from "./gamification";
 import { CommandCore, type CommandTab, type GameDestination } from "./command-core";
 import CoachInvite from "./coach-invite";
 import OwnerCoachInvites from "./owner-coach-invites";
-import OwnerAiPanel from "./owner-ai";
 import { AthleteOnlineCoaching, StudentCoachingAdmin } from "./online-coaching";
 import AthleteActivity from "./athlete-activity";
 import NotificationsCenter from "./notifications-center";
@@ -208,7 +207,6 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
                <button type="button" onClick={() => commandNavigate("game", "boss")}><Icon name="trophy"/><span>Raid Ödüllerim</span><small>Boss ödüllerini belirle</small></button>
             </div>
           </section>}
-          {coach && <OwnerAiPanel/>}
           <div className={styles.stats}>
             <Stat icon={coach ? "people" : "training"} label={coach ? "Sporcuların" : "Antrenman planın"} value={coach ? contacts.length : activeTraining.length} detail={coach ? "Birlikte gelişiyoruz" : stats.activePlan ? "Antrenmanın devam ediyor" : "Sana özel planlar"}/>
             <Stat icon={coach ? "training" : "nutrition"} label={coach ? "Aktif programlar" : "Beslenme planın"} value={coach ? activeTraining.length : nutrition.filter(p => p.is_active).length} detail={coach ? "Sporcularına atanan" : "Günlük öğün planların"}/>
