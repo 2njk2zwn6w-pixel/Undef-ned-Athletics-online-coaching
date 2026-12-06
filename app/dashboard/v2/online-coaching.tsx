@@ -7,6 +7,7 @@ type Tier = "month1" | "month3" | "month6" | "month12";
 type Level = "standard" | "advanced";
 type Application = { id: string; plan_code: Tier; coaching_level: Level; amount_try: number; status: "pending" | "approved" | "rejected"; created_at: string };
 type Enrollment = { plan_code: Tier; coaching_level: Level; started_at: string; ends_at: string };
+type Catalog = { coach_id: string; coach_name: string; prices: { plan_code: Tier; coaching_level: Level; amount_try: number }[] };
 type QueueItem = Application & { athlete_id: string; coach_id: string; applicant_name: string; whatsapp_phone: string; duration_months: number; training_experience: string; goal: string; email: string | null; current_plan: string | null; current_ends_at: string | null };
 const packages: { code: Tier; title: string; months: number; standardPrice: number; advancedPrice: number; note: string }[] = [
   { code: "month1", title: "1 AY", months: 1, standardPrice: 3000, advancedPrice: 4500, note: "İlk adımı at, hedefini ve ritmini belirle." },
@@ -14,10 +15,8 @@ const packages: { code: Tier; title: string; months: number; standardPrice: numb
   { code: "month6", title: "6 AY", months: 6, standardPrice: 15000, advancedPrice: 22000, note: "Kalıcı gelişim için kapsamlı takip." },
   { code: "month12", title: "12 AY", months: 12, standardPrice: 25000, advancedPrice: 38000, note: "Uzun vadeli büyük dönüşüm yolculuğu." },
 ];
-const priceFor = (code: Tier, level: Level): number => {
-  const pack = packages.find(p => p.code === code);
-  return pack ? level === "advanced" ? pack.advancedPrice : pack.standardPrice : 0;
-};
+const priceFor = (catalog: Catalog | null, code: Tier, level: Level): number =>
+  catalog?.prices.find(p => p.plan_code === code && p.coaching_level === level)?.amount_try ?? 0;
 const normalFeatures = [
   "Kişiye özel antrenman ve beslenme planı",
   "Günlük kardiyo ve aktivite hedefleri",
@@ -46,24 +45,25 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
   const [experience, setExperience] = useState("beginner");
   const [requests, setRequests] = useState<Application[]>([]);
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
-  const [blockedByOtherCoach, setBlockedByOtherCoach] = useState(false);
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState("");
 
   const load = useCallback(async () => {
     const db = createClient();
-    const [r, e, owner, links, p] = await Promise.all([
+    const [r, e, owner, p] = await Promise.all([
       db.from("ua_student_coaching_requests").select("id,plan_code,coaching_level,amount_try,status,created_at").eq("athlete_id", athleteId).order("created_at", { ascending: false }).limit(10),
       db.from("ua_student_coaching_enrollments").select("plan_code,coaching_level,started_at,ends_at").eq("athlete_id", athleteId).maybeSingle(),
-      db.rpc("ua_public_coach_owner"),
-      db.from("athlete_coaches").select("coach_id").eq("athlete_id", athleteId),
+      db.rpc("ua_coach_price_catalog"),
       db.from("profiles").select("full_name,goal").eq("id", athleteId).maybeSingle(),
     ]);
-    if (r.error || e.error || owner.error || links.error || p.error) throw new Error("Koçluk bilgilerin yüklenemedi.");
+    if (r.error || e.error || owner.error || p.error) throw new Error("Koçluk bilgilerin yüklenemedi.");
     setRequests((r.data ?? []) as Application[]);
     setEnrollment(e.data as Enrollment | null);
-    setBlockedByOtherCoach((links.data ?? []).some(link => link.coach_id !== owner.data));
+    const fresh = owner.data as Catalog;
+    if (!fresh || !Array.isArray(fresh.prices) || fresh.prices.length !== 8) throw new Error("Koçun paket fiyatları alınamadı.");
+    setCatalog(fresh);
     setName(old => old || p.data?.full_name || "");
     setGoal(old => old || p.data?.goal || "");
   }, [athleteId]);
@@ -76,12 +76,12 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (sending || blockedByOtherCoach) return;
+    if (sending || !catalog) return;
     setSending(true); setMessage("");
     try {
       const { error } = await createClient().rpc("ua_request_student_coaching_level", {
         p_plan: selected, p_level: level, p_name: name.trim(), p_phone: phone.trim(),
-        p_experience: experience, p_goal: goal.trim()
+        p_experience: experience, p_goal: goal.trim(), p_coach: catalog.coach_id
       });
       if (error) throw error;
       await load();
@@ -97,7 +97,7 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
     <section className="v2-card">
       <p style={{ color: "#d4b77c", letterSpacing: ".15em", fontWeight: 700, fontSize: 12 }}>UNDEFINED · ONLINE COACHING</p>
       <h2>Gerçek değişim, doğru planla başlar.</h2>
-      <p className="v2-muted">Hedefine özel antrenman, beslenme ve birebir takip. Paketini seç, başvurunu bırak. Ödeme WhatsApp üzerinden IBAN ile gerçekleşir.</p>
+      <p className="v2-muted">Koçun: <strong>{catalog?.coach_name ?? "Koç bilgisi yükleniyor…"}</strong>. Hedefine özel antrenman, beslenme ve birebir takip. Paketini seç, başvurunu bırak. Ödeme WhatsApp üzerinden IBAN ile gerçekleşir.</p>
       {active && <div style={{ padding: 16, borderRadius: 14, background: "#d4b77c13", border: "1px solid #d4b77c40" }}>
         <strong style={{ color: "#e6d0a0" }}>AKTİF {enrollment.coaching_level === "advanced" ? "İLERİ SEVİYE" : "NORMAL"} KOÇLUK · {plan?.title}</strong><p className="v2-muted" style={{ marginBottom: 0 }}>Paket bitişi: {day(enrollment.ends_at)}. Dilersen yeni paket alarak süreni uzatabilirsin.</p>
       </div>}
@@ -117,7 +117,7 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
             border: level === value ? "2px solid #d4b77c" : "1px solid #ffffff2a" }}>
           <strong style={{ color: "#e3c48b", fontSize: 17 }}>{value === "advanced" ? "İLERİ SEVİYE" : "NORMAL"}</strong>
           <small style={{ color: "#b6bbc4", lineHeight: 1.5 }}>{value === "advanced" ? "Öncelikli iletişim, haftalık revizyon ve kapsamlı analiz." : "Kişisel program, haftalık kontrol ve düzenli gelişim takibi."}</small>
-          <small style={{ color: "#e3c48b", fontWeight: 700 }}>{value === "advanced" ? "4.500 TL'den başlayan fiyatlar" : "3.000 TL'den başlayan fiyatlar"}</small>
+          <small style={{ color: "#e3c48b", fontWeight: 700 }}>{catalog ? `${money(priceFor(catalog,"month1",value))} başlangıç` : "Fiyatlar yükleniyor…"}</small>
         </button>)}
       </div>
       <h2 style={{ marginTop: 24 }}>Süreni seç</h2>
@@ -128,8 +128,8 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
             background: selected === p.code ? "#d4b77c17" : "#15171b",
             padding: 18, color: "#f4f1e9", gap: 9 }}>
           <span style={{ color: "#d4b77c", fontSize: 12, fontWeight: 700, letterSpacing: ".08em" }}>{p.title}</span>
-          <strong style={{ fontSize: 25 }}>{money(priceFor(p.code, level))}</strong>
-          <small style={{ opacity: .75 }}>{money(Math.round(priceFor(p.code, level) / p.months))} / ay</small>
+          <strong style={{ fontSize: 25 }}>{money(priceFor(catalog,p.code, level))}</strong>
+          <small style={{ opacity: .75 }}>{money(Math.round(priceFor(catalog,p.code, level) / p.months))} / ay</small>
           <span style={{ fontSize: 13, opacity: .8 }}>{p.note}</span>
           {p.code === "month3" && <span style={{ color: "#d4b77c", fontSize: 12, fontWeight: 700 }}>EN ÇOK ÖNERİLEN</span>}
         </button>)}
@@ -142,10 +142,9 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
         </div>)}
       </div>
     </section>
-    {blockedByOtherCoach ? <section className="v2-card"><h2>Mevcut koçunla devam ediyorsun</h2><p className="v2-muted">Başka bir antrenörün ekibine bağlı hesaplardan Undefined Athletics birebir koçluk paketine başvuru alınmaz. Öğrencilerin ve kayıtların mevcut antrenörlerinde kalır.</p></section> :
     <section className="v2-card" aria-label="Online koçluk başvurusu">
       <h2>Başvurunu tamamla</h2>
-      <p className="v2-muted">Seçtiğin paket: <strong>{level === "advanced" ? "İleri Seviye" : "Normal"} · {packages.find(p => p.code === selected)?.title} · {money(priceFor(selected, level))}</strong></p>
+      <p className="v2-muted">Seçtiğin paket: <strong>{level === "advanced" ? "İleri Seviye" : "Normal"} · {packages.find(p => p.code === selected)?.title} · {money(priceFor(catalog,selected, level))}</strong></p>
       <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
         <label className="v2-field">Ad soyad<input className="v2-input" required minLength={2} maxLength={100} value={name} onChange={e => setName(e.target.value)} autoComplete="name" /></label>
         <label className="v2-field">WhatsApp numaran (ülke koduyla)<input className="v2-input" type="tel" required placeholder="905xxxxxxxxx" autoComplete="tel" maxLength={22} value={phone} onChange={e => setPhone(e.target.value)} /></label>
@@ -153,17 +152,17 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
           <option value="beginner">Yeni başlıyorum</option><option value="intermediate">Orta seviye</option><option value="advanced">İleri seviye</option>
         </select></label>
         <label className="v2-field">Hedefin<textarea className="v2-input" rows={3} required minLength={5} maxLength={500} placeholder="Örn. kas kazanımı, yağ kaybı, yarışma hazırlığı…" value={goal} onChange={e => setGoal(e.target.value)}/></label>
-        <p className="v2-muted" style={{ fontSize: 13 }}>Başvuru bilgilerin, paket ve ödeme görüşmesi amacıyla koçun tarafından incelenir. Bu form ödeme almaz; üyelik ancak banka transferi yönetici tarafından doğrulandıktan sonra açılır.</p>
-        <button className="v2-button" type="submit" disabled={loading || sending}>{sending ? "Gönderiliyor…" : pending ? "Başvurumu güncelle" : "Koçluk başvurusu gönder"}</button>
+        <p className="v2-muted" style={{ fontSize: 13 }}>Başvuru bilgilerin, paket ve ödeme görüşmesi amacıyla koçun tarafından incelenir. Bu form ödeme almaz; üyelik ancak banka transferi koçun tarafından doğrulandıktan sonra açılır.</p>
+        <button className="v2-button" type="submit" disabled={loading || sending || !catalog}>{sending ? "Gönderiliyor…" : pending ? "Başvurumu güncelle" : "Koçluk başvurusu gönder"}</button>
       </form>
       {message && <p role="status" style={{ marginTop: 12, color: "#e6d0a0" }}>{message}</p>}
-    </section>}
+    </section>
     {!!requests.length && <section className="v2-card"><h2>Başvuru geçmişim</h2>{requests.slice(0, 5).map(r => <div key={r.id} style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", borderTop: "1px solid #ffffff18", padding: "12px 0", gap: 8 }}><span>{r.coaching_level === "advanced" ? "İleri Seviye" : "Normal"} · {packages.find(p => p.code === r.plan_code)?.title} · {money(r.amount_try)}</span><span className="v2-muted">{r.status === "pending" ? "Ödeme bekleniyor" : r.status === "approved" ? "Onaylandı" : "Reddedildi"} · {day(r.created_at)}</span></div>)}</section>}
   </div>;
 }
 
 export function StudentCoachingAdmin() {
-  const [ownerAccess, setOwnerAccess] = useState<boolean | null>(null);
+  const [coachAccess, setCoachAccess] = useState<boolean | null>(null);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -176,12 +175,13 @@ export function StudentCoachingAdmin() {
   useEffect(() => {
     let mounted = true;
     async function checkOwnerAndLoad() {
-      const access = await createClient().rpc("ua_is_platform_admin");
+      const { data: { user } } = await createClient().auth.getUser();
+      const access = user ? await createClient().from("profiles").select("role,status").eq("id",user.id).maybeSingle() : { data: null, error: null };
       if (access.error) throw access.error;
       if (!mounted) return;
-      const isOwner = access.data === true;
-      setOwnerAccess(isOwner);
-      if (isOwner) await reload();
+      const isCoach = access.data?.role === "coach" && access.data?.status === "active";
+      setCoachAccess(isCoach);
+      if (isCoach) await reload();
     }
     checkOwnerAndLoad()
       .catch(error => { if (mounted) setMessage(err(error)); })
@@ -203,11 +203,11 @@ export function StudentCoachingAdmin() {
     } catch (error) { setMessage(err(error)); }
     finally { setBusy(null); }
   }
-  if (ownerAccess === false) return null;
+  if (coachAccess === false) return null;
   return <section className="v2-card" aria-label="Uzaktan eğitim başvuru yönetimi">
     <p style={{ color: "#d4b77c", fontWeight: 700, letterSpacing: ".12em", fontSize: 12 }}>UNDEFINED · PERSONAL COACHING</p>
     <h2>Uzaktan eğitim başvuruları</h2>
-    <p className="v2-muted">Bu ekran yalnızca senin birebir koçluğuna gelen öğrencilerin başvurularını gösterir. Antrenörlerin kendi öğrencilerinden aldığı ödemeler burada yer almaz.</p>
+    <p className="v2-muted">Yalnızca kendi koçluk paketlerine yapılan başvurular burada görünür. Ödeme banka hesabında doğrulandıktan sonra üyeliği onaylayabilirsin.</p>
     {loading ? <p className="v2-muted">Başvurular yükleniyor…</p> : !queue.some(x => x.status === "pending") && <p className="v2-muted">Şu anda bekleyen başvuru yok.</p>}
     {queue.filter(x => x.status === "pending").map(item => <article key={item.id} style={{ borderTop: "1px solid #ffffff22", padding: "18px 0", display: "grid", gap: 8 }}>
       <strong style={{ fontSize: 19 }}>{item.applicant_name}</strong>
