@@ -4,6 +4,9 @@ export type NutritionPortion = {
   name: string;
   amount: string;
   grams: number | null;
+  unit?: "gram" | "adet";
+  piece_count?: number | null;
+  grams_per_piece?: number | null;
   per100: Nutrients | null;
   source: string;
   library_id?: string;
@@ -56,7 +59,8 @@ function portion(value: Record<string, unknown>, fallbackId: string): NutritionP
   const normalizedGrams = grams !== null && grams > 0 ? grams : null;
   return {
     id: string(value.id, fallbackId), name: string(value.name), amount: portionNote({ grams: normalizedGrams, amount: string(value.amount) }),
-    grams: normalizedGrams,
+    grams: value.unit === "adet" ? effectivePieceGrams({ unit: "adet", piece_count: finite(value.piece_count), grams_per_piece: finite(value.grams_per_piece) }) : normalizedGrams,
+    ...(value.unit === "adet" ? { unit: "adet" as const, piece_count: finite(value.piece_count), grams_per_piece: finite(value.grams_per_piece) } : {}),
     per100: parseNutrients(value.per100), source: string(value.source),
     ...(typeof value.library_id === "string" ? { library_id: value.library_id } : {}),
   };
@@ -77,10 +81,25 @@ export function normalizeNutrition(data: unknown, planId: string): NutritionMeal
   }));
 }
 
+export function effectivePieceGrams(food: Pick<NutritionPortion, "unit" | "piece_count" | "grams_per_piece">): number | null {
+  if (food.unit !== "adet") return null;
+  const count = food.piece_count, unitGrams = food.grams_per_piece;
+  if (count == null || unitGrams == null || !Number.isInteger(count) || count <= 0 || !Number.isFinite(unitGrams) || unitGrams <= 0) return null;
+  const grams = count * unitGrams;
+  return Number.isFinite(grams) && grams <= 5000 ? grams : null;
+}
+
+export function displayPortionAmount(food: NutritionPortion): string {
+  if (food.unit === "adet") return food.piece_count != null && Number.isInteger(food.piece_count) && food.piece_count > 0
+    ? `${food.piece_count} adet` : "Adet belirtilmedi";
+  return food.grams !== null ? `${formatNutrient(food.grams)} g` : food.amount || "Miktar belirtilmedi";
+}
+
 export function portionNutrition(food: NutritionPortion): Nutrients | null {
-  if (!food.per100 || food.grams === null || !Number.isFinite(food.grams) || food.grams <= 0) return null;
+  const grams = food.unit === "adet" ? effectivePieceGrams(food) : food.grams;
+  if (!food.per100 || grams === null || !Number.isFinite(grams) || grams <= 0) return null;
   if (NUTRIENTS.some(key => !Number.isFinite(food.per100![key]) || food.per100![key] < 0)) return null;
-  return Object.fromEntries(NUTRIENTS.map(key => [key, food.per100![key] * food.grams! / 100])) as Nutrients;
+  return Object.fromEntries(NUTRIENTS.map(key => [key, food.per100![key] * grams / 100])) as Nutrients;
 }
 
 export function selectedPortion(food: NutritionFood, choices: Record<string, string> = {}): NutritionPortion {
@@ -118,7 +137,8 @@ export function validateNutrition(meals: NutritionMeal[]): string | null {
         if (!item.id || ids.has(item.id)) return "Besin kimliği tekrar ediyor. Programı yeniden aç.";
         ids.add(item.id);
         if (!item.name.trim() || item.name.length > 120) return "Besin ve alternatiflerinin adlarını tamamla (en fazla 120 karakter).";
-        if (item.grams === null && !item.amount.trim()) return "Her besin için gram veya miktar açıklaması gir.";
+        if (item.unit === "adet" && (effectivePieceGrams(item) === null || item.grams !== effectivePieceGrams(item))) return "Adet sayısını ve bir adet için gram karşılığını doğru gir (toplam en fazla 5.000 g).";
+        if (item.unit !== "adet" && item.grams === null && !item.amount.trim()) return "Her besin için gram veya miktar açıklaması gir.";
         if (item.grams !== null && (!Number.isFinite(item.grams) || item.grams <= 0 || item.grams > 5000)) return "Besin miktarı 0'dan büyük, en fazla 5.000 gram olmalı.";
         if (item.amount.length > 160 || item.source.length > 500) return "Miktar en fazla 160, kaynak 500 karakter olabilir.";
         if (item.per100 && (NUTRIENTS.some(key => !Number.isFinite(item.per100![key]) || item.per100![key] < 0) || item.per100.calories > 1000 || [item.per100.protein_g, item.per100.carbs_g, item.per100.fats_g].some(n => n > 100))) return "100 g değerleri geçersiz. Kalori 0–1.000; her makro 0–100 g olmalı.";
