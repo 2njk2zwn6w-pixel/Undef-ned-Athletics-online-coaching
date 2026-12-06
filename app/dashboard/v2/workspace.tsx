@@ -17,6 +17,7 @@ import { GamePanel } from "./gamification";
 import { CommandCore, type CommandTab, type GameDestination } from "./command-core";
 import CoachInvite from "./coach-invite";
 import OwnerCoachInvites from "./owner-coach-invites";
+import CoachPackagePrices from "./coach-package-prices";
 import { AthleteOnlineCoaching, StudentCoachingAdmin } from "./online-coaching";
 import AthleteActivity from "./athlete-activity";
 import NotificationsCenter from "./notifications-center";
@@ -220,6 +221,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
           <div className={styles.toolbar}><label className={styles.search}><Icon name="search"/><input placeholder="İsim veya e-posta ile ara" aria-label="Sporcu ara" value={search} onChange={e => setSearch(e.target.value)}/></label><span className={styles.pill}>Öğrenci onaylı davet</span></div>
           <CoachInvite/>
           <OwnerCoachInvites/>
+          <CoachPackagePrices/>
           <StudentCoachingAdmin/>
           <AthleteActivity athletes={contacts} plans={nutrition}/>
 
