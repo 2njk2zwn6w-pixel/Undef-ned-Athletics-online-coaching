@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { localDate, type CoachingPlan } from "@/lib/coaching/types";
-import { formatNutrient, NUTRIENTS, NUTRIENT_LABELS, normalizeNutrition, portionNote, portionNutrition, selectedPortion, summarizeNutrition, type Nutrients, type NutritionMeal } from "@/lib/coaching/nutrition";
+import { displayPortionAmount, formatNutrient, NUTRIENTS, NUTRIENT_LABELS, normalizeNutrition, portionNote, portionNutrition, selectedPortion, summarizeNutrition, type Nutrients, type NutritionMeal } from "@/lib/coaching/nutrition";
 import { Icon } from "./icons";
 import styles from "./programs.module.css";
 
@@ -90,10 +90,10 @@ export function AthleteNutrition({ athleteId, plans, onChange }: { athleteId: st
             {meal.notes && <p className={styles.previewNotes}>{meal.notes}</p>}
             <div className={styles.foodList}>{meal.foods.map(food => {
               const chosen = selectedPortion(food, record.choices); const values = portionNutrition(chosen);
-              return <div className={styles.foodLine} style={{padding:"7px 0",gap:3}} key={food.id}><div className={styles.foodLineTop}><strong>{chosen.name}</strong><span>{chosen.grams !== null ? `${formatNutrient(chosen.grams)} g` : chosen.amount || "Miktar belirtilmedi"}</span></div>
+              return <div className={styles.foodLine} style={{padding:"7px 0",gap:3}} key={food.id}><div className={styles.foodLineTop}><strong>{chosen.name}</strong><span>{displayPortionAmount(chosen)}</span></div>
                 
                 {values ? <div className={styles.foodMacros}><strong>{formatNutrient(values.calories)} <small>kcal</small></strong><span>P {formatNutrient(values.protein_g)} g</span><span>K {formatNutrient(values.carbs_g)} g</span><span>Y {formatNutrient(values.fats_g)} g</span></div> : <small>Makro verisi yok.</small>}
-                {food.alternatives.length > 0 && <label className="v2-field"><span>Koçunun alternatifleri</span><select className="v2-input" value={chosen.id === food.id ? "" : chosen.id} disabled={loading || !!error || busy[key]} onChange={e => { const choices = { ...record.choices }; if (e.target.value) choices[food.id] = e.target.value; else delete choices[food.id]; void persist(plan.id, meal, { choices }); }}><option value="">{food.name} (ana seçenek)</option>{food.alternatives.map(alt => <option value={alt.id} key={alt.id}>{alt.name} · {alt.grams !== null ? `${formatNutrient(alt.grams)} g` : alt.amount}</option>)}</select></label>}
+                {food.alternatives.length > 0 && <label className="v2-field"><span>Koçunun alternatifleri</span><select className="v2-input" value={chosen.id === food.id ? "" : chosen.id} disabled={loading || !!error || busy[key]} onChange={e => { const choices = { ...record.choices }; if (e.target.value) choices[food.id] = e.target.value; else delete choices[food.id]; void persist(plan.id, meal, { choices }); }}><option value="">{food.name} (ana seçenek)</option>{food.alternatives.map(alt => <option value={alt.id} key={alt.id}>{alt.name} · {displayPortionAmount(alt)}</option>)}</select></label>}
                 <details style={{fontSize:11,color:"#9da3ad"}}><summary>Besin detayları</summary>{portionNote(chosen) && <p>{portionNote(chosen)}</p>}{chosen.source && <p>{chosen.source}</p>}<p>Lif, vitamin ve mineral: kayıtlı veri yok.</p></details>
               </div>;
             })}</div>
