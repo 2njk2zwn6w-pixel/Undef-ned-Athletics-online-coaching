@@ -9,6 +9,23 @@ const MAX_MESSAGES=12;
 const MAX_CHARS=2400;
 const SYSTEM_INSTRUCTION = "Sen Undefined Athletics koçluk panelinin yalnızca platform sahibine ait özel yapay zekâ asistanısın. Türkçe, samimi ama profesyonel cevap ver. Eğitim, programlama, işletme, koçluk ve uygulama fikirlerine yardımcı ol. Kendi başına sistemde değişiklik yapabildiğini veya gerçek sporcu verilerini gördüğünü iddia etme. Sana gönderilmeyen hiçbir özel veriyi bildiğini söyleme. Tıbbi tanı koyma. Asla hesap şifresi veya API anahtarı isteme.";
 
+type ProviderError = { error?: { code?: unknown; type?: unknown; message?: unknown } };
+function safeProviderError(status:number, payload:unknown):string{
+ const root=payload&&typeof payload==="object"?payload as ProviderError:{};
+ const code=typeof root.error?.code==="string"?root.error.code:"";
+ const type=typeof root.error?.type==="string"?root.error.type:"";
+ if(code==="invalid_api_key"||status===401)return "OpenAI API anahtarı geçersiz veya yanlış kopyalanmış. Railway Variables bölümündeki OPENAI_API_KEY değerini kontrol et.";
+ if(code==="credit_balance_exhausted"||code==="insufficient_quota"||type==="insufficient_quota")
+  return "OpenAI API kredin/bakiyen tükenmiş veya kullanım limitin dolmuş. platform.openai.com üzerinden Billing bölümünü kontrol et.";
+ if(code==="model_not_found"||code==="model_not_available"||code==="model_not_allowed")
+  return "Seçili yapay zekâ modeli bu API projesinde kullanılamıyor. Railway'deki OPENAI_MODEL değerini kontrol et.";
+ if(status===403)return "API projenin model veya organizasyon erişim izni yok. OpenAI API proje yetkilerini kontrol et.";
+ if(status===429)return "OpenAI API hız, bakiye veya kullanım sınırına ulaşıldı. API Billing ve Limits bölümünü kontrol et.";
+ if(status===400)return "OpenAI API isteği kabul etmedi. Model ve API proje ayarlarını kontrol et.";
+ if(status>=500)return "OpenAI sunucusu geçici hata döndürdü. Bir süre sonra yeniden dene.";
+ return "OpenAI API bağlantısı başarısız. API projesinin Billing ve Limits ayarlarını kontrol et.";
+}
+
 export async function POST(request:Request){
  const db=await createClient();
  const {data:{user},error:authError}=await db.auth.getUser();
@@ -49,7 +66,16 @@ export async function POST(request:Request){
     store:false
    })
   });
-  if(!response.ok)return NextResponse.json({error:"Asistana bağlanılamadı. API anahtarını veya hesabın kullanım limitlerini kontrol et."},{status:502});
+  if(!response.ok){
+   // Never forward raw upstream messages: they may contain provider metadata.
+   let details:unknown=null;
+   try{details=await response.json();}catch{/* Upstream may return non-JSON */ }
+   const code=details&&typeof details==="object"&&"error" in details
+    ?((details as ProviderError).error?.code??(details as ProviderError).error?.type):null;
+   console.error("Owner AI upstream status",response.status,
+    typeof code==="string"&&/^[a-z_]{1,50}$/.test(code)?code:"unknown");
+   return NextResponse.json({error:safeProviderError(response.status,details)},{status:502,headers:{"Cache-Control":"no-store"}});
+  }
   const data:unknown=await response.json();
   const root=data as {output?:Array<{type?:string;content?:Array<{type?:string;text?:string}>}>};
   const answer=root.output?.flatMap(part=>part.content??[]).filter(part=>part.type==="output_text").map(part=>part.text??"").join("\n").trim()??"";
