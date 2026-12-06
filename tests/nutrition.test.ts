@@ -94,7 +94,7 @@ test("piece quantities render as adet and convert to grams for macros", () => {
     per100: { calories: 143, protein_g: 12.6, carbs_g: 0.7, fats_g: 9.5 } };
   assert.equal(displayPortionAmount(eggs), "3 adet");
   assert.equal(effectivePieceGrams(eggs), 150);
-  assert.deepEqual(portionNutrition(eggs), { calories: 214.5, protein_g: 18.9, carbs_g: 1.0499999999999998, fats_g: 14.25 });
+  assert.deepEqual(portionNutrition(eggs), { calories: 214.5, protein_g: 18.9, carbs_g: 1.05, fats_g: 14.25 });
   const meals: NutritionMeal[] = [{ id: "eggs-meal", meal: "Kahvaltı", notes: "", foods: [{...eggs, alternatives: []}] }];
   assert.equal(validateNutrition(meals), null);
   const reloaded = normalizeNutrition(cleanNutritionAmounts(meals), "plan-a")[0].foods[0];
