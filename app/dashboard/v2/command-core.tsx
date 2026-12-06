@@ -107,11 +107,6 @@ export function CommandCore({
         <Icon name={coach ? "home" : "training"} width={17} height={17}/>
         {coach ? "Koç ana ekranı" : "Uzaktan Eğitim"}
       </button>
-      <button type="button" className={styles.notifications}
-        onClick={() => choose("notifications")} aria-label="Bildirim merkezine git">
-        <Icon name="calendar" width={17} height={17}/>
-        Bildirimler{count ? " · " + (count > 99 ? "99+" : count) : ""}
-      </button>
     </div>}
     <button ref={core} type="button"
       className={[styles.core, count > 0 ? styles.hasUnread : ""].join(" ")}
