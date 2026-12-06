@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { trendValues, validPastDate, validateMeasurements, validateProgressPhoto, validateWeeklyCheckin } from "../lib/coaching/progress";
+import { trendValues, validPastDate, validateMeasurements, validateProgressPhoto, validateWeeklyCheckin, adherenceScoreForForm } from "../lib/coaching/progress";
 import type { ProgressPoint } from "../lib/coaching/progress";
 
 function form(values: Record<string, string>) {
@@ -23,12 +23,14 @@ test("measurement values reject empty required weight, nonfinite values and out-
 });
 
 test("check-ins require real adherence answers and accept zero hours without coercing missing sleep", () => {
-  const base = { body_weight_kg: "80", training_adherence: "7", nutrition_adherence: "9", sleep_hours_avg: "0", notes: "  Bu hafta düzenliydim.  " };
+  const base = { body_weight_kg: "80", training_adherence: "4", nutrition_adherence: "5", sleep_hours_avg: "0", notes: "  Bu hafta düzenliydim.  " };
   const result = validateWeeklyCheckin(form(base));
   assert.equal(result.sleep_hours_avg, 0);
   assert.equal(result.notes, "Bu hafta düzenliydim.");
   assert.equal(result.body_weight, 80);
-  for (const value of ["", "0", "11", "8.5"]) assert.throws(() => validateWeeklyCheckin(form({ ...base, training_adherence: value })));
+  assert.equal(result.training_adherence, 4);
+  assert.equal(result.nutrition_adherence, 5);
+  for (const value of ["", "0", "6", "11", "8.5"]) assert.throws(() => validateWeeklyCheckin(form({ ...base, training_adherence: value })));
   assert.throws(() => validateWeeklyCheckin(form({ ...base, sleep_hours_avg: "" })));
   assert.throws(() => validateWeeklyCheckin(form({ ...base, sleep_hours_avg: "25" })));
 });
@@ -65,4 +67,13 @@ test("private photo uploads permit the bucket's three image formats within its s
   assert.throws(() => validateProgressPhoto({ type: "image/svg+xml", size: 12 }));
   assert.throws(() => validateProgressPhoto({ type: "image/jpeg", size: 5 * 1024 * 1024 + 1 }));
   assert.throws(() => validateProgressPhoto({ type: "image/png", size: 0 }));
+});
+
+
+test("historic /10 scores remain readable while editing uses the /5 scale", () => {
+  assert.equal(adherenceScoreForForm(9, 10), 5);
+  assert.equal(adherenceScoreForForm(7, 10), 4);
+  assert.equal(adherenceScoreForForm(1, 10), 1);
+  assert.equal(adherenceScoreForForm(4, 5), 4);
+  assert.throws(() => validateWeeklyCheckin(form({body_weight_kg:"80",training_adherence:"6",nutrition_adherence:"5",sleep_hours_avg:"7"})));
 });

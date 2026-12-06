@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import type { FormEvent } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { formatDate, localDate } from "@/lib/coaching/types";
-import { measurementLabels, measurementLimits, photoAngles, trendValues, validPastDate, validateMeasurements, validateProgressPhoto, validateWeeklyCheckin } from "@/lib/coaching/progress";
+import { measurementLabels, measurementLimits, photoAngles, trendValues, validPastDate, validateMeasurements, validateProgressPhoto, validateWeeklyCheckin, adherenceScoreForForm } from "@/lib/coaching/progress";
 import type { MeasurementFields, MeasurementKey, PhotoAngle, ProgressPoint } from "@/lib/coaching/progress";
 import { Icon } from "./icons";
 import styles from "./care.module.css";
@@ -13,7 +13,7 @@ type Measurement = MeasurementFields & { id: string; measured_on: string; create
 type Checkin = {
   id: string; coach_id: string; athlete_id: string; check_in_date: string;
   body_weight: number | null; waist_cm: number | null; chest_cm: number | null; arm_cm: number | null; leg_cm: number | null;
-  nutrition_adherence: number; training_adherence: number; sleep_hours_avg: number;
+  nutrition_adherence: number; training_adherence: number; adherence_scale: number; sleep_hours_avg: number;
   notes: string | null; status: "pending" | "reviewed"; coach_feedback: string; reviewed_at: string | null; created_at: string;
 };
 type LegacyCheckin = { id: string; log_date: string; payload: { weight?: number; waist?: number; notes?: string } };
@@ -22,7 +22,7 @@ type Notice = { text: string; error?: boolean } | null;
 type ProgressProps = { athleteId: string; viewerId: string; coachId?: string; initialTab?: "measurements" | "checkins" | "photos" };
 const measurementKeys = Object.keys(measurementLabels) as MeasurementKey[];
 const numberFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
-const checkinColumns = "id,coach_id,athlete_id,check_in_date,body_weight,waist_cm,chest_cm,arm_cm,leg_cm,nutrition_adherence,training_adherence,sleep_hours_avg,notes,status,coach_feedback,reviewed_at,created_at";
+const checkinColumns = "id,coach_id,athlete_id,check_in_date,body_weight,waist_cm,chest_cm,arm_cm,leg_cm,nutrition_adherence,training_adherence,adherence_scale,sleep_hours_avg,notes,status,coach_feedback,reviewed_at,created_at";
 
 function NoticeText({ notice }: { notice: Notice }) {
   return notice ? <div className={notice.error ? styles.noticeError : styles.success} role={notice.error ? "alert" : "status"}>{!notice.error && <Icon name="check" width={19} height={19} />}<span>{notice.text}</span></div> : null;
@@ -41,22 +41,22 @@ function AdherenceScale({ name, label, description, defaultValue }: { name: "tra
   const [value, setValue] = useState(defaultValue);
   const id = useId();
   return <fieldset className={styles.adherenceScale}>
-    <legend><span>{label}</span><span className={value ? styles.scaleSelected : styles.scaleUnselected}>{value ? `${value} / 10` : "Puanını seç"}</span></legend>
+    <legend><span>{label}</span><span className={value ? styles.scaleSelected : styles.scaleUnselected}>{value ? `${value} / 5` : "Puanını seç"}</span></legend>
     <p id={`${id}-help`} className={styles.fieldHelp}>{description}</p>
     <div className={styles.scaleOptions}>
-      {Array.from({ length: 10 }, (_, i) => i + 1).map(score => <label className={styles.scaleOption} key={score}>
-        <input type="radio" name={name} value={score} required checked={value === score} onChange={() => setValue(score)} aria-label={`${label}: ${score} / 10`} aria-describedby={`${id}-help`} />
+      {Array.from({ length: 5 }, (_, i) => i + 1).map(score => <label className={styles.scaleOption} key={score}>
+        <input type="radio" name={name} value={score} required checked={value === score} onChange={() => setValue(score)} aria-label={`${label}: ${score} / 5`} aria-describedby={`${id}-help`} />
         <span>{score}</span>
       </label>)}
     </div>
-    <div className={styles.scaleEnds}><span>1 · Çok düşük uyum</span><span>10 · Tam uyum</span></div>
+    <div className={styles.scaleEnds}><span>1 · Çok düşük uyum</span><span>5 · Tam uyum</span></div>
   </fieldset>;
 }
 
 type WeeklySummary = { weight: string; training: string; nutrition: string; sleep: string; notes: boolean };
 
 function checkinSummary(item?: Checkin): WeeklySummary {
-  return { weight: item?.body_weight == null ? "" : String(item.body_weight), training: item ? String(item.training_adherence) : "", nutrition: item ? String(item.nutrition_adherence) : "", sleep: item ? String(item.sleep_hours_avg) : "", notes: Boolean(item?.notes?.trim()) };
+  return { weight: item?.body_weight == null ? "" : String(item.body_weight), training: item ? String(adherenceScoreForForm(item.training_adherence, item.adherence_scale)) : "", nutrition: item ? String(adherenceScoreForForm(item.nutrition_adherence, item.adherence_scale)) : "", sleep: item ? String(item.sleep_hours_avg) : "", notes: Boolean(item?.notes?.trim()) };
 }
 
 function displayControlDate(value: string) {
@@ -257,7 +257,7 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
     try {
       const values = validateWeeklyCheckin(form);
       const check_in_date = validPastDate(date, localDate());
-      const payload = { ...values, photo_ids: photos.filter(photo => photo.taken_on === check_in_date).map(photo => photo.id) };
+      const payload = { ...values, adherence_scale: 5, photo_ids: photos.filter(photo => photo.taken_on === check_in_date).map(photo => photo.id) };
       const supabase = createClient();
       const change = existing
         ? supabase.from("check_ins").update(payload).eq("id", existing.id).eq("athlete_id", athleteId).eq("coach_id", coachId).eq("status", "pending")
@@ -276,8 +276,8 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
   }
 
   const validWeight = summary.weight.trim() !== "" && Number(summary.weight) > 0 && Number(summary.weight) <= measurementLimits.body_weight_kg;
-  const validTraining = Number(summary.training) >= 1 && Number(summary.training) <= 10;
-  const validNutrition = Number(summary.nutrition) >= 1 && Number(summary.nutrition) <= 10;
+  const validTraining = Number(summary.training) >= 1 && Number(summary.training) <= 5;
+  const validNutrition = Number(summary.nutrition) >= 1 && Number(summary.nutrition) <= 5;
   const validSleep = summary.sleep.trim() !== "" && Number(summary.sleep) >= 0 && Number(summary.sleep) <= 24;
   const requiredCount = [validWeight, validTraining, validNutrition, validSleep].filter(Boolean).length;
   const status = loading ? "Kontrol yükleniyor" : reviewed ? "Değerlendirildi" : dirty ? "Gönderilmemiş değişiklikler" : existing ? "Koç değerlendirmesi bekliyor" : "Henüz gönderilmedi";
@@ -304,8 +304,8 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
             </section>
             <section className={`v2-card ${styles.formSection}`}>
               <div className={styles.sectionHeading}><span className={styles.sectionIcon}><Icon name="training" /></span><div><h3>Program uyumun</h3><p>Bu hafta planına ne kadar uyabildiğini değerlendir.</p></div></div>
-              <AdherenceScale name="training_adherence" label="Antrenman uyumu" description="Planlanan antrenmanlarını tamamlama düzeyin." defaultValue={existing?.training_adherence} />
-              <AdherenceScale name="nutrition_adherence" label="Beslenme uyumu" description="Beslenme planını uygulama düzeyin." defaultValue={existing?.nutrition_adherence} />
+              <AdherenceScale name="training_adherence" label="Antrenman uyumu" description="Planlanan antrenmanlarını tamamlama düzeyin." defaultValue={existing ? adherenceScoreForForm(existing.training_adherence, existing.adherence_scale) : undefined} />
+              <AdherenceScale name="nutrition_adherence" label="Beslenme uyumu" description="Beslenme planını uygulama düzeyin." defaultValue={existing ? adherenceScoreForForm(existing.nutrition_adherence, existing.adherence_scale) : undefined} />
             </section>
             <section className={`v2-card ${styles.formSection}`}>
               <div className={styles.sectionHeading}><span className={styles.sectionIcon}><Icon name="moon" /></span><div><h3>Uyku ve haftanın notu</h3><p>Koçunun bilmesini istediğin detayları burada paylaş.</p></div></div>
@@ -319,8 +319,8 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
             <span className={styles.eyebrow}>{reviewed ? "GÖNDERİLEN KONTROL" : "GÖNDERMEDEN ÖNCE"}</span><h3>Haftanın özeti</h3><p className={styles.summaryDate}>{displayControlDate(date)}</p>
             <dl className={styles.summaryValues}>
               <div><dt>Kilo</dt><dd>{validWeight ? `${numberFormat.format(Number(summary.weight))} kg` : "Bekleniyor"}</dd></div>
-              <div><dt>Antrenman uyumu</dt><dd>{validTraining ? `${summary.training} / 10` : "Seçilmedi"}</dd></div>
-              <div><dt>Beslenme uyumu</dt><dd>{validNutrition ? `${summary.nutrition} / 10` : "Seçilmedi"}</dd></div>
+              <div><dt>Antrenman uyumu</dt><dd>{validTraining ? `${summary.training} / 5` : "Seçilmedi"}</dd></div>
+              <div><dt>Beslenme uyumu</dt><dd>{validNutrition ? `${summary.nutrition} / 5` : "Seçilmedi"}</dd></div>
               <div><dt>Ortalama uyku</dt><dd>{validSleep ? `${numberFormat.format(Number(summary.sleep))} saat` : "Bekleniyor"}</dd></div>
               <div><dt>Koçuna not</dt><dd>{summary.notes ? "Eklendi" : "Eklenmedi"}</dd></div>
             </dl>
@@ -359,7 +359,7 @@ function CheckinCard({ item, canReview, viewerId, onSaved }: { item: Checkin; ca
   return <details className={styles.checkinCard} open={item.status === "pending"}>
     <summary><strong>{formatDate(item.check_in_date)}</strong><span className={item.status === "reviewed" ? styles.reviewed : styles.pending}>{item.status === "reviewed" ? "Değerlendirildi" : "Koç değerlendirmesi bekliyor"}</span></summary>
     <div className={styles.checkinBody}>
-      <div className={styles.checkinMetrics}><span><small>Kilo</small><strong>{item.body_weight == null ? "—" : `${numberFormat.format(Number(item.body_weight))} kg`}</strong></span><span><small>Antrenman</small><strong>{item.training_adherence}/10</strong></span><span><small>Beslenme</small><strong>{item.nutrition_adherence}/10</strong></span><span><small>Uyku</small><strong>{numberFormat.format(Number(item.sleep_hours_avg))} sa</strong></span></div>
+      <div className={styles.checkinMetrics}><span><small>Kilo</small><strong>{item.body_weight == null ? "—" : `${numberFormat.format(Number(item.body_weight))} kg`}</strong></span><span><small>Antrenman</small><strong>{item.training_adherence}/{item.adherence_scale}</strong></span><span><small>Beslenme</small><strong>{item.nutrition_adherence}/{item.adherence_scale}</strong></span><span><small>Uyku</small><strong>{numberFormat.format(Number(item.sleep_hours_avg))} sa</strong></span></div>
       <p className="v2-muted">{(["waist_cm", "chest_cm", "arm_cm", "leg_cm"] as const).filter(key => item[key] != null).map(key => `${measurementLabels[key]} ${numberFormat.format(Number(item[key]))} cm`).join(" · ") || "Çevre ölçümü eklenmedi."}</p>
       {item.notes && <div className={styles.notes}><small className="v2-muted">Sporcu notu</small><p>{item.notes}</p></div>}
       {item.coach_feedback && <div className={styles.feedback}><span className={styles.eyebrow}>KOÇ GERİ BİLDİRİMİ</span><p>{item.coach_feedback}</p>{item.reviewed_at && <small className="v2-muted">{formatDate(item.reviewed_at)}</small>}</div>}
