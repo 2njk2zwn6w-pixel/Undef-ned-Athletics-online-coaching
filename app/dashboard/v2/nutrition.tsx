@@ -68,35 +68,33 @@ export function AthleteNutrition({ athleteId, plans, onChange }: { athleteId: st
 
   if (!plans.length) return <div className="v2-empty"><h3>Beslenme programın hazır olduğunda burada.</h3><p>Koçun programını atadığında öğünlerini ve günlük takibini görebileceksin.</p></div>;
   return <div className={styles.workspace}>
-    <div className={styles.planTitle}><div><span className={styles.eyebrow}>UNDEFINED ATHLETICS</span><h2 style={{margin:"4px 0"}}>Beslenme planım</h2></div><span className={styles.badge}>{new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"long"}).format(new Date(date+"T12:00:00"))}</span></div>
     {error && <div className="v2-error" role="alert">{error} <button type="button" className="v2-button secondary" onClick={() => void load()}>Tekrar dene</button></div>}
     {normalized.map(({ plan, meals }) => {
       const allFoods = meals.flatMap(meal => meal.foods.map(food => selectedPortion(food, recordFor(plan.id, meal).choices)));
       const total = summarizeNutrition(allFoods);
       const consumed = summarizeNutrition(meals.filter(meal => recordFor(plan.id, meal).done).flatMap(meal => meal.foods.map(food => selectedPortion(food, recordFor(plan.id, meal).choices))));
 
-      return <article className={styles.mealPlan} key={plan.id}>
-        <div className={styles.planTitle}><div><span className={styles.eyebrow}>Koçunun hazırladığı plan</span><h3>{plan.title}</h3></div><span className={styles.badge}><Icon name="nutrition" width={16} height={16}/>{meals.length} öğün</span></div>
-        {plan.notes && <p className={styles.previewNotes}>{plan.notes}</p>}
+      return <article className={styles.mealPlan} style={{gap:12,marginTop:0}} key={plan.id}>
+
         <DailyProgress target={total.complete ? total.totals : Object.fromEntries(NUTRIENTS.filter(key=>plan[key]!=null).map(key=>[key,Number(plan[key])]))} consumed={consumed.totals} ready={!loading && !error}/>
-        {(!total.complete || !consumed.complete) && <p className={styles.warning}>Eksik besin değerleri toplama dahil edilmez.</p>}
+        <details style={{fontSize:12,color:"#9da3ad"}}><summary>Plan ve hesaplama detayları</summary><p>{plan.title}</p>{plan.notes && <p className={styles.previewNotes}>{plan.notes}</p>}</details>{!total.complete && <p style={{fontSize:12,color:"#d4b77c",margin:0}}>Bilinen toplam: {total.known ? `${formatNutrient(total.totals.calories)} kcal · P ${formatNutrient(total.totals.protein_g)} g · K ${formatNutrient(total.totals.carbs_g)} g · Y ${formatNutrient(total.totals.fats_g)} g` : "Veri yok"}. Eksik besinler dahil değil.</p>}
         <div className={styles.planTitle}><strong>Bugünkü öğünler</strong><span className={styles.badge}>{loading || error ? "—" : completed} / {allMeals.length} tamamlandı</span></div>
         {!meals.length && <div className="v2-empty">Programın öğün bilgileri görüntülenemedi. Koçundan programı kontrol etmesini iste.</div>}
-        <div className={styles.mealGrid} style={{gridTemplateColumns:"1fr",gap:10}}>{meals.map((meal,index) => {
+        <div className={styles.mealGrid} style={{gridTemplateColumns:"1fr",gap:8}}>{meals.map(meal => {
           const key = `${plan.id}:${meal.id}`; const record = recordFor(plan.id, meal);
           const mealTotal = summarizeNutrition(meal.foods.map(food => selectedPortion(food, record.choices)));
-          const open = expanded[key] ?? index===0;
+          const open = expanded[key] ?? false;
           return <section style={{padding:14,borderColor:record.done?"#d4b77c70":undefined}} key={meal.id} className={`${styles.mealCard} ${record.done ? styles.mealDone : ""}`}>
             <button type="button" aria-expanded={open} onClick={()=>setExpanded(prev=>({...prev,[key]:!open}))} className={styles.mealHeader} style={{width:"100%",textAlign:"left",background:"transparent",color:"inherit",border:0,padding:0,margin:0,cursor:"pointer"}}><div className={styles.mealIdentity}><span className={styles.mealIcon}><Icon name={record.done ? "check" : "nutrition"}/></span><div><h4>{meal.meal}</h4><span>{mealTotal.known ? formatNutrient(mealTotal.totals.calories)+" kcal · " : ""}{meal.foods.length} besin{meal.foods.some(food => food.alternatives.length > 0) ? " · Alternatifli" : ""}</span></div></div><span style={{color:"#d4b77c",whiteSpace:"nowrap"}}>{record.done ? "✓ " : ""}{open ? "⌃" : "⌄"}</span></button>
             {open && <div style={{marginTop:12}}>
             {meal.notes && <p className={styles.previewNotes}>{meal.notes}</p>}
             <div className={styles.foodList}>{meal.foods.map(food => {
               const chosen = selectedPortion(food, record.choices); const values = portionNutrition(chosen);
-              return <div className={styles.foodLine} style={{padding:"9px 0",gap:5}} key={food.id}><div className={styles.foodLineTop}><strong>{chosen.name}</strong><span>{chosen.grams !== null ? `${formatNutrient(chosen.grams)} g` : chosen.amount || "Miktar belirtilmedi"}</span></div>
-                {chosen.grams !== null && portionNote(chosen) && <small>{portionNote(chosen)}</small>}
-                {values ? <div className={styles.foodMacros}><strong>{formatNutrient(values.calories)} <small>kcal</small></strong><span>P {formatNutrient(values.protein_g)} g</span><span>K {formatNutrient(values.carbs_g)} g</span><span>Y {formatNutrient(values.fats_g)} g</span></div> : <small>Kalori ve makro bilgisi eklenmemiş.</small>}
+              return <div className={styles.foodLine} style={{padding:"7px 0",gap:3}} key={food.id}><div className={styles.foodLineTop}><strong>{chosen.name}</strong><span>{chosen.grams !== null ? `${formatNutrient(chosen.grams)} g` : chosen.amount || "Miktar belirtilmedi"}</span></div>
+                
+                {values ? <div className={styles.foodMacros}><strong>{formatNutrient(values.calories)} <small>kcal</small></strong><span>P {formatNutrient(values.protein_g)} g</span><span>K {formatNutrient(values.carbs_g)} g</span><span>Y {formatNutrient(values.fats_g)} g</span></div> : <small>Makro verisi yok.</small>}
                 {food.alternatives.length > 0 && <label className="v2-field"><span>Koçunun alternatifleri</span><select className="v2-input" value={chosen.id === food.id ? "" : chosen.id} disabled={loading || !!error || busy[key]} onChange={e => { const choices = { ...record.choices }; if (e.target.value) choices[food.id] = e.target.value; else delete choices[food.id]; void persist(plan.id, meal, { choices }); }}><option value="">{food.name} (ana seçenek)</option>{food.alternatives.map(alt => <option value={alt.id} key={alt.id}>{alt.name} · {alt.grams !== null ? `${formatNutrient(alt.grams)} g` : alt.amount}</option>)}</select></label>}
-                {chosen.source && <details className={styles.source}><summary>Besin değeri kaynağı</summary><p>{chosen.source}</p></details>}
+                <details style={{fontSize:11,color:"#9da3ad"}}><summary>Besin detayları</summary>{portionNote(chosen) && <p>{portionNote(chosen)}</p>}{chosen.source && <p>{chosen.source}</p>}<p>Lif, vitamin ve mineral: kayıtlı veri yok.</p></details>
               </div>;
             })}</div>
             <div className={styles.mealFooter}><div className={styles.mealNutrition}>{mealTotal.known > 0 ? <><div><span>Öğün toplamı</span><strong>{formatNutrient(mealTotal.totals.calories)} <small>kcal</small></strong></div><p>P {formatNutrient(mealTotal.totals.protein_g)} g · K {formatNutrient(mealTotal.totals.carbs_g)} g · Y {formatNutrient(mealTotal.totals.fats_g)} g{!mealTotal.complete && <small>Makrosu bilinen besinlerin toplamı</small>}</p></> : <span>Öğününü bitirdiğinde kaydet.</span>}</div><div className={styles.mealSaveRow}>{record.done ? <><span className={styles.mealSaved} role="status"><Icon name="check" width={18} height={18}/>{busy[key] ? "Kaydediliyor…" : "Yedim · Kaydedildi"}</span><button type="button" className={styles.undoButton} disabled={loading || !!error || busy[key]} onClick={() => void persist(plan.id, meal, { done: false })}>Geri al</button></> : <><span className={styles.mealSaveHint}>Bugünkü öğün takibine ekle.</span><button type="button" className="v2-button" disabled={loading || !!error || busy[key]} onClick={() => void persist(plan.id, meal, { done: true })}><Icon name="check" width={18} height={18}/>{busy[key] ? "Kaydediliyor…" : "Yedim"}</button></>}</div></div>
