@@ -39,3 +39,11 @@
 .rewardTrack strong{font-size:1rem;color:#f8dfa5;overflow-wrap:anywhere}
 .rewardTrack p{margin:0;color:#bcb7ae;font-size:.79rem;line-height:1.5}
 @media(max-width:360px){.milestones{grid-template-columns:repeat(2,minmax(0,1fr))}.rewardTrack{align-items:start;padding:12px}.rewardGlyph{flex-basis:40px;width:40px;height:40px}}
+
+/* Coach-owned Raid prize studio */
+.rewardEditorGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.rewardEditor{display:grid;gap:10px;padding:14px;border:1px solid #d4b77c30;border-radius:13px;background:#0d1015;min-width:0}
+.rewardEditor label{color:#ead2a4;font-size:.92rem}
+.rewardEditor input{width:100%;min-width:0}
+.rewardEditor button{justify-self:start}
+@media(max-width:650px){.rewardEditorGrid{grid-template-columns:1fr}.rewardEditor button{width:100%}}

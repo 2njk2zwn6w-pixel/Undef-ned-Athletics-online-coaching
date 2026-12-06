@@ -203,6 +203,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
               <button type="button" onClick={() => navigate("training")}><Icon name="training"/><span>Program Yaz</span><small>Antrenman planları</small></button>
               <button type="button" onClick={() => navigate("progress")}><Icon name="camera"/><span>Form Kontrol</span><small>Check-in incele</small></button>
               <button type="button" onClick={() => navigate("messages")}><Icon name="message"/><span>Mesajlar</span><small>Sporcularla iletişim</small></button>
+               <button type="button" onClick={() => commandNavigate("game", "boss")}><Icon name="trophy"/><span>Raid Ödüllerim</span><small>Boss ödüllerini belirle</small></button>
             </div>
           </section>}
           <div className={styles.stats}>
