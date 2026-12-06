@@ -13,11 +13,23 @@ CREATE TABLE IF NOT EXISTS internal.ua_coach_access_invites (
 ALTER TABLE internal.ua_coach_access_invites ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON internal.ua_coach_access_invites FROM PUBLIC,anon,authenticated;
 
+-- Freeze the initial owner as the only account allowed to create or revoke coach invites.
+CREATE TABLE IF NOT EXISTS internal.ua_coach_invite_owner (
+ singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),
+ user_id uuid NOT NULL UNIQUE REFERENCES public.profiles(id)
+);
+REVOKE ALL ON internal.ua_coach_invite_owner FROM PUBLIC,anon,authenticated;
+ALTER TABLE internal.ua_coach_invite_owner ENABLE ROW LEVEL SECURITY;
+INSERT INTO internal.ua_coach_invite_owner(singleton,user_id)
+SELECT true,a.user_id FROM internal.ua_platform_admins a
+JOIN public.profiles p ON p.id=a.user_id AND p.role='coach' AND p.status='active'
+ORDER BY a.user_id LIMIT 1 ON CONFLICT(singleton) DO NOTHING;
+
 CREATE OR REPLACE FUNCTION public.ua_can_invite_coaches()
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
 AS $fn$
  SELECT (SELECT auth.uid()) IS NOT NULL
- AND EXISTS(SELECT 1 FROM internal.ua_platform_admins a
+ AND EXISTS(SELECT 1 FROM internal.ua_coach_invite_owner a
  JOIN public.profiles p ON p.id=a.user_id AND p.role='coach' AND p.status='active'
  WHERE a.user_id=(SELECT auth.uid()));
 $fn$;
@@ -49,7 +61,7 @@ BEGIN
  hashed:=encode(extensions.digest(decode(lower(p_token),'hex'),'sha256'),'hex');
  SELECT coalesce(nullif(btrim(p.full_name),''),'Undefined Athletics')
  INTO owner_name FROM internal.ua_coach_access_invites i JOIN public.profiles p ON p.id=i.created_by
- JOIN internal.ua_platform_admins a ON a.user_id=p.id
+ JOIN internal.ua_coach_invite_owner a ON a.user_id=p.id
  WHERE i.token_hash=hashed AND i.redeemed_at IS NULL AND i.revoked_at IS NULL
  AND i.expires_at>clock_timestamp() AND p.role='coach' AND p.status='active';
  IF owner_name IS NULL THEN RAISE EXCEPTION 'Davet kullanılmış, iptal edilmiş veya süresi dolmuş'; END IF;
@@ -72,7 +84,7 @@ BEGIN
  FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'Davet kullanılmış veya geçersiz'; END IF;
  IF row_invite.created_by=actor OR NOT EXISTS(
-  SELECT 1 FROM internal.ua_platform_admins a JOIN public.profiles p ON p.id=a.user_id
+  SELECT 1 FROM internal.ua_coach_invite_owner a JOIN public.profiles p ON p.id=a.user_id
   WHERE a.user_id=row_invite.created_by AND p.role='coach' AND p.status='active')
  THEN RAISE EXCEPTION 'Davet yetkili bir koça ait değil'; END IF;
  IF NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=actor AND role='athlete' AND status='active')
