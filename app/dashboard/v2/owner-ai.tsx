@@ -1,17 +1,20 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { createClient } from "@/utils/supabase/client";
 import styles from "./owner-ai.module.css";
 
 type Message={role:"user"|"assistant";content:string};
 export default function OwnerAiPanel(){
+ const [authorized,setAuthorized]=useState(false);
  const [messages,setMessages]=useState<Message[]>([]);
+ useEffect(()=>{let mounted=true;void createClient().rpc("ua_can_invite_coaches").then(({data,error})=>{if(mounted)setAuthorized(!error&&data===true);});return()=>{mounted=false;};},[]);
  const [draft,setDraft]=useState("");
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
-  if(busy||!draft.trim())return;
+  if(busy||!draft.trim()||!authorized)return;
   const question=draft.trim();
   if(question.length>2400){setError("Mesajın en fazla 2400 karakter olabilir.");return;}
   const next=[...messages,{role:"user" as const,content:question}].slice(-12);
@@ -27,6 +30,7 @@ export default function OwnerAiPanel(){
   }catch(cause){setError(cause instanceof Error?cause.message:"Asistan yanıt veremedi.");}
   finally{setBusy(false);}
  }
+ if(!authorized)return null;
  return <section className={styles.root} aria-label="Sahibe özel yapay zekâ asistanı">
    <div className={styles.head}><div><span className={styles.eyebrow}>UNDEFINED · OWNER AI</span><h2>Özel AI Asistanım</h2></div><span className={styles.private}>Yalnızca yönetici</span></div>
    <p className={styles.description}>Koçluk, programlama, iş fikirleri ve Undefined Athletics için sorularını buradan sorabilirsin. Diğer koçlar veya sporcular erişemez. Bu sohbet bu sayfadan çıkınca saklanmaz.</p>
