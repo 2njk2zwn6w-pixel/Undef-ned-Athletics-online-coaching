@@ -5,7 +5,7 @@ import { createClient } from "@/utils/supabase/client";
 import { displayName, formatDate, type CoachingPlan, type Profile, type TrainingDay, type TrainingExercise } from "@/lib/coaching/types";
 import { normalizeTraining, safeExerciseImageUrl, safeVideoUrl } from "@/lib/coaching/workouts";
 import { EXERCISE_GUIDES, findExerciseGuide } from "@/lib/coaching/exercise-guides";
-import { cleanNutritionAmounts, copyNutrition, formatNutrient, NUTRIENTS, NUTRIENT_LABELS, normalizeNutrition, portionNote, portionNutrition, summarizeNutrition, validateNutrition, type LibraryFood, type Nutrients, type NutritionFood, type NutritionMeal, type NutritionPortion } from "@/lib/coaching/nutrition";
+import { cleanNutritionAmounts, copyNutrition, effectivePieceGrams, displayPortionAmount, formatNutrient, NUTRIENTS, NUTRIENT_LABELS, normalizeNutrition, portionNote, portionNutrition, summarizeNutrition, validateNutrition, type LibraryFood, type Nutrients, type NutritionFood, type NutritionMeal, type NutritionPortion } from "@/lib/coaching/nutrition";
 import { Icon } from "./icons";
 import { ExercisePicker } from "./exercise-picker";
 import styles from "./programs.module.css";
@@ -134,7 +134,23 @@ function PortionEditor({ food, onChange, library }: { food: NutritionPortion; on
   return <>
     {library.length > 0 && <Field label="Kütüphaneden ekle"><select className="v2-input" value="" onChange={e => useLibrary(e.target.value)}><option value="">Besin seç</option>{library.map(item => <option key={item.id} value={item.id}>{item.name}{item.brand ? ` · ${item.brand}` : ""}</option>)}</select></Field>}
     <Field label="Besin adı"><input className="v2-input" required maxLength={120} value={food.name} onChange={e => onChange({ name: e.target.value })} placeholder="Besin veya ürün adı" /></Field>
-    <div className={styles.twoColumns}><Field label="Miktar (gram)"><input className="v2-input" inputMode="decimal" type="number" min="0.1" max="5000" step="0.1" value={numericValue(food.grams)} onChange={e => { const grams = e.target.value === "" ? null : numberFrom(e.target.value); onChange({ grams, amount: portionNote({ grams, amount: food.amount }) }); }} placeholder="Örn. 150" /></Field><Field label="Porsiyon açıklaması" hint="Gram yoksa miktar açıklaması gerekli."><input className="v2-input" required={food.grams === null} maxLength={160} value={food.amount} onChange={e => onChange({ amount: e.target.value })} placeholder="Örn. pişmiş ağırlık / 2 adet" /></Field></div>
+    <div className={styles.twoColumns}>
+      <Field label="Miktar birimi"><select className="v2-input" value={food.unit === "adet" ? "adet" : "gram"} onChange={e => {
+        if (e.target.value === "adet") onChange({ unit: "adet", piece_count: null, grams_per_piece: null, grams: null, amount: "" });
+        else onChange({ unit: "gram", piece_count: null, grams_per_piece: null, grams: null, amount: "" });
+      }}><option value="gram">Gram (g)</option><option value="adet">Adet</option></select></Field>
+      {food.unit === "adet"
+        ? <Field label="Adet sayısı"><input className="v2-input" inputMode="numeric" type="number" min="1" max="5000" step="1" required value={numericValue(food.piece_count)} onChange={e => {
+          const piece_count = e.target.value === "" ? null : numberFrom(e.target.value);
+          onChange({ piece_count, grams: effectivePieceGrams({ unit: "adet", piece_count, grams_per_piece: food.grams_per_piece }) });
+        }} placeholder="Örn. 3" /></Field>
+        : <Field label="Miktar (gram)"><input className="v2-input" inputMode="decimal" type="number" min="0.1" max="5000" step="0.1" value={numericValue(food.grams)} onChange={e => { const grams = e.target.value === "" ? null : numberFrom(e.target.value); onChange({ grams, amount: portionNote({ grams, amount: food.amount }) }); }} placeholder="Örn. 150" /></Field>}
+    </div>
+    {food.unit === "adet" && <div className={styles.twoColumns}><Field label="1 adet kaç gram? (yenilebilir miktar)" hint="Koç belirler; yumurta boyuna göre değişebilir."><input className="v2-input" inputMode="decimal" type="number" min="0.1" max="5000" step="0.1" required value={numericValue(food.grams_per_piece)} onChange={e => {
+      const grams_per_piece = e.target.value === "" ? null : numberFrom(e.target.value);
+      onChange({ grams_per_piece, grams: effectivePieceGrams({ unit: "adet", piece_count: food.piece_count, grams_per_piece }) });
+    }} placeholder="Örn. 50" /></Field><div className={styles.foodTotal}><span>Hesaplanan toplam</span><strong>{effectivePieceGrams(food) === null ? "—" : `${formatNutrient(effectivePieceGrams(food)!)} g`}</strong></div></div>}
+    <Field label="Porsiyon açıklaması" hint="İsteğe bağlı açıklama; örn. kabuksuz veya pişmiş ağırlık."><input className="v2-input" required={food.unit !== "adet" && food.grams === null} maxLength={160} value={food.amount} onChange={e => onChange({ amount: e.target.value })} placeholder="Örn. kabuksuz / pişmiş ağırlık" /></Field>
     <div className={styles.macroTop}><span className={styles.hint}>{food.per100 ? "Besin değerleri · 100 g için" : "Makro bilgisi henüz eklenmedi"}</span><button type="button" className={styles.toggle} onClick={() => onChange({ per100: food.per100 ? null : { calories: NaN, protein_g: NaN, carbs_g: NaN, fats_g: NaN } })}>{food.per100 ? "Makroları kaldır" : "Makro bilgisi ekle"}</button></div>
     {food.per100 && <div className={styles.macroEditor}><div className={styles.numericGrid}>{NUTRIENTS.map(key => <Field label={key === "calories" ? "Kalori (kcal)" : `${NUTRIENT_LABELS[key]} (g)`} key={key}><input className="v2-input" inputMode="decimal" type="number" required min="0" max={key === "calories" ? 1000 : 100} step="0.01" value={numericValue(food.per100![key])} onChange={e => onChange({ per100: { ...food.per100!, [key]: numberFrom(e.target.value) } })} /></Field>)}</div><Field label="Kaynak / ürün etiketi"><input className="v2-input" required maxLength={500} value={food.source} onChange={e => onChange({ source: e.target.value })} placeholder="Değerleri aldığın ürün veya kaynak" /></Field></div>}
     {total ? <div className={styles.foodTotal}><span>Bu porsiyon</span><strong>{formatNutrient(total.calories)} <small>kcal</small></strong><span>P <b>{formatNutrient(total.protein_g)} g</b></span><span>K <b>{formatNutrient(total.carbs_g)} g</b></span><span>Y <b>{formatNutrient(total.fats_g)} g</b></span></div> : <p className={styles.hint}>Gram miktarı ve 100 g değerleri eklendiğinde bu porsiyon otomatik hesaplanır.</p>}
