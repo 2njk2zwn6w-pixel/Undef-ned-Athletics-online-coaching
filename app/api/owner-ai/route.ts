@@ -49,7 +49,27 @@ export async function POST(request:Request){
     store:false
    })
   });
-  if(!response.ok)return NextResponse.json({error:"Asistana bağlanılamadı. API anahtarını veya hesabın kullanım limitlerini kontrol et."},{status:502});
+  if(!response.ok){
+   // Never forward raw provider errors: they may contain sensitive project details.
+   let code="";
+   try{
+    const body=await response.json() as {error?:{code?:string;type?:string}};
+    code=String(body.error?.code||body.error?.type||"").toLowerCase();
+   }catch{ /* The status alone still identifies the failure category. */ }
+   let explanation="OpenAI servisi isteği kabul etmedi. Railway sunucu kayıtlarından durum kodunu kontrol et.";
+   if(response.status===401)explanation="OpenAI API anahtarı geçersiz veya iptal edilmiş görünüyor. Railway Variables içindeki OPENAI_API_KEY değerini kontrol et.";
+   else if(response.status===403)explanation="Bu API anahtarının projede seçilen modele erişim yetkisi yok. OpenAI proje izinlerini kontrol et.";
+   else if(code==="insufficient_quota"||code==="billing_hard_limit_reached")
+    explanation="OpenAI API bakiyesi veya aylık harcama limiti yetersiz. Platform > Billing bölümünü kontrol et. ChatGPT aboneliği API bakiyesi sağlamaz.";
+   else if(code==="model_not_found"||code==="invalid_model"||(response.status===404))
+    explanation="Seçilen AI modeli bu API projesinde kullanılamıyor. Railway'deki OPENAI_MODEL değerini veya proje model izinlerini kontrol et.";
+   else if(response.status===429)
+    explanation="OpenAI hız/kullanım sınırına ulaşıldı. API projesinin rate limit ve kullanım bilgilerini kontrol et.";
+   else if(response.status===400)
+    explanation="OpenAI isteğin biçimini kabul etmedi. Destek için uygulamanın sunucu hata kodunu kontrol et.";
+   console.error("Owner AI upstream rejected request",{status:response.status,code:code.slice(0,70)});
+   return NextResponse.json({error:explanation},{status:502});
+  }
   const data:unknown=await response.json();
   const root=data as {output?:Array<{type?:string;content?:Array<{type?:string;text?:string}>}>};
   const answer=root.output?.flatMap(part=>part.content??[]).filter(part=>part.type==="output_text").map(part=>part.text??"").join("\n").trim()??"";
