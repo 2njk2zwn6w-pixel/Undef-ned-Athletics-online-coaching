@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cleanNutritionAmounts, copyNutrition, normalizeNutrition, portionNote, portionNutrition, selectedPortion, summarizeNutrition, validateNutrition, type NutritionFood, type NutritionMeal } from "../lib/coaching/nutrition";
+import { cleanNutritionAmounts, copyNutrition, displayPortionAmount, effectivePieceGrams, normalizeNutrition, portionNote, portionNutrition, selectedPortion, summarizeNutrition, validateNutrition, type NutritionFood, type NutritionMeal } from "../lib/coaching/nutrition";
 
 const food = (id = "food-a"): NutritionFood => ({
   id, name: "Etiketli besin", amount: "pişmiş ağırlık", grams: 150,
@@ -86,4 +86,29 @@ test("changing grams cleans main and alternative legacy quantities on save and r
     assert.equal(result[0].foods[0].alternatives[1].amount, "2 adet");
   }
   assert.equal(meals[0].foods[0].amount, "80 g", "cleanup does not mutate the original draft");
+});
+
+test("piece quantities render as adet and convert to grams for macros", () => {
+  const base = food();
+  const eggs = { ...base, name: "Tam yumurta", unit: "adet" as const, piece_count: 3, grams_per_piece: 50, grams: 150,
+    per100: { calories: 143, protein_g: 12.6, carbs_g: 0.7, fats_g: 9.5 } };
+  assert.equal(displayPortionAmount(eggs), "3 adet");
+  assert.equal(effectivePieceGrams(eggs), 150);
+  assert.deepEqual(portionNutrition(eggs), { calories: 214.5, protein_g: 18.9, carbs_g: 1.0499999999999998, fats_g: 14.25 });
+  const meals: NutritionMeal[] = [{ id: "eggs-meal", meal: "Kahvaltı", notes: "", foods: [{...eggs, alternatives: []}] }];
+  assert.equal(validateNutrition(meals), null);
+  const reloaded = normalizeNutrition(cleanNutritionAmounts(meals), "plan-a")[0].foods[0];
+  assert.equal(displayPortionAmount(reloaded), "3 adet");
+  assert.equal(portionNutrition(reloaded)?.calories, 214.5);
+});
+
+test("piece portions refuse missing, fractional or inconsistent quantities", () => {
+  const base = food();
+  const invalid = { ...base, unit: "adet" as const, piece_count: 2, grams_per_piece: 50, grams: 70 };
+  assert.equal(portionNutrition(invalid)?.calories, 120);
+  const meals: NutritionMeal[] = [{ id: "piece-meal", meal: "Öğün", notes: "", foods: [{ ...invalid, alternatives: [] }] }];
+  assert.match(validateNutrition(meals) ?? "", /Adet/);
+  assert.equal(effectivePieceGrams({...invalid, piece_count: 1.5}), null);
+  assert.equal(effectivePieceGrams({...invalid, grams_per_piece: null}), null);
+  assert.equal(displayPortionAmount(base), "150 g");
 });
