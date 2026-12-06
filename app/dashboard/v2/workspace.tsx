@@ -208,6 +208,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
                <button type="button" onClick={() => commandNavigate("game", "boss")}><Icon name="trophy"/><span>Raid Ödüllerim</span><small>Boss ödüllerini belirle</small></button>
             </div>
           </section>}
+          {coach && <OwnerAiPanel/>}
           <div className={styles.stats}>
             <Stat icon={coach ? "people" : "training"} label={coach ? "Sporcuların" : "Antrenman planın"} value={coach ? contacts.length : activeTraining.length} detail={coach ? "Birlikte gelişiyoruz" : stats.activePlan ? "Antrenmanın devam ediyor" : "Sana özel planlar"}/>
             <Stat icon={coach ? "training" : "nutrition"} label={coach ? "Aktif programlar" : "Beslenme planın"} value={coach ? activeTraining.length : nutrition.filter(p => p.is_active).length} detail={coach ? "Sporcularına atanan" : "Günlük öğün planların"}/>
@@ -221,7 +222,6 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
           <div className={styles.toolbar}><label className={styles.search}><Icon name="search"/><input placeholder="İsim veya e-posta ile ara" aria-label="Sporcu ara" value={search} onChange={e => setSearch(e.target.value)}/></label><span className={styles.pill}>Öğrenci onaylı davet</span></div>
           <CoachInvite/>
           <OwnerCoachInvites/>
-          <OwnerAiPanel/>
           <StudentCoachingAdmin/>
           <AthleteActivity athletes={contacts} plans={nutrition}/>
 
