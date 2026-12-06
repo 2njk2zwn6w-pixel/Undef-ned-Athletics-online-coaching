@@ -14,7 +14,6 @@ const athleteActions: Action[] = [
   { label: "Başarımlar", icon: "medal", tab: "game", destination: "achievements" },
   { label: "Boss Arena", icon: "swords", tab: "game", destination: "boss" },
   { label: "Gelişim", icon: "progress", tab: "progress" },
-  { label: "PT Randevuları", icon: "calendar", tab: "appointments" },
   { label: "Ayarlar", icon: "settings", tab: "profile" },
 ];
 const coachActions: Action[] = [
@@ -98,6 +97,10 @@ export function CommandCore({
         </button>)}
     </nav>}
     {open && <div className={styles.shortcuts} aria-label="Diğer hızlı bağlantılar">
+      <button type="button" className={styles.notifications} onClick={() => choose("appointments")}>
+        <Icon name="calendar" width={17} height={17}/>
+        PT Randevuları
+      </button>
       <button type="button" className={styles.notifications}
         onClick={() => choose(coach ? "overview" : "coaching")}>
         <Icon name={coach ? "home" : "training"} width={17} height={17}/>
