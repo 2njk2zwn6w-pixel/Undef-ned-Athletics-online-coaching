@@ -48,10 +48,15 @@ export function validPastDate(value: FormDataEntryValue | null, today: string): 
   return value;
 }
 
+/** Old check-ins retain their original /10 values; editing them uses a /5 scale. */
+export function adherenceScoreForForm(score: number, scale: number): number {
+  return scale === 5 ? Math.max(1, Math.min(5, score)) : Math.max(1, Math.min(5, Math.ceil(score / 2)));
+}
+
 export function validateWeeklyCheckin(form: FormData) {
   function score(key: string, label: string) {
     const value = Number(form.get(key));
-    if (!Number.isInteger(value) || value < 1 || value > 10) throw new Error(`${label} için 1–10 arası puan seç.`);
+    if (!Number.isInteger(value) || value < 1 || value > 5) throw new Error(`${label} için 1–5 arası puan seç.`);
     return value;
   }
   const sleepText = String(form.get("sleep_hours_avg") ?? "").trim().replace(",", ".");
