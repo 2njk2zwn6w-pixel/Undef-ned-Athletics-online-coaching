@@ -301,3 +301,27 @@
 .quickActionGrid button small{color:#abb0bb;font-size:11px;line-height:1.35}
 @media(max-width:1100px){.quickActionGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:580px){.coachQuickActions{padding:17px}.quickActionGrid{gap:9px}.quickActionGrid button{padding:14px 12px;min-height:111px}.quickActionGrid button span{font-size:13px}}
+
+/* Navigation accessibility and calm, responsive page transitions. */
+.nav button:focus-visible,
+.bottomNav button:focus-visible,
+.headerActions button:focus-visible,
+.formCheckShortcutButton:focus-visible {
+  outline: 2px solid #f2d69f;
+  outline-offset: 3px;
+}
+.main > section:not([hidden]):not(.pageHeading) {
+  animation: ua-page-enter .16s ease-out both;
+}
+@keyframes ua-page-enter {
+  from { opacity: .72; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 850px) {
+  .bottomNav button { touch-action: manipulation; }
+  .bottomNav button.active { box-shadow: inset 0 0 0 1px #d6b57461; }
+  .bottomNav button:active { background: #d4b77c28; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .main > section:not([hidden]):not(.pageHeading) { animation: none; }
+}

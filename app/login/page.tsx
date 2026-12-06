@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
 import { explainAuthError } from "@/lib/coaching/auth-errors";
@@ -10,13 +9,14 @@ import { assessPassword } from "@/lib/coaching/password-security";
 import "./auth-cinematic.css";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [role, setRole] = useState<"athlete" | "coach">("athlete");
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
+  const redirecting = useRef(false);
   const [message, setMessage] = useState("");
   const [resending, setResending] = useState(false);
   const [confirmationPending, setConfirmationPending] = useState(false);
@@ -39,6 +39,8 @@ export default function LoginPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current || redirecting.current) return;
+    submitting.current = true;
     setBusy(true);
     setMessage("");
     try {
@@ -46,8 +48,10 @@ export default function LoginPage() {
       if (mode === "login") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.replace(afterAuth);
-        router.refresh();
+        redirecting.current = true;
+        setMessage("Giriş başarılı. Panelin açılıyor…");
+        // A document navigation makes the SSR dashboard read the newly issued auth cookies.
+        window.location.assign(afterAuth);
       } else {
         const assessment = assessPassword(password);
         if (!assessment.valid) { setMessage(assessment.message); return; }
@@ -60,14 +64,15 @@ export default function LoginPage() {
         setConfirmationPending(!data.session);
         setMessage(data.session ? "Hesabın oluşturuldu. Paneline yönlendiriliyorsun." : "Kayıt isteği alındı. Doğrulama e-postası gelmezse Spam klasörünü kontrol et veya yeniden gönder düğmesini kullan.");
         if (data.session) {
-          router.replace(afterAuth);
-          router.refresh();
+          redirecting.current = true;
+          window.location.assign(afterAuth);
         }
       }
     } catch (error) {
       setMessage(explainAuthError(error instanceof Error ? error : null));
     } finally {
-      setBusy(false);
+      submitting.current = false;
+      if (!redirecting.current) setBusy(false);
     }
   }
 
@@ -133,9 +138,9 @@ export default function LoginPage() {
             <input id="auth-password" type={showPassword ? "text" : "password"} autoComplete={signup ? "new-password" : "current-password"} minLength={signup ? 12 : 8} required value={password} onChange={e => setPassword(e.target.value)} placeholder={signup ? "12+ karakter · büyük/küçük harf, rakam, sembol" : "Şifreni gir"} />
             <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}>{showPassword ? "Gizle" : "Göster"}</button>
           </div>
-          <button className="cinematic-auth__submit" disabled={busy}>{busy ? "İşleniyor..." : signup ? "HESABIMI OLUŞTUR  ↗" : coach ? "KOÇ PANELİNE GİR  ↗" : "SPORCU PANELİNE GİR  ↗"}</button>
+          <button className="cinematic-auth__submit" disabled={busy} aria-busy={busy}>{busy ? (redirecting.current ? "PANELİN AÇILIYOR…" : signup ? "HESAP OLUŞTURULUYOR…" : "GİRİŞ YAPILIYOR…") : signup ? "HESABIMI OLUŞTUR  ↗" : coach ? "KOÇ PANELİNE GİR  ↗" : "SPORCU PANELİNE GİR  ↗"}</button>
         </form>
-        {message && <p className="cinematic-auth__message" role="status">{message}</p>}
+        {message && <p className="cinematic-auth__message" role="status" aria-live="polite">{message}</p>}
         {confirmationPending && <button type="button" className="cinematic-auth__link-button" disabled={resending || busy} onClick={resendConfirmation}>{resending ? "Gönderiliyor..." : "Doğrulama e-postasını tekrar gönder"}</button>}
         <div className="cinematic-auth__bottom">{signup ? "Zaten bir hesabın var mı?" : "Henüz bir hesabın yok mu?"} <button type="button" onClick={() => { setMode(signup ? "login" : "signup"); setRole("athlete"); setMessage(""); setConfirmationPending(false); }}>{signup ? "Giriş yap" : "Hesap oluştur"}</button></div>
         <p className="cinematic-auth__security">◈ SECURE ACCESS · UNDEFINED ATHLETICS</p>

@@ -206,7 +206,7 @@ function ProgressContent({ athleteId, viewerId, coachId, initialTab = "measureme
     </div>
 
     <div hidden={tab !== "checkins"} className={styles.stack}>
-      {self && <WeeklyForm athleteId={athleteId} coachId={coachId} checks={checks} photos={photos} loading={loading} onSaved={load} />}
+      {self && <WeeklyForm athleteId={athleteId} coachId={coachId} checks={checks} photos={photos} loading={loading} onSaved={load} onOpenPhotos={() => setTab("photos")} />}
       <section className="v2-card"><div className="v2-section-heading"><div><span className={styles.eyebrow}>KONTROL GEÇMİŞİ</span><h3>{self ? "Gönderimlerin ve koç geri bildirimin" : "Kontroller ve geri bildirim"}</h3></div></div>
         {!loading && !checks.length && <div className="v2-empty">Henüz haftalık kontrol gönderilmedi.</div>}
         <div className={styles.checkinList}>{checks.map(item => <CheckinCard key={item.id} item={item} canReview={!self && item.coach_id === viewerId} viewerId={viewerId} onSaved={load} />)}</div>
@@ -218,7 +218,7 @@ function ProgressContent({ athleteId, viewerId, coachId, initialTab = "measureme
   </div>;
 }
 
-function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved }: { athleteId: string; coachId?: string; checks: Checkin[]; photos: Photo[]; loading: boolean; onSaved: () => Promise<void> }) {
+function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOpenPhotos }: { athleteId: string; coachId?: string; checks: Checkin[]; photos: Photo[]; loading: boolean; onSaved: () => Promise<void>; onOpenPhotos: () => void }) {
   const [date, setDate] = useState(localDate());
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
@@ -326,7 +326,8 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved }: { 
             </dl>
             {!reviewed && <div className={styles.completionHint}><span>{requiredCount}/4 temel bilgi tamamlandı</span><progress value={requiredCount} max={4} aria-label="Tamamlanan zorunlu kontrol bilgileri" /></div>}
             <div className={styles.summaryPhotos}><Icon name="camera" width={18} height={18} /><p>{matchedPhotos.length ? `${matchedPhotos.length} fotoğraf bu kontrolle ilişkilendirilecek.` : "Bu tarih için fotoğraf yok. Fotoğraflar bölümünden ekleyebilirsin."}</p></div>
-            <button className="v2-button" type="submit" form={formId} disabled={busy || loading || reviewed}>{busy ? "Gönderiliyor…" : reviewed ? "Kontrol değerlendirildi" : existing ? "Kontrolü güncelle" : "Kontrolü gönder"}{!busy && !reviewed && <Icon name="check" width={18} height={18} />}</button>
+            <button type="button" className="v2-button secondary" onClick={onOpenPhotos}><Icon name="camera" width={17} height={17}/>Fotoğraf {matchedPhotos.length ? "ekle veya görüntüle" : "ekle"}</button>
+             <button className="v2-button" type="submit" form={formId} disabled={busy || loading || reviewed}>{busy ? "Gönderiliyor…" : reviewed ? "Kontrol değerlendirildi" : existing ? "Kontrolü güncelle" : "Kontrolü gönder"}{!busy && !reviewed && <Icon name="check" width={18} height={18} />}</button>
             <p className={styles.submitHelp}>{reviewed ? "Değerlendirilen kontrolün kayıtlı olarak saklanır." : existing ? "Koçun değerlendirmeden önce bilgilerini güncelleyebilirsin." : "Kontrolün gönderildiğinde koçun bilgilerini görebilir."}</p>
             {dirty && !reviewed && <p className={styles.unsentNote}>Değişikliklerin henüz gönderilmedi.</p>}
           </div>
