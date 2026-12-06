@@ -202,6 +202,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
             <div><span className={styles.eyebrow}>HIZLI İŞLEMLER</span><h2>Bugün ne yapmak istersin?</h2><p>Sporcularını yönetmek ve takip etmek için ihtiyacın olanlar burada.</p></div>
             <div className={styles.quickActionGrid}>
               <button type="button" onClick={() => navigate("athletes")}><Icon name="people"/><span>Sporcularım</span><small>Liste ve davetler</small></button>
+              <button type="button" onClick={() => navigate("athletes")}><Icon name="nutrition"/><span>Paket Fiyatlarım</span><small>Koçluk fiyatlarını düzenle</small></button>
               <button type="button" onClick={() => navigate("training")}><Icon name="training"/><span>Program Yaz</span><small>Antrenman planları</small></button>
               <button type="button" onClick={() => navigate("progress")}><Icon name="camera"/><span>Form Kontrol</span><small>Check-in incele</small></button>
               <button type="button" onClick={() => navigate("messages")}><Icon name="message"/><span>Mesajlar</span><small>Sporcularla iletişim</small></button>
