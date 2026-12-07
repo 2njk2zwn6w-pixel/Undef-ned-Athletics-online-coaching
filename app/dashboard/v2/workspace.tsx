@@ -24,13 +24,14 @@ import CoachCommandCenter from "./coach-command-center";
 import {PersonalRecords} from "./personal-records";
 import NotificationsCenter from "./notifications-center";
 import PTAppointments from "./pt-appointments";
+import SupplementStore from "./supplement-store";
 import styles from "./workspace.module.css";
 
-type Tab = "overview" | "athletes" | "training" | "nutrition" | "formcheck" | "progress" | "game" | "messages" | "notifications" | "coaching" | "appointments" | "profile";
+type Tab = "overview" | "athletes" | "training" | "nutrition" | "formcheck" | "progress" | "game" | "messages" | "notifications" | "coaching" | "appointments" | "shop" | "profile";
 type Stats = { pending: number; sessions: number; weight: number | null; unread: number; activePlan: string | null };
-const labels: Record<Tab, string> = { overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman", nutrition: "Beslenme", formcheck: "Form Check", progress: "Gelişim", game: "Oyun", messages: "Mesajlar", notifications: "Bildirimler", coaching: "Uzaktan Eğitim", appointments: "PT Randevuları", profile: "Profil" };
-const pageTitles: Record<Tab, string> = { overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman stüdyosu", nutrition: "Beslenme stüdyosu", formcheck: "Form Check Gönder", progress: "Form & gelişim", game: "Undefined Arena", messages: "Mesajlar", notifications: "Bildirim merkezi", coaching: "Online Koçluk Paketleri", appointments: "Yüz Yüze PT Randevuları", profile: "Profilim" };
-const icons: Record<Tab, IconName> = { overview: "home", athletes: "people", training: "training", nutrition: "nutrition", formcheck: "camera", progress: "progress", game: "trophy", messages: "message", notifications: "calendar", coaching: "training", appointments: "calendar", profile: "profile" };
+const labels: Record<Tab, string> = { overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman", nutrition: "Beslenme", formcheck: "Form Check", progress: "Gelişim", game: "Oyun", messages: "Mesajlar", notifications: "Bildirimler", coaching: "Uzaktan Eğitim", appointments: "PT Randevuları", shop: "Alışveriş", profile: "Profil" };
+const pageTitles: Record<Tab, string> = { overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman stüdyosu", nutrition: "Beslenme stüdyosu", formcheck: "Form Check Gönder", progress: "Form & gelişim", game: "Undefined Arena", messages: "Mesajlar", notifications: "Bildirim merkezi", coaching: "Online Koçluk Paketleri", appointments: "Yüz Yüze PT Randevuları", shop: "Supplement Store", profile: "Profilim" };
+const icons: Record<Tab, IconName> = { overview: "home", athletes: "people", training: "training", nutrition: "nutrition", formcheck: "camera", progress: "progress", game: "trophy", messages: "message", notifications: "calendar", coaching: "training", appointments: "calendar", shop: "nutrition", profile: "profile" };
 
 export default function Workspace({ initialProfile }: { initialProfile: Profile }) {
   const router = useRouter();
@@ -157,8 +158,8 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
     ? ["overview", "athletes", "training", "progress", "messages"]
     : ["overview", "training", "nutrition", "formcheck", "messages"];
   const secondaryNav: Tab[] = coach
-    ? ["nutrition", "appointments", "game", "notifications", "profile"]
-    : ["progress", "appointments", "game", "notifications", "coaching", "profile"];
+    ? ["nutrition", "shop", "appointments", "game", "notifications", "profile"]
+    : ["shop", "progress", "appointments", "game", "notifications", "coaching", "profile"];
   const moreActive = secondaryNav.includes(tab);
   const athlete = contacts.find(p => p.id === selectedAthlete);
   const activeTraining = training.filter(p => p.is_active);
@@ -238,6 +239,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
         {!coach && visited.includes("nutrition") && <section hidden={tab !== "nutrition"}>{nutrition.some(p => p.is_active) ? <AthleteNutrition athleteId={profile.id} plans={nutrition.filter(p => p.is_active)} onChange={refresh}/> : <div className="v2-empty"><h3>Beslenme programın hazırlanıyor</h3><p>Koçun planını atadığında öğünlerini burada tek dokunuşla takip edebileceksin.</p><button type="button" className="v2-button secondary" onClick={() => navigate("messages")}>Koçuma mesaj gönder</button></div>}</section>}
         {(visited.includes("progress") || visited.includes("formcheck")) && <section hidden={tab !== "progress" && tab !== "formcheck"}>{coach && <label className="v2-field">Sporcu seç<select className="v2-input" value={selectedAthlete} onChange={e => setSelectedAthlete(e.target.value)}>{contacts.map(p => <option key={p.id} value={p.id}>{displayName(p)}</option>)}</select></label>}{coach && !athlete ? <div className="v2-empty">Gelişimini incelemek için önce bir sporcu ekle.</div> : <><ProgressPanel key={`${coach ? selectedAthlete : profile.id}:${tab === "formcheck" ? "checkins" : "measurements"}`} athleteId={coach ? selectedAthlete : profile.id} viewerId={profile.id} coachId={coach ? profile.id : contacts[0]?.id} initialTab={tab === "formcheck" ? "checkins" : "measurements"}/>{tab !== "formcheck" && <PersonalRecords key={`records-${coach ? selectedAthlete : profile.id}`} athleteId={coach ? selectedAthlete : profile.id} coachId={coach ? profile.id : undefined}/>} {tab !== "formcheck" && <WorkoutHistory key={`history-${coach ? selectedAthlete : profile.id}`} athleteId={coach ? selectedAthlete : profile.id}/>}{coach && athlete && <ProfilePanel key={athlete.id} profile={athlete} viewerId={profile.id} canManage onChange={changedProfile}/>}</>}</section>}
         {visited.includes("game") && <section hidden={tab !== "game"}><GamePanel key={coach ? `coach-${profile.id}` : profile.id} athleteId={profile.id} coach={coach} athletes={contacts} active={tab==="game"} focusSection={gameDestination}/></section>}
+        {visited.includes("shop") && <section hidden={tab !== "shop"}><SupplementStore/></section>}
         {visited.includes("appointments") && <section hidden={tab !== "appointments"}><PTAppointments userId={profile.id} coach={coach} contacts={contacts} active={tab === "appointments"}/></section>}
         {visited.includes("messages") && <section hidden={tab !== "messages"}><MessagesPanel active={tab === "messages"} userId={profile.id} contacts={contacts} onUnreadChange={setUnread}/></section>}
         <section hidden={tab !== "notifications"}><NotificationsCenter userId={profile.id} isCoach={coach} onNavigate={navigate} onUnreadChange={setUnreadAlerts}/></section>
