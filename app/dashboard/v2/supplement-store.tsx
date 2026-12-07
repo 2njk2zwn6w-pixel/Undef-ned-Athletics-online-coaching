@@ -4,12 +4,12 @@ import { useMemo, useState } from "react";
 
 const SHOP = "https://drsupplement.com.tr";
 const PRODUCTS = [
-  { name:"Whey Protein",category:"Protein",url:SHOP+"/tum-urunler",emoji:"🥛",detail:"Protein tozu seçenekleri" },
-  { name:"Creatine 300 g",category:"Performans",url:SHOP+"/tum-urunler",emoji:"💪",detail:"Kreatin ürünleri" },
-  { name:"PRE-DR",category:"Performans",url:SHOP+"/tum-urunler",emoji:"⚡",detail:"Antrenman öncesi ürünler" },
-  { name:"Pirinç Unu 700 g",category:"Beslenme",url:SHOP+"/tum-urunler",emoji:"🌾",detail:"Karbonhidrat ürünleri" },
+  { name:"Whey Protein",category:"Protein",url:SHOP+"/350-gr-whey-chocolatedonut-aromali",emoji:"🥛",detail:"Protein tozu seçenekleri" },
+  { name:"Creatine 300 g",category:"Performans",url:SHOP+"/golden-creatine-monohidrat-300-gram-100-servis",emoji:"💪",detail:"Kreatin ürünleri" },
+  { name:"PRE-DR",category:"Performans",url:SHOP+"/golden-preworkout-300-gram-30-servis-special-lime-aromali",emoji:"⚡",detail:"Antrenman öncesi ürünler" },
+  { name:"Pirinç Unu 700 g",category:"Beslenme",url:SHOP+"/rice-meal-700-gr-14-servis-coconut-aromali",emoji:"🌾",detail:"Karbonhidrat ürünleri" },
   { name:"Vitamin ve Mineral",category:"Vitamin",url:SHOP+"/tum-urunler",emoji:"☀️",detail:"Vitamin ve mineral ürünleri" },
-  { name:"Avantaj Paketleri",category:"Paket",url:SHOP+"/tum-paketler",emoji:"🎁",detail:"Birlikte sunulan ürün paketleri" },
+  { name:"Avantaj Paketleri",category:"Paket",url:SHOP+"/pages/tum-paketler",emoji:"🎁",detail:"Birlikte sunulan ürün paketleri" },
 ];
 const categories=["Tümü","Protein","Performans","Beslenme","Vitamin","Paket"];
 export default function SupplementStore(){
