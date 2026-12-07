@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const SHOP = "https://drsupplement.com.tr";
 const PRODUCTS = [
@@ -31,6 +31,31 @@ const PRODUCTS = [
   { name:"Whey Rice Paketi",category:"Paket",url:SHOP+"/dr-supplement-urunleri",emoji:"🎁",detail:"Protein ve pirinç unu paketi" },
 ];
 const categories=["Tümü","Protein","Performans","Amino Asit","Beslenme","Vitamin","Paket"];
+type Product = (typeof PRODUCTS)[number];
+function ProductCard({p}:{p:Product}){
+  const fallback=("image" in p && p.image) ? p.image : null;
+  const [image,setImage]=useState<string|null>(fallback);
+  const [failed,setFailed]=useState(false);
+  const isCategory=/\/(tum-urunler|dr-supplement-urunleri|herbina-urunleri|pages\/[^/]+)$/.test(p.url);
+  useEffect(()=>{
+    if(isCategory)return;
+    let active=true;
+    const slug=new URL(p.url).pathname;
+    fetch("/api/supplement-image?slug="+encodeURIComponent(slug),{cache:"force-cache"})
+      .then(r=>r.ok?r.json():null).then(data=>{if(active && typeof data?.image==="string" && /^https:\/\//.test(data.image)){setImage(data.image);setFailed(false);}})
+      .catch(()=>{});
+    return ()=>{active=false;};
+  },[isCategory,p.url]);
+  return <article style={{border:"1px solid #ffffff22",borderRadius:18,padding:16,background:"linear-gradient(160deg,#222,#111)",display:"flex",flexDirection:"column",gap:10}}>
+    <div style={{height:160,display:"grid",placeItems:"center",background:"linear-gradient(135deg,#242018,#383020)",borderRadius:12,fontSize:56,overflow:"hidden"}}>
+      {image&&!failed ? <img src={image} alt={p.name+" - Dr. Supplement ürün görseli"} loading="lazy" referrerPolicy="no-referrer" onError={()=>setFailed(true)} style={{width:"100%",height:"100%",objectFit:"contain"}}/> : <span aria-hidden="true">{p.emoji}</span>}
+    </div>
+    <span style={{color:"#c9a85d",fontSize:11,fontWeight:800,textTransform:"uppercase"}}>{p.category}</span>
+    <h3 style={{margin:0,fontSize:18}}>{p.name}</h3>
+    <p style={{margin:0,opacity:.7,fontSize:13,flex:1}}>{p.detail}</p>
+    <a href={p.url} target="_blank" rel="noopener noreferrer" className="v2-button secondary" style={{textAlign:"center"}}>{isCategory?"Kategoriyi incele ↗":"Ürünü incele ↗"}</a>
+  </article>;
+}
 export default function SupplementStore(){
   const [filter,setFilter]=useState("Tümü");
   const products=useMemo(()=>PRODUCTS.filter(p=>filter==="Tümü"||p.category===filter),[filter]);
@@ -48,13 +73,8 @@ export default function SupplementStore(){
     </div>
     <div style={{display:"flex",flexWrap:"wrap",gap:8}}>{categories.map(c=><button key={c} type="button" onClick={()=>setFilter(c)} aria-pressed={filter===c} className={filter===c?"v2-button":"v2-button secondary"}>{c}</button>)}</div>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,210px),1fr))",gap:14}}>
-      {products.map(p=><article key={p.name} style={{border:"1px solid #ffffff22",borderRadius:18,padding:16,background:"linear-gradient(160deg,#222,#111)",display:"flex",flexDirection:"column",gap:10}}>
-        <div aria-hidden="true" style={{height:160,display:"grid",placeItems:"center",background:"linear-gradient(135deg,#242018,#383020)",borderRadius:12,fontSize:56,overflow:"hidden"}}>{("image" in p && p.image) ? <img src={p.image} alt={`${p.name} - Dr. Supplement orijinal ürün görseli`} loading="lazy" referrerPolicy="no-referrer" style={{width:"100%",height:"100%",objectFit:"contain"}}/> : p.emoji}</div>
-        <span style={{color:"#c9a85d",fontSize:11,fontWeight:800,textTransform:"uppercase"}}>{p.category}</span>
-        <h3 style={{margin:0,fontSize:18}}>{p.name}</h3><p style={{margin:0,opacity:.7,fontSize:13,flex:1}}>{p.detail}</p>
-        <a href={p.url} target="_blank" rel="noopener noreferrer" className="v2-button secondary" style={{textAlign:"center"}}>Ürünleri incele ↗</a>
-      </article>)}
+      {products.map(p=><ProductCard key={p.name} p={p}/>)}
     </div>
-    <p style={{opacity:.65,fontSize:12}}>Ürün ve stok bilgileri için sponsorun resmî sayfası esas alınır. Doğrulanabilen dört ürünün orijinal fotoğrafları Dr. Supplement CDN üzerinden gösterilir; yeni eklenen ürünlerde doğrulanmış görsel bulunmadığında kategori simgesi gösterilir. Bazı kartlar ürün yerine ilgili resmî kategori sayfasını açar. Otomatik fiyat ve stok senkronizasyonu henüz bağlı değildir.</p>
+    <p style={{opacity:.65,fontSize:12}}>Ürün ve stok bilgileri için sponsorun resmî sayfası esas alınır. Ürün kartları mevcutsa sponsorun resmî ürün sayfasındaki görseli otomatik yükler. Fotoğraf erişilemezse kategori simgesi gösterilir. Bazı kartlar doğrudan ürün yerine resmî kategori sayfasını açar. Otomatik fiyat ve stok senkronizasyonu henüz bağlı değildir.</p>
   </section>;
 }
