@@ -19,16 +19,16 @@ const PRODUCTS = [
   { name:"L-Carnitine 1000 ml",category:"Performans",url:SHOP+"/golden-l-carnitine-1000-ml-30-servis-special-lime-aromali",emoji:"🏃",detail:"L-karnitin seçenekleri" },
   { name:"Glycerol",category:"Performans",url:SHOP+"/glycerol-30-servis-aromasiz",emoji:"💧",detail:"Gliserol ürünleri" },
   { name:"Rebound Post-Workout",category:"Performans",url:SHOP+"/rebound-post-workout-30-servis",emoji:"🔄",detail:"Antrenman sonrası ürün" },
-  { name:"Suppmeal Öğün Tozu",category:"Beslenme",url:SHOP+"/tum-urunler",emoji:"🥣",detail:"Öğün tozu seçenekleri" },
+  { name:"Suppmeal Öğün Tozu",category:"Beslenme",url:SHOP+"/suppmeal-ogun-tozu",emoji:"🥣",detail:"Öğün tozu seçenekleri" },
   { name:"Mass Hack Carboeffect+",category:"Beslenme",url:SHOP+"/mass-hack-carboeffect-20-servis",emoji:"🌾",detail:"Karbonhidrat ürünü" },
-  { name:"Magnezyum Complex",category:"Vitamin",url:SHOP+"/herbina-urunleri",emoji:"☀️",detail:"Magnezyum seçenekleri" },
+  { name:"Magnezyum Complex",category:"Vitamin",url:SHOP+"/magnezyum-complex",emoji:"☀️",detail:"Magnezyum seçenekleri" },
   { name:"Herbina D3K2",category:"Vitamin",url:SHOP+"/herbina-d3k2",emoji:"☀️",detail:"D3 ve K2 vitamini" },
   { name:"Herbina Omega-3",category:"Vitamin",url:SHOP+"/herbina-urunleri",emoji:"🐟",detail:"Omega-3 ürünleri" },
   { name:"Herbina ZMA",category:"Vitamin",url:SHOP+"/herbina-zma",emoji:"🌙",detail:"Magnezyum, çinko, B6" },
   { name:"Herbina Multivitamin",category:"Vitamin",url:SHOP+"/herbina-urunleri",emoji:"💊",detail:"Multivitamin ürünleri" },
-  { name:"Herbina Milk Thistle",category:"Vitamin",url:SHOP+"/herbina-urunleri",emoji:"🌿",detail:"Bitkisel içerikli ürün" },
+  { name:"Herbina Milk Thistle",category:"Vitamin",url:SHOP+"/herbina-milk-thistle---deve-dikeni--enginar--karahindiba-ekstresi-90-kapsul",emoji:"🌿",detail:"Bitkisel içerikli ürün" },
   { name:"Whey + Creatine Paketi",category:"Paket",url:SHOP+"/900-gr-whey-300-gr-creatine-paketi",emoji:"🎁",detail:"Protein ve kreatin paketi" },
-  { name:"Whey Rice Paketi",category:"Paket",url:SHOP+"/dr-supplement-urunleri",emoji:"🎁",detail:"Protein ve pirinç unu paketi" },
+  { name:"Whey Rice Paketi",category:"Paket",url:SHOP+"/pages/tum-paketler",emoji:"🎁",detail:"Protein ve pirinç unu paketi" },
 ];
 const categories=["Tümü","Protein","Performans","Amino Asit","Beslenme","Vitamin","Paket"];
 type Product = (typeof PRODUCTS)[number];
