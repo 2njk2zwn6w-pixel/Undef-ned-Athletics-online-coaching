@@ -10,8 +10,27 @@ const PRODUCTS = [
   { name:"Pirinç Unu 700 g",category:"Beslenme",url:SHOP+"/rice-meal-700-gr-14-servis-coconut-aromali",image:"https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/070bbd84-ed7a-40a6-83aa-098f80b756c7/3840/cikolata.webp",emoji:"🌾",detail:"Karbonhidrat ürünleri" },
   { name:"Vitamin ve Mineral",category:"Vitamin",url:SHOP+"/tum-urunler",emoji:"☀️",detail:"Vitamin ve mineral ürünleri" },
   { name:"Avantaj Paketleri",category:"Paket",url:SHOP+"/pages/tum-paketler",emoji:"🎁",detail:"Birlikte sunulan ürün paketleri" },
+  { name:"Isolate Whey",category:"Protein",url:SHOP+"/dr-supplement-urunleri",emoji:"🥛",detail:"İzole protein seçenekleri" },
+  { name:"Vegan Protein",category:"Protein",url:SHOP+"/dr-supplement-urunleri",emoji:"🌱",detail:"Bitkisel protein seçenekleri" },
+  { name:"BCAA 4:1:1",category:"Amino Asit",url:SHOP+"/bcaa",emoji:"💧",detail:"BCAA 300 g" },
+  { name:"Glutamin 300 g",category:"Amino Asit",url:SHOP+"/pages/amino-asitler",emoji:"🧪",detail:"Glutamin ürünleri" },
+  { name:"Electrobalance EAA",category:"Amino Asit",url:SHOP+"/electrobalance-eaa-30-servis",emoji:"💦",detail:"EAA ve elektrolit" },
+  { name:"Sitrülin 150 g",category:"Performans",url:SHOP+"/pages/amino-asitler",emoji:"⚡",detail:"Sitrülin ürünleri" },
+  { name:"L-Carnitine 1000 ml",category:"Performans",url:SHOP+"/l-carnitine",emoji:"🏃",detail:"L-karnitin seçenekleri" },
+  { name:"Glycerol",category:"Performans",url:SHOP+"/pages/amino-asitler",emoji:"💧",detail:"Gliserol ürünleri" },
+  { name:"Rebound Post-Workout",category:"Performans",url:SHOP+"/pages/amino-asitler",emoji:"🔄",detail:"Antrenman sonrası ürün" },
+  { name:"Suppmeal Öğün Tozu",category:"Beslenme",url:SHOP+"/tum-urunler",emoji:"🥣",detail:"Öğün tozu seçenekleri" },
+  { name:"Mass Hack Carboeffect+",category:"Beslenme",url:SHOP+"/dr-supplement-urunleri",emoji:"🌾",detail:"Karbonhidrat ürünü" },
+  { name:"Magnezyum Complex",category:"Vitamin",url:SHOP+"/pages/vitamin",emoji:"☀️",detail:"Magnezyum seçenekleri" },
+  { name:"Herbina D3K2",category:"Vitamin",url:SHOP+"/pages/vitamin",emoji:"☀️",detail:"D3 ve K2 vitamini" },
+  { name:"Herbina Omega-3",category:"Vitamin",url:SHOP+"/herbina-urunleri",emoji:"🐟",detail:"Omega-3 ürünleri" },
+  { name:"Herbina ZMA",category:"Vitamin",url:SHOP+"/herbina-zma",emoji:"🌙",detail:"Magnezyum, çinko, B6" },
+  { name:"Herbina Multivitamin",category:"Vitamin",url:SHOP+"/pages/vitamin",emoji:"💊",detail:"Multivitamin ürünleri" },
+  { name:"Herbina Milk Thistle",category:"Vitamin",url:SHOP+"/herbina-urunleri",emoji:"🌿",detail:"Bitkisel içerikli ürün" },
+  { name:"Whey + Creatine Paketi",category:"Paket",url:SHOP+"/dr-supplement-urunleri",emoji:"🎁",detail:"Protein ve kreatin paketi" },
+  { name:"Whey Rice Paketi",category:"Paket",url:SHOP+"/dr-supplement-urunleri",emoji:"🎁",detail:"Protein ve pirinç unu paketi" },
 ];
-const categories=["Tümü","Protein","Performans","Beslenme","Vitamin","Paket"];
+const categories=["Tümü","Protein","Performans","Amino Asit","Beslenme","Vitamin","Paket"];
 export default function SupplementStore(){
   const [filter,setFilter]=useState("Tümü");
   const products=useMemo(()=>PRODUCTS.filter(p=>filter==="Tümü"||p.category===filter),[filter]);
@@ -36,6 +55,6 @@ export default function SupplementStore(){
         <a href={p.url} target="_blank" rel="noopener noreferrer" className="v2-button secondary" style={{textAlign:"center"}}>Ürünleri incele ↗</a>
       </article>)}
     </div>
-    <p style={{opacity:.65,fontSize:12}}>Ürün ve stok bilgileri için sponsorun resmî sayfası esas alınır. Doğrulanabilen dört ürünün orijinal fotoğrafları Dr. Supplement CDN üzerinden gösterilir; diğer kategorilerde henüz ürün görseli bulunmuyor. Otomatik fiyat ve stok senkronizasyonu henüz bağlı değildir.</p>
+    <p style={{opacity:.65,fontSize:12}}>Ürün ve stok bilgileri için sponsorun resmî sayfası esas alınır. Doğrulanabilen dört ürünün orijinal fotoğrafları Dr. Supplement CDN üzerinden gösterilir; yeni eklenen ürünlerde doğrulanmış görsel bulunmadığında kategori simgesi gösterilir. Bazı kartlar ürün yerine ilgili resmî kategori sayfasını açar. Otomatik fiyat ve stok senkronizasyonu henüz bağlı değildir.</p>
   </section>;
 }
