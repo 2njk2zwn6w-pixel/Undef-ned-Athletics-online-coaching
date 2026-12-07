@@ -4,10 +4,10 @@ import { useMemo, useState } from "react";
 
 const SHOP = "https://drsupplement.com.tr";
 const PRODUCTS = [
-  { name:"Whey Protein",category:"Protein",url:SHOP+"/350-gr-whey-chocolatedonut-aromali",emoji:"🥛",detail:"Protein tozu seçenekleri" },
-  { name:"Creatine 300 g",category:"Performans",url:SHOP+"/golden-creatine-monohidrat-300-gram-100-servis",emoji:"💪",detail:"Kreatin ürünleri" },
-  { name:"PRE-DR",category:"Performans",url:SHOP+"/golden-preworkout-300-gram-30-servis-special-lime-aromali",emoji:"⚡",detail:"Antrenman öncesi ürünler" },
-  { name:"Pirinç Unu 700 g",category:"Beslenme",url:SHOP+"/rice-meal-700-gr-14-servis-coconut-aromali",emoji:"🌾",detail:"Karbonhidrat ürünleri" },
+  { name:"Whey Protein",category:"Protein",url:SHOP+"/350-gr-whey-chocolatedonut-aromali",image:"https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/de88d985-bfad-4541-8822-d2230c017e8e/3840/mockup.webp",emoji:"🥛",detail:"Protein tozu seçenekleri" },
+  { name:"Creatine 300 g",category:"Performans",url:SHOP+"/golden-creatine-monohidrat-300-gram-100-servis",image:"https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/1fc82df0-2660-4e19-8275-7c2c32728b84/3840/creatin1.webp",emoji:"💪",detail:"Kreatin ürünleri" },
+  { name:"PRE-DR",category:"Performans",url:SHOP+"/golden-preworkout-300-gram-30-servis-special-lime-aromali",image:"https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/ebfe9ca8-1029-4590-871e-b7fc0afb43ec/3840/chatgpt-image-9-agu-2026-09-58-02.webp",emoji:"⚡",detail:"Antrenman öncesi ürünler" },
+  { name:"Pirinç Unu 700 g",category:"Beslenme",url:SHOP+"/rice-meal-700-gr-14-servis-coconut-aromali",image:"https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/070bbd84-ed7a-40a6-83aa-098f80b756c7/3840/cikolata.webp",emoji:"🌾",detail:"Karbonhidrat ürünleri" },
   { name:"Vitamin ve Mineral",category:"Vitamin",url:SHOP+"/tum-urunler",emoji:"☀️",detail:"Vitamin ve mineral ürünleri" },
   { name:"Avantaj Paketleri",category:"Paket",url:SHOP+"/pages/tum-paketler",emoji:"🎁",detail:"Birlikte sunulan ürün paketleri" },
 ];
@@ -30,12 +30,12 @@ export default function SupplementStore(){
     <div style={{display:"flex",flexWrap:"wrap",gap:8}}>{categories.map(c=><button key={c} type="button" onClick={()=>setFilter(c)} aria-pressed={filter===c} className={filter===c?"v2-button":"v2-button secondary"}>{c}</button>)}</div>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,210px),1fr))",gap:14}}>
       {products.map(p=><article key={p.name} style={{border:"1px solid #ffffff22",borderRadius:18,padding:16,background:"linear-gradient(160deg,#222,#111)",display:"flex",flexDirection:"column",gap:10}}>
-        <div aria-hidden="true" style={{height:125,display:"grid",placeItems:"center",background:"linear-gradient(135deg,#242018,#383020)",borderRadius:12,fontSize:56}}>{p.emoji}</div>
+        <div aria-hidden="true" style={{height:160,display:"grid",placeItems:"center",background:"linear-gradient(135deg,#242018,#383020)",borderRadius:12,fontSize:56,overflow:"hidden"}}>{("image" in p && p.image) ? <img src={p.image} alt={`${p.name} - Dr. Supplement orijinal ürün görseli`} loading="lazy" referrerPolicy="no-referrer" style={{width:"100%",height:"100%",objectFit:"contain"}}/> : p.emoji}</div>
         <span style={{color:"#c9a85d",fontSize:11,fontWeight:800,textTransform:"uppercase"}}>{p.category}</span>
         <h3 style={{margin:0,fontSize:18}}>{p.name}</h3><p style={{margin:0,opacity:.7,fontSize:13,flex:1}}>{p.detail}</p>
         <a href={p.url} target="_blank" rel="noopener noreferrer" className="v2-button secondary" style={{textAlign:"center"}}>Ürünleri incele ↗</a>
       </article>)}
     </div>
-    <p style={{opacity:.65,fontSize:12}}>Ürün ve stok bilgileri için sponsorun resmî sayfası esas alınır. Bu ilk sürüm kategori vitrini; otomatik ürün görseli, fiyat ve stok senkronizasyonu henüz bağlı değildir.</p>
+    <p style={{opacity:.65,fontSize:12}}>Ürün ve stok bilgileri için sponsorun resmî sayfası esas alınır. Doğrulanabilen dört ürünün orijinal fotoğrafları Dr. Supplement CDN üzerinden gösterilir; diğer kategorilerde henüz ürün görseli bulunmuyor. Otomatik fiyat ve stok senkronizasyonu henüz bağlı değildir.</p>
   </section>;
 }
