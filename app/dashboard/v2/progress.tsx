@@ -372,10 +372,12 @@ function CheckinCard({ item, canReview, viewerId, onSaved }: { item: Checkin; ca
     } catch (cause) { setNotice({ text: cause instanceof Error ? cause.message : "Geri bildirim kaydedilemedi.", error: true }); }
     finally { setBusy(false); pending.current = false; }
   }
-  return <details className={styles.checkinCard} open={item.status === "pending" && !canReview} onToggle={event => {if(event.currentTarget.open && canReview) void markViewed();}}>
+  return <details className={styles.checkinCard} open={item.status === "pending"} onToggle={event => {if(event.currentTarget.open && canReview) void markViewed();}}>
     <summary><strong>{formatDate(item.check_in_date)}</strong><span className={item.status === "reviewed" ? styles.reviewed : styles.pending}>{item.status === "reviewed" ? "Değerlendirildi" : viewedAt ? "Koç formu görüntüledi" : "Koç değerlendirmesi bekliyor"}</span></summary>
     <div className={styles.checkinBody}>
       {viewedAt && <p className="v2-muted" role="status">✓ Koç formu görüntüledi · {new Date(viewedAt).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})}</p>}
+      {canReview && !viewedAt && <button type="button" className="v2-button secondary" onClick={() => void markViewed()} disabled={marking.current}>✓ Forma baktım · Görüntülendi olarak işaretle</button>}
+      {canReview && <p className="v2-muted">Formu açtığında görüntülendi bilgisi otomatik kaydedilir. İstersen yukarıdaki düğmeyle de işaretleyebilirsin. Değerlendirme ayrı kaydedilir.</p>}
       <div className={styles.checkinMetrics}><span><small>Kilo</small><strong>{item.body_weight == null ? "—" : `${numberFormat.format(Number(item.body_weight))} kg`}</strong></span><span><small>Antrenman</small><strong>{item.training_adherence}/{item.adherence_scale}</strong></span><span><small>Beslenme</small><strong>{item.nutrition_adherence}/{item.adherence_scale}</strong></span><span><small>Uyku</small><strong>{numberFormat.format(Number(item.sleep_hours_avg))} sa</strong></span></div>
       <p className="v2-muted">{(["waist_cm", "chest_cm", "arm_cm", "leg_cm"] as const).filter(key => item[key] != null).map(key => `${measurementLabels[key]} ${numberFormat.format(Number(item[key]))} cm`).join(" · ") || "Çevre ölçümü eklenmedi."}</p>
       {item.notes && <div className={styles.notes}><small className="v2-muted">Sporcu notu</small><p>{item.notes}</p></div>}
