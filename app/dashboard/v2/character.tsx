@@ -34,6 +34,7 @@ export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
  const [portraitMode,setPortraitMode]=useState<"cinematic"|"equipment">("cinematic");
  const [itemFilter,setItemFilter]=useState<"all"|"unlocked"|"locked">("all");
  const [slotFilter,setSlotFilter]=useState<Slot|"all">("all");
+ const [expandedItem,setExpandedItem]=useState<string|null>(null);
  const reload=useCallback(async()=>{
   setLoading(true);setError("");
   try{
@@ -53,6 +54,7 @@ export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
  const available=useMemo(()=>inventory?.items.filter(i=>i.unlocked&&(i.origin==="all"||i.origin===character.origin))||[],[inventory,character.origin]);
  const modify=(next:Character)=>{if(saving||loading)return;setCharacter(next);setDirty(true);setMessage("");};
  const setOrigin=(origin:Origin)=>{
+  if(inventory?.character)return;
   const valid=Object.fromEntries(Object.entries(character.equipped).filter(([,code])=>
     inventory?.items.some(i=>i.code===code&&i.unlocked&&(i.origin==="all"||i.origin===origin))));
   modify({...character,origin,equipped:valid});
@@ -116,7 +118,7 @@ export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
     {equippedItems.length>0&&<div className={styles.gearList}><strong>Aktif kuşanım</strong>{equippedItems.map(item=><span key={item.code} data-rarity={item.rarity}>{SLOT_NAMES[item.slot]} · {item.name}</span>)}<small>Sinematik portrede kuşanım simgeleri; tam ekipman modeli için Kuşanım görünümü.</small></div>}
    </div>
    <div className={styles.controls}>
-    <h3>Karakter kökeni</h3><div className={styles.origins}>{ORIGINS.map(o=><button key={o.id} type="button" aria-pressed={character.origin===o.id} className={character.origin===o.id?styles.selected:""} disabled={saving||loading} onClick={()=>setOrigin(o.id)}><strong>{o.name}</strong><small>{o.description}</small></button>)}</div>
+    <h3>Karakter kökeni</h3><p className={styles.portraitHint}>{inventory.character?"Seçtiğin karakter kalıcıdır. Ekipmanlarını ve görünüm ayrıntılarını düzenleyebilirsin.":"Karakterini dikkatli seç: ilk kayıttan sonra kökenini değiştiremezsin."}</p><div className={styles.origins}>{ORIGINS.map(o=><button key={o.id} type="button" aria-pressed={character.origin===o.id} className={character.origin===o.id?styles.selected:""} disabled={saving||loading||!!inventory.character} onClick={()=>setOrigin(o.id)}><strong>{o.name}</strong><small>{o.description}</small></button>)}</div>
     <h3>Görünüm</h3><div className={styles.options}>{(Object.keys(OPTIONS) as (keyof typeof OPTIONS)[]).map(key=><label key={key}>{key==="skin"?"Ten tonu":key==="hair"?"Saç":"Vücut yapısı"}<select disabled={saving||loading} value={character[key]} onChange={e=>modify({...character,[key]:e.target.value})}>{OPTIONS[key].map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>)}</div>
     <h3>Ekipmanlar</h3><div className={styles.slots}>{SLOTS.map(slot=><label key={slot}>{SLOT_NAMES[slot]}<select disabled={saving||loading} value={character.equipped[slot]||""} onChange={e=>{const equipped={...character.equipped};if(e.target.value)equipped[slot]=e.target.value;else delete equipped[slot];modify({...character,equipped});}}><option value="">Boş</option>{available.filter(i=>i.slot===slot).map(i=><option value={i.code} key={i.code}>{i.name}</option>)}</select><small>{selectedItem(slot)?.rarity?`${rarityLabel[selectedItem(slot)!.rarity]||selectedItem(slot)!.rarity} · `:""}{selected(slot)}</small></label>)}</div>
     <button className="v2-button" disabled={saving||loading||!dirty} onClick={()=>void save()}>{saving?"Kaydediliyor…":"Karakteri kaydet"}</button>
@@ -124,19 +126,26 @@ export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
    </div>
   </div>
   <div id="ua-core-inventory" className={styles.collection} style={{scrollMarginTop:24}}>
-    <div className={styles.collectionHeading}><div><h3>Undefeat koleksiyonu <small>{owned}/{inventory.items.length} açıldı</small></h3><p className={styles.collectionNote}>Açılan bir itemı kuşanmak için kartına dokun. Seçimini kaydetmeyi unutma.</p></div><div className={styles.collectionMeter}><progress value={owned} max={Math.max(1,inventory.items.length)} aria-label="Açılan item oranı"/><small>%{Math.round(owned/Math.max(1,inventory.items.length)*100)} tamamlandı</small></div></div>
+    <div className={styles.collectionHeading}><div><h3>Undefeat koleksiyonu <small>{owned}/{inventory.items.length} açıldı</small></h3><p className={styles.collectionNote}>Item kartına dokunarak detaylarını aç veya kapat. Açık detaylardan kuşanabilir, tekrar dokunarak çıkarabilirsin.</p></div><div className={styles.collectionMeter}><progress value={owned} max={Math.max(1,inventory.items.length)} aria-label="Açılan item oranı"/><small>%{Math.round(owned/Math.max(1,inventory.items.length)*100)} tamamlandı</small></div></div>
     <div className={styles.filters}><label>Durum<select value={itemFilter} onChange={e=>setItemFilter(e.target.value as typeof itemFilter)}><option value="all">Tüm itemlar</option><option value="unlocked">Açılanlar</option><option value="locked">Kilitliler</option></select></label><label>Yuva<select value={slotFilter} onChange={e=>setSlotFilter(e.target.value as Slot|"all")}><option value="all">Tüm yuvalar</option>{SLOTS.map(slot=><option key={slot} value={slot}>{SLOT_NAMES[slot]}</option>)}</select></label></div>
     <div className={styles.items}>{filtered.map(i=>{
       const compatible=i.origin==="all"||i.origin===character.origin;
       const equipped=character.equipped[i.slot]===i.code;
       const remaining=Math.max(0,i.min_workouts-inventory.workouts);
-      const hint=i.unlocked?(equipped?"Kuşanıldı":compatible?"Kuşanmaya hazır":"Farklı köken için"):i.boss_code?"Boss ödülü · "+i.boss_code.toUpperCase():remaining?remaining+" antrenman daha tamamla":"Kilitli";
-      return <button key={i.code} type="button" disabled={saving||loading||!i.unlocked||!compatible} aria-pressed={equipped} onClick={()=>equip(i)} className={[styles.itemCard,i.unlocked?styles.unlocked:styles.locked,equipped?styles.equipped:""].join(" ")} data-rarity={i.rarity}>
-        <span className={styles.itemSymbol} aria-hidden="true">{i.slot==="weapon"?"⚔":i.slot==="head"?"♛":i.slot==="aura"?"✦":i.slot==="title"?"✧":i.slot==="chest"?"◆":i.slot==="shoulder"?"◇":i.slot==="hand"?"✊":i.slot==="leg"?"▰":"▱"}</span>
-        <span className={styles.rarity}>{rarityLabel[i.rarity]||i.rarity}</span><strong>{i.name}</strong><small>{SLOT_NAMES[i.slot]}</small>
-        <span className={styles.itemHint}>{hint}</span>
-        {!i.unlocked&&remaining>0&&<progress aria-label={i.name+" kilit ilerlemesi"} value={inventory.workouts} max={i.min_workouts}/>}
-      </button>;
+      const hint=i.unlocked?(equipped?"Kuşanıldı":compatible?"Kuşanmaya hazır":"Farklı karaktere ait"):i.boss_code?"Boss ödülü · "+i.boss_code.toUpperCase():remaining?remaining+" antrenman daha tamamla":"Kilitli";
+      const expanded=expandedItem===i.code;
+      return <div key={i.code} className={[styles.itemCard,i.unlocked?styles.unlocked:styles.locked,equipped?styles.equipped:""].join(" ")} data-rarity={i.rarity}>
+        <button type="button" aria-expanded={expanded} aria-controls={"ua-item-"+i.code} onClick={()=>setExpandedItem(v=>v===i.code?null:i.code)} style={{width:"100%",background:"transparent",border:0,color:"inherit",display:"grid",gap:7,textAlign:"left",cursor:"pointer",padding:0}}>
+          <span className={styles.itemSymbol} aria-hidden="true">{i.slot==="weapon"?"⚔":i.slot==="head"?"♛":i.slot==="aura"?"✦":i.slot==="title"?"✧":i.slot==="chest"?"◆":i.slot==="shoulder"?"◇":i.slot==="hand"?"✊":i.slot==="leg"?"▰":"▱"}</span>
+          <span className={styles.rarity}>{rarityLabel[i.rarity]||i.rarity}</span><strong>{i.name}</strong><small>{SLOT_NAMES[i.slot]}</small>
+          <span className={styles.itemHint}>{hint} · {expanded?"Kapat ▲":"Detaylar ▼"}</span>
+        </button>
+        {expanded&&<div id={"ua-item-"+i.code} style={{display:"grid",gap:9,paddingTop:10,borderTop:"1px solid #ffffff22"}}>
+          <small>{i.unlocked?"Bu item açıldı.":"Kilitli item"} · {i.origin==="all"?"Tüm karakterler":i.origin==="iron"?"Iron Disciple":i.origin==="void"?"Void Runner":"Crowned Ascendant"}</small>
+          {!i.unlocked&&remaining>0&&<progress aria-label={i.name+" kilit ilerlemesi"} value={inventory.workouts} max={i.min_workouts}/>}
+          {i.unlocked&&compatible&&<button type="button" className="v2-button secondary" disabled={saving||loading} aria-pressed={equipped} onClick={()=>equip(i)}>{equipped?"Kuşanımı çıkar":"Kuşan"} · {SLOT_NAMES[i.slot]}</button>}
+        </div>}
+      </div>;
     })}</div>{!filtered.length&&<p className={styles.collectionNote}>Bu filtrede item bulunamadı.</p>}
    </div>
   </>}
