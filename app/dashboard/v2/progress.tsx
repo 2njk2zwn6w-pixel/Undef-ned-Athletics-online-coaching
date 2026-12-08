@@ -19,7 +19,7 @@ type Checkin = {
 type LegacyCheckin = { id: string; log_date: string; payload: { weight?: number; waist?: number; notes?: string } };
 type Photo = { id: string; taken_on: string; angle: PhotoAngle; storage_path: string; note: string | null; created_at: string };
 type Notice = { text: string; error?: boolean } | null;
-type ProgressProps = { athleteId: string; viewerId: string; coachId?: string; initialTab?: "measurements" | "checkins" | "photos" };
+type ProgressProps = { athleteId: string; viewerId: string; coachId?: string; initialTab?: "measurements" | "checkins" | "photos"; focusCheckinId?: string | null };
 const measurementKeys = Object.keys(measurementLabels) as MeasurementKey[];
 const numberFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 const checkinColumns = "id,coach_id,athlete_id,check_in_date,body_weight,waist_cm,chest_cm,arm_cm,leg_cm,nutrition_adherence,training_adherence,adherence_scale,sleep_hours_avg,notes,status,coach_feedback,reviewed_at,coach_viewed_at,created_at";
@@ -108,7 +108,7 @@ export function ProgressPanel(props: ProgressProps) {
   return <ProgressContent key={`${props.athleteId}:${props.viewerId}:${props.initialTab ?? "measurements"}`} {...props} />;
 }
 
-function ProgressContent({ athleteId, viewerId, coachId, initialTab = "measurements" }: ProgressProps) {
+function ProgressContent({ athleteId, viewerId, coachId, initialTab = "measurements", focusCheckinId = null }: ProgressProps) {
   const self = athleteId === viewerId;
   const [tab, setTab] = useState<"measurements" | "checkins" | "photos">(initialTab);
   const [measurements, setMeasurements] = useState<Measurement[]>([]);
@@ -214,7 +214,7 @@ function ProgressContent({ athleteId, viewerId, coachId, initialTab = "measureme
       {self && <WeeklyForm athleteId={athleteId} coachId={coachId} checks={checks} photos={photos} loading={loading} onSaved={load} onOpenPhotos={() => setTab("photos")} />}
       <section className="v2-card"><div className="v2-section-heading"><div><span className={styles.eyebrow}>KONTROL GEÇMİŞİ</span><h3>{self ? "Gönderimlerin ve koç geri bildirimin" : "Kontroller ve geri bildirim"}</h3></div></div>
         {!loading && !checks.length && <div className="v2-empty">Henüz haftalık kontrol gönderilmedi.</div>}
-        <div className={styles.checkinList}>{checks.map(item => <CheckinCard key={item.id} item={item} canReview={!self && item.coach_id === viewerId} viewerId={viewerId} onSaved={load} />)}</div>
+        <div className={styles.checkinList}>{checks.map(item => <CheckinCard key={item.id} item={item} focused={focusCheckinId === item.id} canReview={!self && item.coach_id === viewerId} viewerId={viewerId} onSaved={load} />)}</div>
         {legacy.length > 0 && <details className={styles.details}><summary>Önceki sürümden kayıtlar ({legacy.length})</summary><div className={styles.checkinList}>{legacy.map(item => <article className={styles.legacyCard} key={item.id}><strong>{formatDate(item.log_date)}</strong><p>{item.payload?.weight != null ? `${numberFormat.format(Number(item.payload.weight))} kg` : "Kilo girilmedi"}{item.payload?.waist != null ? ` · Bel ${numberFormat.format(Number(item.payload.waist))} cm` : ""}</p>{typeof item.payload?.notes === "string" && <p className={styles.notes}>{item.payload.notes}</p>}</article>)}</div></details>}
       </section>
     </div>
@@ -342,13 +342,15 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
   </section>;
 }
 
-function CheckinCard({ item, canReview, viewerId, onSaved }: { item: Checkin; canReview: boolean; viewerId: string; onSaved: () => Promise<void> }) {
+function CheckinCard({ item, focused, canReview, viewerId, onSaved }: { item: Checkin; focused: boolean; canReview: boolean; viewerId: string; onSaved: () => Promise<void> }) {
   const [feedback, setFeedback] = useState(item.coach_feedback ?? "");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const pending = useRef(false);
   const [viewedAt, setViewedAt] = useState<string | null>(item.coach_viewed_at);
   const marking = useRef(false);
+  const detailRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => { if (focused) { detailRef.current?.scrollIntoView({behavior:"smooth",block:"center"}); } }, [focused]);
   useEffect(() => { setFeedback(item.coach_feedback ?? ""); }, [item.coach_feedback]);
   useEffect(() => { setViewedAt(item.coach_viewed_at); }, [item.coach_viewed_at]);
   async function markViewed() {
@@ -372,7 +374,7 @@ function CheckinCard({ item, canReview, viewerId, onSaved }: { item: Checkin; ca
     } catch (cause) { setNotice({ text: cause instanceof Error ? cause.message : "Geri bildirim kaydedilemedi.", error: true }); }
     finally { setBusy(false); pending.current = false; }
   }
-  return <details className={styles.checkinCard} open={item.status === "pending"} onToggle={event => {if(event.currentTarget.open && canReview) void markViewed();}}>
+  return <details ref={detailRef} className={styles.checkinCard} open={focused || item.status === "pending"} onToggle={event => {if(event.currentTarget.open && canReview) void markViewed();}}>
     <summary><strong>{formatDate(item.check_in_date)}</strong><span className={item.status === "reviewed" ? styles.reviewed : styles.pending}>{item.status === "reviewed" ? "Değerlendirildi" : viewedAt ? "Koç formu görüntüledi" : "Koç değerlendirmesi bekliyor"}</span></summary>
     <div className={styles.checkinBody}>
       {viewedAt && <p className="v2-muted" role="status">✓ Koç formu görüntüledi · {new Date(viewedAt).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})}</p>}
