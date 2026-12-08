@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { EXERCISE_GUIDES, findExerciseGuide, normalizeExerciseAlias, type ExerciseGuide } from "@/lib/coaching/exercise-guides";
 import { safeExerciseImageUrl } from "@/lib/coaching/workouts";
+import { getExerciseLocation } from "@/lib/coaching/home-gym-exercise-catalog";
 import { Icon } from "./icons";
 import styles from "./exercise-picker.module.css";
 
@@ -40,6 +41,7 @@ export function ExercisePicker({ exerciseName, imageUrl, onSelect }: {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  const [location, setLocation] = useState<"all" | "home" | "gym">("all");
   const [notice, setNotice] = useState("");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -49,7 +51,7 @@ export function ExercisePicker({ exerciseName, imageUrl, onSelect }: {
   const customImage = Boolean(imageUrl?.trim());
   const validCustomImage = Boolean(safeExerciseImageUrl(imageUrl));
   const terms = normalizeExerciseAlias(query).split(" ").filter(Boolean);
-  const matches = EXERCISE_GUIDES.filter(guide => (!category || guide.category === category)
+  const matches = EXERCISE_GUIDES.filter(guide => (location === "all" || (location === "home" ? getExerciseLocation(guide.id) === "home" : getExerciseLocation(guide.id) !== "home")) && (!category || guide.category === category)
     && terms.every(term => searchIndex.get(guide.id)!.includes(term)));
 
   useEffect(() => {
@@ -84,7 +86,7 @@ export function ExercisePicker({ exerciseName, imageUrl, onSelect }: {
   return <div className={styles.picker}>
     <div className={styles.editorRow}>
       <button type="button" ref={triggerRef} className={styles.trigger} aria-haspopup="dialog" aria-expanded={open}
-        onClick={() => { setQuery(""); setCategory(""); setNotice(""); setOpen(true); }}>
+        onClick={() => { setQuery(""); setCategory(""); setLocation("all"); setNotice(""); setOpen(true); }}>
         <Icon name="training" width={19} height={19}/>Hareket kütüphanesinden seç
       </button>
       <div className={styles.source}>
@@ -107,15 +109,20 @@ export function ExercisePicker({ exerciseName, imageUrl, onSelect }: {
           <label className={styles.search}><span className={styles.srOnly}>Hareket, kas grubu veya ekipman ara</span><Icon name="search" width={20} height={20}/><input ref={searchRef} type="search" value={query} maxLength={120}
             onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Enter") event.preventDefault(); if (event.key === "Escape") { event.preventDefault(); closePicker(); } }}
             placeholder="Hareket, kas grubu veya ekipman ara"/></label>
+          <div className={styles.categories} aria-label="Antrenman ortamına göre filtrele">
+            <button type="button" aria-pressed={location === "all"} onClick={() => setLocation("all")}>Tümü</button>
+            <button type="button" aria-pressed={location === "home"} onClick={() => setLocation("home")}>Ev</button>
+            <button type="button" aria-pressed={location === "gym"} onClick={() => setLocation("gym")}>Spor Salonu</button>
+          </div>
           <div className={styles.categories} aria-label="Kas grubuna göre filtrele">
             <button type="button" aria-pressed={!category} onClick={() => setCategory("")}>Tümü <span>{EXERCISE_GUIDES.length}</span></button>
             {categories.map(item => <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}
           </div>
           <p id={`${id}-policy`} className={styles.policy}>Hareketi değiştirmek özel görsel, video ve teknik notu temizler. Set hedeflerin korunur.</p>
         </div>
-        <div className={styles.resultsHeader}><span role="status" aria-live="polite">{matches.length} hareket{category ? ` · ${category}` : ""}</span>{(query || category) && <button type="button" onClick={() => { setQuery(""); setCategory(""); }}>Filtreleri temizle</button>}</div>
+        <div className={styles.resultsHeader}><span role="status" aria-live="polite">{matches.length} hareket{category ? ` · ${category}` : ""}</span>{(query || category || location !== "all") && <button type="button" onClick={() => { setQuery(""); setCategory(""); setLocation("all"); }}>Filtreleri temizle</button>}</div>
         <div className={styles.results}>
-          {matches.length > 0 ? <div className={styles.grid}>{matches.map(guide => <GuideCard key={guide.id} guide={guide} selected={guide.id === currentGuide?.id} onSelect={() => selectGuide(guide)}/>)}</div> : <div className={styles.empty}><Icon name="search" width={32} height={32}/><strong>Bu aramada hareket bulunamadı.</strong><p>Başka bir ad, kas grubu veya ekipman deneyebilirsin. Kütüphanede olmayan hareketlerin adını editörde kendin yazabilirsin.</p><button type="button" className="v2-button secondary" onClick={() => { setQuery(""); setCategory(""); }}>Tüm hareketleri göster</button></div>}
+          {matches.length > 0 ? <div className={styles.grid}>{matches.map(guide => <GuideCard key={guide.id} guide={guide} selected={guide.id === currentGuide?.id} onSelect={() => selectGuide(guide)}/>)}</div> : <div className={styles.empty}><Icon name="search" width={32} height={32}/><strong>Bu aramada hareket bulunamadı.</strong><p>Başka bir ad, kas grubu veya ekipman deneyebilirsin. Kütüphanede olmayan hareketlerin adını editörde kendin yazabilirsin.</p><button type="button" className="v2-button secondary" onClick={() => { setQuery(""); setCategory(""); setLocation("all"); }}>Tüm hareketleri göster</button></div>}
         </div>
         <footer className={styles.footer}><span>Mevcut hareketi tekrar seçersen notların ve özel medyan korunur.</span><button type="button" onClick={closePicker}>Vazgeç</button></footer>
       </div>
