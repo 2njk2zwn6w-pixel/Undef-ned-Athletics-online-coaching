@@ -196,6 +196,10 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
       {!ready && <div className="v2-empty" role="status">{syncing ? "Çalışma alanın yükleniyor…" : "Verileri almak için tekrar dene."}</div>}
       {ready && <>
         <section hidden={tab !== "overview"} aria-label={coach ? "Koç özeti" : "Bugünkü özet"}>
+          <section aria-label="Supplement Store kısa yol" style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:14,padding:"16px 18px",marginBottom:16,border:"1px solid #cba75b66",borderRadius:16,background:"linear-gradient(120deg,#181919,#302719)"}}>
+            <div><span className={styles.eyebrow}>UNDEFINED × DR. SUPPLEMENT</span><h2 style={{margin:"6px 0",fontSize:20}}>Supplement Store</h2><p style={{margin:0,fontSize:13,opacity:.8}}>Sponsor mağazası · ALB10 indirim kodu</p></div>
+            <button type="button" className="v2-button" onClick={() => navigate("shop")}><Icon name="nutrition" width={17} height={17}/> Alışverişe Git</button>
+          </section>
           {!coach && <section className={styles.formCheckShortcut} aria-label="Form Check hızlı erişim">
             <div className={styles.formCheckShortcutIcon}><Icon name="camera" width={28} height={28}/></div>
             <div className={styles.formCheckShortcutText}><span className={styles.eyebrow}>HAFTALIK FORM KONTROLÜ</span><h2>Form Check zamanı.</h2><p>Fotoğraflarını, kilonu ve haftalık durumunu koçuna kolayca gönder.</p></div>
