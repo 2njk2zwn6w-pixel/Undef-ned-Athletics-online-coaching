@@ -325,3 +325,14 @@
 @media (prefers-reduced-motion: reduce) {
   .main > section:not([hidden]):not(.pageHeading) { animation: none; }
 }
+
+
+/* Compact, keyboard-accessible coach overview sections */
+.coachAccordion{margin:0 0 16px;border:1px solid #d4b77c40;border-radius:16px;background:linear-gradient(120deg,#171a20,#11141a);overflow:hidden}
+.coachAccordion>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;padding:16px 19px;color:#ecd6a5;list-style:none}
+.coachAccordion>summary::-webkit-details-marker{display:none}
+.coachAccordion>summary strong{font-size:1rem;font-weight:700}
+.coachAccordion>summary span{font-size:.78rem;color:#c9b588}
+.coachAccordion>summary:focus-visible{outline:2px solid #e7bf74;outline-offset:-3px}
+.coachAccordionBody{display:grid;gap:14px;padding:0 14px 14px}
+.coachAccordionBody>.stats,.coachAccordionBody>.overviewGrid{margin-bottom:0}
