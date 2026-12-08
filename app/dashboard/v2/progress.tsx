@@ -225,6 +225,13 @@ function ProgressContent({ athleteId, viewerId, coachId, initialTab = "measureme
 
 function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOpenPhotos }: { athleteId: string; coachId?: string; checks: Checkin[]; photos: Photo[]; loading: boolean; onSaved: () => Promise<void>; onOpenPhotos: () => void }) {
   const [date, setDate] = useState(localDate());
+  const [isSunday, setIsSunday] = useState(() => new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"Europe/Istanbul"}).format(new Date())==="Sun");
+  useEffect(()=>{
+    const refresh=()=>setIsSunday(new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"Europe/Istanbul"}).format(new Date())==="Sun");
+    const timer=window.setInterval(refresh,60000);
+    window.addEventListener("focus",refresh);
+    return()=>{window.clearInterval(timer);window.removeEventListener("focus",refresh);};
+  },[]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [dirty, setDirty] = useState(false);
@@ -255,6 +262,7 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!coachId || reviewed || pending.current) return;
+    if (!isSunday) {setNotice({text:"Form Check yalnızca Pazar günü gönderilebilir. Önceki formlarını görüntülemeye devam edebilirsin.",error:true});return;}
     const form = new FormData(event.currentTarget);
     pending.current = true;
     setBusy(true);
@@ -298,11 +306,12 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
       <div><span>Bu tarihe ait fotoğraflar</span><strong>{matchedPhotos.length ? `${matchedPhotos.length} fotoğraf` : "Henüz eklenmedi"}</strong></div>
     </div>
     <NoticeText notice={notice} />
+    {!isSunday && <div className={styles.reviewedBanner}><Icon name="calendar"/><div><strong>Form Check gönderimi Pazar günleri açık.</strong><p>Bugün form gönderemezsin. Önceki kontrollerini ve koç geri bildirimlerini inceleyebilirsin.</p></div></div>}
     {!coachId ? <div className={`v2-card ${styles.disconnectedState}`}><Icon name="people" width={28} height={28} /><div><h3>Koç bağlantını bekliyoruz.</h3><p>Haftalık kontrol göndermek için hesabının bir koça bağlanması gerekiyor. Ölçümlerini ve fotoğraflarını kaydetmeye devam edebilirsin.</p></div></div> : <>
       {reviewed && <div className={styles.reviewedBanner}><Icon name="check" /><div><strong>Koçun bu kontrolü değerlendirdi.</strong><p>Geri bildirimini aşağıdaki kontrol geçmişinden okuyabilirsin. Yeni bir kontrol göndermek için başka bir tarih seç.</p></div></div>}
       <div className={styles.weeklyLayout}>
         <form id={formId} key={formKey} className={styles.weeklyForm} onSubmit={submit} onChange={readSummary}>
-          <fieldset className={styles.fieldset} disabled={busy || loading || reviewed}>
+          <fieldset className={styles.fieldset} disabled={busy || loading || reviewed || !isSunday}>
             <section className={`v2-card ${styles.formSection}`}>
               <div className={styles.sectionHeading}><span className={styles.sectionIcon}><Icon name="profile" /></span><div><h3>Ölçümlerin</h3><p>Güncel kilonu gir. Diğer ölçümleri istersen ekleyebilirsin.</p></div></div>
               <MeasurementInputs compact defaults={existing ? { ...existing, body_weight_kg: existing.body_weight ?? undefined } : undefined} />
