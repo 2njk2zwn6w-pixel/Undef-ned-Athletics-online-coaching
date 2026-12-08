@@ -18,7 +18,7 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onO
   const db=createClient();
   const since=new Date(Date.now()-30*86400000).toISOString();
   const [c,s,r,m]=await Promise.all([
-   db.from("check_ins").select("id,athlete_id,check_in_date,status,coach_viewed_at").eq("coach_id",coachId).eq("status","pending").order("check_in_date",{ascending:false}).limit(100),
+   db.from("check_ins").select("id,athlete_id,check_in_date,status,coach_viewed_at").eq("coach_id",coachId).eq("status","pending").is("coach_viewed_at",null).order("check_in_date",{ascending:false}).limit(100),
    db.from("workout_sessions").select("athlete_id,completed_at").in("athlete_id",athletes.length?athletes.map(a=>a.id):["00000000-0000-0000-0000-000000000000"]).not("completed_at","is",null).gte("completed_at",since).order("completed_at",{ascending:false}).limit(1000),
    db.rpc("ua_admin_student_coaching_queue"),
    db.from("messages").select("id",{count:"exact",head:true}).eq("receiver_id",coachId).is("read_at",null)
@@ -39,7 +39,7 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onO
   if(failure||!data){
    setError("Form görüntülendi olarak işaretlenemedi: "+(failure?.message||"Kayıt doğrulanamadı."));
   }else{
-   setChecks(old=>old.map(item=>item.id===check.id?{...item,coach_viewed_at:String(data)}:item));
+   setChecks(old=>old.filter(item=>item.id!==check.id));
   }
   setMarkingId(null);
  }
@@ -51,7 +51,8 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onO
  const paid=requests.filter(r=>r.status==="approved");
  const month=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Istanbul"}).slice(0,7);
  const monthly=paid.filter(r=>(r.reviewed_at||r.created_at).slice(0,7)===month).reduce((n,r)=>n+Number(r.amount_try||0),0);
- const cards=[["Aktif sporcular",athletes.length,"athletes" as const],["Form kontrolü",checks.length,"formcheck" as const],["Son 7 gün kaydı yok",inactive.length,"athletes" as const],["7 gün içinde paket bitişi",ending.length,"athletes" as const]];
+ const pendingChecks=checks.filter(check=>!check.coach_viewed_at);
+ const cards=[["Aktif sporcular",athletes.length,"athletes" as const],["Form kontrolü",pendingChecks.length,"formcheck" as const],["Son 7 gün kaydı yok",inactive.length,"athletes" as const],["7 gün içinde paket bitişi",ending.length,"athletes" as const]];
  return <section className="v2-card" aria-label="Koç Komuta Merkezi">
   <div className="v2-section-heading"><div><p style={{color:"#d4b77c",letterSpacing:".13em",fontSize:12}}>UNDEFINED · COACH CONTROL</p><h2>Koç Komuta Merkezi</h2></div><button type="button" className="v2-button secondary" onClick={()=>{setError("");void load().catch(e=>setError(e.message));}}>Yenile</button></div>
   <p className="v2-muted">Yalnızca sana bağlı sporcuların ve kendi koçluk satışların. Antrenman uyarıları son 7 gündeki tamamlanan kayıtları temel alır.</p>
@@ -59,8 +60,8 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onO
    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))",gap:10}}>
     {cards.map(([title,count,tab])=><button type="button" key={title} onClick={()=>{if(tab==="formcheck"){setShowPendingChecks(v=>!v);}else onTab(tab as "athletes"|"progress"|"formcheck");}} style={{background:"#d4b77c12",border:"1px solid #d4b77c35",borderRadius:14,color:"inherit",textAlign:"left",padding:15,display:"grid",gap:8}}><span style={{color:"#c8bca4",fontSize:13}}>{title}</span><strong style={{fontSize:27,color:"#e6d0a0"}}>{count}</strong>{tab==="formcheck"&&<small style={{color:"#e9cf94"}}>{showPendingChecks?"Bekleyen formları kapat ▲":"Bekleyen formları göster ▼"}</small>}</button>)}
    </div>
-   {showPendingChecks && !!checks.length&&<div id="ua-pending-checkins" style={{marginTop:16,padding:14,border:"1px solid #d4b77c55",borderRadius:14,background:"#d4b77c0b"}}><h3>Bekleyen Form Check · {checks.length}</h3><p className="v2-muted">Öğrenciye dokunarak formu açabilirsin. Gördüğün formu bu ekrandan da işaretleyebilirsin.</p>
-    {checks.slice(0,20).map(check=><div key={check.id} style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:10,padding:"12px 0",borderBottom:"1px solid #ffffff22"}}>
+   {showPendingChecks && !!pendingChecks.length&&<div id="ua-pending-checkins" style={{marginTop:16,padding:14,border:"1px solid #d4b77c55",borderRadius:14,background:"#d4b77c0b"}}><h3>Bekleyen Form Check · {pendingChecks.length}</h3><p className="v2-muted">Öğrenciye dokunarak formu açabilirsin. Gördüğün formu bu ekrandan da işaretleyebilirsin.</p>
+    {pendingChecks.slice(0,20).map(check=><div key={check.id} style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:10,padding:"12px 0",borderBottom:"1px solid #ffffff22"}}>
      <button type="button" onClick={()=>onOpenCheckin(check.athlete_id,check.id)} style={{display:"grid",gap:5,flex:"1 1 180px",textAlign:"left",border:0,background:"none",color:"inherit",cursor:"pointer",padding:0}}>
       <strong>{name(check.athlete_id,athletes)}</strong><small className="v2-muted">{date(check.check_in_date)} · Formu aç</small>
      </button>
