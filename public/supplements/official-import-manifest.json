@@ -1,0 +1,137 @@
+{
+  "source": "Official sponsor catalog; not the user's original attachment bytes",
+  "imported": [
+    {
+      "name": "whey-protein",
+      "page": "https://drsupplement.com.tr/whey-protein",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/575741e3-f027-4e00-a57d-91dfc60a5933/1080/whey-protein-donut.jpg",
+      "sha256": "9e354a03454f98bff34bf66bef652925e4965b374ae0863f0318292eb4c809b0"
+    },
+    {
+      "name": "creatine",
+      "page": "https://drsupplement.com.tr/golden-creatine-monohidrat-300-gram-100-servis",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/dc03e362-b8cb-4d0f-8708-1b2270ed1e58/1080/ac1.jpg",
+      "sha256": "1d9de50e7eefa8e81c5a6a288c9200f630133ca5f971c043831ca2af6f02b0cb"
+    },
+    {
+      "name": "pre-workout",
+      "page": "https://drsupplement.com.tr/golden-preworkout-300-gram-30-servis-special-lime-aromali",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/53bb79cf-b623-463b-ab20-9d59ba2ed488/1080/ac1.jpg",
+      "sha256": "cdb4b12b8d7478fef9c5bac06f31a445a97426012579ab50261a77fd66d7804b"
+    },
+    {
+      "name": "rice-cream",
+      "page": "https://drsupplement.com.tr/rice-meal-700-gr-14-servis-coconut-aromali",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/d40d0592-acfc-4ca1-bed9-714fa0387ce2/1080/ac1.jpg",
+      "sha256": "219258e9f20a05060cdb4118554f985f0c323714268408a6dede27c466567005"
+    },
+    {
+      "name": "isolate-whey",
+      "page": "https://drsupplement.com.tr/isolate-whey-300-gr-visne-brownie",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/aac26430-fb7e-46db-a361-87202815427f/1080/izole.jpg",
+      "sha256": "6064cd2f22a145995cbd8167488367776fe0fcec56bccc1fa5b8a2f61874e8f2"
+    },
+    {
+      "name": "vegan-protein",
+      "page": "https://drsupplement.com.tr/golden-whey-900-gr-25-servis-vegan-aromali",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/5e7d0753-54e4-41d4-80c3-788624707117/1080/vegan.jpg",
+      "sha256": "a405a3a8650a24f691627fad22bd4260e53b7b4a3d81c2f6aaad1098f04d34cf"
+    },
+    {
+      "name": "bcaa",
+      "page": "https://drsupplement.com.tr/golden-bcaa-300-gram-30-servis-mullberry-aromali",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/2fbf5df3-ef8b-43dd-a76d-9a54d1de63c5/1080/ac1.jpg",
+      "sha256": "86c5a1a7e2f5d310fb34bc528d10251aa576cc61eb2624017c2cc43f2d200024"
+    },
+    {
+      "name": "glutamine",
+      "page": "https://drsupplement.com.tr/golden-glutamin-300-gram-30-servis-cool-lime-aromali",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/62c585f2-666e-4c00-b623-5fe352d2766e/1080/ac1.jpg",
+      "sha256": "e8fe95ead5b9ec7fd7249022e94485881da9524d2a46167b3f3e527bb8914ac2"
+    },
+    {
+      "name": "electrobalance-eaa",
+      "page": "https://drsupplement.com.tr/electrobalance-eaa-30-servis",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/f17ad0f3-2a1a-4c2e-8543-8b7c88ef4990/1080/elektro.jpg",
+      "sha256": "8adce599f9a35c6d9a617c14e8a27708c861b6efc9845d37bb546ee6bf02c1d2"
+    },
+    {
+      "name": "citrulline",
+      "page": "https://drsupplement.com.tr/citrulline-150-gram-150-servis",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/6f4aeb70-f7d5-4fb8-b6e1-0ac09fb51696/1080/cit.jpg",
+      "sha256": "7a8c2c31a741ece5f50eaff95b0807642899dc00b7e77a81e078810f700d830e"
+    },
+    {
+      "name": "l-carnitine",
+      "page": "https://drsupplement.com.tr/golden-l-carnitine-1000-ml-30-servis-special-lime-aromali",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/c9c785fc-897f-46f3-b215-89932f8bdea0/1080/l-carnitine-ice-tea-.jpg",
+      "sha256": "49b67c9481418e71861db8bd4047d2f9439dfa1ce8ef71ac9882050fdf08003c"
+    },
+    {
+      "name": "glycerol",
+      "page": "https://drsupplement.com.tr/glycerol-30-servis-aromasiz",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/0b9fb54b-91f8-48fb-804e-8eb5d19a502d/1080/ac1.jpg",
+      "sha256": "608555a83221e758f38ec7b36816a92f69924f0f4d0ef827ef05e1020c60692b"
+    },
+    {
+      "name": "rebound-post-workout",
+      "page": "https://drsupplement.com.tr/rebound-post-workout-30-servis",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/8704d3e4-d2e8-4534-8531-76b20f9858c7/1080/ac1.jpg",
+      "sha256": "ca40a0bc5f4ca04969bc91c83344abe44ff34efefb3dc5702961c998e54778e6"
+    },
+    {
+      "name": "suppmeal-ogun-tozu",
+      "page": "https://drsupplement.com.tr/suppmeal-ogun-tozu",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/beafa835-c512-461f-b992-f54e1690dfed/1080/ac1.jpg",
+      "sha256": "2b82d3a33b8760c06bf611981f245155c0f10ccd71ba88c66c417cdb73989c8d"
+    },
+    {
+      "name": "mass-hack-carboeffect",
+      "page": "https://drsupplement.com.tr/mass-hack-carboeffect-20-servis",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/40dac357-bd11-4628-8af5-8491c02070e5/1080/mass.jpg",
+      "sha256": "d1187c25388178551ffaeebe855b858a6e0adbbba342307c1ec192818ebb0d7c"
+    },
+    {
+      "name": "arginine",
+      "page": "https://drsupplement.com.tr/arginine-300-gram-lime-aromali",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/17319276-3ded-4a8a-bd7f-06de0f67e5b2/1080/argine.jpg",
+      "sha256": "282f2afb13e842014f195220f14694b7c4ef86ae3b3f9851399431c5c1b3e1c4"
+    },
+    {
+      "name": "alkalizer",
+      "page": "https://drsupplement.com.tr/golden-alkalizer-300-gr-30-servis-mango-aromali",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/31ce18fe-d9fa-48cf-9725-3356055844ea/1080/ac1.jpg",
+      "sha256": "87726391119e3cc2ff8c9b91909dbf12af108dfe87d146bae34cd8c6088a5f06"
+    },
+    {
+      "name": "glow-up",
+      "page": "https://drsupplement.com.tr/glow-up-kolajen-30-servis",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/55525248-bac8-4ff5-8d99-0f225830267d/1080/glow-up.jpg",
+      "sha256": "91dd7d02176e60c157cdec1c70837d0e7f7bd4600a67756b02ee800891157b78"
+    },
+    {
+      "name": "herbina-d3k2",
+      "page": "https://drsupplement.com.tr/herbina-d3k2",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/fd096099-c3ec-41db-9925-d7f7f499d8c3/1080/d3k2-kapak.jpg",
+      "sha256": "17aedd60d2d1ead744552135d9addc4f1543f787d084ce586dc1c0b2936dd4d6"
+    },
+    {
+      "name": "herbina-milk-thistle",
+      "page": "https://drsupplement.com.tr/herbina-milk-thistle---deve-dikeni--enginar--karahindiba-ekstresi-90-kapsul",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/e2822b75-4e99-4a90-a967-1ae179f3cc58/1080/herbina-deve-dikeni.jpg",
+      "sha256": "5cc843e1969fd558b8c15c8560cdf2b6c525866bf133ff9d21c4bf7bcd99a015"
+    },
+    {
+      "name": "whey-creatine-paketi",
+      "page": "https://drsupplement.com.tr/900-gr-whey-300-gr-creatine-paketi",
+      "image_source": "https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/dee37ffb-092f-4d16-bd00-65c589ec52dd/1080/chatgpt-image-30-haz-2026-20-29-15.jpg",
+      "sha256": "f3bfd88f29c7cb23a5bb86e2d16979edf3385adf0dbadf23a89b6e60571573a8"
+    }
+  ],
+  "preexisting": [],
+  "unmatched": [
+    "sporcu-kahvesi",
+    "herbina-multivitamin",
+    "whey-rice-paketi"
+  ]
+}
