@@ -4,36 +4,41 @@ import { useEffect, useMemo, useState } from "react";
 
 const SHOP = "https://drsupplement.com.tr";
 const PRODUCTS = [
-  { name:"Whey Protein",category:"Protein",url:SHOP+"/350-gr-whey-chocolatedonut-aromali",image:"https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/de88d985-bfad-4541-8822-d2230c017e8e/3840/mockup.webp",emoji:"🥛",detail:"Protein tozu seçenekleri" },
-  { name:"Creatine 300 g",category:"Performans",url:SHOP+"/golden-creatine-monohidrat-300-gram-100-servis",image:"https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/1fc82df0-2660-4e19-8275-7c2c32728b84/3840/creatin1.webp",emoji:"💪",detail:"Kreatin ürünleri" },
-  { name:"PRE-DR",category:"Performans",url:SHOP+"/golden-preworkout-300-gram-30-servis-special-lime-aromali",image:"https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/ebfe9ca8-1029-4590-871e-b7fc0afb43ec/3840/chatgpt-image-9-agu-2026-09-58-02.webp",emoji:"⚡",detail:"Antrenman öncesi ürünler" },
-  { name:"Pirinç Unu 700 g",category:"Beslenme",url:SHOP+"/rice-meal-700-gr-14-servis-coconut-aromali",image:"https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/070bbd84-ed7a-40a6-83aa-098f80b756c7/3840/cikolata.webp",emoji:"🌾",detail:"Karbonhidrat ürünleri" },
+  { name:"Whey Protein",category:"Protein",url:SHOP+"/350-gr-whey-chocolatedonut-aromali",image:"https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/de88d985-bfad-4541-8822-d2230c017e8e/3840/mockup.webp",localImage:"/supplements/whey-protein.webp",emoji:"🥛",detail:"Protein tozu seçenekleri" },
+  { name:"Creatine 300 g",category:"Performans",url:SHOP+"/golden-creatine-monohidrat-300-gram-100-servis",image:"https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/1fc82df0-2660-4e19-8275-7c2c32728b84/3840/creatin1.webp",localImage:"/supplements/creatine.webp",emoji:"💪",detail:"Kreatin ürünleri" },
+  { name:"PRE-DR",category:"Performans",url:SHOP+"/golden-preworkout-300-gram-30-servis-special-lime-aromali",image:"https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/ebfe9ca8-1029-4590-871e-b7fc0afb43ec/3840/chatgpt-image-9-agu-2026-09-58-02.webp",localImage:"/supplements/pre-workout.webp",emoji:"⚡",detail:"Antrenman öncesi ürünler" },
+  { name:"Pirinç Unu 700 g",category:"Beslenme",url:SHOP+"/rice-meal-700-gr-14-servis-coconut-aromali",image:"https://cdn.myikas.com/images/5acc350f-22b2-45be-901f-346289a7a1df/070bbd84-ed7a-40a6-83aa-098f80b756c7/3840/cikolata.webp",localImage:"/supplements/rice-cream.webp",emoji:"🌾",detail:"Karbonhidrat ürünleri" },
   { name:"Vitamin ve Mineral",category:"Vitamin",url:SHOP+"/tum-urunler",emoji:"☀️",detail:"Vitamin ve mineral ürünleri" },
   { name:"Avantaj Paketleri",category:"Paket",url:SHOP+"/pages/tum-paketler",emoji:"🎁",detail:"Birlikte sunulan ürün paketleri" },
-  { name:"Isolate Whey",category:"Protein",url:SHOP+"/isolate-whey-300-gr-visne-brownie",emoji:"🥛",detail:"İzole protein seçenekleri" },
-  { name:"Vegan Protein",category:"Protein",url:SHOP+"/golden-whey-900-gr-25-servis-vegan-aromali",emoji:"🌱",detail:"Bitkisel protein seçenekleri" },
-  { name:"BCAA 4:1:1",category:"Amino Asit",url:SHOP+"/golden-bcaa-300-gram-30-servis-mullberry-aromali",emoji:"💧",detail:"BCAA 300 g" },
-  { name:"Glutamin 300 g",category:"Amino Asit",url:SHOP+"/golden-glutamin-300-gram-30-servis-cool-lime-aromali",emoji:"🧪",detail:"Glutamin ürünleri" },
-  { name:"Electrobalance EAA",category:"Amino Asit",url:SHOP+"/electrobalance-eaa-30-servis",emoji:"💦",detail:"EAA ve elektrolit" },
-  { name:"Sitrülin 150 g",category:"Performans",url:SHOP+"/citrulline-150-gram-150-servis",emoji:"⚡",detail:"Sitrülin ürünleri" },
-  { name:"L-Carnitine 1000 ml",category:"Performans",url:SHOP+"/golden-l-carnitine-1000-ml-30-servis-special-lime-aromali",emoji:"🏃",detail:"L-karnitin seçenekleri" },
-  { name:"Glycerol",category:"Performans",url:SHOP+"/glycerol-30-servis-aromasiz",emoji:"💧",detail:"Gliserol ürünleri" },
-  { name:"Rebound Post-Workout",category:"Performans",url:SHOP+"/rebound-post-workout-30-servis",emoji:"🔄",detail:"Antrenman sonrası ürün" },
-  { name:"Suppmeal Öğün Tozu",category:"Beslenme",url:SHOP+"/suppmeal-ogun-tozu",emoji:"🥣",detail:"Öğün tozu seçenekleri" },
-  { name:"Mass Hack Carboeffect+",category:"Beslenme",url:SHOP+"/mass-hack-carboeffect-20-servis",emoji:"🌾",detail:"Karbonhidrat ürünü" },
-  { name:"Magnezyum Complex",category:"Vitamin",url:SHOP+"/magnezyum-complex",emoji:"☀️",detail:"Magnezyum seçenekleri" },
+  { name:"Isolate Whey",category:"Protein",url:SHOP+"/isolate-whey-300-gr-visne-brownie",localImage:"/supplements/isolate-whey.webp",emoji:"🥛",detail:"İzole protein seçenekleri" },
+  { name:"Vegan Protein",category:"Protein",url:SHOP+"/golden-whey-900-gr-25-servis-vegan-aromali",localImage:"/supplements/vegan-protein.webp",emoji:"🌱",detail:"Bitkisel protein seçenekleri" },
+  { name:"BCAA 4:1:1",category:"Amino Asit",url:SHOP+"/golden-bcaa-300-gram-30-servis-mullberry-aromali",localImage:"/supplements/bcaa.webp",emoji:"💧",detail:"BCAA 300 g" },
+  { name:"Glutamin 300 g",category:"Amino Asit",url:SHOP+"/golden-glutamin-300-gram-30-servis-cool-lime-aromali",localImage:"/supplements/glutamine.webp",emoji:"🧪",detail:"Glutamin ürünleri" },
+  { name:"Electrobalance EAA",category:"Amino Asit",url:SHOP+"/electrobalance-eaa-30-servis",localImage:"/supplements/electrobalance-eaa.webp",emoji:"💦",detail:"EAA ve elektrolit" },
+  { name:"Sitrülin 150 g",category:"Performans",url:SHOP+"/citrulline-150-gram-150-servis",localImage:"/supplements/citrulline.webp",emoji:"⚡",detail:"Sitrülin ürünleri" },
+  { name:"L-Carnitine 1000 ml",category:"Performans",url:SHOP+"/golden-l-carnitine-1000-ml-30-servis-special-lime-aromali",localImage:"/supplements/l-carnitine.webp",emoji:"🏃",detail:"L-karnitin seçenekleri" },
+  { name:"Glycerol",category:"Performans",url:SHOP+"/glycerol-30-servis-aromasiz",localImage:"/supplements/glycerol.webp",emoji:"💧",detail:"Gliserol ürünleri" },
+  { name:"Rebound Post-Workout",category:"Performans",url:SHOP+"/rebound-post-workout-30-servis",localImage:"/supplements/rebound-post-workout.webp",emoji:"🔄",detail:"Antrenman sonrası ürün" },
+  { name:"Suppmeal Öğün Tozu",category:"Beslenme",url:SHOP+"/suppmeal-ogun-tozu",localImage:"/supplements/suppmeal-ogun-tozu.webp",emoji:"🥣",detail:"Öğün tozu seçenekleri" },
+  { name:"Mass Hack Carboeffect+",category:"Beslenme",url:SHOP+"/mass-hack-carboeffect-20-servis",localImage:"/supplements/mass-hack-carboeffect.webp",emoji:"🌾",detail:"Karbonhidrat ürünü" },
+  { name:"Magnezyum Sitrat + B6",category:"Vitamin",url:SHOP+"/magnezyum-complex",emoji:"☀️",detail:"Magnezyum seçenekleri" },
   { name:"Herbina D3K2",category:"Vitamin",url:SHOP+"/herbina-d3k2",emoji:"☀️",detail:"D3 ve K2 vitamini" },
-  { name:"Herbina Omega-3",category:"Vitamin",url:SHOP+"/herbina-omega-3",emoji:"🐟",detail:"Omega-3 ürünleri" },
-  { name:"Herbina ZMA",category:"Vitamin",url:SHOP+"/herbina-zma",emoji:"🌙",detail:"Magnezyum, çinko, B6" },
+  { name:"Omega-3 (GrimSupps)",category:"Vitamin",url:SHOP+"/herbina-omega-3",emoji:"🐟",detail:"Omega-3 ürünleri" },
   { name:"Herbina Multivitamin",category:"Vitamin",url:SHOP+"/herbina-multivitamin-mineral-tablet",emoji:"💊",detail:"Multivitamin ürünleri" },
   { name:"Herbina Milk Thistle",category:"Vitamin",url:SHOP+"/herbina-milk-thistle---deve-dikeni--enginar--karahindiba-ekstresi-90-kapsul",emoji:"🌿",detail:"Bitkisel içerikli ürün" },
   { name:"Whey + Creatine Paketi",category:"Paket",url:SHOP+"/900-gr-whey-300-gr-creatine-paketi",emoji:"🎁",detail:"Protein ve kreatin paketi" },
+  { name:"Sporcu Kahvesi",category:"Beslenme",url:SHOP+"/dr-supplement-urunleri",localImage:"/supplements/sporcu-kahvesi.webp",emoji:"☕",detail:"Sporcu kahvesi ürünü" },
+  { name:"Arginine",category:"Amino Asit",url:SHOP+"/dr-supplement-urunleri",localImage:"/supplements/arginine.webp",emoji:"⚡",detail:"L-arjinin" },
+  { name:"Alkalizer",category:"Performans",url:SHOP+"/dr-supplement-urunleri",localImage:"/supplements/alkalizer.webp",emoji:"🥭",detail:"Gold Mango" },
+  { name:"Glow Up",category:"Beslenme",url:SHOP+"/dr-supplement-urunleri",localImage:"/supplements/glow-up.webp",emoji:"✨",detail:"Glow Up ürünü" },
   { name:"Whey Rice Paketi",category:"Paket",url:SHOP+"/pages/tum-paketler",emoji:"🎁",detail:"Protein ve pirinç unu paketi" },
 ];
 const categories=["Tümü","Protein","Performans","Amino Asit","Beslenme","Vitamin","Paket"];
 type Product = (typeof PRODUCTS)[number];
 function ProductCard({p}:{p:Product}){
   const fallback=("image" in p && p.image) ? p.image : null;
+  const localImage=("localImage" in p && p.localImage) ? p.localImage : null;
+  const [localFailed,setLocalFailed]=useState(false);
   const [image,setImage]=useState<string|null>(fallback);
   const [failed,setFailed]=useState(false);
   const isCategory=/\/(tum-urunler|dr-supplement-urunleri|herbina-urunleri|pages\/[^/]+)$/.test(p.url);
