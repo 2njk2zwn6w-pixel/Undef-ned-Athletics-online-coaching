@@ -13,7 +13,7 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onO
  const [checks,setChecks]=useState<Check[]>([]);const [sessions,setSessions]=useState<Session[]>([]);const [requests,setRequests]=useState<Request[]>([]);
  const [unread,setUnread]=useState(0);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
  const [markingId,setMarkingId]=useState<string|null>(null);
- const [showPendingChecks,setShowPendingChecks]=useState(true);
+ const [showPendingChecks,setShowPendingChecks]=useState(false);
  const load=useCallback(async()=>{
   const db=createClient();
   const since=new Date(Date.now()-30*86400000).toISOString();
@@ -57,7 +57,7 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onO
   <p className="v2-muted">Yalnızca sana bağlı sporcuların ve kendi koçluk satışların. Antrenman uyarıları son 7 gündeki tamamlanan kayıtları temel alır.</p>
   {loading?<p className="v2-muted">Koç verileri yükleniyor…</p>:<>
    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))",gap:10}}>
-    {cards.map(([title,count,tab])=><button type="button" key={title} onClick={()=>{if(tab==="formcheck"){setShowPendingChecks(v=>!v);}else onTab(tab as "athletes"|"progress"|"formcheck");}} style={{background:"#d4b77c12",border:"1px solid #d4b77c35",borderRadius:14,color:"inherit",textAlign:"left",padding:15,display:"grid",gap:8}}><span style={{color:"#c8bca4",fontSize:13}}>{title}</span><strong style={{fontSize:27,color:"#e6d0a0"}}>{count}</strong></button>)}
+    {cards.map(([title,count,tab])=><button type="button" key={title} onClick={()=>{if(tab==="formcheck"){setShowPendingChecks(v=>!v);}else onTab(tab as "athletes"|"progress"|"formcheck");}} style={{background:"#d4b77c12",border:"1px solid #d4b77c35",borderRadius:14,color:"inherit",textAlign:"left",padding:15,display:"grid",gap:8}}><span style={{color:"#c8bca4",fontSize:13}}>{title}</span><strong style={{fontSize:27,color:"#e6d0a0"}}>{count}</strong>{tab==="formcheck"&&<small style={{color:"#e9cf94"}}>{showPendingChecks?"Bekleyen formları kapat ▲":"Bekleyen formları göster ▼"}</small>}</button>)}
    </div>
    {showPendingChecks && !!checks.length&&<div id="ua-pending-checkins" style={{marginTop:16,padding:14,border:"1px solid #d4b77c55",borderRadius:14,background:"#d4b77c0b"}}><h3>Bekleyen Form Check · {checks.length}</h3><p className="v2-muted">Öğrenciye dokunarak formu açabilirsin. Gördüğün formu bu ekrandan da işaretleyebilirsin.</p>
     {checks.slice(0,20).map(check=><div key={check.id} style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:10,padding:"12px 0",borderBottom:"1px solid #ffffff22"}}>
