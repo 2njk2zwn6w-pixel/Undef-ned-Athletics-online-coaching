@@ -150,7 +150,6 @@ export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
       </div>;
     })}</div>{!filtered.length&&<p className={styles.collectionNote}>Bu filtrede item bulunamadı.</p>}
    </div>
-   </div>
   </details>
   </>}
  </section>;
