@@ -50,3 +50,12 @@
 .gearList{display:grid;gap:7px;padding:12px;border:1px solid #c8a36a33;border-radius:11px;background:#ffffff05}
 .gearList strong{color:#e2c48e;font-size:.84rem}.gearList span{color:#e0d4c1;font-size:.77rem;overflow-wrap:anywhere}.gearList span[data-rarity=legendary]{color:#f4d28e}.gearList span[data-rarity=epic]{color:#c8aeff}.gearList small{color:#aeb4bd;font-size:.74rem;line-height:1.5}
 @media(max-width:420px){.levelTop{flex-wrap:wrap}.cinematicGear span{min-width:30px;height:30px}}
+
+/* Item catalog stays collapsed when the game opens. */
+.inventoryToggle{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;padding:10px 4px;color:#e8cb91}
+.inventoryToggle::-webkit-details-marker{display:none}
+.inventoryToggle strong{font-size:1rem}
+.inventoryToggle span{font-size:.76rem;color:#c8b88e}
+.inventoryToggle:focus-visible{outline:2px solid #d4b77c;outline-offset:4px;border-radius:6px}
+.inventoryContents{display:grid;gap:15px;padding-top:12px;border-top:1px solid #d1ad7033}
+@media(max-width:520px){.inventoryToggle{align-items:flex-start;flex-direction:column;gap:5px}}
