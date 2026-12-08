@@ -175,7 +175,7 @@ const PRODUCTS = [
     "detail": "Recovery"
   }
 ];
-const categories=["Tümü","Protein","Performans","Amino Asit","Beslenme","Vitamin","Paket"];
+const categories=["Tümü","Protein","Performans","Amino Asit","Beslenme","Vitamin"];
 type Product = (typeof PRODUCTS)[number];
 function ProductCard({p}:{p:Product}){
   const fallback=("image" in p && p.image) ? p.image : null;
@@ -222,6 +222,6 @@ export default function SupplementStore(){
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,210px),1fr))",gap:14}}>
       {products.map(p=><ProductCard key={p.name} p={p}/>)}
     </div>
-    <p style={{opacity:.65,fontSize:12}}>Ürün ve stok bilgileri için sponsorun resmî sayfası esas alınır. Mevcut yerel görseller önceliklidir. Yerel görsel bulunamazsa uygun resmî ürün görseli denenir; erişilemiyorsa simge gösterilir. Otomatik fiyat ve stok senkronizasyonu henüz bağlı değildir.</p>
+    <p style={{opacity:.65,fontSize:12}}>Ürün ve stok bilgileri için markanın resmî sayfası esas alınır. Mevcut yerel görseller önceliklidir. Yerel görsel bulunamazsa uygun resmî ürün görseli denenir; erişilemiyorsa simge gösterilir. Otomatik fiyat ve stok senkronizasyonu henüz bağlı değildir.</p>
   </section>;
 }
