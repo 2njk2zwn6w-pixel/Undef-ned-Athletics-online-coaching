@@ -13,6 +13,7 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onO
  const [checks,setChecks]=useState<Check[]>([]);const [sessions,setSessions]=useState<Session[]>([]);const [requests,setRequests]=useState<Request[]>([]);
  const [unread,setUnread]=useState(0);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
  const [markingId,setMarkingId]=useState<string|null>(null);
+ const [showPendingChecks,setShowPendingChecks]=useState(true);
  const load=useCallback(async()=>{
   const db=createClient();
   const since=new Date(Date.now()-30*86400000).toISOString();
@@ -56,14 +57,9 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onO
   <p className="v2-muted">Yalnızca sana bağlı sporcuların ve kendi koçluk satışların. Antrenman uyarıları son 7 gündeki tamamlanan kayıtları temel alır.</p>
   {loading?<p className="v2-muted">Koç verileri yükleniyor…</p>:<>
    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))",gap:10}}>
-    {cards.map(([title,count,tab])=><button type="button" key={title} onClick={()=>onTab(tab as "athletes"|"progress"|"formcheck")} style={{background:"#d4b77c12",border:"1px solid #d4b77c35",borderRadius:14,color:"inherit",textAlign:"left",padding:15,display:"grid",gap:8}}><span style={{color:"#c8bca4",fontSize:13}}>{title}</span><strong style={{fontSize:27,color:"#e6d0a0"}}>{count}</strong></button>)}
+    {cards.map(([title,count,tab])=><button type="button" key={title} onClick={()=>{if(tab==="formcheck"){setShowPendingChecks(v=>!v);}else onTab(tab as "athletes"|"progress"|"formcheck");}} style={{background:"#d4b77c12",border:"1px solid #d4b77c35",borderRadius:14,color:"inherit",textAlign:"left",padding:15,display:"grid",gap:8}}><span style={{color:"#c8bca4",fontSize:13}}>{title}</span><strong style={{fontSize:27,color:"#e6d0a0"}}>{count}</strong></button>)}
    </div>
-   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:10,marginTop:14}}>
-    <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Bu ay onaylanan paket tutarı</span><h3>{money(monthly)}</h3><small className="v2-muted">Gelir özeti; banka tahsilatı ve iadeler ayrıca kontrol edilmeli.</small></div>
-    <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Ödeme bekleyen başvurular</span><h3>{pending.length}</h3><button type="button" className="v2-button secondary" onClick={()=>onTab("athletes")}>Başvuruları yönet</button></div>
-    <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Okunmamış mesajlar</span><h3>{unread}</h3><button type="button" className="v2-button secondary" onClick={()=>onTab("messages")}>Mesajları aç</button></div>
-   </div>
-   {!!checks.length&&<div style={{marginTop:18}}><h3>İncelenmeyi bekleyen formlar</h3><p className="v2-muted">Öğrenciye dokunarak formu açabilirsin. Gördüğün formu bu ekrandan da işaretleyebilirsin.</p>
+   {showPendingChecks && !!checks.length&&<div id="ua-pending-checkins" style={{marginTop:16,padding:14,border:"1px solid #d4b77c55",borderRadius:14,background:"#d4b77c0b"}}><h3>Bekleyen Form Check · {checks.length}</h3><p className="v2-muted">Öğrenciye dokunarak formu açabilirsin. Gördüğün formu bu ekrandan da işaretleyebilirsin.</p>
     {checks.slice(0,20).map(check=><div key={check.id} style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:10,padding:"12px 0",borderBottom:"1px solid #ffffff22"}}>
      <button type="button" onClick={()=>onOpenCheckin(check.athlete_id,check.id)} style={{display:"grid",gap:5,flex:"1 1 180px",textAlign:"left",border:0,background:"none",color:"inherit",cursor:"pointer",padding:0}}>
       <strong>{name(check.athlete_id,athletes)}</strong><small className="v2-muted">{date(check.check_in_date)} · Formu aç</small>
@@ -73,6 +69,11 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onO
        : <button type="button" className="v2-button secondary" disabled={markingId===check.id} onClick={()=>void markViewed(check)}>{markingId===check.id?"İşaretleniyor…":"✓ Forma baktım"}</button>}
     </div>)}
    </div>}
+   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:10,marginTop:14}}>
+    <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Bu ay onaylanan paket tutarı</span><h3>{money(monthly)}</h3><small className="v2-muted">Gelir özeti; banka tahsilatı ve iadeler ayrıca kontrol edilmeli.</small></div>
+    <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Ödeme bekleyen başvurular</span><h3>{pending.length}</h3><button type="button" className="v2-button secondary" onClick={()=>onTab("athletes")}>Başvuruları yönet</button></div>
+    <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Okunmamış mesajlar</span><h3>{unread}</h3><button type="button" className="v2-button secondary" onClick={()=>onTab("messages")}>Mesajları aç</button></div>
+   </div>
    {!!inactive.length&&<div style={{marginTop:18}}><h3>Antrenman kaydı olmayanlar</h3><p className="v2-muted">Son 7 gün. Yeni başlayanlar ve dinlenme dönemleri için uyarı otomatik değerlendirmedir.</p>{inactive.slice(0,8).map(a=><button type="button" key={a.id} className="v2-button secondary" style={{margin:4}} onClick={()=>{onAthlete(a.id);onTab("progress");}}>{a.full_name||"Sporcu"}</button>)}</div>}
   </>}
   {error&&<p className="v2-error" role="alert">{error}</p>}
