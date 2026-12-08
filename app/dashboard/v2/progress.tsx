@@ -28,13 +28,18 @@ function NoticeText({ notice }: { notice: Notice }) {
   return notice ? <div className={notice.error ? styles.noticeError : styles.success} role={notice.error ? "alert" : "status"}>{!notice.error && <Icon name="check" width={19} height={19} />}<span>{notice.text}</span></div> : null;
 }
 
-function MeasurementInputs({ defaults }: { defaults?: Partial<MeasurementFields> }) {
-  return <div className={styles.measurementInputs}>
-    {measurementKeys.map(key => <label className={styles.measurementField} key={key}>
-      <span className={styles.inputLabel}>{measurementLabels[key]}<small>{key === "body_weight_kg" ? "Zorunlu" : "İsteğe bağlı"}</small></span>
-      <span className={styles.inputWithUnit}><input className="v2-input" aria-label={`${measurementLabels[key]} (${key === "body_weight_kg" ? "kg" : "cm"})`} name={key} type="number" inputMode="decimal" min="0.1" step="0.1" max={measurementLimits[key]} required={key === "body_weight_kg"} defaultValue={defaults?.[key] ?? ""} placeholder={key === "body_weight_kg" ? "Kilonu gir" : "—"} /><span aria-hidden="true">{key === "body_weight_kg" ? "kg" : "cm"}</span></span>
-    </label>)}
-  </div>;
+function MeasurementInputs({ defaults, compact = false }: { defaults?: Partial<MeasurementFields>; compact?: boolean }) {
+  const field = (key: MeasurementKey) => <label className={styles.measurementField} key={key}>
+    <span className={styles.inputLabel}>{measurementLabels[key]}<small>{key === "body_weight_kg" ? "Zorunlu" : "İsteğe bağlı"}</small></span>
+    <span className={styles.inputWithUnit}><input className="v2-input" aria-label={`${measurementLabels[key]} (${key === "body_weight_kg" ? "kg" : "cm"})`} name={key} type="number" inputMode="decimal" min="0.1" step="0.1" max={measurementLimits[key]} required={key === "body_weight_kg"} defaultValue={defaults?.[key] ?? ""} placeholder={key === "body_weight_kg" ? "Kilonu gir" : "—"} /><span aria-hidden="true">{key === "body_weight_kg" ? "kg" : "cm"}</span></span>
+  </label>;
+  if (!compact) return <div className={styles.measurementInputs}>{measurementKeys.map(field)}</div>;
+  return <>
+    <div className={styles.measurementInputs}>{field("body_weight_kg")}</div>
+    <details className={styles.details}><summary>İsteğe bağlı çevre ölçümleri · Aç / Kapat</summary>
+      <div className={styles.measurementInputs} style={{marginTop:12}}>{measurementKeys.filter(key => key !== "body_weight_kg").map(field)}</div>
+    </details>
+  </>;
 }
 
 function AdherenceScale({ name, label, description, defaultValue }: { name: "training_adherence" | "nutrition_adherence"; label: string; description: string; defaultValue?: number }) {
@@ -284,7 +289,7 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
 
   return <section className={styles.weeklyWorkspace} aria-label="Haftalık kontrol formu">
     <header className={styles.checkinHero}>
-      <div className={styles.checkinHeroCopy}><span className={styles.eyebrow}>HAFTALIK KONTROL</span><h2>Haftanı birlikte değerlendirelim.</h2><p>Ölçümlerini, program uyumunu ve nasıl hissettiğini paylaş. Bir sonraki adımı koçunla birlikte belirle.</p><span className={`${styles.formStatus} ${reviewed ? styles.statusReviewed : ""}`}><Icon name={reviewed ? "check" : "progress"} width={16} height={16} />{status}</span></div>
+      <div className={styles.checkinHeroCopy}><span className={styles.eyebrow}>HER PAZAR · FORM CHECK</span><h2>Haftalık formunu gönder.</h2><p>1. Kilonu gir · 2. Antrenman ve beslenme uyumunu seç · 3. Uykunu yaz · 4. Gönder. Fotoğraf ve çevre ölçümleri isteğe bağlıdır.</p><span className={`${styles.formStatus} ${reviewed ? styles.statusReviewed : ""}`}><Icon name={reviewed ? "check" : "progress"} width={16} height={16} />{status}</span></div>
       <label className={styles.checkinDate}>Kontrol tarihi<input className="v2-input" aria-label="Kontrol tarihi" type="date" value={date} onChange={event => { setDate(event.target.value); setNotice(null); }} max={localDate()} min="1900-01-01" disabled={busy} /></label>
     </header>
     <div className={styles.weekOverview}>
@@ -300,7 +305,7 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
           <fieldset className={styles.fieldset} disabled={busy || loading || reviewed}>
             <section className={`v2-card ${styles.formSection}`}>
               <div className={styles.sectionHeading}><span className={styles.sectionIcon}><Icon name="profile" /></span><div><h3>Ölçümlerin</h3><p>Güncel kilonu gir. Diğer ölçümleri istersen ekleyebilirsin.</p></div></div>
-              <MeasurementInputs defaults={existing ? { ...existing, body_weight_kg: existing.body_weight ?? undefined } : undefined} />
+              <MeasurementInputs compact defaults={existing ? { ...existing, body_weight_kg: existing.body_weight ?? undefined } : undefined} />
             </section>
             <section className={`v2-card ${styles.formSection}`}>
               <div className={styles.sectionHeading}><span className={styles.sectionIcon}><Icon name="training" /></span><div><h3>Program uyumun</h3><p>Bu hafta planına ne kadar uyabildiğini değerlendir.</p></div></div>
@@ -328,7 +333,7 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
             <div className={styles.summaryPhotos}><Icon name="camera" width={18} height={18} /><p>{matchedPhotos.length ? `${matchedPhotos.length} fotoğraf bu kontrolle ilişkilendirilecek.` : "Bu tarih için fotoğraf yok. Fotoğraflar bölümünden ekleyebilirsin."}</p></div>
             <button type="button" className="v2-button secondary" onClick={onOpenPhotos}><Icon name="camera" width={17} height={17}/>Fotoğraf {matchedPhotos.length ? "ekle veya görüntüle" : "ekle"}</button>
              <button className="v2-button" type="submit" form={formId} disabled={busy || loading || reviewed}>{busy ? "Gönderiliyor…" : reviewed ? "Kontrol değerlendirildi" : existing ? "Kontrolü güncelle" : "Kontrolü gönder"}{!busy && !reviewed && <Icon name="check" width={18} height={18} />}</button>
-            <p className={styles.submitHelp}>{reviewed ? "Değerlendirilen kontrolün kayıtlı olarak saklanır." : existing ? "Koçun değerlendirmeden önce bilgilerini güncelleyebilirsin." : "Kontrolün gönderildiğinde koçun bilgilerini görebilir."}</p>
+            <p className={styles.submitHelp}>{reviewed ? "Değerlendirilen kontrolün kayıtlı olarak saklanır." : existing ? "Koçun değerlendirmeden önce bilgilerini güncelleyebilirsin." : "Form kontrolü her Pazar yapılır. Gönderdiğinde koçun değerlendirmeye alır."}</p>
             {dirty && !reviewed && <p className={styles.unsentNote}>Değişikliklerin henüz gönderilmedi.</p>}
           </div>
         </aside>
