@@ -188,7 +188,7 @@ function ProductCard({p}:{p:Product}){
     if(isCategory)return;
     let active=true;
     const slug=new URL(p.url).pathname;
-    fetch("/api/supplement-image?slug="+encodeURIComponent(slug),{cache:"force-cache"})
+    fetch("/api/supplement-image?slug="+encodeURIComponent(slug)+"&store="+(new URL(p.url).hostname === "detoksfit.com" ? "detoksfit" : "drsupplement"),{cache:"force-cache"})
       .then(r=>r.ok?r.json():null).then(data=>{if(active && typeof data?.image==="string" && /^https:\/\//.test(data.image)){setImage(data.image);setFailed(false);}})
       .catch(()=>{});
     return ()=>{active=false;};
