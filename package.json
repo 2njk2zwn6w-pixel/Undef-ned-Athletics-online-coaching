@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
     "predev": "tsx scripts/generate-exercise-diagrams.ts",
-    "prebuild": "tsx scripts/generate-exercise-diagrams.ts",
+    "prebuild": "node scripts/fetch-detoksfit-product-images.mjs && tsx scripts/generate-exercise-diagrams.ts",
     "pretest": "tsx scripts/generate-exercise-diagrams.ts",
     "exercises:generate": "tsx scripts/generate-exercise-diagrams.ts"
   },
