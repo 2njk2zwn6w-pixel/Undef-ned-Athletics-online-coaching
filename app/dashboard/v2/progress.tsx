@@ -14,7 +14,7 @@ type Checkin = {
   id: string; coach_id: string; athlete_id: string; check_in_date: string;
   body_weight: number | null; waist_cm: number | null; chest_cm: number | null; arm_cm: number | null; leg_cm: number | null;
   nutrition_adherence: number; training_adherence: number; adherence_scale: number; sleep_hours_avg: number;
-  notes: string | null; status: "pending" | "reviewed"; coach_feedback: string; reviewed_at: string | null; created_at: string;
+  notes: string | null; status: "pending" | "reviewed"; coach_feedback: string; reviewed_at: string | null; coach_viewed_at: string | null; created_at: string;
 };
 type LegacyCheckin = { id: string; log_date: string; payload: { weight?: number; waist?: number; notes?: string } };
 type Photo = { id: string; taken_on: string; angle: PhotoAngle; storage_path: string; note: string | null; created_at: string };
@@ -22,7 +22,7 @@ type Notice = { text: string; error?: boolean } | null;
 type ProgressProps = { athleteId: string; viewerId: string; coachId?: string; initialTab?: "measurements" | "checkins" | "photos" };
 const measurementKeys = Object.keys(measurementLabels) as MeasurementKey[];
 const numberFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
-const checkinColumns = "id,coach_id,athlete_id,check_in_date,body_weight,waist_cm,chest_cm,arm_cm,leg_cm,nutrition_adherence,training_adherence,adherence_scale,sleep_hours_avg,notes,status,coach_feedback,reviewed_at,created_at";
+const checkinColumns = "id,coach_id,athlete_id,check_in_date,body_weight,waist_cm,chest_cm,arm_cm,leg_cm,nutrition_adherence,training_adherence,adherence_scale,sleep_hours_avg,notes,status,coach_feedback,reviewed_at,coach_viewed_at,created_at";
 
 function NoticeText({ notice }: { notice: Notice }) {
   return notice ? <div className={notice.error ? styles.noticeError : styles.success} role={notice.error ? "alert" : "status"}>{!notice.error && <Icon name="check" width={19} height={19} />}<span>{notice.text}</span></div> : null;
@@ -285,7 +285,7 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
   const validNutrition = Number(summary.nutrition) >= 1 && Number(summary.nutrition) <= 5;
   const validSleep = summary.sleep.trim() !== "" && Number(summary.sleep) >= 0 && Number(summary.sleep) <= 24;
   const requiredCount = [validWeight, validTraining, validNutrition, validSleep].filter(Boolean).length;
-  const status = loading ? "Kontrol yükleniyor" : reviewed ? "Değerlendirildi" : dirty ? "Gönderilmemiş değişiklikler" : existing ? "Koç değerlendirmesi bekliyor" : "Henüz gönderilmedi";
+  const status = loading ? "Kontrol yükleniyor" : reviewed ? "Değerlendirildi" : dirty ? "Gönderilmemiş değişiklikler" : existing?.coach_viewed_at ? "Koç formu görüntüledi" : existing ? "Koç değerlendirmesi bekliyor" : "Henüz gönderilmedi";
 
   return <section className={styles.weeklyWorkspace} aria-label="Haftalık kontrol formu">
     <header className={styles.checkinHero}>
@@ -347,7 +347,18 @@ function CheckinCard({ item, canReview, viewerId, onSaved }: { item: Checkin; ca
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const pending = useRef(false);
+  const [viewedAt, setViewedAt] = useState<string | null>(item.coach_viewed_at);
+  const marking = useRef(false);
   useEffect(() => { setFeedback(item.coach_feedback ?? ""); }, [item.coach_feedback]);
+  useEffect(() => { setViewedAt(item.coach_viewed_at); }, [item.coach_viewed_at]);
+  async function markViewed() {
+    if (!canReview || viewedAt || marking.current) return;
+    marking.current = true;
+    const {data,error} = await createClient().rpc("mark_checkin_viewed",{p_checkin_id:item.id});
+    marking.current = false;
+    if (error) { setNotice({text:"Form görüntülenme bilgisi kaydedilemedi.",error:true}); return; }
+    if (data) {setViewedAt(String(data)); void onSaved();}
+  }
   async function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canReview || pending.current) return;
@@ -361,9 +372,10 @@ function CheckinCard({ item, canReview, viewerId, onSaved }: { item: Checkin; ca
     } catch (cause) { setNotice({ text: cause instanceof Error ? cause.message : "Geri bildirim kaydedilemedi.", error: true }); }
     finally { setBusy(false); pending.current = false; }
   }
-  return <details className={styles.checkinCard} open={item.status === "pending"}>
-    <summary><strong>{formatDate(item.check_in_date)}</strong><span className={item.status === "reviewed" ? styles.reviewed : styles.pending}>{item.status === "reviewed" ? "Değerlendirildi" : "Koç değerlendirmesi bekliyor"}</span></summary>
+  return <details className={styles.checkinCard} open={item.status === "pending" && !canReview} onToggle={event => {if(event.currentTarget.open && canReview) void markViewed();}}>
+    <summary><strong>{formatDate(item.check_in_date)}</strong><span className={item.status === "reviewed" ? styles.reviewed : styles.pending}>{item.status === "reviewed" ? "Değerlendirildi" : viewedAt ? "Koç formu görüntüledi" : "Koç değerlendirmesi bekliyor"}</span></summary>
     <div className={styles.checkinBody}>
+      {viewedAt && <p className="v2-muted" role="status">✓ Koç formu görüntüledi · {new Date(viewedAt).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})}</p>}
       <div className={styles.checkinMetrics}><span><small>Kilo</small><strong>{item.body_weight == null ? "—" : `${numberFormat.format(Number(item.body_weight))} kg`}</strong></span><span><small>Antrenman</small><strong>{item.training_adherence}/{item.adherence_scale}</strong></span><span><small>Beslenme</small><strong>{item.nutrition_adherence}/{item.adherence_scale}</strong></span><span><small>Uyku</small><strong>{numberFormat.format(Number(item.sleep_hours_avg))} sa</strong></span></div>
       <p className="v2-muted">{(["waist_cm", "chest_cm", "arm_cm", "leg_cm"] as const).filter(key => item[key] != null).map(key => `${measurementLabels[key]} ${numberFormat.format(Number(item[key]))} cm`).join(" · ") || "Çevre ölçümü eklenmedi."}</p>
       {item.notes && <div className={styles.notes}><small className="v2-muted">Sporcu notu</small><p>{item.notes}</p></div>}
