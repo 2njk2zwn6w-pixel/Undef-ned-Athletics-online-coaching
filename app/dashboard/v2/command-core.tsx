@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Icon, type IconName } from "./icons";
 import styles from "./command-core.module.css";
 
-export type CommandTab = "overview" | "athletes" | "nutrition" | "game" | "progress" | "profile" | "notifications" | "coaching" | "appointments";
+export type CommandTab = "overview" | "athletes" | "nutrition" | "game" | "progress" | "profile" | "notifications" | "coaching" | "appointments" | "shop";
 export type GameDestination = "character" | "inventory" | "achievements" | "boss";
 
 type Action = { label: string; icon: IconName; tab: CommandTab; destination?: GameDestination };
@@ -98,6 +98,10 @@ export function CommandCore({
         </button>)}
     </nav>}
     {open && <div className={styles.shortcuts} aria-label="Diğer hızlı bağlantılar">
+      <button type="button" className={styles.notifications} onClick={() => choose("shop")}>
+        <Icon name="nutrition" width={17} height={17}/>
+        Alışveriş · Supplement Store
+      </button>
       <button type="button" className={styles.notifications} onClick={() => choose("appointments")}>
         <Icon name="calendar" width={17} height={17}/>
         PT Randevuları
