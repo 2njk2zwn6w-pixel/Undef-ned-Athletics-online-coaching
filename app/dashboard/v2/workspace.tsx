@@ -36,6 +36,13 @@ const icons: Record<Tab, IconName> = { overview: "home", athletes: "people", tra
 export default function Workspace({ initialProfile }: { initialProfile: Profile }) {
   const router = useRouter();
   const [profile, setProfile] = useState(initialProfile);
+  const [isSunday, setIsSunday] = useState(() => new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "Europe/Istanbul" }).format(new Date()) === "Sun");
+  useEffect(() => {
+    const updateSunday = () => setIsSunday(new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "Europe/Istanbul" }).format(new Date()) === "Sun");
+    const timer = window.setInterval(updateSunday, 60000);
+    window.addEventListener("focus", updateSunday);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", updateSunday); };
+  }, []);
   const coach = profile.role === "coach";
   const [tab, setTab] = useState<Tab>("overview");
   const [visited, setVisited] = useState<Tab[]>(["overview"]);
@@ -200,14 +207,14 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
             <div><span className={styles.eyebrow}>UNDEFINED × DR. SUPPLEMENT</span><h2 style={{margin:"6px 0",fontSize:20}}>Supplement Store</h2><p style={{margin:0,fontSize:13,opacity:.8}}>Sponsor mağazası · ALB10 indirim kodu</p></div>
             <button type="button" className="v2-button" onClick={() => navigate("shop")}><Icon name="nutrition" width={17} height={17}/> Alışverişe Git</button>
           </section>
-          {!coach && <section className={styles.formCheckShortcut} aria-label="Form Check hızlı erişim">
+          {!coach && isSunday && <section className={styles.formCheckShortcut} aria-label="Form Check hızlı erişim">
             <div className={styles.formCheckShortcutIcon}><Icon name="camera" width={28} height={28}/></div>
             <div className={styles.formCheckShortcutText}><span className={styles.eyebrow}>HAFTALIK FORM KONTROLÜ</span><h2>Form Check zamanı.</h2><p>Fotoğraflarını, kilonu ve haftalık durumunu koçuna kolayca gönder.</p></div>
             <button type="button" className={styles.formCheckShortcutButton} onClick={() => navigate("formcheck")}>Form Check Gönder <span aria-hidden="true">→</span></button>
           </section>}
           {!coach && <DailyMission athleteId={profile.id} profile={profile} onNavigate={navigate}/> }
-          {coach && <CoachCommandCenter coachId={profile.id} athletes={contacts} onAthlete={setSelectedAthlete} onTab={navigate}/>}
-          {coach && <section className={styles.coachQuickActions} aria-label="Koç hızlı işlemleri">
+          {coach && <details className={styles.coachAccordion} open><summary><strong>Koç Komuta Merkezi</strong><span>Bugünün takibi · Aç / Kapat</span></summary><div className={styles.coachAccordionBody}><CoachCommandCenter coachId={profile.id} athletes={contacts} onAthlete={setSelectedAthlete} onTab={navigate}/></div></details>}
+          {coach && <details className={styles.coachAccordion}><summary><strong>Hızlı işlemler</strong><span>Aç / Kapat</span></summary><div className={styles.coachAccordionBody}><section className={styles.coachQuickActions} aria-label="Koç hızlı işlemleri">
             <div><span className={styles.eyebrow}>HIZLI İŞLEMLER</span><h2>Bugün ne yapmak istersin?</h2><p>Sporcularını yönetmek ve takip etmek için ihtiyacın olanlar burada.</p></div>
             <div className={styles.quickActionGrid}>
               <button type="button" onClick={() => navigate("athletes")}><Icon name="people"/><span>Sporcularım</span><small>Liste ve davetler</small></button>
@@ -216,14 +223,16 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
               <button type="button" onClick={() => navigate("messages")}><Icon name="message"/><span>Mesajlar</span><small>Sporcularla iletişim</small></button>
                <button type="button" onClick={() => commandNavigate("game", "boss")}><Icon name="trophy"/><span>Raid Ödüllerim</span><small>Boss ödüllerini belirle</small></button>
             </div>
-          </section>}
+          </section></div></details>}
+          <details className={styles.coachAccordion} open={!coach}><summary><strong>{coach ? "Takım istatistikleri" : "Günlük özet"}</strong><span>Aç / Kapat</span></summary><div className={styles.coachAccordionBody}>
           <div className={styles.stats}>
             <Stat icon={coach ? "people" : "training"} label={coach ? "Sporcuların" : "Antrenman planın"} value={coach ? contacts.length : activeTraining.length} detail={coach ? "Birlikte gelişiyoruz" : stats.activePlan ? "Antrenmanın devam ediyor" : "Sana özel planlar"}/>
             <Stat icon={coach ? "training" : "nutrition"} label={coach ? "Aktif programlar" : "Beslenme planın"} value={coach ? activeTraining.length : nutrition.filter(p => p.is_active).length} detail={coach ? "Sporcularına atanan" : "Günlük öğün planların"}/>
             <Stat icon="progress" label={coach ? "Bekleyen check-in" : "Son kilo kaydın"} value={coach ? stats.pending : stats.weight === null ? "—" : `${stats.weight} kg`} detail={coach ? "Değerlendirmeni bekliyor" : "Gelişim alanından kaydet"}/>
           </div>
           <div className={styles.overviewGrid}><div className={styles.focusCard}><div className={styles.focusIcon}><Icon name="training" width={40} height={40}/></div><span className={styles.eyebrow}>{coach ? "PROGRAM STÜDYOSU" : stats.activePlan ? "KALDIĞIN YERDEN" : "BUGÜNKÜ ODAĞIN"}</span><h2>{coach ? "Her sporcuya özel." : currentPlan?.title || "Yeni bir başlangıç."}</h2><p>{coach ? "Antrenman ve beslenme programlarını oluştur, sporcularına ata, sonuçlarını birlikte takip et." : currentPlan ? "Koçunun hedefleri yanında. Gerçek ağırlık ve tekrarlarını her setin sonunda kaydet." : "Koçun program atadığında burada göreceksin. Bu sırada profilini ve başlangıç ölçümlerini tamamlayabilirsin."}</p><div className={styles.heroActions}><button className="v2-button" onClick={() => navigate(coach || currentPlan ? "training" : "profile")}><Icon name={coach ? "plus" : "training"}/>{coach ? "Antrenman yaz" : stats.activePlan ? "Antrenmana devam et" : currentPlan ? "Programımı aç" : "Profilimi tamamla"}</button><button className="v2-button secondary" onClick={() => navigate("nutrition")}><Icon name="nutrition"/>{coach ? "Beslenme yaz" : "Öğünlerim"}</button></div></div><div className={styles.weekCard}><span className={styles.eyebrow}>SON 7 GÜN</span><h2>Antrenman ritmi</h2><div className={styles.largeNumber}>{stats.sessions}<span>tamamlanan antrenman</span></div><p>{coach ? "Sporcularının tamamladığı antrenmanları gelişim alanında inceleyebilirsin." : "Her tamamlanan antrenman, gelişim geçmişine kaydedilir."}</p><button className="v2-button secondary" onClick={() => navigate("progress")}>Gelişimi incele</button></div></div>
-          {coach ? <section className="v2-card"><div className="v2-section-heading"><h2>Sporcularına bir bakış</h2><button className="v2-button secondary" onClick={() => navigate("athletes")}>Tüm sporcular</button></div>{contacts.length ? <div className={styles.quickList}>{contacts.slice(0, 5).map(person => <button key={person.id} onClick={() => { setSelectedAthlete(person.id); navigate("progress"); }}><span className={styles.avatar}>{displayName(person).slice(0, 2).toLocaleUpperCase("tr-TR")}</span><span><strong>{displayName(person)}</strong><small>{person.goal || person.email}</small></span><span className={styles.pill}>{training.filter(p => p.athlete_id === person.id && p.is_active).length} program</span></button>)}</div> : <Empty title="İlk sporcunu ekle" text="Güvenli davet bağlantını paylaş; öğrenci kendi hesabından onaylasın." action="Sporcu ekle" onClick={() => navigate("athletes")}/>}</section> : null }
+          </div></details>
+          {coach ? <details className={styles.coachAccordion}><summary><strong>Sporcularına bir bakış</strong><span>Aç / Kapat</span></summary><div className={styles.coachAccordionBody}><section className="v2-card"><div className="v2-section-heading"><h2>Sporcularına bir bakış</h2><button className="v2-button secondary" onClick={() => navigate("athletes")}>Tüm sporcular</button></div>{contacts.length ? <div className={styles.quickList}>{contacts.slice(0, 5).map(person => <button key={person.id} onClick={() => { setSelectedAthlete(person.id); navigate("progress"); }}><span className={styles.avatar}>{displayName(person).slice(0, 2).toLocaleUpperCase("tr-TR")}</span><span><strong>{displayName(person)}</strong><small>{person.goal || person.email}</small></span><span className={styles.pill}>{training.filter(p => p.athlete_id === person.id && p.is_active).length} program</span></button>)}</div> : <Empty title="İlk sporcunu ekle" text="Güvenli davet bağlantını paylaş; öğrenci kendi hesabından onaylasın." action="Sporcu ekle" onClick={() => navigate("athletes")}/>}</section></div></details> : null }
         </section>
         {!coach && visited.includes("coaching") && <section hidden={tab !== "coaching"}><AthleteOnlineCoaching athleteId={profile.id} isLinked={contacts.length > 0}/></section>}
         {coach && visited.includes("athletes") && <section hidden={tab !== "athletes"}>
