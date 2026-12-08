@@ -178,8 +178,8 @@ const PRODUCTS = [
 const categories=["Tümü","Protein","Performans","Amino Asit","Beslenme","Vitamin"];
 type Product = (typeof PRODUCTS)[number];
 function ProductCard({p}:{p:Product}){
-  const fallback=("image" in p && p.image) ? p.image : null;
-  const localImage=("localImage" in p && p.localImage) ? p.localImage : null;
+  const fallback: string | null = "image" in p && typeof p.image === "string" ? p.image : null;
+  const localImage: string | null = "localImage" in p && typeof p.localImage === "string" ? p.localImage : null;
   const [localFailed,setLocalFailed]=useState(false);
   const [image,setImage]=useState<string|null>(fallback);
   const [failed,setFailed]=useState(false);
