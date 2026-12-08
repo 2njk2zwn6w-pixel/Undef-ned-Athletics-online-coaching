@@ -3,7 +3,7 @@ import {useCallback,useEffect,useMemo,useState} from "react";
 import {createClient} from "@/utils/supabase/client";
 
 type Athlete={id:string;full_name:string|null;email?:string|null};
-type Check={athlete_id:string;id:string;check_in_date:string;status:string};
+type Check={athlete_id:string;id:string;check_in_date:string;status:string;coach_viewed_at:string|null};
 type Session={athlete_id:string;completed_at:string|null};
 type Request={id:string;athlete_id:string;applicant_name:string;amount_try:number;status:string;created_at:string;reviewed_at:string|null;current_ends_at:string|null};
 const money=(n:number)=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0}).format(n);
@@ -12,11 +12,12 @@ const name=(id:string,athletes:Athlete[])=>athletes.find(a=>a.id===id)?.full_nam
 export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onOpenCheckin}:{coachId:string;athletes:Athlete[];onAthlete:(id:string)=>void;onTab:(tab:"progress"|"formcheck"|"athletes"|"messages")=>void;onOpenCheckin:(athleteId:string,checkinId:string)=>void}){
  const [checks,setChecks]=useState<Check[]>([]);const [sessions,setSessions]=useState<Session[]>([]);const [requests,setRequests]=useState<Request[]>([]);
  const [unread,setUnread]=useState(0);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
+ const [markingId,setMarkingId]=useState<string|null>(null);
  const load=useCallback(async()=>{
   const db=createClient();
   const since=new Date(Date.now()-30*86400000).toISOString();
   const [c,s,r,m]=await Promise.all([
-   db.from("check_ins").select("id,athlete_id,check_in_date,status").eq("coach_id",coachId).eq("status","pending").order("check_in_date",{ascending:false}).limit(100),
+   db.from("check_ins").select("id,athlete_id,check_in_date,status,coach_viewed_at").eq("coach_id",coachId).eq("status","pending").order("check_in_date",{ascending:false}).limit(100),
    db.from("workout_sessions").select("athlete_id,completed_at").in("athlete_id",athletes.length?athletes.map(a=>a.id):["00000000-0000-0000-0000-000000000000"]).not("completed_at","is",null).gte("completed_at",since).order("completed_at",{ascending:false}).limit(1000),
    db.rpc("ua_admin_student_coaching_queue"),
    db.from("messages").select("id",{count:"exact",head:true}).eq("receiver_id",coachId).is("read_at",null)
@@ -25,6 +26,22 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onO
   setChecks((c.data||[]) as Check[]);setSessions((s.data||[]) as Session[]);setRequests((r.data||[]) as Request[]);setUnread(m.count||0);
  },[coachId,athletes]);
  useEffect(()=>{let ok=true;setLoading(true);void load().catch(e=>{if(ok)setError(e.message);}).finally(()=>{if(ok)setLoading(false);});return()=>{ok=false};},[load]);
+ useEffect(()=>{
+  const refresh=()=>{if(document.visibilityState==="visible")void load().catch(e=>setError(e.message));};
+  window.addEventListener("focus",refresh);
+  return()=>window.removeEventListener("focus",refresh);
+ },[load]);
+ async function markViewed(check:Check){
+  if(markingId||check.coach_viewed_at)return;
+  setMarkingId(check.id);setError("");
+  const {data,error:failure}=await createClient().rpc("mark_checkin_viewed",{p_checkin_id:check.id});
+  if(failure||!data){
+   setError("Form görüntülendi olarak işaretlenemedi: "+(failure?.message||"Kayıt doğrulanamadı."));
+  }else{
+   setChecks(old=>old.map(item=>item.id===check.id?{...item,coach_viewed_at:String(data)}:item));
+  }
+  setMarkingId(null);
+ }
  const seven=Date.now()-7*86400000;const end=Date.now()+7*86400000;
  const completed=new Set(sessions.filter(x=>x.completed_at&&new Date(x.completed_at).getTime()>=seven).map(x=>x.athlete_id));
  const inactive=athletes.filter(a=>!completed.has(a.id));
@@ -46,7 +63,16 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onO
     <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Ödeme bekleyen başvurular</span><h3>{pending.length}</h3><button type="button" className="v2-button secondary" onClick={()=>onTab("athletes")}>Başvuruları yönet</button></div>
     <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Okunmamış mesajlar</span><h3>{unread}</h3><button type="button" className="v2-button secondary" onClick={()=>onTab("messages")}>Mesajları aç</button></div>
    </div>
-   {!!checks.length&&<div style={{marginTop:18}}><h3>İncelenmeyi bekleyen formlar</h3><p className="v2-muted">Öğrencinin adına dokun, formu aç ve geri bildirimini gönder.</p>{checks.slice(0,6).map(c=><button type="button" key={c.id} onClick={()=>onOpenCheckin(c.athlete_id,c.id)} style={{display:"flex",justifyContent:"space-between",width:"100%",padding:"11px 0",background:"none",color:"inherit",border:"0",borderBottom:"1px solid #ffffff22",textAlign:"left"}}><strong>{name(c.athlete_id,athletes)}</strong><small>{date(c.check_in_date)}</small></button>)}</div>}
+   {!!checks.length&&<div style={{marginTop:18}}><h3>İncelenmeyi bekleyen formlar</h3><p className="v2-muted">Öğrenciye dokunarak formu açabilirsin. Gördüğün formu bu ekrandan da işaretleyebilirsin.</p>
+    {checks.slice(0,20).map(check=><div key={check.id} style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:10,padding:"12px 0",borderBottom:"1px solid #ffffff22"}}>
+     <button type="button" onClick={()=>onOpenCheckin(check.athlete_id,check.id)} style={{display:"grid",gap:5,flex:"1 1 180px",textAlign:"left",border:0,background:"none",color:"inherit",cursor:"pointer",padding:0}}>
+      <strong>{name(check.athlete_id,athletes)}</strong><small className="v2-muted">{date(check.check_in_date)} · Formu aç</small>
+     </button>
+     {check.coach_viewed_at
+       ? <span role="status" style={{color:"#c9dfa4",fontSize:13,fontWeight:700}}>✓ Koç formu görüntüledi</span>
+       : <button type="button" className="v2-button secondary" disabled={markingId===check.id} onClick={()=>void markViewed(check)}>{markingId===check.id?"İşaretleniyor…":"✓ Forma baktım"}</button>}
+    </div>)}
+   </div>}
    {!!inactive.length&&<div style={{marginTop:18}}><h3>Antrenman kaydı olmayanlar</h3><p className="v2-muted">Son 7 gün. Yeni başlayanlar ve dinlenme dönemleri için uyarı otomatik değerlendirmedir.</p>{inactive.slice(0,8).map(a=><button type="button" key={a.id} className="v2-button secondary" style={{margin:4}} onClick={()=>{onAthlete(a.id);onTab("progress");}}>{a.full_name||"Sporcu"}</button>)}</div>}
   </>}
   {error&&<p className="v2-error" role="alert">{error}</p>}
