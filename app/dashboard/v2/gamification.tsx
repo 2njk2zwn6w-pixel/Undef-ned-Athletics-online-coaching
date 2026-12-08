@@ -89,6 +89,7 @@ export function GamePanel({athleteId,coach,athletes,active,focusSection}:{athlet
  const league=personal?personal.points>=2000?"Altın":personal.points>=750?"Gümüş":"Bronz":"—";
  const score=useMemo(()=>all.map((r,i)=>({r,name:coach?displayName(athletes.find(a=>a.id===r.athlete_id) ?? {full_name:"Sporcu"} as Profile):"Sen",rank:i+1})),[all,coach,athletes]);
  return <div className={styles.root}>
+  <section style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",padding:"12px 16px",border:"1px solid #d4b77c55",borderRadius:16,background:"#1b1915"}}><span style={{fontWeight:700,color:"#e7ca87"}}>UNDEFINED · Ürün kataloğu</span><a className="v2-button secondary" href="/dashboard#shop">🛍 Alışveriş kataloğunu aç ↗</a></section>
   <div id="ua-core-character" style={{scrollMarginTop:24}}><CharacterPanel userId={athleteId} active={active}/></div>
   <div id="ua-core-boss" style={{scrollMarginTop:24}}><RaidPanel userId={athleteId} coach={coach} active={active} /></div>
   <section className={styles.hero}><div><span className={styles.overline}>UNDEFINED ARENA · GERÇEK PERFORMANS</span><h2>Her tekrar, bir seviye.</h2><p>Sadece kaydettiğin antrenmanlar, tamamlanan öğünler ve haftalık kontroller puan kazandırır. Sanal puanlar finansal değer taşımaz.</p></div><div className={styles.icon}><Icon name="trophy" width={44} height={44}/></div></section>
