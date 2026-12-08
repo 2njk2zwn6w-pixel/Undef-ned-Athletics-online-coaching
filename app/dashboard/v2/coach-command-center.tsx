@@ -13,7 +13,7 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onO
  const [checks,setChecks]=useState<Check[]>([]);const [sessions,setSessions]=useState<Session[]>([]);const [requests,setRequests]=useState<Request[]>([]);
  const [unread,setUnread]=useState(0);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
  const [markingId,setMarkingId]=useState<string|null>(null);
- const [showPendingChecks,setShowPendingChecks]=useState(false);
+ const [showPendingChecks,setShowPendingChecks]=useState(true);
  const load=useCallback(async()=>{
   const db=createClient();
   const since=new Date(Date.now()-30*86400000).toISOString();
