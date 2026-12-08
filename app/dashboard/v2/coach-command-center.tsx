@@ -9,7 +9,7 @@ type Request={id:string;athlete_id:string;applicant_name:string;amount_try:numbe
 const money=(n:number)=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0}).format(n);
 const date=(d:string)=>new Date(d).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"});
 const name=(id:string,athletes:Athlete[])=>athletes.find(a=>a.id===id)?.full_name||athletes.find(a=>a.id===id)?.email||"Sporcu";
-export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab}:{coachId:string;athletes:Athlete[];onAthlete:(id:string)=>void;onTab:(tab:"progress"|"formcheck"|"athletes"|"messages")=>void}){
+export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onOpenCheckin}:{coachId:string;athletes:Athlete[];onAthlete:(id:string)=>void;onTab:(tab:"progress"|"formcheck"|"athletes"|"messages")=>void;onOpenCheckin:(athleteId:string,checkinId:string)=>void}){
  const [checks,setChecks]=useState<Check[]>([]);const [sessions,setSessions]=useState<Session[]>([]);const [requests,setRequests]=useState<Request[]>([]);
  const [unread,setUnread]=useState(0);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
  const load=useCallback(async()=>{
@@ -46,7 +46,7 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab}:{c
     <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Ödeme bekleyen başvurular</span><h3>{pending.length}</h3><button type="button" className="v2-button secondary" onClick={()=>onTab("athletes")}>Başvuruları yönet</button></div>
     <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Okunmamış mesajlar</span><h3>{unread}</h3><button type="button" className="v2-button secondary" onClick={()=>onTab("messages")}>Mesajları aç</button></div>
    </div>
-   {!!checks.length&&<div style={{marginTop:18}}><h3>İncelenmeyi bekleyen formlar</h3><p className="v2-muted">Öğrencinin adına dokun, formu aç ve geri bildirimini gönder.</p>{checks.slice(0,6).map(c=><button type="button" key={c.id} onClick={()=>{onAthlete(c.athlete_id);onTab("formcheck");}} style={{display:"flex",justifyContent:"space-between",width:"100%",padding:"11px 0",background:"none",color:"inherit",border:"0",borderBottom:"1px solid #ffffff22",textAlign:"left"}}><strong>{name(c.athlete_id,athletes)}</strong><small>{date(c.check_in_date)}</small></button>)}</div>}
+   {!!checks.length&&<div style={{marginTop:18}}><h3>İncelenmeyi bekleyen formlar</h3><p className="v2-muted">Öğrencinin adına dokun, formu aç ve geri bildirimini gönder.</p>{checks.slice(0,6).map(c=><button type="button" key={c.id} onClick={()=>onOpenCheckin(c.athlete_id,c.id)} style={{display:"flex",justifyContent:"space-between",width:"100%",padding:"11px 0",background:"none",color:"inherit",border:"0",borderBottom:"1px solid #ffffff22",textAlign:"left"}}><strong>{name(c.athlete_id,athletes)}</strong><small>{date(c.check_in_date)}</small></button>)}</div>}
    {!!inactive.length&&<div style={{marginTop:18}}><h3>Antrenman kaydı olmayanlar</h3><p className="v2-muted">Son 7 gün. Yeni başlayanlar ve dinlenme dönemleri için uyarı otomatik değerlendirmedir.</p>{inactive.slice(0,8).map(a=><button type="button" key={a.id} className="v2-button secondary" style={{margin:4}} onClick={()=>{onAthlete(a.id);onTab("progress");}}>{a.full_name||"Sporcu"}</button>)}</div>}
   </>}
   {error&&<p className="v2-error" role="alert">{error}</p>}
