@@ -87,6 +87,7 @@ const PRODUCTS = [
     "name": "Vegetable Mix 300 g",
     "category": "Beslenme",
     "url": "https://detoksfit.com/products/vegetable-mix",
+    "localImage": "/supplements/vegetable-mix.jpg",
     "emoji": "🛍️",
     "detail": "Sebze Mix"
   },
@@ -94,6 +95,7 @@ const PRODUCTS = [
     "name": "D-Green Efervesan",
     "category": "Vitamin",
     "url": "https://detoksfit.com/products/d-green-bitkisel-efervesan",
+    "localImage": "/supplements/d-green.jpg",
     "emoji": "🛍️",
     "detail": "Yeşil Elma & Limon"
   },
@@ -101,6 +103,7 @@ const PRODUCTS = [
     "name": "Detoksfit Şaset 30",
     "category": "Vitamin",
     "url": "https://detoksfit.com/products/detoksfit-saset",
+    "localImage": "/supplements/detoksfit-saset.jpg",
     "emoji": "🛍️",
     "detail": "30 Saşe"
   },
@@ -108,6 +111,7 @@ const PRODUCTS = [
     "name": "Detoksfit Tablet 180",
     "category": "Vitamin",
     "url": "https://detoksfit.com/products/detoksfit-tablet",
+    "localImage": "/supplements/detoksfit-tablet.jpg",
     "emoji": "🛍️",
     "detail": "180 Tablet"
   },
