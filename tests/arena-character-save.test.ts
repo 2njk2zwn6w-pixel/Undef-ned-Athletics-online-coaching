@@ -9,5 +9,7 @@ test("character save locks edits until server save and reload complete",()=>{
  assert.match(src,/if\(saving\|\|loading\|\|!dirty\)return/);
  assert.match(src,/disabled=\{saving\|\|loading\} value=\{character\[key\]\}/);
  assert.match(src,/disabled=\{saving\|\|loading\} value=\{character\.equipped\[slot\]\|\|""\}/);
- assert.match(src,/disabled=\{saving\|\|loading\|\|!i\.unlocked\|\|!compatible\}/);
+ assert.match(src,/disabled=\{saving\|\|loading\} aria-pressed=\{equipped\} onClick=\{\(\)=>equip\(i\)\}/);
+ assert.match(src,/aria-expanded=\{expanded\}/);
+ assert.match(src,/if\(inventory\?\.character\)return;/);
 });
