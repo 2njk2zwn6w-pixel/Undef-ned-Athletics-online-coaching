@@ -32,7 +32,7 @@ export default function PTAppointments({userId, coach, contacts, active}: {
  const [loading, setLoading] = useState(true);
  const [message, setMessage] = useState("");
  const [personId, setPersonId] = useState("");
- const [starts, setStarts] = useState(() => dateInput(24));
+ const [starts, setStarts] = useState(() => { const tomorrow = dateInput(24).slice(0, 10); return `${tomorrow}T10:00`; });
  const [duration, setDuration] = useState(60);
  const [notes, setNotes] = useState("");
  const load = useCallback(async () => {
