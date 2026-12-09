@@ -262,7 +262,7 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!coachId || reviewed || pending.current) return;
-    if (!isSunday) {setNotice({text:"Form Check yalnızca Pazar günü gönderilebilir. Önceki formlarını görüntülemeye devam edebilirsin.",error:true});return;}
+    if (!isSunday || new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"Europe/Istanbul"}).format(new Date()) !== "Sun" || date !== localDate()) {setNotice({text:"Form Check yalnızca Pazar günü, bugünün tarihi için gönderilebilir. Eski kayıtlarını görüntüleyebilirsin.",error:true});return;}
     const form = new FormData(event.currentTarget);
     pending.current = true;
     setBusy(true);
@@ -306,12 +306,12 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
       <div><span>Bu tarihe ait fotoğraflar</span><strong>{matchedPhotos.length ? `${matchedPhotos.length} fotoğraf` : "Henüz eklenmedi"}</strong></div>
     </div>
     <NoticeText notice={notice} />
-    {!isSunday && <div className={styles.reviewedBanner}><Icon name="calendar"/><div><strong>Form Check gönderimi Pazar günleri açık.</strong><p>Bugün form gönderemezsin. Önceki kontrollerini ve koç geri bildirimlerini inceleyebilirsin.</p></div></div>}
+    {!isSunday && <div className={styles.reviewedBanner}><Icon name="calendar"/><div><strong>Form Check gönderimi yalnızca Pazar günleri açık.</strong><p>Bugün form gönderemezsin. Önceki kontrollerini ve koç geri bildirimlerini inceleyebilirsin.</p></div></div>}
     {!coachId ? <div className={`v2-card ${styles.disconnectedState}`}><Icon name="people" width={28} height={28} /><div><h3>Koç bağlantını bekliyoruz.</h3><p>Haftalık kontrol göndermek için hesabının bir koça bağlanması gerekiyor. Ölçümlerini ve fotoğraflarını kaydetmeye devam edebilirsin.</p></div></div> : <>
       {reviewed && <div className={styles.reviewedBanner}><Icon name="check" /><div><strong>Koçun bu kontrolü değerlendirdi.</strong><p>Geri bildirimini aşağıdaki kontrol geçmişinden okuyabilirsin. Yeni bir kontrol göndermek için başka bir tarih seç.</p></div></div>}
       <div className={styles.weeklyLayout}>
         <form id={formId} key={formKey} className={styles.weeklyForm} onSubmit={submit} onChange={readSummary}>
-          <fieldset className={styles.fieldset} disabled={busy || loading || reviewed || !isSunday}>
+          <fieldset className={styles.fieldset} disabled={busy || loading || reviewed || !isSunday || date !== localDate()}>
             <section className={`v2-card ${styles.formSection}`}>
               <div className={styles.sectionHeading}><span className={styles.sectionIcon}><Icon name="profile" /></span><div><h3>Ölçümlerin</h3><p>Güncel kilonu gir. Diğer ölçümleri istersen ekleyebilirsin.</p></div></div>
               <MeasurementInputs compact defaults={existing ? { ...existing, body_weight_kg: existing.body_weight ?? undefined } : undefined} />
@@ -341,7 +341,7 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
             {!reviewed && <div className={styles.completionHint}><span>{requiredCount}/4 temel bilgi tamamlandı</span><progress value={requiredCount} max={4} aria-label="Tamamlanan zorunlu kontrol bilgileri" /></div>}
             <div className={styles.summaryPhotos}><Icon name="camera" width={18} height={18} /><p>{matchedPhotos.length ? `${matchedPhotos.length} fotoğraf bu kontrolle ilişkilendirilecek.` : "Bu tarih için fotoğraf yok. Fotoğraflar bölümünden ekleyebilirsin."}</p></div>
             <button type="button" className="v2-button secondary" onClick={onOpenPhotos}><Icon name="camera" width={17} height={17}/>Fotoğraf {matchedPhotos.length ? "ekle veya görüntüle" : "ekle"}</button>
-             <button className="v2-button" type="submit" form={formId} disabled={busy || loading || reviewed}>{busy ? "Gönderiliyor…" : reviewed ? "Kontrol değerlendirildi" : existing ? "Kontrolü güncelle" : "Kontrolü gönder"}{!busy && !reviewed && <Icon name="check" width={18} height={18} />}</button>
+             <button className="v2-button" type="submit" form={formId} disabled={busy || loading || reviewed || !isSunday || date !== localDate()}>{busy ? "Gönderiliyor…" : reviewed ? "Kontrol değerlendirildi" : existing ? "Kontrolü güncelle" : "Kontrolü gönder"}{!busy && !reviewed && <Icon name="check" width={18} height={18} />}</button>
             <p className={styles.submitHelp}>{reviewed ? "Değerlendirilen kontrolün kayıtlı olarak saklanır." : existing ? "Koçun değerlendirmeden önce bilgilerini güncelleyebilirsin." : "Form kontrolü her Pazar yapılır. Gönderdiğinde koçun değerlendirmeye alır."}</p>
             {dirty && !reviewed && <p className={styles.unsentNote}>Değişikliklerin henüz gönderilmedi.</p>}
           </div>
