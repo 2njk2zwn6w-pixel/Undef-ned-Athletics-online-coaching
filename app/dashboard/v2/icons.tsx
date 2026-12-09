@@ -1,5 +1,5 @@
 import type { SVGProps, ReactNode } from "react";
-export type IconName = "home" | "people" | "training" | "nutrition" | "progress" | "profile" | "message" | "plus" | "check" | "refresh" | "logout" | "search" | "camera" | "moon" | "calendar" | "trophy" | "backpack" | "medal" | "swords" | "settings";
+export type IconName = "home" | "people" | "training" | "nutrition" | "progress" | "profile" | "message" | "plus" | "check" | "refresh" | "logout" | "search" | "camera" | "moon" | "calendar" | "trophy" | "backpack" | "medal" | "swords" | "settings" | "bell" | "shopping-bag";
 const paths: Record<IconName, ReactNode> = {
   home: <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>,
   people: <><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></>,
@@ -20,6 +20,8 @@ const paths: Record<IconName, ReactNode> = {
   backpack: <><path d="M5 9V7a7 7 0 0 1 14 0v2M9 6V4a3 3 0 0 1 6 0v2"/><rect x="4" y="8" width="16" height="14" rx="3"/><path d="M4 16h16M9 12h6v4H9z"/></>,
   medal: <><circle cx="12" cy="15" r="5"/><path d="m8 2 4 8 4-8m-12 0 5 9m11-9-5 9m-5 4 2 2 3-4"/></>,
   swords: <><path d="m4 3 8 8m0-7 8 8M4 3l1 5 5 5M12 4l-1 5-6 6m-3 2 5 5m15-5-5 5M13 13l8-8-2-2-8 8"/></>,
+  bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9Z"/><path d="M10 21h4"/></>,
+  "shopping-bag": <><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></>,
   settings: <><circle cx="12" cy="12" r="3"/><path d="M10 2h4l.6 2.3 1.7.8 2.1-1.1 2.8 2.8-1.1 2.1.8 1.7L23 11v4l-2.3.6-.8 1.7 1.1 2.1-2.8 2.8-2.1-1.1-1.7.8L14 23h-4l-.6-2.3-1.7-.8-2.1 1.1-2.8-2.8 1.1-2.1-.8-1.7L1 15v-4l2.3-.6.8-1.7L3 6.6l2.8-2.8 2.1 1.1 1.7-.8z"/></>,
 };
 export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconName }) {

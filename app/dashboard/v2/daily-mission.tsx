@@ -88,7 +88,20 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
   async function save(finalize:boolean,nextDraft:Draft=draft){
     if(inflight.current||loading)return;
     if(date!==trDate()){setError("Günün tarihi değişti. Türkiye saatine göre geçmiş günler düzenlenemez.");setToday(trDate());return;}
-    if(finalize&&!nextDraft.energy_level){setError("Günü tamamlamadan önce enerji seviyeni seç.");return;}
+    if(finalize){
+      const completion=dailyCompletion({
+        water:num(nextDraft.water_liters),
+        waterTarget:Number(profile.daily_water_target_l||0),
+        meals:summary.meals,
+        eaten:summary.eaten,
+        sleepHours:num(nextDraft.sleep_hours),
+        energy:nextDraft.energy_level?Number(nextDraft.energy_level):null
+      });
+      if(completion.done!==completion.total){
+        setError("Günü tamamlamak için günlük görevlerini bitir ("+completion.done+"/"+completion.total+"). Eksiklerini kaydedip sonra tamamlayabilirsin.");
+        return;
+      }
+    }
     const values={
       water_liters:num(nextDraft.water_liters),
       steps:num(nextDraft.steps),
@@ -179,7 +192,7 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
     </div>
     <div className={styles.progress}><div><strong>Bugünkü ilerlemen</strong><b>{mission.done}/{mission.total} · %{mission.percent}</b></div>
       <progress value={mission.done} max={mission.total} aria-label="Günlük görev ilerlemesi"/>
-      <small>💧 Su · 😴 Uyku · ⚡ Enerji {summary.meals ? "· 🥗 Öğünler" : ""}</small>
+      <small>💧 Su · 😴 Uyku · ⚡ Enerji {summary.meals ? "· 🥗 Öğünler" : ""} · 👣 Adım: {num(draft.steps).toLocaleString("tr-TR")} · 🏃 Kardiyo: {num(draft.cardio_minutes)} dk</small>
       <div className={styles.progressActions}><button type="button" disabled={!onNavigate} onClick={()=>onNavigate?.("training")}>🏋️ Antrenmana git</button><span>{summary.workouts ? "✓ "+summary.workouts+" antrenman tamamlandı" : "Antrenmanı programından kaydet"}</span></div>
     </div>
     {!editable&&<p className={styles.archived} role="status">Bu gün arşivlendi. Geçmiş kayıtları görüntüleyebilirsin, ancak değiştiremezsin.</p>}
@@ -193,7 +206,7 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
       </details>
       {editable&&<div className={styles.actions}>
         <button className="v2-button secondary" type="submit" disabled={busy||loading}>{loading?"Yükleniyor…":busy?"Kaydediliyor…":"Diğer bilgileri kaydet"}</button>
-        <button className="v2-button" type="button" onClick={()=>void save(true)} disabled={busy||loading}>{busy?"Kaydediliyor…":"✓ Günü tamamla"}</button>
+        <button className="v2-button" type="button" onClick={()=>void save(true)} disabled={busy||loading||mission.done!==mission.total}>{busy?"Kaydediliyor…":"✓ Günü tamamla"}</button>
       </div>}
       <p className={styles.hint}>Günlük veriler Türkiye saatiyle 00.00'da yeni güne geçer; geçmiş kayıtların korunur.</p>
       {error&&<p className="v2-error" role="alert">{error}</p>}

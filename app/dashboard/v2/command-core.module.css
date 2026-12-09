@@ -248,3 +248,9 @@
 }
 @media(max-width:355px){.core{width:57px;height:57px;bottom:calc(26px + env(safe-area-inset-bottom));}.expanded .core{bottom:calc(48vh - 28px);}}
 @media(max-height:580px){.shortcuts{bottom:12px;}}
+
+/* Desktop already has a complete sidebar; hiding the redundant floating hub
+   prevents it from covering page actions and cards (e.g. daily summary). */
+@media (min-width: 851px) {
+  .host:not(.expanded) .core { display: none; }
+}
