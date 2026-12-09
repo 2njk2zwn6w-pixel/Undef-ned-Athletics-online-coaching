@@ -88,3 +88,6 @@ grant execute on function public.ua_daily_motivation_list() to authenticated;
 grant execute on function public.ua_daily_motivation_create(text,text,timestamptz) to authenticated;
 grant execute on function public.ua_daily_motivation_cancel(uuid) to authenticated;
 grant execute on function public.ua_daily_motivation_dispatch() to service_role;
+
+-- Requires pg_cron extension. This job dispatches due messages once per minute.
+select cron.schedule('ua-daily-motivation-dispatch','* * * * *', $$select public.ua_daily_motivation_dispatch();$$);
