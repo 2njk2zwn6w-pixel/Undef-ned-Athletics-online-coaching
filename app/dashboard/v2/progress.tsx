@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { createClient } from "@/utils/supabase/client";
+import { canSubmitWeeklyCheckin, isIstanbulSunday } from "@/lib/coaching/checkin-window";
 import { formatDate, localDate } from "@/lib/coaching/types";
 import { measurementLabels, measurementLimits, photoAngles, trendValues, validPastDate, validateMeasurements, validateProgressPhoto, validateWeeklyCheckin, adherenceScoreForForm } from "@/lib/coaching/progress";
 import type { MeasurementFields, MeasurementKey, PhotoAngle, ProgressPoint } from "@/lib/coaching/progress";
@@ -225,9 +226,9 @@ function ProgressContent({ athleteId, viewerId, coachId, initialTab = "measureme
 
 function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOpenPhotos }: { athleteId: string; coachId?: string; checks: Checkin[]; photos: Photo[]; loading: boolean; onSaved: () => Promise<void>; onOpenPhotos: () => void }) {
   const [date, setDate] = useState(localDate());
-  const [isSunday, setIsSunday] = useState(() => new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"Europe/Istanbul"}).format(new Date())==="Sun");
+  const [isSunday, setIsSunday] = useState(() => isIstanbulSunday());
   useEffect(()=>{
-    const refresh=()=>setIsSunday(new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"Europe/Istanbul"}).format(new Date())==="Sun");
+    const refresh=()=>setIsSunday(isIstanbulSunday());
     const timer=window.setInterval(refresh,60000);
     window.addEventListener("focus",refresh);
     return()=>{window.clearInterval(timer);window.removeEventListener("focus",refresh);};
@@ -262,7 +263,7 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!coachId || reviewed || pending.current) return;
-    if (!isSunday || new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"Europe/Istanbul"}).format(new Date()) !== "Sun" || date !== localDate()) {setNotice({text:"Form Check yalnızca Pazar günü, bugünün tarihi için gönderilebilir. Eski kayıtlarını görüntüleyebilirsin.",error:true});return;}
+    if (!isSunday || !canSubmitWeeklyCheckin(date)) {setNotice({text:"Form Check yalnızca Pazar günü, bugünün tarihi için gönderilebilir. Eski kayıtlarını görüntüleyebilirsin.",error:true});return;}
     const form = new FormData(event.currentTarget);
     pending.current = true;
     setBusy(true);
