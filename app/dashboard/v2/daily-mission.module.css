@@ -139,3 +139,26 @@
 .metrics { gap:7px; }
 .metrics > .metricCompact { padding:9px 7px;gap:5px; }
 @media(min-width:700px){.heading{grid-template-columns:minmax(0,1fr) 180px;align-items:center}.root{padding:20px!important}}
+
+
+/* Compact mobile mission and pixel-centered date, independent of iOS native date text alignment. */
+.datePicker{display:grid;gap:5px;min-width:0;width:100%}
+.dateCaption{font-size:11px;color:#c7bda9;font-weight:600}
+.dateFrame{position:relative;display:grid;place-items:center;width:100%;height:46px;min-width:0;box-sizing:border-box;border:1px solid #d4b77c35;border-radius:12px;background:#0d1016}
+.dateText{pointer-events:none;display:block;width:100%;text-align:center;color:#f4eee4;font-size:15px;line-height:20px;font-weight:600}
+.dateNative{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;box-sizing:border-box}
+@media(max-width:699px){
+.root{padding:12px!important}
+.heading{gap:7px;margin-bottom:10px}
+.heading>div>p:last-child{font-size:11px;line-height:1.3;margin:3px 0}
+.heading h2{font-size:20px!important;margin:3px 0!important}
+.kicker{font-size:9px}
+.datePicker{max-width:100%;gap:3px}
+.dateFrame{height:42px}
+.metrics{gap:7px}
+.metrics>.metricCompact{padding:8px 7px;grid-template-rows:26px 34px minmax(15px,auto);min-height:0;gap:3px}
+.metricHeader{min-height:26px}
+.metricIcon{width:24px;height:24px;flex-basis:24px;font-size:15px}
+.metricStepper{min-height:34px}
+.metricHint{font-size:10px}
+}
