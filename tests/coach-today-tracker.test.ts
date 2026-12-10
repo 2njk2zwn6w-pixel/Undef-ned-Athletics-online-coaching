@@ -25,3 +25,18 @@ test("tracker renders only for coach dashboard and links to selected student", (
   assert.match(workspace, /<CoachTodayTracker athletes=\{contacts\}/);
   assert.match(workspace, /setSelectedAthlete\(id\); navigate\("progress"\)/);
 });
+
+test("collapsed daily tracker skips network requests and invalidates out-of-date replies", () => {
+  assert.match(tracker, /const \[expanded, setExpanded\] = useState\(false\)/);
+  assert.match(tracker, /if \(!expanded\) return;/);
+  assert.match(tracker, /onToggle=\{event => setExpanded\(event\.currentTarget\.open\)\}/);
+  assert.match(tracker, /const request = \+\+requestVersion\.current/);
+  assert.match(tracker, /if \(request !== requestVersion\.current\) return;/);
+  assert.match(tracker, /requestVersion\.current\+\+/);
+});
+
+test("avatar header uses supported flex alignment syntax", () => {
+  const css = readFileSync("app/dashboard/v2/character.module.css", "utf8");
+  assert.match(css, /\.heading\{display:flex;align-items:flex-start;/);
+  assert.doesNotMatch(css, /\.heading\{display:flex;align-items:start;/);
+});
