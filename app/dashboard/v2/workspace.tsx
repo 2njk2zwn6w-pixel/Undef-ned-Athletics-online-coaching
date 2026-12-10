@@ -211,6 +211,11 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
             <div className={styles.formCheckShortcutText}><span className={styles.eyebrow}>HAFTALIK FORM KONTROLÜ</span><h2>Form Check zamanı.</h2><p>Fotoğraflarını, kilonu ve haftalık durumunu koçuna kolayca gönder.</p></div>
             <button type="button" className={styles.formCheckShortcutButton} onClick={() => navigate("formcheck")}>Form Check Gönder <span aria-hidden="true">→</span></button>
           </section>}
+          {!coach && <nav className={styles.athleteQuickNav} aria-label="Bugünkü hızlı işlemler">
+            <button type="button" onClick={() => navigate("training")}><Icon name="training" width={19} height={19}/><span>Antrenmanım</span></button>
+            <button type="button" onClick={() => navigate("nutrition")}><Icon name="nutrition" width={19} height={19}/><span>Öğünlerim</span></button>
+            <button type="button" onClick={() => navigate("progress")}><Icon name="progress" width={19} height={19}/><span>Gelişimim</span></button>
+          </nav>}
           {!coach && <DailyMission athleteId={profile.id} profile={profile} onNavigate={navigate}/> }
           {coach && <details className={styles.coachAccordion} open><summary><strong>Koç Komuta Merkezi</strong><span>Bugünün takibi · Aç / Kapat</span></summary><div className={styles.coachAccordionBody}><CoachCommandCenter coachId={profile.id} athletes={contacts} nutritionPlans={nutrition} onAthlete={setSelectedAthlete} onTab={navigate} onOpenCheckin={(athleteId, checkinId) => { setSelectedAthlete(athleteId); setFocusedCheckinId(checkinId); navigate("formcheck"); }}/></div></details>}
           {coach && <details className={styles.coachAccordion}><summary><strong>Hızlı işlemler</strong><span>Aç / Kapat</span></summary><div className={styles.coachAccordionBody}><section className={styles.coachQuickActions} aria-label="Koç hızlı işlemleri">
