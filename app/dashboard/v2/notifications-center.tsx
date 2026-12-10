@@ -177,8 +177,8 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
       {!isCoach && <>
         <label className="v2-field"><span><input type="checkbox" checked={prefs.training_enabled} onChange={e => setPrefs(old => ({ ...old, training_enabled: e.target.checked }))}/> Otomatik antrenman hatırlatmaları</span></label>
         <p className="v2-muted">09.00, 12.00, 15.00, 18.00 ve 21.00 · Günlük antrenmana başladıysan o gün yeniden hatırlatılmaz.</p>
-        <label className="v2-field"><span><input type="checkbox" checked={prefs.meals_enabled} onChange={e => setPrefs(old => ({ ...old, meals_enabled: e.target.checked }))}/> Saatlik su ve öğün hatırlatmaları</span></label>
-        <p className="v2-muted">Her gün 09.00–23.00 arasında saat başı. Su hedefin ve öğün kayıtların için otomatik bildirim oluşturulur.</p>
+        <label className="v2-field"><span><input type="checkbox" checked={prefs.meals_enabled} onChange={e => setPrefs(old => ({ ...old, meals_enabled: e.target.checked }))}/> 3 saatte bir su ve öğün hatırlatmaları</span></label>
+        <p className="v2-muted">Her gün 09.00, 12.00, 15.00, 18.00 ve 21.00 saatlerinde su hedefin ve öğün kayıtların için otomatik bildirim oluşturulur.</p>
         <p className="v2-muted">Günlük görev hatırlatması her gece 00.00'da otomatik gönderilir.</p>
         <label className="v2-field"><span><input type="checkbox" checked={prefs.checkin_enabled} onChange={e => setPrefs(old => ({ ...old, checkin_enabled: e.target.checked }))}/> Haftalık check-in hatırlatıcısı</span></label>
         {prefs.checkin_enabled && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 12 }}>
