@@ -59,3 +59,51 @@
 .inventoryToggle:focus-visible{outline:2px solid #d4b77c;outline-offset:4px;border-radius:6px}
 .inventoryContents{display:grid;gap:15px;padding-top:12px;border-top:1px solid #d1ad7033}
 @media(max-width:520px){.inventoryToggle{align-items:flex-start;flex-direction:column;gap:5px}}
+
+
+/* Whole character studio collapses as one compact premium section. */
+.customization{
+  min-width:0;
+  overflow:hidden;
+  border:1px solid #d1ad7059;
+  border-radius:18px;
+  background:linear-gradient(125deg,#242016,#151820 65%,#111318);
+}
+.customizationToggle{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:64px;
+  padding:15px 18px;
+  cursor:pointer;
+  list-style:none;
+  color:#f4e6cb;
+}
+.customizationToggle::-webkit-details-marker{display:none}
+.customizationToggle::marker{content:""}
+.customizationToggleCopy{display:grid;gap:5px;min-width:0}
+.customizationToggleCopy strong{font-size:clamp(16px,2.5vw,19px);letter-spacing:-.025em}
+.customizationToggleCopy small{font-size:12px;line-height:1.4;color:#c9b891}
+.customizationChevron{
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+  width:31px;height:31px;
+  border-radius:50%;
+  border:1px solid #d8b77d75;
+  color:#efd29b;
+  font-size:24px;
+  transition:transform .2s ease;
+}
+.customization[open] .customizationChevron{transform:rotate(180deg)}
+.customizationToggle:focus-visible{outline:2px solid #f0cf8d;outline-offset:-4px}
+.customizationBody{display:grid;gap:14px;padding:16px;border-top:1px solid #d1ad702a}
+.customizationBody .controls{display:grid;gap:13px;align-content:start}
+.controlsTitle{color:#e8cb91;margin:0!important}
+@media(max-width:520px){
+  .customizationToggle{padding:13px 14px;min-height:58px}
+  .customizationToggleCopy strong{font-size:17px}
+  .customizationBody{padding:12px;gap:12px}
+}
+@media(prefers-reduced-motion:reduce){.customizationChevron{transition:none}}
