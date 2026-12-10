@@ -148,7 +148,7 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
   return <section className={"v2-card "+styles.root} aria-label="Günlük görevler ve gün sonu">
     <header className={styles.heading}><div><p className={styles.kicker}>UNDEFINED DAILY · MISSION CONTROL</p><h2>Bugünkü görevlerin</h2>
       <p>Su, öğün, antrenman, enerji ve uyku takibini gece 00.00'dan önce tamamla.</p></div>
-      <label className="v2-field">Gün<input className="v2-input" type="date" max={today} value={date} disabled={busy} onChange={e=>setDate(e.target.value)}/></label>
+      <label className={styles.datePicker}><span className={styles.dateCaption}>Gün</span><span className={styles.dateFrame}><span className={styles.dateText} aria-hidden="true">{new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"short",year:"numeric"}).format(new Date(`${date}T12:00:00`))}</span><input className={styles.dateNative} type="date" aria-label="Takip günü seç" max={today} value={date} disabled={busy} onChange={e=>setDate(e.target.value)}/></span></label>
     </header>
     <div className={styles.metrics} aria-label="Günlük takip kısa kontrolleri">
       {counters.map(spec=>{
