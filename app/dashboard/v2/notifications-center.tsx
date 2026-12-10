@@ -63,7 +63,8 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
     const { data, error: fetchError } = await createClient().from("notifications")
       .select("id,type,title,body,link_tab,created_at,read_at")
       .eq("user_id", userId).order("created_at", { ascending: false }).limit(60);
-    if (seq !== version.current || fetchError) return;
+    if (seq !== version.current) return;
+    if (fetchError) { setError("Bildirimler yüklenemedi. Bağlantını kontrol edip tekrar dene."); return; }
     const next = (data ?? []) as Alert[];
     // Never alert about historic messages on first load.
     if (baseline.current && notify && currentPrefs.current.message_alerts && typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
@@ -139,9 +140,28 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
     else if (alert.link_tab === "athletes" && isCoach) onNavigate("athletes");
     else if (alert.link_tab && ["messages", "training", "nutrition", "progress", "game"].includes(alert.link_tab)) onNavigate(alert.link_tab as "messages" | "training" | "nutrition" | "progress" | "game");
   }
+  async function markAllRead() {
+    if (loading) return;
+    setLoading(true);
+    setError("");
+    setNotice("");
+    try {
+      const { error: updateError } = await createClient().from("notifications")
+        .update({ read_at: new Date().toISOString() })
+        .eq("user_id", userId)
+        .is("read_at", null);
+      if (updateError) throw updateError;
+      setNotice("Tüm bildirimler okundu olarak işaretlendi.");
+      await refresh(false);
+    } catch {
+      setError("Bildirimler okundu olarak işaretlenemedi. Tekrar dene.");
+    } finally {
+      setLoading(false);
+    }
+  }
   const unread = alerts.filter(item => !item.read_at).length;
   return <section className="v2-card" aria-label="Bildirimler ve hatırlatıcılar">
-    <div className="v2-section-heading"><div><h2>Bildirim merkezi</h2><p className="v2-muted">{unread ? `${unread} okunmamış bildirim` : "Yeni bildirimin yok."}</p></div><button className="v2-button secondary" type="button" onClick={() => setShowSettings(value => !value)}>{showSettings ? "Ayarları kapat" : "Hatırlatıcı ayarları"}</button></div>
+    <div className="v2-section-heading"><div><h2>Bildirim merkezi</h2><p className="v2-muted">{unread ? `${unread} okunmamış bildirim` : "Yeni bildirimin yok."}</p></div><div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{unread > 0 && <button className="v2-button secondary" type="button" disabled={loading} onClick={() => void markAllRead()}>Tümünü okundu işaretle</button>}<button className="v2-button secondary" type="button" onClick={() => setShowSettings(value => !value)}>{showSettings ? "Ayarları kapat" : "Hatırlatıcı ayarları"}</button></div></div>
     {error && <p className="v2-error" role="alert">{error}</p>}
     {notice && <p className="v2-muted" role="status">{notice}</p>}
     {showSettings && <div className="v2-card" style={{ marginTop: 14 }}>
