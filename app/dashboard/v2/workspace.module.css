@@ -336,3 +336,12 @@
 .coachAccordion>summary:focus-visible{outline:2px solid #e7bf74;outline-offset:-3px}
 .coachAccordionBody{display:grid;gap:14px;padding:0 14px 14px}
 .coachAccordionBody>.stats,.coachAccordionBody>.overviewGrid{margin-bottom:0}
+
+
+/* v1.3: consistent icon and label alignment on the mobile home dock. */
+@media (max-width:850px) {
+ .bottomNav { align-items:stretch; }
+ .bottomNav button { display:grid; grid-template-rows:24px 16px; align-content:center; justify-items:center; justify-content:center; row-gap:5px; height:64px; min-height:64px; padding:6px 2px; box-sizing:border-box; }
+ .bottomNav button svg { display:block; width:22px; height:22px; align-self:center; justify-self:center; margin:0; }
+ .bottomNav button span { display:block; width:100%; min-width:0; line-height:16px; text-align:center; align-self:center; }
+}
