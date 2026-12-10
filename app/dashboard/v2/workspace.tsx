@@ -205,10 +205,13 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
       {!ready && <div className="v2-empty" role="status">{syncing ? "Çalışma alanın yükleniyor…" : "Verileri almak için tekrar dene."}</div>}
       {ready && <>
         <section hidden={tab !== "overview"} aria-label={coach ? "Koç özeti" : "Bugünkü özet"}>
-          <section aria-label="Supplement Store kısa yol" style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:10,padding:"10px 14px",marginBottom:12,border:"1px solid #cba75b44",borderRadius:12,background:"#181919"}}>
+          {coach ? <section aria-label="Supplement Store kısa yol" style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:10,padding:"10px 14px",marginBottom:12,border:"1px solid #cba75b44",borderRadius:12,background:"#181919"}}>
             <div><span className={styles.eyebrow}>UNDEFINED × DR. SUPPLEMENT</span><h2 style={{margin:"3px 0",fontSize:16}}>Supplement Store</h2><p style={{margin:0,fontSize:13,opacity:.8}}>Sponsor mağazası · ALB10 indirim kodu</p></div>
             <button type="button" className="v2-button" onClick={() => navigate("shop")}><Icon name="shopping-bag" width={17} height={17}/> Alışverişe Git</button>
-          </section>
+          </section> : <details className={styles.coachAccordion}><summary><strong>Supplement Store · ALB10</strong><span>Aç / Kapat</span></summary><div className={styles.coachAccordionBody}><section aria-label="Supplement Store kısa yol" style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:10,padding:"10px 14px",marginBottom:12,border:"1px solid #cba75b44",borderRadius:12,background:"#181919"}}>
+            <div><span className={styles.eyebrow}>UNDEFINED × DR. SUPPLEMENT</span><h2 style={{margin:"3px 0",fontSize:16}}>Supplement Store</h2><p style={{margin:0,fontSize:13,opacity:.8}}>Sponsor mağazası · ALB10 indirim kodu</p></div>
+            <button type="button" className="v2-button" onClick={() => navigate("shop")}><Icon name="shopping-bag" width={17} height={17}/> Alışverişe Git</button>
+          </section></div></details>}
           {!coach && isSunday && <section className={styles.formCheckShortcut} aria-label="Form Check hızlı erişim">
             <div className={styles.formCheckShortcutIcon}><Icon name="camera" width={28} height={28}/></div>
             <div className={styles.formCheckShortcutText}><span className={styles.eyebrow}>HAFTALIK FORM KONTROLÜ</span><h2>Form Check zamanı.</h2><p>Fotoğraflarını, kilonu ve haftalık durumunu koçuna kolayca gönder.</p></div>
@@ -226,7 +229,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
                <button type="button" onClick={() => commandNavigate("game", "boss")}><Icon name="trophy"/><span>Raid Ödüllerim</span><small>Boss ödüllerini belirle</small></button>
             </div>
           </section></div></details>}
-          <details className={styles.coachAccordion} open={!coach}><summary><strong>{coach ? "Takım istatistikleri" : "Günlük özet"}</strong><span>Aç / Kapat</span></summary><div className={styles.coachAccordionBody}>
+          <details className={styles.coachAccordion} ><summary><strong>{coach ? "Takım istatistikleri" : "Günlük özet"}</strong><span>Aç / Kapat</span></summary><div className={styles.coachAccordionBody}>
           <div className={styles.stats}>
             <Stat icon={coach ? "people" : "training"} label={coach ? "Sporcuların" : "Antrenman planın"} value={coach ? contacts.length : activeTraining.length} detail={coach ? "Birlikte gelişiyoruz" : stats.activePlan ? "Antrenmanın devam ediyor" : "Sana özel planlar"}/>
             <Stat icon={coach ? "training" : "nutrition"} label={coach ? "Aktif programlar" : "Beslenme planın"} value={coach ? activeTraining.length : nutrition.filter(p => p.is_active).length} detail={coach ? "Sporcularına atanan" : "Günlük öğün planların"}/>
