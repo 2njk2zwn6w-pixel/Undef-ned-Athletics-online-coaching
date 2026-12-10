@@ -117,13 +117,16 @@ export function CharacterPanel({userId,active}:{userId:string;active:boolean}){
     <div className={styles.summary}><span>{inventory.workouts} tamamlanan antrenman</span><span>{outfit}/9 kuşanılmış kozmetik</span></div>
     {equippedItems.length>0&&<div className={styles.gearList}><strong>Aktif kuşanım</strong>{equippedItems.map(item=><span key={item.code} data-rarity={item.rarity}>{SLOT_NAMES[item.slot]} · {item.name}</span>)}<small>Sinematik portrede kuşanım simgeleri; tam ekipman modeli için Kuşanım görünümü.</small></div>}
    </div>
-   <div className={styles.controls}>
+   <details className={styles.controls}>
+    <summary style={{cursor:"pointer",fontWeight:700,padding:"12px 0",color:"#e6c98c"}}>Karakter görünümü ve ekipmanlar · Aç / Kapat</summary>
+    <div>
     <h3>Karakter kökeni</h3><p className={styles.portraitHint}>{inventory.character?"Seçtiğin karakter kalıcıdır. Ekipmanlarını ve görünüm ayrıntılarını düzenleyebilirsin.":"Karakterini dikkatli seç: ilk kayıttan sonra kökenini değiştiremezsin."}</p><div className={styles.origins}>{ORIGINS.map(o=><button key={o.id} type="button" aria-pressed={character.origin===o.id} className={character.origin===o.id?styles.selected:""} disabled={saving||loading||!!inventory.character} onClick={()=>setOrigin(o.id)}><strong>{o.name}</strong><small>{o.description}</small></button>)}</div>
     <h3>Görünüm</h3><div className={styles.options}>{(Object.keys(OPTIONS) as (keyof typeof OPTIONS)[]).map(key=><label key={key}>{key==="skin"?"Ten tonu":key==="hair"?"Saç":"Vücut yapısı"}<select disabled={saving||loading} value={character[key]} onChange={e=>modify({...character,[key]:e.target.value})}>{OPTIONS[key].map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>)}</div>
     <h3>Ekipmanlar</h3><div className={styles.slots}>{SLOTS.map(slot=><label key={slot}>{SLOT_NAMES[slot]}<select disabled={saving||loading} value={character.equipped[slot]||""} onChange={e=>{const equipped={...character.equipped};if(e.target.value)equipped[slot]=e.target.value;else delete equipped[slot];modify({...character,equipped});}}><option value="">Boş</option>{available.filter(i=>i.slot===slot).map(i=><option value={i.code} key={i.code}>{i.name}</option>)}</select><small>{selectedItem(slot)?.rarity?`${rarityLabel[selectedItem(slot)!.rarity]||selectedItem(slot)!.rarity} · `:""}{selected(slot)}</small></label>)}</div>
     <button className="v2-button" disabled={saving||loading||!dirty} onClick={()=>void save()}>{saving?"Kaydediliyor…":"Karakteri kaydet"}</button>
     {message&&<p role="status" className={styles.success}>{message}</p>}
-   </div>
+    </div>
+   </details>
   </div>
   <details id="ua-core-inventory" className={styles.collection} style={{scrollMarginTop:24}}>
     <summary className={styles.inventoryToggle}><strong>Itemler · Envanter</strong><span>{owned}/{inventory.items.length} açıldı · Aç / Kapat <span aria-hidden="true">▾</span></span></summary>
