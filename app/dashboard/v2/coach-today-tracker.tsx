@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { coachFollowUpWindow } from "@/lib/coaching/coach-followups";
 import { normalizeNutrition } from "@/lib/coaching/nutrition";
@@ -31,10 +31,13 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const requestVersion = useRef(0);
   const ids = athletes.filter(a => a.status !== "inactive").map(a => a.id);
   const idsKey = ids.join(",");
 
   const reload = useCallback(async (date: string, athleteIds: string[]) => {
+    const request = ++requestVersion.current;
     if (!athleteIds.length) {
       setDaily([]); setMeals([]); setWorkouts([]); setError(""); setLoading(false);
       return;
@@ -52,6 +55,7 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
         .select("athlete_id,completed_at")
         .in("athlete_id", athleteIds).eq("log_date", date).not("completed_at", "is", null).limit(150),
     ]);
+    if (request !== requestVersion.current) return;
     if (dailyResult.error || mealResult.error || workoutResult.error) {
       setError("Bugünkü takip kayıtları yüklenemedi. Tekrar dene.");
     } else {
@@ -63,9 +67,11 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
   }, []);
 
   useEffect(() => {
+    if (!expanded) return;
     const athleteIds = idsKey ? idsKey.split(",") : [];
     void reload(day, athleteIds);
-  }, [day, idsKey, reload]);
+    return () => { requestVersion.current++; };
+  }, [day, idsKey, reload, expanded]);
 
   useEffect(() => {
     const refreshDate = () => setDay(coachFollowUpWindow().today);
@@ -93,8 +99,9 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
   const closedCount = active.filter(a => !!dailyMap.get(a.id)?.closed_at).length;
   const trainedCount = active.filter(a => workoutSet.has(a.id)).length;
 
-  return <details style={{marginTop:14,border:"1px solid #d4b77c35",borderRadius:14,padding:14}}>
+  return <details onToggle={event => setExpanded(event.currentTarget.open)} style={{marginTop:14,border:"1px solid #d4b77c35",borderRadius:14,padding:14}}>
     <summary style={{cursor:"pointer",fontWeight:700}}>Bugünkü öğrenci takibi · {day}</summary>
+    {expanded && <>
     <p className="v2-muted">Türkiye saatine göre yalnızca sana bağlı aktif öğrenciler. Boş alanlar henüz kayıt girilmediğini gösterir.</p>
     <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center",margin:"12px 0"}}>
       <span className="v2-muted">Görevini tamamlayan: <strong>{closedCount} / {active.length}</strong></span>
@@ -124,5 +131,6 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
       </table>
       {!active.length && <p className="v2-muted">Aktif öğrenci bulunmuyor.</p>}
     </div>}
+    </>}
   </details>;
 }
