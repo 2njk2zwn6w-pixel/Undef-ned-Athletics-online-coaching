@@ -40,3 +40,10 @@ test("avatar header uses supported flex alignment syntax", () => {
   assert.match(css, /\.heading\{display:flex;align-items:flex-start;/);
   assert.doesNotMatch(css, /\.heading\{display:flex;align-items:start;/);
 });
+
+test("coach command center throttles redundant focus refetches", () => {
+  const center = readFileSync("app/dashboard/v2/coach-command-center.tsx", "utf8");
+  assert.match(center, /lastFetchStarted=useRef\(0\)/);
+  assert.match(center, /lastFetchStarted\.current=Date\.now\(\)/);
+  assert.match(center, /Date\.now\(\)-lastFetchStarted\.current>30000/);
+});
