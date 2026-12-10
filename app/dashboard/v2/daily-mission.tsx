@@ -81,9 +81,11 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
         return next;
       });
     };
-    const id=window.setInterval(update,15000);
+    const id=window.setInterval(() => { if (!document.hidden) update(); },60000);
+    const onVisible=()=>{if(document.visibilityState==="visible")update();};
     window.addEventListener("focus",update);
-    return()=>{window.clearInterval(id);window.removeEventListener("focus",update);};
+    document.addEventListener("visibilitychange",onVisible);
+    return()=>{window.clearInterval(id);window.removeEventListener("focus",update);document.removeEventListener("visibilitychange",onVisible);};
   },[]);
   function change(k:keyof Draft,v:string){setDraft(o=>({...o,[k]:v}));setNotice("");}
   async function save(finalize:boolean,nextDraft:Draft=draft){
