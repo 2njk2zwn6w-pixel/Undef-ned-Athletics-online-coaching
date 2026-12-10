@@ -23,10 +23,9 @@ export async function GET() {
       },
     });
 
-    // No service_role key or user data is needed: RLS permits an empty anon result.
-    // This checks the REST gateway and actual database query execution.
-    const { error } = await db.from("profiles").select("id").limit(1);
-    if (error) throw error;
+    // Narrow, anonymous, read-only SQL ping. Never expose user tables or privileged keys.
+    const { data, error } = await db.rpc("ua_health_ping");
+    if (error || data !== 1) throw error ?? new Error("Database readiness check failed");
 
     return Response.json(
       { status: "ok", version: "3.0.0", release: "visual-library-v3", checks: { database: "ok" } },
@@ -34,7 +33,6 @@ export async function GET() {
     );
   } catch (error) {
     console.error("Health readiness check failed", error instanceof Error ? error.message : "unknown");
-    // Do not leak database connection strings, SQL details or API keys.
     return Response.json(
       { status: "degraded", version: "3.0.0", checks: { database: "unavailable" } },
       { status: 503, headers },
