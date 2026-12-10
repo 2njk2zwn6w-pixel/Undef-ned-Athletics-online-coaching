@@ -65,6 +65,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
   const [error, setError] = useState("");
   const loadVersion = useRef(0);
   const previousTab = useRef<Tab>("overview");
+  const unreadLastStarted = useRef(0);
 
   const navigate = useCallback((next: Tab) => {
     if (!coach && next === "athletes") next = "overview";
@@ -149,12 +150,14 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
   useEffect(() => {
     const db = createClient();
     const updateUnread = async () => {
+      unreadLastStarted.current = Date.now();
       const result = await db.from("messages").select("id", { count: "exact", head: true }).eq("receiver_id", profile.id).is("read_at", null);
       if (!result.error) setStats(s => ({ ...s, unread: result.count ?? 0 }));
     };
-    const timer = window.setInterval(() => { if (!document.hidden) void updateUnread(); }, 30000);
-    window.addEventListener("focus", updateUnread);
-    return () => { clearInterval(timer); window.removeEventListener("focus", updateUnread); };
+    const timer = window.setInterval(() => { if (!document.hidden) void updateUnread(); }, 60000);
+    const onFocus = () => { if (!document.hidden && Date.now() - unreadLastStarted.current >= 30000) void updateUnread(); };
+    window.addEventListener("focus", onFocus);
+    return () => { clearInterval(timer); window.removeEventListener("focus", onFocus); };
   }, [profile.id]);
 
   async function signOut() {
