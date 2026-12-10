@@ -1,18 +1,24 @@
 "use client";
 import {useCallback,useEffect,useMemo,useState} from "react";
 import {createClient} from "@/utils/supabase/client";
+import {coachFollowUpWindow,deriveCoachFollowUps} from "@/lib/coaching/coach-followups";
 
-type Athlete={id:string;full_name:string|null;email?:string|null};
+type Athlete={id:string;full_name:string|null;email?:string|null;status?:string|null;start_date?:string|null};
+type MealLog={athlete_id:string;log_date:string;payload:unknown};
+type WeeklyCheck={athlete_id:string;check_in_date:string};
+type NutritionPlan={athlete_id:string;is_active:boolean};
 type Check={athlete_id:string;id:string;check_in_date:string;status:string;coach_viewed_at:string|null};
 type Session={athlete_id:string;completed_at:string|null};
 type Request={id:string;athlete_id:string;applicant_name:string;amount_try:number;status:string;created_at:string;reviewed_at:string|null;current_ends_at:string|null};
 const money=(n:number)=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0}).format(n);
 const date=(d:string)=>new Date(d).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"});
 const name=(id:string,athletes:Athlete[])=>athletes.find(a=>a.id===id)?.full_name||athletes.find(a=>a.id===id)?.email||"Sporcu";
-export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onOpenCheckin}:{coachId:string;athletes:Athlete[];onAthlete:(id:string)=>void;onTab:(tab:"progress"|"formcheck"|"athletes"|"messages")=>void;onOpenCheckin:(athleteId:string,checkinId:string)=>void}){
+export default function CoachCommandCenter({coachId,athletes,nutritionPlans,onAthlete,onTab,onOpenCheckin}:{coachId:string;athletes:Athlete[];nutritionPlans:NutritionPlan[];onAthlete:(id:string)=>void;onTab:(tab:"progress"|"formcheck"|"athletes"|"messages")=>void;onOpenCheckin:(athleteId:string,checkinId:string)=>void}){
  const [checks,setChecks]=useState<Check[]>([]);const [sessions,setSessions]=useState<Session[]>([]);const [requests,setRequests]=useState<Request[]>([]);
  const [unread,setUnread]=useState(0);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
  const [markingId,setMarkingId]=useState<string|null>(null);
+ const [mealLogs,setMealLogs]=useState<MealLog[]>([]);const [weeklyChecks,setWeeklyChecks]=useState<WeeklyCheck[]>([]);
+ const [followUpError,setFollowUpError]=useState("");
  const [showPendingChecks,setShowPendingChecks]=useState(true);
  const load=useCallback(async()=>{
   const db=createClient();
@@ -25,7 +31,21 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onO
   ]);
   if(c.error||s.error||r.error||m.error)throw new Error(c.error?.message||s.error?.message||r.error?.message||m.error?.message||"Komuta Merkezi yüklenemedi.");
   setChecks((c.data||[]) as Check[]);setSessions((s.data||[]) as Session[]);setRequests((r.data||[]) as Request[]);setUnread(m.count||0);
- },[coachId,athletes]);
+  // Non-critical follow-up telemetry must never block the main command center.
+  const ids=athletes.filter(a=>a.status!=="inactive").map(a=>a.id);
+  const window=coachFollowUpWindow();
+  const hasPlans=nutritionPlans.some(p=>p.is_active&&ids.includes(p.athlete_id));
+  if(!ids.length){setMealLogs([]);setWeeklyChecks([]);setFollowUpError("");return;}
+  const [meals,weekly]=await Promise.all([
+    hasPlans?db.from("ua_v2_logs").select("athlete_id,log_date,payload")
+      .in("athlete_id",ids).eq("kind","meal").gte("log_date",window.threeDayStart).limit(2000)
+      :Promise.resolve({data:[] as MealLog[],error:null}),
+    db.from("check_ins").select("athlete_id,check_in_date")
+      .eq("coach_id",coachId).gte("check_in_date",window.completedSunday).limit(2000)
+  ]);
+  if(meals.error||weekly.error){setFollowUpError("Öğrenci takip sinyalleri alınamadı.");setMealLogs([]);setWeeklyChecks([]);}
+  else{setFollowUpError("");setMealLogs((meals.data||[]) as MealLog[]);setWeeklyChecks((weekly.data||[]) as WeeklyCheck[]);}
+ },[coachId,athletes,nutritionPlans]);
  useEffect(()=>{let ok=true;setLoading(true);void load().catch(e=>{if(ok)setError(e.message);}).finally(()=>{if(ok)setLoading(false);});return()=>{ok=false};},[load]);
  useEffect(()=>{
   const refresh=()=>{if(document.visibilityState==="visible")void load().catch(e=>setError(e.message));};
@@ -52,6 +72,13 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onO
  const month=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Istanbul"}).slice(0,7);
  const monthly=paid.filter(r=>(r.reviewed_at||r.created_at).slice(0,7)===month).reduce((n,r)=>n+Number(r.amount_try||0),0);
  const pendingChecks=checks.filter(check=>!check.coach_viewed_at);
+ const followUps=deriveCoachFollowUps({athletes,completedSessions:sessions,mealLogs,
+  activeMealPlans:nutritionPlans.filter(p=>p.is_active),checkins:weeklyChecks});
+ const followUpGroups=[
+  {title:"3 gündür antrenman kaydı yok",ids:followUps.noTrainingLog},
+  {title:"3 gündür tamamlanan öğün kaydı yok",ids:followUps.noMealCompletionLog},
+  {title:"Son tamamlanan Pazar Form Check eksik",ids:followUps.noSundayCheckin}
+ ];
  const cards=[["Aktif sporcular",athletes.length,"athletes" as const],["Form kontrolü",pendingChecks.length,"formcheck" as const],["Son 7 gün kaydı yok",inactive.length,"athletes" as const],["7 gün içinde paket bitişi",ending.length,"athletes" as const]];
  return <section className="v2-card" aria-label="Koç Komuta Merkezi">
   <div className="v2-section-heading"><div><p style={{color:"#d4b77c",letterSpacing:".13em",fontSize:12}}>UNDEFINED · COACH CONTROL</p><h2>Koç Komuta Merkezi</h2></div><button type="button" className="v2-button secondary" onClick={()=>{setError("");void load().catch(e=>setError(e.message));}}>Yenile</button></div>
@@ -75,6 +102,14 @@ export default function CoachCommandCenter({coachId,athletes,onAthlete,onTab,onO
     <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Ödeme bekleyen başvurular</span><h3>{pending.length}</h3><button type="button" className="v2-button secondary" onClick={()=>onTab("athletes")}>Başvuruları yönet</button></div>
     <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Okunmamış mesajlar</span><h3>{unread}</h3><button type="button" className="v2-button secondary" onClick={()=>onTab("messages")}>Mesajları aç</button></div>
    </div>
+   <details style={{marginTop:18,border:"1px solid #d4b77c35",borderRadius:14,padding:14}}>
+    <summary style={{fontWeight:700,cursor:"pointer"}}>Öğrenci takip uyarıları · {followUpGroups.reduce((count,g)=>count+g.ids.length,0)}</summary>
+    <p className="v2-muted">Yalnız aktif ve atanmış öğrenciler için kayıt eksikliği sinyalleri. Dinlenme, yeni başlangıç veya farklı planlar nedeniyle uyarılar kesin bir uyumsuzluk anlamına gelmez.</p>
+    {followUpError?<p className="v2-error" role="alert">{followUpError}</p>:followUpGroups.map(group=><div key={group.title} style={{margin:"10px 0"}}>
+      <strong>{group.title} · {group.ids.length}</strong>
+      {group.ids.length?<div style={{display:"flex",flexWrap:"wrap",gap:7,marginTop:8}}>{group.ids.slice(0,12).map(id=><button type="button" className="v2-button secondary" key={id} onClick={()=>{onAthlete(id);onTab("progress");}}>{name(id,athletes)}</button>)}</div>:<p className="v2-muted">Bu kategoride eksik kayıt yok.</p>}
+    </div>)}
+   </details>
    {!!inactive.length&&<div style={{marginTop:18}}><h3>Antrenman kaydı olmayanlar</h3><p className="v2-muted">Son 7 gün. Yeni başlayanlar ve dinlenme dönemleri için uyarı otomatik değerlendirmedir.</p>{inactive.slice(0,8).map(a=><button type="button" key={a.id} className="v2-button secondary" style={{margin:4}} onClick={()=>{onAthlete(a.id);onTab("progress");}}>{a.full_name||"Sporcu"}</button>)}</div>}
   </>}
   {error&&<p className="v2-error" role="alert">{error}</p>}
