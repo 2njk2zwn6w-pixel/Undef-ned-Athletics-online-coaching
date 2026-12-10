@@ -111,3 +111,18 @@
 @media(max-width:500px){.metrics{gap:8px}.metrics > .metricCompact{padding:11px 8px;gap:7px}.metricAdjust{flex-basis:31px;width:31px;height:31px}.metricValue strong{font-size:19px}.metricHint{font-size:10px}.missionShortcut{grid-column:1/-1}}
 @media(max-width:340px){.metricAdjust{flex-basis:29px;width:29px;height:29px}.metricValue strong{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.metricAdjust{transition:none}}
+
+
+/* v1.3: daily mission tiles share icon, counter and control baselines. */
+.metrics > .metricCompact { grid-template-rows:30px 40px minmax(16px,auto); align-content:start; }
+.metricHeader { min-width:0; min-height:30px; align-items:center; line-height:1.2; }
+.metricIcon { flex:0 0 28px; width:28px; height:28px; line-height:1; font-size:17px; }
+.metricStepper { min-width:0; min-height:40px; align-items:center; }
+.metricAdjust { align-self:center; }
+.metricValue { flex:1 1 auto; text-align:center; }
+.metricHint { align-self:start; }
+@media(max-width:500px) {
+ .metrics > .metricCompact { grid-template-rows:30px 40px minmax(28px,auto); }
+ .metricHeader { font-size:11px; gap:6px; }
+ .metricIcon { flex-basis:27px; width:27px; height:27px; }
+}
