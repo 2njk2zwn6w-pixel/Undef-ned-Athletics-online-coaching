@@ -1,17 +1,23 @@
-name: Code quality
+name: Code quality and release gate
 
 on:
   push:
-    branches: [main]
+    branches: [main, release/v1-3-integration-candidate]
   pull_request:
+    branches: [main, release/v1-3-integration-candidate]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,3 +32,5 @@ jobs:
         run: npm run typecheck
       - name: Automated tests
         run: npm test
+      - name: Production dependency security audit
+        run: npm audit --omit=dev --audit-level=high
