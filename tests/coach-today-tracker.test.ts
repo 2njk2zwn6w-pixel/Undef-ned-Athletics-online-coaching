@@ -1,0 +1,27 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const tracker = readFileSync("app/dashboard/v2/coach-today-tracker.tsx", "utf8");
+const workspace = readFileSync("app/dashboard/v2/workspace.tsx", "utf8");
+
+test("coach daily tracker uses Istanbul date and athlete-scoped queries", () => {
+  assert.match(tracker, /coachFollowUpWindow\(\)\.today/);
+  assert.match(tracker, /\.in\("athlete_id", athleteIds\)/);
+  assert.match(tracker, /\.eq\("log_date", date\)/);
+  assert.match(tracker, /\.eq\("kind", "meal"\)/);
+  assert.match(tracker, /\.not\("completed_at", "is", null\)/);
+});
+
+test("coach daily tracker shows individual progress and never conflates missing values with zero", () => {
+  assert.match(tracker, /water_liters == null \? "—"/);
+  assert.match(tracker, /steps == null \? "—"/);
+  assert.match(tracker, /normalizeNutrition\(plan\.plan_data, plan\.id\)/);
+  assert.match(tracker, /row\?\.closed_at \? "Tamamlandı"/);
+});
+
+test("tracker renders only for coach dashboard and links to selected student", () => {
+  assert.match(workspace, /\{coach && <details className=\{styles\.coachAccordion\} open>/);
+  assert.match(workspace, /<CoachTodayTracker athletes=\{contacts\}/);
+  assert.match(workspace, /setSelectedAthlete\(id\); navigate\("progress"\)/);
+});
