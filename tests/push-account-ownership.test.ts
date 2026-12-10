@@ -16,7 +16,7 @@ test("shared device does not reuse former account subscription", () => {
   assert.match(push, /if \(!owned\)/);
   assert.match(push, /await existing\.unsubscribe\(\)/);
   assert.match(push, /upsert\(\{/);
-  assert.match(push, /\.eq\("user_id", userId\)\.eq\("endpoint",sub\.endpoint\)/);
+  assert.match(push, /\.eq\("user_id",userId\)\.eq\("endpoint",sub\.endpoint\)/);
 });
 test("database push subscription ownership enforced with RLS", () => {
   assert.match(migration, /create policy ua_push_subscriptions_select/i);
