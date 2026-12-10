@@ -53,12 +53,14 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
   const baseline = useRef(false);
   const seen = useRef(new Set<string>());
   const version = useRef(0);
+  const lastRefreshStarted = useRef(0);
   const currentPrefs = useRef(prefs);
   currentPrefs.current = prefs;
   const onUnreadRef = useRef(onUnreadChange);
   onUnreadRef.current = onUnreadChange;
 
   const refresh = useCallback(async (notify: boolean) => {
+    lastRefreshStarted.current = Date.now();
     const seq = ++version.current;
     const { data, error: fetchError } = await createClient().from("notifications")
       .select("id,type,title,body,link_tab,created_at,read_at")
@@ -90,8 +92,9 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => { void refresh(true); })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => { void refresh(false); })
       .subscribe();
-    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void refresh(true); }, 20000);
-    const focus = () => { if (document.visibilityState === "visible") void refresh(true); };
+    // Realtime handles inserts and updates; polling is only a fallback.
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void refresh(true); }, 60000);
+    const focus = () => { if (document.visibilityState === "visible" && Date.now() - lastRefreshStarted.current >= 30000) void refresh(true); };
     window.addEventListener("focus", focus);
     return () => { version.current++; void db.removeChannel(channel); window.clearInterval(timer); window.removeEventListener("focus", focus); };
   }, [userId, refresh]);

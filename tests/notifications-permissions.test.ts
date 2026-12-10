@@ -16,3 +16,16 @@ test("notification center scopes requests to the current account", () => {
   assert.match(center,/\.eq\("user_id", userId\)/);
   assert.match(center,/\.eq\("id", alert\.id\)\.eq\("user_id", userId\)\.is\("read_at", null\)/);
 });
+
+test("notification refresh uses realtime and reduces fallback polling to once a minute", () => {
+  assert.match(center, /\.on\("postgres_changes", \{ event: "INSERT"/);
+  assert.match(center, /\.on\("postgres_changes", \{ event: "UPDATE"/);
+  assert.match(center, /window\.setInterval\(\(\) => \{ if \(document\.visibilityState === "visible"\) void refresh\(true\); \}, 60000\)/);
+  assert.doesNotMatch(center, /\}, 20000\)/);
+});
+
+test("returning to the app does not trigger duplicate rapid notification requests", () => {
+  assert.match(center, /const lastRefreshStarted = useRef\(0\)/);
+  assert.match(center, /lastRefreshStarted\.current = Date\.now\(\)/);
+  assert.match(center, /Date\.now\(\) - lastRefreshStarted\.current >= 30000/);
+});
