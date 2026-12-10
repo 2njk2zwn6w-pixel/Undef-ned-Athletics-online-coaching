@@ -126,3 +126,16 @@
  .metricHeader { font-size:11px; gap:6px; }
  .metricIcon { flex-basis:27px; width:27px; height:27px; }
 }
+
+
+/* Compact athlete daily dashboard and centered date field. */
+.root { padding:16px!important; }
+.heading { display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-bottom:12px; }
+.heading>div>p:last-child { margin:4px 0 0;line-height:1.35;font-size:12px; }
+.heading h2 { margin:4px 0!important;font-size:clamp(19px,4.7vw,25px)!important;line-height:1.2; }
+.kicker { font-size:9px;letter-spacing:.1em; }
+.heading label { width:100%;min-width:0;max-width:100%;margin:0;display:grid;gap:5px;text-align:center;justify-items:stretch; }
+.heading label input { display:block;width:100%;min-width:0;box-sizing:border-box;text-align:center;text-align-last:center;direction:ltr;margin:0 auto; }
+.metrics { gap:7px; }
+.metrics > .metricCompact { padding:9px 7px;gap:5px; }
+@media(min-width:700px){.heading{grid-template-columns:minmax(0,1fr) 180px;align-items:center}.root{padding:20px!important}}
