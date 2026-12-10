@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, useRef, type FormEvent } from "react";
 import { createClient } from "@/utils/supabase/client";
 
 type Person = { id: string; full_name: string | null; email: string | null };
@@ -34,6 +34,10 @@ export default function PTAppointments({userId, coach, contacts, active}: {
  const [personId, setPersonId] = useState("");
  const [starts, setStarts] = useState(() => { const tomorrow = dateInput(24).slice(0, 10); return `${tomorrow}T10:00`; });
  const [duration, setDuration] = useState(60);
+ const calendarRef = useRef<HTMLInputElement>(null);
+ const selectedDay = starts.slice(0,10);
+ const selectedTime = starts.slice(11,16);
+ const pickDay = () => { if (calendarRef.current?.showPicker) { try { calendarRef.current.showPicker(); return; } catch {} } calendarRef.current?.focus(); calendarRef.current?.click(); };
  const [notes, setNotes] = useState("");
  const load = useCallback(async () => {
    const {data,error} = await createClient().from("ua_pt_appointments")
@@ -102,8 +106,15 @@ export default function PTAppointments({userId, coach, contacts, active}: {
            {contacts.map(p=><option key={p.id} value={p.id}>{p.full_name || p.email || "Üye"}</option>)}
          </select>
        </label>
-       <label className="v2-field">Tarih ve saat (Türkiye saati)
-         <input className="v2-input" type="datetime-local" value={starts} onChange={e=>setStarts(e.target.value)} required/>
+       <div className="v2-field" style={{display:"grid",gap:9}}>
+         <span>Randevu günü (Türkiye saati)</span>
+         <button type="button" className="v2-button secondary" onClick={pickDay} style={{width:"100%",textAlign:"left",display:"flex",justifyContent:"space-between",alignItems:"center",gap:12}} aria-label="Randevu için takvimi aç">
+           <span>📅 {new Intl.DateTimeFormat("tr-TR",{dateStyle:"full",timeZone:"UTC"}).format(new Date(`${selectedDay}T12:00:00Z`))}</span><span>Takvimi aç</span>
+         </button>
+         <input ref={calendarRef} className="v2-input" type="date" min={dateInput(0).slice(0,10)} value={selectedDay} onChange={e=>setStarts(`${e.target.value}T${selectedTime}`)} aria-label="Randevu gününü seç" required style={{maxWidth:"100%"}}/>
+       </div>
+       <label className="v2-field">Seans saati (Türkiye saati)
+         <input className="v2-input" type="time" value={selectedTime} onChange={e=>setStarts(`${selectedDay}T${e.target.value}`)} required/>
        </label>
        <label className="v2-field">Seans süresi
          <select className="v2-input" value={duration} onChange={e=>setDuration(Number(e.target.value))}>
