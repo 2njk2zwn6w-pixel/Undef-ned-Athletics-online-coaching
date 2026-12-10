@@ -1,5 +1,5 @@
 "use client";
-import {useCallback,useEffect,useMemo,useState} from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 import {createClient} from "@/utils/supabase/client";
 import {coachFollowUpWindow,deriveCoachFollowUps} from "@/lib/coaching/coach-followups";
 
@@ -20,7 +20,9 @@ export default function CoachCommandCenter({coachId,athletes,nutritionPlans,onAt
  const [mealLogs,setMealLogs]=useState<MealLog[]>([]);const [weeklyChecks,setWeeklyChecks]=useState<WeeklyCheck[]>([]);
  const [followUpError,setFollowUpError]=useState("");
  const [showPendingChecks,setShowPendingChecks]=useState(true);
+ const lastFetchStarted=useRef(0);
  const load=useCallback(async()=>{
+  lastFetchStarted.current=Date.now();
   const db=createClient();
   const since=new Date(Date.now()-30*86400000).toISOString();
   const [c,s,r,m]=await Promise.all([
@@ -48,7 +50,7 @@ export default function CoachCommandCenter({coachId,athletes,nutritionPlans,onAt
  },[coachId,athletes,nutritionPlans]);
  useEffect(()=>{let ok=true;setLoading(true);void load().catch(e=>{if(ok)setError(e.message);}).finally(()=>{if(ok)setLoading(false);});return()=>{ok=false};},[load]);
  useEffect(()=>{
-  const refresh=()=>{if(document.visibilityState==="visible")void load().catch(e=>setError(e.message));};
+  const refresh=()=>{if(document.visibilityState==="visible" && Date.now()-lastFetchStarted.current>30000)void load().catch(e=>setError(e.message));};
   window.addEventListener("focus",refresh);
   return()=>window.removeEventListener("focus",refresh);
  },[load]);
