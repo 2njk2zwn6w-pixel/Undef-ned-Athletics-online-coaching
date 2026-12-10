@@ -190,9 +190,9 @@ function ProgressContent({ athleteId, viewerId, coachId, initialTab = "measureme
   }
 
   return <div className={styles.stack}>
-    <div className={styles.tabBar} role="group" aria-label="Gelişim bölümleri">
+    {initialTab === "checkins" ? tab === "photos" ? <button type="button" className="v2-button secondary" onClick={() => setTab("checkins")}>← Form Check’e dön</button> : null : <div className={styles.tabBar} role="group" aria-label="Gelişim bölümleri">
       {([["measurements", "Ölçümler"], ["checkins", "Haftalık kontrol"], ["photos", "Fotoğraflar"]] as const).map(([key, label]) => <button key={key} type="button" className={`${styles.tab} ${tab === key ? styles.activeTab : ""}`} aria-pressed={tab === key} onClick={() => setTab(key)}>{label}</button>)}
-    </div>
+    </div>}
     {loading && <p className="v2-muted" role="status">Gelişim kayıtları yükleniyor…</p>}
     {error && <div className={styles.errorRow}><p className="v2-error" role="alert">{error}</p><button className="v2-button" type="button" onClick={() => void load()}>Tekrar dene</button></div>}
 
@@ -228,7 +228,7 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
   const [date, setDate] = useState(localDate());
   const [isSunday, setIsSunday] = useState(() => isIstanbulSunday());
   useEffect(()=>{
-    const refresh=()=>setIsSunday(isIstanbulSunday());
+    const refresh=()=>{setIsSunday(isIstanbulSunday());setDate(current=>current===localDate()?current:localDate());};
     const timer=window.setInterval(refresh,60000);
     window.addEventListener("focus",refresh);
     return()=>{window.clearInterval(timer);window.removeEventListener("focus",refresh);};
@@ -299,7 +299,7 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
   return <section className={styles.weeklyWorkspace} aria-label="Haftalık kontrol formu">
     <header className={styles.checkinHero}>
       <div className={styles.checkinHeroCopy}><span className={styles.eyebrow}>HER PAZAR · FORM CHECK</span><h2>Haftalık formunu gönder.</h2><p>1. Kilonu gir · 2. Antrenman ve beslenme uyumunu seç · 3. Uykunu yaz · 4. Gönder. Fotoğraf ve çevre ölçümleri isteğe bağlıdır.</p><span className={`${styles.formStatus} ${reviewed ? styles.statusReviewed : ""}`}><Icon name={reviewed ? "check" : "progress"} width={16} height={16} />{status}</span></div>
-      <label className={styles.checkinDate}>Kontrol tarihi<input className="v2-input" aria-label="Kontrol tarihi" type="date" value={date} onChange={event => { setDate(event.target.value); setNotice(null); }} max={localDate()} min="1900-01-01" disabled={busy} /></label>
+       <div className={styles.checkinDate}><span>Bu haftanın kontrol tarihi</span><strong>{formatDate(date)}</strong></div>
     </header>
     <div className={styles.weekOverview}>
       <div><span>Son gönderim</span><strong>{loading ? "Yükleniyor…" : previousCheck ? formatDate(previousCheck.check_in_date) : "Henüz yok"}</strong></div>
@@ -309,7 +309,7 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
     <NoticeText notice={notice} />
     {!isSunday && <div className={styles.reviewedBanner}><Icon name="calendar"/><div><strong>Form Check gönderimi yalnızca Pazar günleri açık.</strong><p>Bugün form gönderemezsin. Önceki kontrollerini ve koç geri bildirimlerini inceleyebilirsin.</p></div></div>}
     {!coachId ? <div className={`v2-card ${styles.disconnectedState}`}><Icon name="people" width={28} height={28} /><div><h3>Koç bağlantını bekliyoruz.</h3><p>Haftalık kontrol göndermek için hesabının bir koça bağlanması gerekiyor. Ölçümlerini ve fotoğraflarını kaydetmeye devam edebilirsin.</p></div></div> : <>
-      {reviewed && <div className={styles.reviewedBanner}><Icon name="check" /><div><strong>Koçun bu kontrolü değerlendirdi.</strong><p>Geri bildirimini aşağıdaki kontrol geçmişinden okuyabilirsin. Yeni bir kontrol göndermek için başka bir tarih seç.</p></div></div>}
+      {reviewed && <div className={styles.reviewedBanner}><Icon name="check" /><div><strong>Koçun bu kontrolü değerlendirdi.</strong><p>Geri bildirimini aşağıdaki kontrol geçmişinden okuyabilirsin. Bir sonraki kontrolü gelecek Pazar günü gönderebilirsin.</p></div></div>}
       <div className={styles.weeklyLayout}>
         <form id={formId} key={formKey} className={styles.weeklyForm} onSubmit={submit} onChange={readSummary}>
           <fieldset className={styles.fieldset} disabled={busy || loading || reviewed || !isSunday || date !== localDate()}>
