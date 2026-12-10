@@ -22,6 +22,7 @@ import CoachPackagePrices from "./coach-package-prices";
 import { AthleteOnlineCoaching, StudentCoachingAdmin } from "./online-coaching";
 import AthleteActivity from "./athlete-activity";
 import CoachCommandCenter from "./coach-command-center";
+import CoachTodayTracker from "./coach-today-tracker";
 import {PersonalRecords} from "./personal-records";
 import NotificationsCenter from "./notifications-center";
 import PTAppointments from "./pt-appointments";
@@ -217,7 +218,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
             <button type="button" onClick={() => navigate("progress")}><Icon name="progress" width={19} height={19}/><span>Gelişimim</span></button>
           </nav>}
           {!coach && <DailyMission athleteId={profile.id} profile={profile} onNavigate={navigate}/> }
-          {coach && <details className={styles.coachAccordion} open><summary><strong>Koç Komuta Merkezi</strong><span>Bugünün takibi · Aç / Kapat</span></summary><div className={styles.coachAccordionBody}><CoachCommandCenter coachId={profile.id} athletes={contacts} nutritionPlans={nutrition} onAthlete={setSelectedAthlete} onTab={navigate} onOpenCheckin={(athleteId, checkinId) => { setSelectedAthlete(athleteId); setFocusedCheckinId(checkinId); navigate("formcheck"); }}/></div></details>}
+          {coach && <details className={styles.coachAccordion} open><summary><strong>Koç Komuta Merkezi</strong><span>Bugünün takibi · Aç / Kapat</span></summary><div className={styles.coachAccordionBody}><CoachCommandCenter coachId={profile.id} athletes={contacts} nutritionPlans={nutrition} onAthlete={setSelectedAthlete} onTab={navigate} onOpenCheckin={(athleteId, checkinId) => { setSelectedAthlete(athleteId); setFocusedCheckinId(checkinId); navigate("formcheck"); }}/><CoachTodayTracker athletes={contacts} nutritionPlans={nutrition} onSelect={(id) => { setSelectedAthlete(id); navigate("athletes"); }}/></div></details>}
           {coach && <details className={styles.coachAccordion}><summary><strong>Hızlı işlemler</strong><span>Aç / Kapat</span></summary><div className={styles.coachAccordionBody}><section className={styles.coachQuickActions} aria-label="Koç hızlı işlemleri">
             <div><span className={styles.eyebrow}>HIZLI İŞLEMLER</span><h2>Bugün ne yapmak istersin?</h2><p>Sporcularını yönetmek ve takip etmek için ihtiyacın olanlar burada.</p></div>
             <div className={styles.quickActionGrid}>
