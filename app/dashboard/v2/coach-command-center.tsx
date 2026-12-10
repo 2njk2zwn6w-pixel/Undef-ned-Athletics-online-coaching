@@ -103,7 +103,7 @@ export default function CoachCommandCenter({coachId,athletes,nutritionPlans,onAt
     <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Okunmamış mesajlar</span><h3>{unread}</h3><button type="button" className="v2-button secondary" onClick={()=>onTab("messages")}>Mesajları aç</button></div>
    </div>
    <details style={{marginTop:18,border:"1px solid #d4b77c35",borderRadius:14,padding:14}}>
-    <summary style={{fontWeight:700,cursor:"pointer"}}>Öğrenci takip uyarıları · {followUpGroups.reduce((count,g)=>count+g.ids.length,0)}</summary>
+    <summary style={{fontWeight:700,cursor:"pointer"}}>Öğrenci takip uyarıları · {followUpError?"Veri alınamadı":followUpGroups.reduce((count,g)=>count+g.ids.length,0)}</summary>
     <p className="v2-muted">Yalnız aktif ve atanmış öğrenciler için kayıt eksikliği sinyalleri. Dinlenme, yeni başlangıç veya farklı planlar nedeniyle uyarılar kesin bir uyumsuzluk anlamına gelmez.</p>
     {followUpError?<p className="v2-error" role="alert">{followUpError}</p>:followUpGroups.map(group=><div key={group.title} style={{margin:"10px 0"}}>
       <strong>{group.title} · {group.ids.length}</strong>
