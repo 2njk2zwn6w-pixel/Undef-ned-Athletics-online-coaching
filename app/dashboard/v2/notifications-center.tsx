@@ -32,9 +32,8 @@ type Prefs = {
 const defaultPrefs = (id: string): Prefs => ({
   user_id: id, message_alerts: true, plan_alerts: true, feedback_alerts: true, arena_alerts: true, training_enabled: true, training_time: "18:00",
   meals_enabled: true, breakfast_time: "09:00", lunch_time: "13:00", dinner_time: "19:00",
-  checkin_enabled: true, checkin_weekday: 1, checkin_time: "09:00"
+  checkin_enabled: true, checkin_weekday: 7, checkin_time: "09:00"
 });
-const days = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
 function humanTime(value: string) { return value.slice(0, 5); }
 
 export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnreadChange }: {
@@ -104,7 +103,7 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
         .eq("user_id", userId).maybeSingle();
       if (!active) return;
       if (fetchError) setError("Hatırlatıcı ayarların alınamadı.");
-      else if (data) setPrefs({ ...data, training_time: humanTime(data.training_time), breakfast_time: humanTime(data.breakfast_time), lunch_time: humanTime(data.lunch_time), dinner_time: humanTime(data.dinner_time), checkin_time: humanTime(data.checkin_time) });
+      else if (data) setPrefs({ ...data, checkin_weekday: 7, training_time: humanTime(data.training_time), breakfast_time: humanTime(data.breakfast_time), lunch_time: humanTime(data.lunch_time), dinner_time: humanTime(data.dinner_time), checkin_time: humanTime(data.checkin_time) });
       setPrefsLoaded(true);
     })();
     return () => { active = false; };
@@ -113,7 +112,7 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
   async function savePrefs() {
     if (loading) return;
     setLoading(true); setError(""); setNotice("");
-    const row = isCoach ? { ...prefs, training_enabled: false, meals_enabled: false, checkin_enabled: false } : prefs;
+    const row = isCoach ? { ...prefs, checkin_weekday: 7, training_enabled: false, meals_enabled: false, checkin_enabled: false } : { ...prefs, checkin_weekday: 7 };
     const { error: saveError } = await createClient().from("reminder_preferences").upsert(row, { onConflict: "user_id" });
     if (saveError) setError("Ayarlar kaydedilemedi: " + saveError.message);
     else { setPrefs(row); setNotice("Bildirim ve hatırlatıcı tercihlerin kaydedildi."); }
@@ -163,7 +162,7 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
         <p className="v2-muted">Günlük görev hatırlatması her gece 00.00'da otomatik gönderilir.</p>
         <label className="v2-field"><span><input type="checkbox" checked={prefs.checkin_enabled} onChange={e => setPrefs(old => ({ ...old, checkin_enabled: e.target.checked }))}/> Haftalık check-in hatırlatıcısı</span></label>
         {prefs.checkin_enabled && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 12 }}>
-          <label className="v2-field">Gün<select className="v2-input" value={prefs.checkin_weekday} onChange={e => setPrefs(old => ({ ...old, checkin_weekday: Number(e.target.value) }))}>{days.map((day,i) => <option key={i} value={i+1}>{day}</option>)}</select></label>
+          <p className="v2-muted">Form Check günü: Pazar (sabit)</p>
           <label className="v2-field">Saat<input type="time" className="v2-input" value={prefs.checkin_time} onChange={e => setPrefs(old => ({ ...old, checkin_time: e.target.value }))}/></label>
         </div>}
       </>}
