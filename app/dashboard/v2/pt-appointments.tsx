@@ -32,8 +32,10 @@ export default function PTAppointments({userId, coach, contacts, active}: {
  const [loading, setLoading] = useState(true);
  const [message, setMessage] = useState("");
  const [personId, setPersonId] = useState("");
- const [starts, setStarts] = useState(() => dateInput(24));
+ const [starts, setStarts] = useState(() => { const tomorrow = dateInput(24).slice(0, 10); return `${tomorrow}T10:00`; });
  const [duration, setDuration] = useState(60);
+ const selectedDay = starts.slice(0,10);
+ const selectedTime = starts.slice(11,16);
  const [notes, setNotes] = useState("");
  const load = useCallback(async () => {
    const {data,error} = await createClient().from("ua_pt_appointments")
@@ -102,9 +104,24 @@ export default function PTAppointments({userId, coach, contacts, active}: {
            {contacts.map(p=><option key={p.id} value={p.id}>{p.full_name || p.email || "Üye"}</option>)}
          </select>
        </label>
-       <label className="v2-field">Tarih ve saat (Türkiye saati)
-         <input className="v2-input" type="datetime-local" value={starts} onChange={e=>setStarts(e.target.value)} required/>
-       </label>
+       <div className="v2-field" style={{display:"grid",gap:8}}>
+         <span>Randevu günü (Türkiye saati)</span>
+         <div style={{position:"relative",width:"100%",maxWidth:"100%",height:46,border:"1px solid #454955",borderRadius:12,background:"#101217",display:"flex",alignItems:"center",gap:10,padding:"0 14px",boxSizing:"border-box",overflow:"hidden"}}>
+           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d6b778" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>
+           <span aria-hidden="true" style={{color:"#eee9df",fontSize:15,fontWeight:600}}>{new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(`${selectedDay}T12:00:00Z`))}</span>
+           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b9ac93" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{marginLeft:"auto",flexShrink:0}}><path d="m6 9 6 6 6-6"/></svg>
+           <input type="date" min={dateInput(0).slice(0,10)} value={selectedDay} onChange={e=>setStarts(`${e.target.value}T${selectedTime}`)} aria-label="Randevu gününü seç" required style={{position:"absolute",inset:0,width:"100%",height:"100%",opacity:0,cursor:"pointer",fontSize:16,zIndex:1}}/>
+         </div>
+       </div>
+       <div className="v2-field" style={{display:"grid",gap:8}}>
+         <span>Seans saati (Türkiye saati)</span>
+         <div style={{position:"relative",width:"100%",height:46,border:"1px solid #454955",borderRadius:12,background:"#101217",display:"flex",alignItems:"center",gap:10,padding:"0 14px",boxSizing:"border-box",overflow:"hidden"}}>
+           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d6b778" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+           <span aria-hidden="true" style={{color:"#eee9df",fontSize:15,fontWeight:600}}>{selectedTime}</span>
+           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b9ac93" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{marginLeft:"auto",flexShrink:0}}><path d="m6 9 6 6 6-6"/></svg>
+           <input type="time" value={selectedTime} onChange={e=>setStarts(`${selectedDay}T${e.target.value}`)} aria-label="Seans saatini seç" required style={{position:"absolute",inset:0,width:"100%",height:"100%",opacity:0,cursor:"pointer",fontSize:16,zIndex:1}}/>
+         </div>
+       </div>
        <label className="v2-field">Seans süresi
          <select className="v2-input" value={duration} onChange={e=>setDuration(Number(e.target.value))}>
            <option value={30}>30 dakika</option><option value={45}>45 dakika</option>

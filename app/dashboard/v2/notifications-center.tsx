@@ -32,9 +32,8 @@ type Prefs = {
 const defaultPrefs = (id: string): Prefs => ({
   user_id: id, message_alerts: true, plan_alerts: true, feedback_alerts: true, arena_alerts: true, training_enabled: true, training_time: "18:00",
   meals_enabled: true, breakfast_time: "09:00", lunch_time: "13:00", dinner_time: "19:00",
-  checkin_enabled: true, checkin_weekday: 1, checkin_time: "09:00"
+  checkin_enabled: true, checkin_weekday: 7, checkin_time: "09:00"
 });
-const days = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
 function humanTime(value: string) { return value.slice(0, 5); }
 
 export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnreadChange }: {
@@ -54,17 +53,20 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
   const baseline = useRef(false);
   const seen = useRef(new Set<string>());
   const version = useRef(0);
+  const lastRefreshStarted = useRef(0);
   const currentPrefs = useRef(prefs);
   currentPrefs.current = prefs;
   const onUnreadRef = useRef(onUnreadChange);
   onUnreadRef.current = onUnreadChange;
 
   const refresh = useCallback(async (notify: boolean) => {
+    lastRefreshStarted.current = Date.now();
     const seq = ++version.current;
     const { data, error: fetchError } = await createClient().from("notifications")
       .select("id,type,title,body,link_tab,created_at,read_at")
       .eq("user_id", userId).order("created_at", { ascending: false }).limit(60);
-    if (seq !== version.current || fetchError) return;
+    if (seq !== version.current) return;
+    if (fetchError) { setError("Bildirimler yüklenemedi. Bağlantını kontrol edip tekrar dene."); return; }
     const next = (data ?? []) as Alert[];
     // Never alert about historic messages on first load.
     if (baseline.current && notify && currentPrefs.current.message_alerts && typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
@@ -90,8 +92,9 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => { void refresh(true); })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => { void refresh(false); })
       .subscribe();
-    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void refresh(true); }, 20000);
-    const focus = () => { if (document.visibilityState === "visible") void refresh(true); };
+    // Realtime handles inserts and updates; polling is only a fallback.
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void refresh(true); }, 60000);
+    const focus = () => { if (document.visibilityState === "visible" && Date.now() - lastRefreshStarted.current >= 30000) void refresh(true); };
     window.addEventListener("focus", focus);
     return () => { version.current++; void db.removeChannel(channel); window.clearInterval(timer); window.removeEventListener("focus", focus); };
   }, [userId, refresh]);
@@ -104,7 +107,7 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
         .eq("user_id", userId).maybeSingle();
       if (!active) return;
       if (fetchError) setError("Hatırlatıcı ayarların alınamadı.");
-      else if (data) setPrefs({ ...data, training_time: humanTime(data.training_time), breakfast_time: humanTime(data.breakfast_time), lunch_time: humanTime(data.lunch_time), dinner_time: humanTime(data.dinner_time), checkin_time: humanTime(data.checkin_time) });
+      else if (data) setPrefs({ ...data, checkin_weekday: 7, training_time: humanTime(data.training_time), breakfast_time: humanTime(data.breakfast_time), lunch_time: humanTime(data.lunch_time), dinner_time: humanTime(data.dinner_time), checkin_time: humanTime(data.checkin_time) });
       setPrefsLoaded(true);
     })();
     return () => { active = false; };
@@ -113,7 +116,7 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
   async function savePrefs() {
     if (loading) return;
     setLoading(true); setError(""); setNotice("");
-    const row = isCoach ? { ...prefs, training_enabled: false, meals_enabled: false, checkin_enabled: false } : prefs;
+    const row = isCoach ? { ...prefs, checkin_weekday: 7, training_enabled: false, meals_enabled: false, checkin_enabled: false } : { ...prefs, checkin_weekday: 7 };
     const { error: saveError } = await createClient().from("reminder_preferences").upsert(row, { onConflict: "user_id" });
     if (saveError) setError("Ayarlar kaydedilemedi: " + saveError.message);
     else { setPrefs(row); setNotice("Bildirim ve hatırlatıcı tercihlerin kaydedildi."); }
@@ -140,9 +143,28 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
     else if (alert.link_tab === "athletes" && isCoach) onNavigate("athletes");
     else if (alert.link_tab && ["messages", "training", "nutrition", "progress", "game"].includes(alert.link_tab)) onNavigate(alert.link_tab as "messages" | "training" | "nutrition" | "progress" | "game");
   }
+  async function markAllRead() {
+    if (loading) return;
+    setLoading(true);
+    setError("");
+    setNotice("");
+    try {
+      const { error: updateError } = await createClient().from("notifications")
+        .update({ read_at: new Date().toISOString() })
+        .eq("user_id", userId)
+        .is("read_at", null);
+      if (updateError) throw updateError;
+      setNotice("Tüm bildirimler okundu olarak işaretlendi.");
+      await refresh(false);
+    } catch {
+      setError("Bildirimler okundu olarak işaretlenemedi. Tekrar dene.");
+    } finally {
+      setLoading(false);
+    }
+  }
   const unread = alerts.filter(item => !item.read_at).length;
   return <section className="v2-card" aria-label="Bildirimler ve hatırlatıcılar">
-    <div className="v2-section-heading"><div><h2>Bildirim merkezi</h2><p className="v2-muted">{unread ? `${unread} okunmamış bildirim` : "Yeni bildirimin yok."}</p></div><button className="v2-button secondary" type="button" onClick={() => setShowSettings(value => !value)}>{showSettings ? "Ayarları kapat" : "Hatırlatıcı ayarları"}</button></div>
+    <div className="v2-section-heading"><div><h2>Bildirim merkezi</h2><p className="v2-muted">{unread ? `${unread} okunmamış bildirim` : "Yeni bildirimin yok."}</p></div><div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{unread > 0 && <button className="v2-button secondary" type="button" disabled={loading} onClick={() => void markAllRead()}>Tümünü okundu işaretle</button>}<button className="v2-button secondary" type="button" onClick={() => setShowSettings(value => !value)}>{showSettings ? "Ayarları kapat" : "Hatırlatıcı ayarları"}</button></div></div>
     {error && <p className="v2-error" role="alert">{error}</p>}
     {notice && <p className="v2-muted" role="status">{notice}</p>}
     {showSettings && <div className="v2-card" style={{ marginTop: 14 }}>
@@ -158,12 +180,12 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
       {!isCoach && <>
         <label className="v2-field"><span><input type="checkbox" checked={prefs.training_enabled} onChange={e => setPrefs(old => ({ ...old, training_enabled: e.target.checked }))}/> Otomatik antrenman hatırlatmaları</span></label>
         <p className="v2-muted">09.00, 12.00, 15.00, 18.00 ve 21.00 · Günlük antrenmana başladıysan o gün yeniden hatırlatılmaz.</p>
-        <label className="v2-field"><span><input type="checkbox" checked={prefs.meals_enabled} onChange={e => setPrefs(old => ({ ...old, meals_enabled: e.target.checked }))}/> Saatlik su ve öğün hatırlatmaları</span></label>
-        <p className="v2-muted">Her gün 09.00–23.00 arasında saat başı. Su hedefin ve öğün kayıtların için otomatik bildirim oluşturulur.</p>
+        <label className="v2-field"><span><input type="checkbox" checked={prefs.meals_enabled} onChange={e => setPrefs(old => ({ ...old, meals_enabled: e.target.checked }))}/> 3 saatte bir su ve öğün hatırlatmaları</span></label>
+        <p className="v2-muted">Her gün 09.00, 12.00, 15.00, 18.00 ve 21.00 saatlerinde su hedefin ve öğün kayıtların için otomatik bildirim oluşturulur.</p>
         <p className="v2-muted">Günlük görev hatırlatması her gece 00.00'da otomatik gönderilir.</p>
         <label className="v2-field"><span><input type="checkbox" checked={prefs.checkin_enabled} onChange={e => setPrefs(old => ({ ...old, checkin_enabled: e.target.checked }))}/> Haftalık check-in hatırlatıcısı</span></label>
         {prefs.checkin_enabled && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 12 }}>
-          <label className="v2-field">Gün<select className="v2-input" value={prefs.checkin_weekday} onChange={e => setPrefs(old => ({ ...old, checkin_weekday: Number(e.target.value) }))}>{days.map((day,i) => <option key={i} value={i+1}>{day}</option>)}</select></label>
+          <p className="v2-muted">Form Check günü: Pazar (sabit)</p>
           <label className="v2-field">Saat<input type="time" className="v2-input" value={prefs.checkin_time} onChange={e => setPrefs(old => ({ ...old, checkin_time: e.target.value }))}/></label>
         </div>}
       </>}

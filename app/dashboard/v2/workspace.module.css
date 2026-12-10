@@ -336,3 +336,48 @@
 .coachAccordion>summary:focus-visible{outline:2px solid #e7bf74;outline-offset:-3px}
 .coachAccordionBody{display:grid;gap:14px;padding:0 14px 14px}
 .coachAccordionBody>.stats,.coachAccordionBody>.overviewGrid{margin-bottom:0}
+
+
+/* v1.3: consistent icon and label alignment on the mobile home dock. */
+@media (max-width:850px) {
+ .bottomNav { align-items:stretch; }
+ .bottomNav button { display:grid; grid-template-rows:24px 16px; align-content:center; justify-items:center; justify-content:center; row-gap:5px; height:64px; min-height:64px; padding:6px 2px; box-sizing:border-box; }
+ .bottomNav button svg { display:block; width:22px; height:22px; align-self:center; justify-self:center; margin:0; }
+ .bottomNav button span { display:block; width:100%; min-width:0; line-height:16px; text-align:center; align-self:center; }
+}
+
+/* Athlete home: compact, accessible one-tap shortcuts. */
+.athleteQuickNav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.athleteQuickNav button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  border: 1px solid #d4b77c35;
+  border-radius: 12px;
+  color: #e9d5ae;
+  background: #d4b77c0c;
+  font-size: .875rem;
+  font-weight: 600;
+  transition: background .15s ease, border-color .15s ease;
+}
+.athleteQuickNav button:hover {
+  background: #d4b77c1a;
+  border-color: #d4b77c70;
+}
+@media (max-width: 520px) {
+  .athleteQuickNav { gap: 6px; margin-bottom: 12px; }
+  .athleteQuickNav button {
+    min-height: 44px;
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 2px;
+    font-size: .73rem;
+  }
+}

@@ -35,6 +35,7 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
   const [notice,setNotice]=useState("");
   const [error,setError]=useState("");
   const [revision,setRevision]=useState(0);
+  const [expanded,setExpanded]=useState(false);
   const inflight=useRef(false);
   const version=useRef(0);
   const editable=date===today;
@@ -88,7 +89,20 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
   async function save(finalize:boolean,nextDraft:Draft=draft){
     if(inflight.current||loading)return;
     if(date!==trDate()){setError("Günün tarihi değişti. Türkiye saatine göre geçmiş günler düzenlenemez.");setToday(trDate());return;}
-    if(finalize&&!nextDraft.energy_level){setError("Günü tamamlamadan önce enerji seviyeni seç.");return;}
+    if(finalize){
+      const completion=dailyCompletion({
+        water:num(nextDraft.water_liters),
+        waterTarget:Number(profile.daily_water_target_l||0),
+        meals:summary.meals,
+        eaten:summary.eaten,
+        sleepHours:num(nextDraft.sleep_hours),
+        energy:nextDraft.energy_level?Number(nextDraft.energy_level):null
+      });
+      if(completion.done!==completion.total){
+        setError("Günü tamamlamak için günlük görevlerini bitir ("+completion.done+"/"+completion.total+"). Eksiklerini kaydedip sonra tamamlayabilirsin.");
+        return;
+      }
+    }
     const values={
       water_liters:num(nextDraft.water_liters),
       steps:num(nextDraft.steps),
@@ -133,10 +147,31 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
   const water=num(draft.water_liters),target=Number(profile.daily_water_target_l||0);
   const mission=dailyCompletion({water,waterTarget:target,meals:summary.meals,eaten:summary.eaten,sleepHours:num(draft.sleep_hours),energy:draft.energy_level?Number(draft.energy_level):null});
   return <section className={"v2-card "+styles.root} aria-label="Günlük görevler ve gün sonu">
-    <header className={styles.heading}><div><p className={styles.kicker}>UNDEFINED DAILY · MISSION CONTROL</p><h2>Bugünkü görevlerin</h2>
-      <p>Su, öğün, antrenman, enerji ve uyku takibini gece 00.00'dan önce tamamla.</p></div>
-      <label className="v2-field">Gün<input className="v2-input" type="date" max={today} value={date} disabled={busy} onChange={e=>setDate(e.target.value)}/></label>
+    <header className={styles.heading}>
+      <div className={styles.headingCopy}>
+        <p className={styles.kicker}>UNDEFINED DAILY</p>
+        <h2>Günlük Görevler</h2>
+      </div>
+      <label className={styles.datePicker}>
+        <span className={styles.dateFrame}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>
+          <span className={styles.dateText} aria-hidden="true">{new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"short",year:"numeric"}).format(new Date(date+"T12:00:00"))}</span>
+          <input className={styles.dateNative} type="date" aria-label="Takip günü seç" max={today} value={date} disabled={busy} onChange={e=>setDate(e.target.value)}/>
+        </span>
+      </label>
     </header>
+    <div className={styles.summaryBar}>
+      <div className={styles.summaryTop}><strong>Bugünkü ilerlemen</strong><span>{loading?"Yükleniyor…":mission.done+"/"+mission.total+" · %"+mission.percent}</span></div>
+      <progress value={mission.done} max={mission.total} aria-label="Günlük görev ilerlemesi"/>
+      <button type="button" className={styles.toggle} aria-expanded={expanded} aria-controls="daily-mission-details" onClick={()=>setExpanded(value=>!value)}>
+        <span>{expanded?"Görevleri gizle":"Görevleri göster"}</span>
+        <span className={styles.toggleChevron} aria-hidden="true">{expanded?"⌃":"⌄"}</span>
+      </button>
+    </div>
+    {error&&<p className="v2-error" role="alert">{error}</p>}
+    {notice&&<p className="v2-success" role="status">{notice}</p>}
+    <div id="daily-mission-details" className={styles.missionDetails} hidden={!expanded}>
+      <p className={styles.detailsHint}>Su, öğün, antrenman, enerji ve uyku takibini gece 00.00'dan önce tamamla.</p>
     <div className={styles.metrics} aria-label="Günlük takip kısa kontrolleri">
       {counters.map(spec=>{
         const value=num(draft[spec.key]);
@@ -177,10 +212,9 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
         <button type="button" onClick={()=>setRevision(v=>v+1)} disabled={busy||loading} aria-label="Öğün tamamlanma durumunu yenile" title="Öğünleri yenile">↻</button>
       </div>
     </div>
-    <div className={styles.progress}><div><strong>Bugünkü ilerlemen</strong><b>{mission.done}/{mission.total} · %{mission.percent}</b></div>
-      <progress value={mission.done} max={mission.total} aria-label="Günlük görev ilerlemesi"/>
-      <small>💧 Su · 😴 Uyku · ⚡ Enerji {summary.meals ? "· 🥗 Öğünler" : ""}</small>
-      <div className={styles.progressActions}><button type="button" disabled={!onNavigate} onClick={()=>onNavigate?.("training")}>🏋️ Antrenmana git</button><span>{summary.workouts ? "✓ "+summary.workouts+" antrenman tamamlandı" : "Antrenmanı programından kaydet"}</span></div>
+    <div className={styles.trainingShortcut}>
+      <button type="button" disabled={!onNavigate} onClick={()=>onNavigate?.("training")}>Antrenmana git</button>
+      <span>{summary.workouts ? "✓ "+summary.workouts+" antrenman tamamlandı" : "Antrenmanı programından kaydet"}</span>
     </div>
     {!editable&&<p className={styles.archived} role="status">Bu gün arşivlendi. Geçmiş kayıtları görüntüleyebilirsin, ancak değiştiremezsin.</p>}
     {closedAt&&<p className={styles.success} role="status">✓ Gün sonu tamamlandı · {new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"short",timeStyle:"short"}).format(new Date(closedAt))}</p>}
@@ -193,11 +227,10 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
       </details>
       {editable&&<div className={styles.actions}>
         <button className="v2-button secondary" type="submit" disabled={busy||loading}>{loading?"Yükleniyor…":busy?"Kaydediliyor…":"Diğer bilgileri kaydet"}</button>
-        <button className="v2-button" type="button" onClick={()=>void save(true)} disabled={busy||loading}>{busy?"Kaydediliyor…":"✓ Günü tamamla"}</button>
+        <button className="v2-button" type="button" onClick={()=>void save(true)} disabled={busy||loading||mission.done!==mission.total}>{busy?"Kaydediliyor…":"✓ Günü tamamla"}</button>
       </div>}
       <p className={styles.hint}>Günlük veriler Türkiye saatiyle 00.00'da yeni güne geçer; geçmiş kayıtların korunur.</p>
-      {error&&<p className="v2-error" role="alert">{error}</p>}
-      {notice&&<p className="v2-success" role="status">{notice}</p>}
     </form>
+    </div>
   </section>;
 }
