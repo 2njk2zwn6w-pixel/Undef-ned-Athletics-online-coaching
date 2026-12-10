@@ -28,7 +28,23 @@ export default function PushOptIn({userId}: {userId: string}) {
       try {
         const registration = await navigator.serviceWorker.register("/sw.js", {scope:"/"});
         const sub = await registration.pushManager.getSubscription();
-        if (alive) setState(sub && Notification.permission === "granted" ? "active" : "ready");
+        if (!sub || Notification.permission !== "granted") {
+          if (alive) setState("ready");
+          return;
+        }
+        // A browser subscription may survive sign-out. Never treat it as
+        // active for a different signed-in account.
+        const { data: owned, error: ownershipError } = await createClient()
+          .from("ua_push_subscriptions")
+          .select("id")
+          .eq("user_id", userId)
+          .eq("endpoint", sub.endpoint)
+          .maybeSingle();
+        if (ownershipError) throw ownershipError;
+        if (alive) {
+          setState(owned ? "active" : "ready");
+          if (!owned) setMessage("Bu cihazda önceki bir hesaba ait bildirim aboneliği olabilir. Mevcut hesap için yeniden etkinleştir.");
+        }
       } catch { if (alive) setState("unsupported"); }
     })();
     return () => { alive = false; };
@@ -46,6 +62,20 @@ export default function PushOptIn({userId}: {userId: string}) {
       const {data:key,error:keyError} = await db.rpc("ua_push_public_key");
       if (keyError || typeof key !== "string" || !/^[a-zA-Z0-9_-]{87}$/.test(key)) throw new Error("Bildirim sunucusunun anahtarı henüz hazır değil. Biraz sonra yeniden dene.");
       const registration = await navigator.serviceWorker.register("/sw.js",{scope:"/"});
+      const existing = await registration.pushManager.getSubscription();
+      if (existing) {
+        const { data: owned, error: ownershipError } = await db
+          .from("ua_push_subscriptions")
+          .select("id")
+          .eq("user_id", userId)
+          .eq("endpoint", existing.endpoint)
+          .maybeSingle();
+        if (ownershipError) throw ownershipError;
+        if (!owned) {
+          // Stop this browser from receiving notifications for a former account.
+          await existing.unsubscribe();
+        }
+      }
       const subscription = await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeVapidKey(key)});
       const body = subscription.toJSON();
       if (!body.endpoint || !body.keys?.p256dh || !body.keys?.auth) throw new Error("Cihaz aboneliği oluşturulamadı.");
@@ -55,7 +85,12 @@ export default function PushOptIn({userId}: {userId: string}) {
       if (saveError) throw saveError;
       setState("active");
       setMessage("Telefon bildirimleri açıldı. Mesajlar ve seçtiğin hatırlatıcılar uygulama kapalıyken de gönderilebilir.");
-    } catch (err) { setMessage(err instanceof Error?err.message:"Bildirimler etkinleştirilemedi."); }
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : "Bildirimler etkinleştirilemedi.";
+      setMessage(/duplicate key|unique constraint|23505|row-level security/i.test(detail)
+        ? "Bu cihazın aboneliği başka bir hesaba kayıtlı olabilir. Önce eski hesaptan bildirimleri kapatıp tekrar dene."
+        : detail);
+    }
     finally { setPending(false); }
   }
   async function disable() {
