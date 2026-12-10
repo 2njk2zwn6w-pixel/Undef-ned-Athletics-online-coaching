@@ -1,0 +1,34 @@
+name: Health endpoint monitor
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  availability:
+    if: ${{ vars.APP_HEALTHCHECK_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check health endpoint
+        env:
+          HEALTHCHECK_URL: ${{ vars.APP_HEALTHCHECK_URL }}
+        run: |
+          set -eu
+          case "$HEALTHCHECK_URL" in
+            https://*) ;;
+            *) echo "::error::APP_HEALTHCHECK_URL must use HTTPS"; exit 1 ;;
+          esac
+          response="$(curl --fail --silent --show-error --location --max-time 20 --retry 2 --retry-delay 2 "$HEALTHCHECK_URL")"
+          printf '%s' "$response" | node -e '
+            let raw="";
+            process.stdin.on("data", chunk => raw += chunk);
+            process.stdin.on("end", () => {
+              let payload;
+              try { payload=JSON.parse(raw); }
+              catch { process.stderr.write("Health endpoint returned invalid JSON\n"); process.exit(1); }
+              if (payload.status !== "ok") { process.stderr.write("Health endpoint not healthy\n"); process.exit(1); }
+              process.stdout.write("Health endpoint healthy\n");
+            });
+          '
