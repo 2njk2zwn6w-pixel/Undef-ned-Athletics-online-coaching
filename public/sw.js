@@ -4,7 +4,7 @@ self.addEventListener("push", (event) => {
   try { payload = event.data ? event.data.json() : {}; } catch { payload = {}; }
   const title = typeof payload.title === "string" ? payload.title.slice(0, 160) : "Undefined Athletics";
   const body = typeof payload.body === "string" ? payload.body.slice(0, 240) : "Yeni bildirimin var.";
-  const tab = typeof payload.url === "string" && /^\/dashboard#(messages|training|nutrition|progress|notifications|game|billing)$/.test(payload.url)
+  const tab = typeof payload.url === "string" && /^\/dashboard#(overview|athletes|training|nutrition|formcheck|progress|game|messages|notifications|coaching|appointments|shop|profile)$/.test(payload.url)
     ? payload.url : "/dashboard#notifications";
   const tag = typeof payload.tag === "string" ? payload.tag : "undefined-notification";
   event.waitUntil(self.registration.showNotification(title, {
