@@ -217,6 +217,7 @@ function ProgressContent({ athleteId, viewerId, coachId, initialTab = "measureme
         <div className={styles.checkinList}>{checks.map(item => <CheckinCard key={item.id} item={item} focused={focusCheckinId === item.id} canReview={!self && item.coach_id === viewerId} viewerId={viewerId} onSaved={load} />)}</div>
         {legacy.length > 0 && <details className={styles.details}><summary>Önceki sürümden kayıtlar ({legacy.length})</summary><div className={styles.checkinList}>{legacy.map(item => <article className={styles.legacyCard} key={item.id}><strong>{formatDate(item.log_date)}</strong><p>{item.payload?.weight != null ? `${numberFormat.format(Number(item.payload.weight))} kg` : "Kilo girilmedi"}{item.payload?.waist != null ? ` · Bel ${numberFormat.format(Number(item.payload.waist))} cm` : ""}</p>{typeof item.payload?.notes === "string" && <p className={styles.notes}>{item.payload.notes}</p>}</article>)}</div></details>}
       </section>
+      {!self && <PhotoPanel athleteId={athleteId} coachId={coachId} self={false} photos={photos} loading={loading} visible={tab === "checkins"} onSaved={load} />}
     </div>
 
     <div hidden={tab !== "photos"}><PhotoPanel athleteId={athleteId} coachId={coachId} self={self} photos={photos} loading={loading} visible={tab === "photos"} onSaved={load} /></div>
