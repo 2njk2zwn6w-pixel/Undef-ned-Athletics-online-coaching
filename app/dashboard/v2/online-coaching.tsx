@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/utils/supabase/client";
+import { packageExpiryReminder } from "@/lib/coaching/package-reminder";
 
 type Tier = "month1" | "month3" | "month6" | "month12";
 type Level = "standard" | "advanced";
@@ -93,6 +94,7 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
   const pending = requests.find(r => r.status === "pending");
   const active = enrollment && new Date(enrollment.ends_at).getTime() > Date.now();
   const plan = packages.find(p => p.code === enrollment?.plan_code);
+  const renewalReminder = enrollment ? packageExpiryReminder(enrollment.ends_at) : null;
   return <div style={{ display: "grid", gap: 20 }}>
     <section className="v2-card">
       <p style={{ color: "#d4b77c", letterSpacing: ".15em", fontWeight: 700, fontSize: 12 }}>UNDEFINED · ONLINE COACHING</p>
@@ -102,6 +104,7 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
         <strong style={{ color: "#e6d0a0" }}>AKTİF {enrollment.coaching_level === "advanced" ? "İLERİ SEVİYE" : "NORMAL"} KOÇLUK · {plan?.title}</strong><p className="v2-muted" style={{ marginBottom: 0 }}>Paket bitişi: {day(enrollment.ends_at)}. Dilersen yeni paket alarak süreni uzatabilirsin.</p>
       </div>}
       {!active && enrollment && <p className="v2-muted">Eski koçluk paketin sona erdi. Kayıtların korunuyor; yeni paket talebi gönderebilirsin.</p>}
+      {renewalReminder && <p role="status" className="v2-muted" style={{borderLeft:"3px solid #d4b77c",padding:"10px 12px",marginTop:12}}>{renewalReminder} Ödeme yalnız koç onayından sonra geçerli olur.</p>}
       {pending && <p role="status" style={{ color: "#e6d0a0" }}>Ödeme bekleyen {pending.coaching_level === "advanced" ? "İleri Seviye" : "Normal"} · {packages.find(p => p.code === pending.plan_code)?.title} başvurun bulunuyor. Talebini aşağıdan güncelleyebilirsin.</p>}
       {isLinked && !enrollment && <p className="v2-muted">Mevcut öğrenci hesabın etkilenmez; bu bölüm yalnızca yeni uzaktan eğitim paketi başvuruları içindir.</p>}
     </section>
