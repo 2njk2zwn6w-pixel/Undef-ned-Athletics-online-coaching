@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { NEW_EXERCISE_CATALOG } from "../lib/coaching/home-gym-exercise-catalog";
 import { EXERCISE_GUIDES, ORIGINAL_EXERCISE_GUIDES, findExerciseGuide, normalizeExerciseAlias } from "../lib/coaching/exercise-guides";
 
 function staticWebPSize(bytes: Buffer): { width: number; height: number } {
@@ -36,10 +37,13 @@ function staticWebPSize(bytes: Buffer): { width: number; height: number } {
   return size;
 }
 
-test("all 216 library exercises resolve to their own distinct guide", () => {
+test("all 334 library exercises resolve to their own distinct guide", () => {
   const names = ["Bench Press", "Incline Dumbbell Press", "Cable Fly", "Shoulder Press", "Lateral Raise", "Lat Pulldown", "Pull Up", "Barbell Row", "Seated Cable Row", "Squat", "Leg Press", "Romanian Deadlift", "Leg Extension", "Leg Curl", "Hip Thrust", "Calf Raise", "Biceps Curl", "Triceps Pushdown", "Plank"];
   assert.equal(ORIGINAL_EXERCISE_GUIDES.length, names.length);
-  assert.equal(EXERCISE_GUIDES.length, 216);
+  assert.equal(NEW_EXERCISE_CATALOG.length, 118);
+  assert.equal(EXERCISE_GUIDES.length, 334);
+  assert.equal(NEW_EXERCISE_CATALOG.filter(x => x.location === "home").length, 79);
+  assert.equal(NEW_EXERCISE_CATALOG.filter(x => x.location === "gym").length, 39);
   assert.equal(new Set(EXERCISE_GUIDES.map(guide => guide.id)).size, EXERCISE_GUIDES.length);
   for (const name of names) assert.equal(findExerciseGuide(name)?.name, name);
   const seen = new Map<string, string>();
@@ -66,6 +70,12 @@ test("Turkish accents and common names match while unknown variants stay unmatch
 test("every catalog image has its own local path and meaningful position metadata", () => {
   const paths = new Set<string>();
   for (const guide of EXERCISE_GUIDES) {
+    if (NEW_EXERCISE_CATALOG.some(item => item.id === guide.id)) {
+      assert.equal(guide.image.src, "/exercises/diagrams/pending-exercise.svg");
+      assert.match(guide.image.alt, /doğrulanmış hareket görseli/);
+      assert.equal(guide.cues.length, 3);
+      continue;
+    }
     assert.equal(guide.image.src, guide.image.renderMode === "svg-diagram" ? `/exercises/diagrams/${guide.id}.svg` : `/exercises/3d/${guide.id}.webp`);
     assert.ok(!paths.has(guide.image.src), `${guide.name} must not reuse another movement's image path`);
     paths.add(guide.image.src);
@@ -96,7 +106,7 @@ test("all 19 static WebP assets exist and match their declared intrinsic dimensi
 });
 
 test("expanded exercise variations are unique and have valid diagrams", () => {
- const newGuides=EXERCISE_GUIDES.filter(g=>g.image.renderMode==="svg-diagram");
+ const newGuides=EXERCISE_GUIDES.filter(g=>g.image.renderMode==="svg-diagram" && !NEW_EXERCISE_CATALOG.some(item => item.id === g.id));
  assert.equal(newGuides.length, 197 - EXERCISE_GUIDES.filter(g => !ORIGINAL_EXERCISE_GUIDES.includes(g) && g.image.renderMode !== "svg-diagram").length);
  for(const guide of newGuides){
    assert.equal(guide.image.src, "/exercises/diagrams/" + guide.id + ".svg");
@@ -122,4 +132,21 @@ test("every added premium WebP asset is valid, local and unique", () => {
    assert.ok(!imageHashes.has(hash),guide.name+" must have an original distinct image");
    imageHashes.add(hash);
  }
+});
+
+
+test("all new movement names have a distinct entry and explicitly pending visual", () => {
+  const ids = new Set<string>();
+  for (const item of NEW_EXERCISE_CATALOG) {
+    assert.ok(!ids.has(item.id), `Duplicate id: ${item.id}`);
+    ids.add(item.id);
+    const guide=findExerciseGuide(item.name);
+    assert.equal(guide?.id,item.id);
+    assert.equal(guide.image.src,"/exercises/diagrams/pending-exercise.svg");
+    assert.equal(guide.cues.length,3);
+  }
+  assert.equal(ids.size,118);
+  const svg=readFileSync(new URL("../public/exercises/diagrams/pending-exercise.svg",import.meta.url),"utf8");
+  assert.match(svg,/^<svg /);
+  assert.match(svg,/<\/svg>\s*$/);
 });

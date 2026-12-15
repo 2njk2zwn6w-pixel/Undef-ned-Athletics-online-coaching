@@ -1,5 +1,6 @@
 import { ADDITIONAL_EXERCISE_GUIDES } from "./additional-exercise-guides";
 import { EXTRA_EXERCISE_GUIDES } from "./exercise-catalog-extra";
+import { NEW_EXERCISE_GUIDES } from "./home-gym-exercise-catalog";
 /** Static 3D exercise image guides. Technique sources: docs/EXERCISE_GUIDES_TR.md. */
 export type ExerciseGuideImage = { src: string; width: number; height: number; alt: string; renderMode?: "svg-diagram" };
 export type ExerciseGuide = {
@@ -33,7 +34,7 @@ export const ORIGINAL_EXERCISE_GUIDES: readonly ExerciseGuide[] = [
   { id: "plank", name: "Plank", category: "Merkez", muscles: "Karın · gövde stabilizasyonu", equipment: "Mat", variant: "Ön kol plank · izometrik tutuş", aliases: ["Forearm Plank", "Front Plank", "Dirsek Plank", "Ön Kol Plank"], image: { src: "/exercises/3d/plank.webp", width: 1774, height: 887, alt: "Plank: sabit ön kol plank duruşunun yan ve ön çapraz açıdan 3D görünümleri." }, positionLabels: ["Yan görünüm", "Ön çapraz görünüm"], cues: ["Dirseklerini omuzlarının altına yerleştir.", "Başından topuklarına kadar dengeli bir hat koru.", "Kalçanı düşürmeden düzenli nefes al; bu harekette eklemler sabit kalır."], sourceUrls: [NASM + "plank"] },
 ];
 
-export const EXERCISE_GUIDES: readonly ExerciseGuide[] = [...ORIGINAL_EXERCISE_GUIDES, ...EXTRA_EXERCISE_GUIDES, ...ADDITIONAL_EXERCISE_GUIDES];
+export const EXERCISE_GUIDES: readonly ExerciseGuide[] = [...ORIGINAL_EXERCISE_GUIDES, ...EXTRA_EXERCISE_GUIDES, ...ADDITIONAL_EXERCISE_GUIDES, ...NEW_EXERCISE_GUIDES];
 
 /** Exact aliases only: a new variation must never silently get an unrelated demo. */
 export function normalizeExerciseAlias(value: string): string {
