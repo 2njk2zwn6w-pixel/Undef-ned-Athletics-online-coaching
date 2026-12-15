@@ -474,3 +474,20 @@
  .previewHero p{font-size:.83rem}
  .previewHeroButton{align-self:stretch;text-align:center}
 }
+
+/* Final UX simplification: fewer competing blocks on the home screen. */
+.workspace .previewHero { box-shadow:none; }
+.coachPrimaryActions {grid-template-columns:repeat(4,minmax(0,1fr));}
+.coachAccordion {margin-bottom:13px;}
+.coachAccordion > summary {padding:13px 17px;min-height:54px;}
+.coachAccordion > summary span {font-size:.74rem;}
+.athleteQuickNav button {border-color:#ffffff21;}
+.pageHeading {padding-bottom:21px;}
+@media(max-width:850px) {
+  .previewHero h2 {font-size:1.45rem;}
+  .pageHeading {padding-top:15px;padding-bottom:13px;}
+  .pageHeading .eyebrow {display:none;}
+  .coachPrimaryActions {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .coachAccordion > summary {align-items:flex-start;}
+  .coachAccordion > summary span {max-width:38%;text-align:right;}
+}
