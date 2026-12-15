@@ -34,8 +34,11 @@ export const ORIGINAL_EXERCISE_GUIDES: readonly ExerciseGuide[] = [
   { id: "plank", name: "Plank", category: "Merkez", muscles: "Karın · gövde stabilizasyonu", equipment: "Mat", variant: "Ön kol plank · izometrik tutuş", aliases: ["Forearm Plank", "Front Plank", "Dirsek Plank", "Ön Kol Plank"], image: { src: "/exercises/3d/plank.webp", width: 1774, height: 887, alt: "Plank: sabit ön kol plank duruşunun yan ve ön çapraz açıdan 3D görünümleri." }, positionLabels: ["Yan görünüm", "Ön çapraz görünüm"], cues: ["Dirseklerini omuzlarının altına yerleştir.", "Başından topuklarına kadar dengeli bir hat koru.", "Kalçanı düşürmeden düzenli nefes al; bu harekette eklemler sabit kalır."], sourceUrls: [NASM + "plank"] },
 ];
 
-/** Single source of selectable exercises: only records with custom SVG animations. */
-export const EXERCISE_GUIDES: readonly ExerciseGuide[] = animationCatalog
+/** Legacy guides stay available for saved training history and compatibility. */
+export const EXERCISE_GUIDES: readonly ExerciseGuide[] = [...ORIGINAL_EXERCISE_GUIDES, ...EXTRA_EXERCISE_GUIDES, ...ADDITIONAL_EXERCISE_GUIDES];
+
+/** Only these exercises may be selected for NEW plans. */
+export const ANIMATED_EXERCISE_GUIDES: readonly ExerciseGuide[] = animationCatalog
   .filter(exercise => exercise.animated)
   .map(exercise => ({
     id: exercise.id,
