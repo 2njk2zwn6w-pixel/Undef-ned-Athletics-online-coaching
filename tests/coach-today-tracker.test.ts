@@ -14,10 +14,10 @@ test("coach daily tracker uses Istanbul date and athlete-scoped queries", () => 
 });
 
 test("coach daily tracker shows individual progress and never conflates missing values with zero", () => {
-  assert.match(tracker, /water_liters == null \? "—"/);
-  assert.match(tracker, /steps == null \? "—"/);
+  assert.match(tracker, /water_liters == null \? "Kayıt yok"/);
+  assert.match(tracker, /steps == null \? "Kayıt yok"/);
   assert.match(tracker, /normalizeNutrition\(plan\.plan_data, plan\.id\)/);
-  assert.match(tracker, /row\?\.closed_at \? "Tamamlandı"/);
+  assert.match(tracker, /finished: !!row\?\.closed_at/);
 });
 
 test("tracker renders only for coach dashboard and links to selected student", () => {
