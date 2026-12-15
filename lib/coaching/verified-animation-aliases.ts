@@ -1,0 +1,43 @@
+/** Carefully reviewed legacy names mapped to animated catalog entries.
+ * Ambiguous movements are deliberately absent. Changing this file must be reviewed
+ * alongside existing exercise assignments; it also maintains past PR comparisons.
+ */
+export const VERIFIED_ANIMATION_ALIASES: Readonly<Record<string, string>> = {
+  "Abductor Machine": "lever seated hip abduction",
+  "Adductor Machine": "lever seated hip adduction",
+  "Bench Press": "barbell bench press",
+  "Biceps Curl": "dumbbell biceps curl",
+  "Cable Biceps Curl": "cable curl",
+  "Cable Crunch": "cable kneeling crunch",
+  "Cable Fly": "cable standing fly",
+  "Calf Raise": "bodyweight standing calf raise",
+  "Close Grip Lat Pulldown": "cable lateral pulldown with v-bar",
+  "Crunch": "crunch floor",
+  "Glute Bridge": "low glute bridge on floor",
+  "Hack Squat": "sled hack squat",
+  "Hammer Curl": "dumbbell hammer curl",
+  "Incline Chest Press Machine": "lever incline chest press",
+  "Incline Dumbbell Press": "dumbbell incline bench press",
+  "Incline Machine Chest Press": "lever incline chest press",
+  "Incline Machine Press": "lever incline chest press",
+  "Lat Pulldown": "cable pulldown",
+  "Lateral Raise": "dumbbell lateral raise",
+  "Leg Extension": "lever leg extension",
+  "Lying Leg Curl": "lever lying leg curl",
+  "Machine Chest Press": "lever chest press",
+  "Machine High Row": "lever high row",
+  "Machine Lateral Raise": "lever lateral raise",
+  "Machine Shoulder Press": "lever shoulder press",
+  "Pec Deck": "lever seated fly",
+  "Pec Deck Fly": "lever seated fly",
+  "Reverse Pec Deck": "lever seated reverse fly",
+  "Rope Pushdown": "cable pushdown (with rope attachment)",
+  "Rope Triceps Pushdown": "cable pushdown (with rope attachment)",
+  "Seated Cable Row": "cable seated row",
+  "Seated Calf Raise": "lever seated calf raise",
+  "Seated Leg Curl": "lever seated leg curl",
+  "Single Arm Cable Pushdown": "cable one arm tricep pushdown",
+  "Smith Machine Incline Press": "smith incline bench press",
+  "Standing Machine Calf Raise": "lever standing calf raise",
+  "T-Bar Row": "lever t bar row"
+};
