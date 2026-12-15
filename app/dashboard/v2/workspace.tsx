@@ -165,11 +165,11 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
 
   // Keep essential tasks visible; advanced features stay reachable under "Diğer".
   const primaryNav: Tab[] = coach
-    ? ["overview", "athletes", "training", "progress", "messages"]
-    : ["overview", "training", "nutrition", "formcheck", "messages"];
+    ? ["overview", "athletes", "training", "messages"]
+    : ["overview", "training", "nutrition", "progress", "messages"];
   const secondaryNav: Tab[] = coach
-    ? ["nutrition", "pricing", "shop", "appointments", "game", "notifications", "profile"]
-    : ["shop", "progress", "appointments", "game", "notifications", "coaching", "profile"];
+    ? ["nutrition", "progress", "pricing", "shop", "appointments", "game", "notifications", "profile"]
+    : ["formcheck", "shop", "appointments", "game", "notifications", "coaching", "profile"];
   const moreActive = secondaryNav.includes(tab);
   const athlete = contacts.find(p => p.id === selectedAthlete);
   const activeTraining = training.filter(p => p.is_active);
@@ -200,7 +200,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
     </aside>
     <main className={styles.main} id="workspace-content" aria-busy={!ready && syncing} aria-live="off">
       <header className={styles.topbar}><div><span className={styles.mobileBrand}>UNDEFINED<span>.</span></span><span className={styles.breadcrumb}>{coach ? "Koç stüdyosu" : "Sporcu alanı"}<span>/</span><b>{tab === "overview" && !coach ? "Bugün" : labels[tab]}</b></span></div><div className={styles.headerActions}><button type="button" aria-label="Paneli yenile" title="Yenile" onClick={refresh} disabled={syncing}><Icon name="refresh"/></button><button type="button" aria-label={`Bildirimler${unreadAlerts ? `, ${unreadAlerts} okunmamış` : ""}`} onClick={() => navigate("notifications")}><Icon name="bell"/>{unreadAlerts > 0 && <b className={styles.badge}>{unreadAlerts}</b>}</button><button type="button" aria-label={`Mesajlar${stats.unread ? `, ${stats.unread} okunmamış` : ""}`} onClick={() => navigate("messages")}><Icon name="message"/>{stats.unread > 0 && <b className={styles.badge}>{stats.unread}</b>}</button><button type="button" aria-label="Profilimi aç" className={styles.avatar} onClick={() => navigate("profile")}>{name.slice(0, 1).toLocaleUpperCase("tr-TR")}</button></div></header>
-      <section className={styles.previewHero} aria-label="Premium tasarım önizlemesi">
+      {tab === "overview" && <section className={styles.previewHero} aria-label="Premium tasarım önizlemesi">
         <div className={styles.previewHeroText}>
           <span className={styles.previewPill}>UNDEFINED · PREMIUM UX ÖNİZLEMESİ</span>
           <h2>{coach ? "Koç stüdyon. Daha net, daha hızlı." : "Günün planı. Tek bakışta."}</h2>
@@ -209,8 +209,8 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
         <button type="button" className={styles.previewHeroButton} onClick={() => navigate(coach ? "athletes" : "training")}>
           {coach ? "Öğrencilerime git" : "Antrenmanı aç"} <span aria-hidden="true">→</span>
         </button>
-      </section>
-      <AnnouncementBoard isCoach={coach}/>
+      </section>}
+      {tab === "overview" && <AnnouncementBoard isCoach={coach}/> }
       <section className={styles.pageHeading} aria-live="polite" aria-atomic="true"><div><p className={styles.eyebrow}>{coach ? "UNDEFINED · COACHING STUDIO" : "UNDEFINED · ATHLETE CLUB"}</p><h1>{tab === "overview" ? `Merhaba, ${name}` : !coach && tab === "training" ? "Antrenmanım" : !coach && tab === "nutrition" ? "Beslenmem" : pageTitles[tab]}</h1><p>{tab === "overview" ? coach ? "Bugünün planı, sporcuların ve gelişimlerinin tamamı burada." : "Planına odaklan. Her setini, her adımını kaydet." : tab === "athletes" ? "Sporcularını tanı, programlarını ve gelişimlerini yönet." : tab === "training" ? coach ? "Her sporcuya özel, net ve takip edilebilir antrenmanlar." : "Hedeflerini gör; kaldırdığın ağırlığı ve tekrarını kendin kaydet." : tab === "nutrition" ? "Öğünlerin, porsiyonların ve günlük beslenme takibin." : tab === "formcheck" ? "Haftalık formunu tek ekrandan koçuna gönder." : tab === "progress" ? "Ölçümler, haftalık değerlendirmeler ve değişimin." : tab === "game" ? "Antrenman ve öğün kayıtlarını puana çevir, haftalık hedefini tamamla." : tab === "messages" ? coach ? "Sporcularınla iletişimde kal." : "Koçunla mesajlaş ve sorularını paylaş." : tab === "coaching" ? "Hedefine uygun koçluk paketlerini keşfet." : tab === "pricing" ? "Koçluk paketlerinin ve ders ücretlerinin tamamını buradan yönet." : tab === "appointments" ? "PT seanslarını planla, talepleri yönet ve onayları takip et." : tab === "notifications" ? "Sana özel bildirimleri ve hatırlatıcılarını yönet." : tab === "shop" ? "Supplement ürünlerini ve indirim kodunu keşfet." : "Profil bilgilerini buradan güncelleyebilirsin."}</p></div><span className={styles.date}><Icon name="calendar" width={17} height={17}/>{todayLabel}</span></section>
       {error && <div className="v2-error" role="alert">{error} <button className="v2-button secondary" onClick={refresh}>Tekrar dene</button></div>}
       {!ready && <div className="v2-empty" role="status">{syncing ? "Çalışma alanın yükleniyor…" : "Verileri almak için tekrar dene."}</div>}
@@ -227,7 +227,6 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
             <button type="button" onClick={() => navigate("training")}><Icon name="training" width={21} height={21}/><span>Program hazırla</span></button>
             <button type="button" onClick={() => navigate("formcheck")}><Icon name="camera" width={21} height={21}/><span>Form kontrolleri</span>{stats.pending > 0 && <small>{stats.pending} bekliyor</small>}</button>
             <button type="button" onClick={() => navigate("messages")}><Icon name="message" width={21} height={21}/><span>Mesajlar</span>{stats.unread > 0 && <small>{stats.unread} yeni</small>}</button>
-            <button type="button" onClick={() => navigate("pricing")}><Icon name="training" width={21} height={21}/><span>Fiyat Yönetimi</span></button>
           </nav>}
           {!coach && <nav className={styles.athleteQuickNav} aria-label="Bugünkü hızlı işlemler">
             <button type="button" onClick={() => navigate("training")}><Icon name="training" width={19} height={19}/><span>Antrenmanım</span></button>
@@ -236,17 +235,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
           </nav>}
           {!coach && <DailyMission athleteId={profile.id} profile={profile} onNavigate={navigate}/> }
           {coach && <details className={styles.coachAccordion} open><summary><strong>Öğrenci takibi</strong><span>Günlük durum ve kontroller</span></summary><div className={styles.coachAccordionBody}><CoachCommandCenter coachId={profile.id} athletes={contacts} nutritionPlans={nutrition} onAthlete={setSelectedAthlete} onTab={navigate} onOpenCheckin={(athleteId, checkinId) => { setSelectedAthlete(athleteId); setFocusedCheckinId(checkinId); navigate("formcheck"); }}/><CoachTodayTracker athletes={contacts} nutritionPlans={nutrition} onSelect={(id) => { setSelectedAthlete(id); navigate("progress"); }}/></div></details>}
-          {coach && <details className={styles.coachAccordion}><summary><strong>Diğer hızlı işlemler</strong><span>Ek araçları göster</span></summary><div className={styles.coachAccordionBody}><section className={styles.coachQuickActions} aria-label="Koç hızlı işlemleri">
-            <div><span className={styles.eyebrow}>HIZLI İŞLEMLER</span><h2>Bugün ne yapmak istersin?</h2><p>Sporcularını yönetmek ve takip etmek için ihtiyacın olanlar burada.</p></div>
-            <div className={styles.quickActionGrid}>
-              <button type="button" onClick={() => navigate("athletes")}><Icon name="people"/><span>Sporcularım</span><small>Liste ve davetler</small></button>
-              <button type="button" onClick={() => navigate("training")}><Icon name="training"/><span>Program Yaz</span><small>Antrenman planları</small></button>
-              <button type="button" onClick={() => navigate("formcheck")}><Icon name="camera"/><span>Form Kontrol</span><small>Bekleyen kontrolleri incele</small></button>
-              <button type="button" onClick={() => navigate("messages")}><Icon name="message"/><span>Mesajlar</span><small>Sporcularla iletişim</small></button>
-               <button type="button" onClick={() => commandNavigate("game", "boss")}><Icon name="trophy"/><span>Raid Ödüllerim</span><small>Boss ödüllerini belirle</small></button>
-            </div>
-          </section></div></details>}
-          <details className={styles.coachAccordion} ><summary><strong>{coach ? "Takım istatistikleri" : "Günlük özet"}</strong><span>Aç / Kapat</span></summary><div className={styles.coachAccordionBody}>
+          <details className={styles.coachAccordion} ><summary><strong>{coach ? "Takım istatistikleri" : "İlerleme ve istatistikler"}</strong><span>Detayları göster</span></summary><div className={styles.coachAccordionBody}>
           <div className={styles.stats}>
             <Stat icon={coach ? "people" : "training"} label={coach ? "Sporcuların" : "Antrenman planın"} value={coach ? contacts.length : activeTraining.length} detail={coach ? "Birlikte gelişiyoruz" : stats.activePlan ? "Antrenmanın devam ediyor" : "Sana özel planlar"}/>
             <Stat icon={coach ? "training" : "nutrition"} label={coach ? "Aktif programlar" : "Beslenme planın"} value={coach ? activeTraining.length : nutrition.filter(p => p.is_active).length} detail={coach ? "Sporcularına atanan" : "Günlük öğün planların"}/>
@@ -254,7 +243,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
           </div>
           <div className={styles.overviewGrid}><div className={styles.focusCard}><div className={styles.focusIcon}><Icon name="training" width={40} height={40}/></div><span className={styles.eyebrow}>{coach ? "PROGRAM STÜDYOSU" : stats.activePlan ? "KALDIĞIN YERDEN" : "BUGÜNKÜ ODAĞIN"}</span><h2>{coach ? "Her sporcuya özel." : currentPlan?.title || "Yeni bir başlangıç."}</h2><p>{coach ? "Antrenman ve beslenme programlarını oluştur, sporcularına ata, sonuçlarını birlikte takip et." : currentPlan ? "Koçunun hedefleri yanında. Gerçek ağırlık ve tekrarlarını her setin sonunda kaydet." : "Koçun program atadığında burada göreceksin. Bu sırada profilini ve başlangıç ölçümlerini tamamlayabilirsin."}</p><div className={styles.heroActions}><button className="v2-button" onClick={() => navigate(coach || currentPlan ? "training" : "profile")}><Icon name={coach ? "plus" : "training"}/>{coach ? "Antrenman yaz" : stats.activePlan ? "Antrenmana devam et" : currentPlan ? "Programımı aç" : "Profilimi tamamla"}</button><button className="v2-button secondary" onClick={() => navigate("nutrition")}><Icon name="nutrition"/>{coach ? "Beslenme yaz" : "Öğünlerim"}</button></div></div><div className={styles.weekCard}><span className={styles.eyebrow}>SON 7 GÜN</span><h2>Antrenman ritmi</h2><div className={styles.largeNumber}>{stats.sessions}<span>tamamlanan antrenman</span></div><p>{coach ? "Sporcularının tamamladığı antrenmanları gelişim alanında inceleyebilirsin." : "Her tamamlanan antrenman, gelişim geçmişine kaydedilir."}</p><button className="v2-button secondary" onClick={() => navigate("progress")}>Gelişimi incele</button></div></div>
           </div></details>
-          {coach ? <details className={styles.coachAccordion}><summary><strong>Sporcularına bir bakış</strong><span>Aç / Kapat</span></summary><div className={styles.coachAccordionBody}><section className="v2-card"><div className="v2-section-heading"><h2>Sporcularına bir bakış</h2><button className="v2-button secondary" onClick={() => navigate("athletes")}>Tüm sporcular</button></div>{contacts.length ? <div className={styles.quickList}>{contacts.slice(0, 5).map(person => <button key={person.id} onClick={() => { setSelectedAthlete(person.id); navigate("progress"); }}><span className={styles.avatar}>{displayName(person).slice(0, 2).toLocaleUpperCase("tr-TR")}</span><span><strong>{displayName(person)}</strong><small>{person.goal || person.email}</small></span><span className={styles.pill}>{training.filter(p => p.athlete_id === person.id && p.is_active).length} program</span></button>)}</div> : <Empty title="İlk sporcunu ekle" text="Güvenli davet bağlantını paylaş; öğrenci kendi hesabından onaylasın." action="Sporcu ekle" onClick={() => navigate("athletes")}/>}</section></div></details> : null }
+          {coach ? <details className={styles.coachAccordion}><summary><strong>Öğrenci listesi</strong><span>Son eklenenleri göster</span></summary><div className={styles.coachAccordionBody}><section className="v2-card"><div className="v2-section-heading"><h2>Sporcularına bir bakış</h2><button className="v2-button secondary" onClick={() => navigate("athletes")}>Tüm sporcular</button></div>{contacts.length ? <div className={styles.quickList}>{contacts.slice(0, 5).map(person => <button key={person.id} onClick={() => { setSelectedAthlete(person.id); navigate("progress"); }}><span className={styles.avatar}>{displayName(person).slice(0, 2).toLocaleUpperCase("tr-TR")}</span><span><strong>{displayName(person)}</strong><small>{person.goal || person.email}</small></span><span className={styles.pill}>{training.filter(p => p.athlete_id === person.id && p.is_active).length} program</span></button>)}</div> : <Empty title="İlk sporcunu ekle" text="Güvenli davet bağlantını paylaş; öğrenci kendi hesabından onaylasın." action="Sporcu ekle" onClick={() => navigate("athletes")}/>}</section></div></details> : null }
         </section>
         {!coach && visited.includes("coaching") && <section hidden={tab !== "coaching"}><AthleteOnlineCoaching athleteId={profile.id} isLinked={contacts.length > 0}/></section>}
         {coach && visited.includes("pricing") && <section hidden={tab !== "pricing"} aria-label="Fiyat yönetimi"><CoachPackagePrices/></section>}
