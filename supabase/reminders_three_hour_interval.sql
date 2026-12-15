@@ -1,4 +1,4 @@
--- Three-hour water and meal reminders (Istanbul time); other reminder schedules unchanged.
+-- Staggered reminders: maximum two per category daily, Istanbul time.
 CREATE OR REPLACE FUNCTION internal.deliver_athletics_reminders()
  RETURNS integer
  LANGUAGE plpgsql
@@ -21,13 +21,13 @@ begin
   weekday_here:=extract(isodow from tz_now)::integer;
 
   with due as (
-    -- Hydration and meal reminders every 3 hours, 09:00 through 21:00 Turkey time.
+    -- Two water reminders (10:00 and 17:00) separated from other categories.
     select p.id as user_id, ('water_'||to_char(tz_now,'HH24'))::text as kind
       from public.profiles p
       left join public.reminder_preferences rp on rp.user_id=p.id
       where p.status='active' and p.role='athlete'
         and minute_here=to_char(tz_now,'HH24')||':00'
-        and hour_here in (9,12,15,18,21)
+        and hour_here in (10,17)
         and coalesce(rp.meals_enabled,true)
     union all
     select p.id, 'meal_'||to_char(tz_now,'HH24')
@@ -35,26 +35,26 @@ begin
       left join public.reminder_preferences rp on rp.user_id=p.id
       where p.status='active' and p.role='athlete'
         and minute_here=to_char(tz_now,'HH24')||':00'
-        and hour_here in (9,12,15,18,21)
+        and hour_here in (11,19)
         and coalesce(rp.meals_enabled,true)
         and exists(select 1 from public.nutrition_plans np where np.athlete_id=p.id and np.is_active)
     union all
-    -- Every 3 hours, starting at 09:00; 21:00 is last before the 23:00 cutoff.
+    -- Two training reminders, provided training has not been started.
     select p.id, 'training_'||to_char(tz_now,'HH24')
       from public.profiles p
       left join public.reminder_preferences rp on rp.user_id=p.id
       where p.status='active' and p.role='athlete'
         and minute_here=to_char(tz_now,'HH24')||':00'
-        and hour_here in (9,12,15,18,21)
+        and hour_here in (13,20)
         and coalesce(rp.training_enabled,true)
         and exists(select 1 from public.training_plans tp where tp.athlete_id=p.id and tp.is_active)
         and not exists(select 1 from public.workout_sessions ws
           where ws.athlete_id=p.id and ws.log_date=day_here)
     union all
-    -- New-day mission reminder at midnight.
-    select p.id,'daily_midnight'
+    -- One daytime task reminder instead of a disruptive midnight notification.
+    select p.id,'daily_08'
       from public.profiles p
-      where p.status='active' and p.role='athlete' and minute_here='00:00'
+      where p.status='active' and p.role='athlete' and minute_here='08:00'
     union all
     -- Keep the configured weekly check-in reminder intact.
     select rp.user_id,'checkin'
@@ -80,17 +80,17 @@ begin
         when reminder_kind like 'water_%' then 'Su içme hatırlatıcısı'
         when reminder_kind like 'meal_%' then 'Öğün takibi hatırlatıcısı'
         when reminder_kind like 'training_%' then 'Antrenman hatırlatıcısı'
-        when reminder_kind='daily_midnight' then 'Yeni gün · Günlük görevlerin'
+        when reminder_kind='daily_08' then 'Günlük görevlerin'
         else 'Haftalık check-in zamanı'
       end,
       case
         when reminder_kind like 'water_%' then 'Günlük su hedefini kontrol et ve içtiğin suyu kaydet.'
         when reminder_kind like 'meal_%' then 'Beslenme programını kontrol et; tamamladığın öğünleri işaretle.'
         when reminder_kind like 'training_%' then 'Bugün antrenman planın varsa başlamayı ve setlerini kaydetmeyi unutma.'
-        when reminder_kind='daily_midnight' then 'Yeni gün başladı. Su, adım, uyku, enerji ve günlük görevlerini takip etmeyi unutma.'
+        when reminder_kind='daily_08' then 'Bugünkü su, adım, uyku, enerji ve diğer günlük görevlerini tamamlamayı unutma.'
         else 'Ölçümlerini ve haftalık durumunu koçunla paylaş.'
       end,
-      case when reminder_kind like 'water_%' or reminder_kind='daily_midnight' then 'overview'
+      case when reminder_kind like 'water_%' or reminder_kind='daily_08' then 'overview'
         when reminder_kind like 'meal_%' then 'nutrition'
         when reminder_kind like 'training_%' then 'training'
         else 'progress' end
