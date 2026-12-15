@@ -100,7 +100,7 @@ export function ExercisePicker({ exerciseName, imageUrl, onSelect }: {
       onClick={event => { if (event.target === event.currentTarget) closePicker(); }}>
       <div className={styles.dialogContent}>
         <header className={styles.header}>
-          <div><span className={styles.eyebrow}>UNDEFINED · HAREKET KÜTÜPHANESİ</span><h2 id={`${id}-title`}>Hareketi görerek seç.</h2><p>{EXERCISE_GUIDES.length} hareket · 3D tarzı görseller ve şematik pozisyon rehberleri</p></div>
+          <div><span className={styles.eyebrow}>UNDEFINED · HAREKET KÜTÜPHANESİ</span><h2 id={`${id}-title`}>Hareketi görerek seç.</h2><p>{EXERCISE_GUIDES.length} hareket · animasyonlu hareket ve İngilizce isim</p></div>
           <button type="button" className={styles.closeButton} onClick={closePicker} aria-label="Hareket kütüphanesini kapat"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
         </header>
         <div className={styles.filters}>
@@ -115,7 +115,7 @@ export function ExercisePicker({ exerciseName, imageUrl, onSelect }: {
         </div>
         <div className={styles.resultsHeader}><span role="status" aria-live="polite">{matches.length} hareket{category ? ` · ${category}` : ""}</span>{(query || category) && <button type="button" onClick={() => { setQuery(""); setCategory(""); }}>Filtreleri temizle</button>}</div>
         <div className={styles.results}>
-          {matches.length > 0 ? <div className={styles.grid}>{matches.map(guide => <GuideCard key={guide.id} guide={guide} selected={guide.id === currentGuide?.id} onSelect={() => selectGuide(guide)}/>)}</div> : <div className={styles.empty}><Icon name="search" width={32} height={32}/><strong>Bu aramada hareket bulunamadı.</strong><p>Başka bir ad, kas grubu veya ekipman deneyebilirsin. Kütüphanede olmayan hareketlerin adını editörde kendin yazabilirsin.</p><button type="button" className="v2-button secondary" onClick={() => { setQuery(""); setCategory(""); }}>Tüm hareketleri göster</button></div>}
+          {matches.length > 0 ? <div className={styles.grid}>{matches.map(guide => <GuideCard key={guide.id} guide={guide} selected={guide.id === currentGuide?.id} onSelect={() => selectGuide(guide)}/>)}</div> : <div className={styles.empty}><Icon name="search" width={32} height={32}/><strong>Bu aramada hareket bulunamadı.</strong><p>Başka bir ad, kas grubu veya ekipman deneyebilirsin. Yalnızca animasyonu bulunan hareketleri seçebilirsin.</p><button type="button" className="v2-button secondary" onClick={() => { setQuery(""); setCategory(""); }}>Tüm hareketleri göster</button></div>}
         </div>
         <footer className={styles.footer}><span>Mevcut hareketi tekrar seçersen notların ve özel medyan korunur.</span><button type="button" onClick={closePicker}>Vazgeç</button></footer>
       </div>
