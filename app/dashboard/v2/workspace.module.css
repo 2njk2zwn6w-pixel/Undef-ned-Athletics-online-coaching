@@ -452,3 +452,25 @@
   .coachPrimaryActions button { font-size: .79rem; }
   .coachPrimaryActions button svg { width: 18px; height: 18px; }
 }
+
+/* Staging preview identity: makes the new UX unmistakable during acceptance testing. */
+.previewHero {
+ display:flex;align-items:center;justify-content:space-between;gap:24px;
+ padding:24px 27px;margin-top:22px;margin-bottom:16px;
+ border:1px solid #d4b77c75;border-radius:24px;
+ background:radial-gradient(ellipse at 96% 5%,#a17a3738,transparent 55%),linear-gradient(120deg,#27231d,#141820 72%);
+ box-shadow:0 14px 38px #00000020;
+}
+.previewHeroText { min-width:0; }
+.previewPill {
+ display:inline-flex;padding:5px 9px;border-radius:999px;background:#d4b77c22;
+ border:1px solid #d4b77c5e;color:#e9c98d;font-size:10px;letter-spacing:.12em;font-weight:800;
+}
+.previewHero h2 { margin:9px 0 3px;font-size:clamp(1.35rem,2.2vw,2rem);letter-spacing:-.045em;color:#fff4df; }
+.previewHero p { color:#bcbfca;margin:0;font-size:.88rem;line-height:1.5;max-width:510px; }
+.previewHeroButton { border:1px solid #f5d79c;background:linear-gradient(120deg,#f5d79c,#c9a769);color:#21190c;border-radius:13px;padding:13px 16px;min-height:48px;font-weight:800;white-space:nowrap; }
+@media(max-width:850px){
+ .previewHero{margin-top:13px;padding:17px;align-items:stretch;flex-direction:column;gap:14px;border-radius:19px}
+ .previewHero p{font-size:.83rem}
+ .previewHeroButton{align-self:stretch;text-align:center}
+}
