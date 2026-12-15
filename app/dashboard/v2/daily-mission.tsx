@@ -16,11 +16,11 @@ const moods = ["","Çok düşük","Düşük","Orta","İyi","Çok iyi"];
 type CounterKey=Exclude<keyof Draft,"notes">;
 type CounterSpec={key:CounterKey;label:string;icon:string;unit:string;step:number;max:number};
 const counters:CounterSpec[]=[
-  {key:"water_liters",label:"Su",icon:"💧",unit:"L",step:.25,max:15},
-  {key:"steps",label:"Adım",icon:"👣",unit:"",step:500,max:100000},
-  {key:"cardio_minutes",label:"Kardiyo",icon:"🏃",unit:"dk",step:5,max:1440},
-  {key:"sleep_hours",label:"Uyku",icon:"😴",unit:"sa",step:.5,max:24},
-  {key:"energy_level",label:"Enerji",icon:"⚡",unit:"/5",step:1,max:5}
+  {key:"water_liters",label:"Su",icon:"SU",unit:"L",step:.25,max:15},
+  {key:"steps",label:"Adım",icon:"AD",unit:"",step:500,max:100000},
+  {key:"cardio_minutes",label:"Kardiyo",icon:"KR",unit:"dk",step:5,max:1440},
+  {key:"sleep_hours",label:"Uyku",icon:"UY",unit:"sa",step:.5,max:24},
+  {key:"energy_level",label:"Enerji",icon:"EN",unit:"/5",step:1,max:5}
 ];
 const fail = (e:unknown) => e instanceof Error ? e.message : (e as {message?:string})?.message || "Bir hata oluştu.";
 
@@ -35,7 +35,7 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
   const [notice,setNotice]=useState("");
   const [error,setError]=useState("");
   const [revision,setRevision]=useState(0);
-  const [expanded,setExpanded]=useState(false);
+  const [expanded,setExpanded]=useState(true);
   const inflight=useRef(false);
   const version=useRef(0);
   const editable=date===today;
@@ -206,7 +206,7 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
         </div>;
       })}
       <div className={styles.missionShortcut}>
-        <span aria-hidden="true">🥗</span>
+        <span aria-hidden="true">ÖĞ</span>
         <div><strong>Öğünler</strong><small>{loading?"…":summary.eaten+" / "+summary.meals+" tamamlandı"}</small></div>
         <button type="button" onClick={()=>onNavigate?.("nutrition")} disabled={!onNavigate}>Aç ↗</button>
         <button type="button" onClick={()=>setRevision(v=>v+1)} disabled={busy||loading} aria-label="Öğün tamamlanma durumunu yenile" title="Öğünleri yenile">↻</button>
@@ -220,7 +220,7 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
     {closedAt&&<p className={styles.success} role="status">✓ Gün sonu tamamlandı · {new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"short",timeStyle:"short"}).format(new Date(closedAt))}</p>}
     <form className={styles.form} onSubmit={(e:FormEvent)=>{e.preventDefault();void save(false);}}>
       <details className={styles.optionalNote}>
-        <summary>✍️ Günlük not ekle <span>(isteğe bağlı)</span></summary>
+        <summary>Günlük not ekle <span>(isteğe bağlı)</span></summary>
         <label className="v2-field">Günün notu<textarea className="v2-input" rows={2} maxLength={2000}
           value={draft.notes} disabled={!editable||busy||loading}
           onChange={e=>change("notes",e.target.value)} placeholder="Bugün nasıl hissettin?"/></label>

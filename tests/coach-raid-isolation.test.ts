@@ -31,7 +31,8 @@ test("coach can set gifts only for their own raids and pending rounds",()=>{
  assert.match(sql,/FUNCTION public\.raid_coach_rewards/);
  assert.match(raid,/rpc\("raid_set_reward"/);
  assert.match(raid,/rpc\("raid_coach_rewards"/);
- assert.match(workspace,/Raid Ödüllerim/);
+ assert.match(workspace, /<GamePanel/);
+ assert.match(workspace, /"game", "notifications", "profile"/);
 });
 
 test("award approvals are scoped to the authenticated coach",()=>{
