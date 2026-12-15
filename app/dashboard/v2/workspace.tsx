@@ -200,9 +200,9 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
     </aside>
     <main className={styles.main} id="workspace-content" aria-busy={!ready && syncing} aria-live="off">
       <header className={styles.topbar}><div><span className={styles.mobileBrand}>UNDEFINED<span>.</span></span><span className={styles.breadcrumb}>{coach ? "Koç stüdyosu" : "Sporcu alanı"}<span>/</span><b>{tab === "overview" && !coach ? "Bugün" : labels[tab]}</b></span></div><div className={styles.headerActions}><button type="button" aria-label="Paneli yenile" title="Yenile" onClick={refresh} disabled={syncing}><Icon name="refresh"/></button><button type="button" aria-label={`Bildirimler${unreadAlerts ? `, ${unreadAlerts} okunmamış` : ""}`} onClick={() => navigate("notifications")}><Icon name="bell"/>{unreadAlerts > 0 && <b className={styles.badge}>{unreadAlerts}</b>}</button><button type="button" aria-label={`Mesajlar${stats.unread ? `, ${stats.unread} okunmamış` : ""}`} onClick={() => navigate("messages")}><Icon name="message"/>{stats.unread > 0 && <b className={styles.badge}>{stats.unread}</b>}</button><button type="button" aria-label="Profilimi aç" className={styles.avatar} onClick={() => navigate("profile")}>{name.slice(0, 1).toLocaleUpperCase("tr-TR")}</button></div></header>
-      {tab === "overview" && <section className={styles.previewHero} aria-label="Premium tasarım önizlemesi">
+      {tab === "overview" && <section className={styles.previewHero} aria-label="Premium koçluk özeti">
         <div className={styles.previewHeroText}>
-          <span className={styles.previewPill}>UNDEFINED · PREMIUM UX ÖNİZLEMESİ</span>
+          <span className={styles.previewPill}>UNDEFINED · PREMIUM KOÇLUK</span>
           <h2>{coach ? "Koç stüdyon. Daha net, daha hızlı." : "Günün planı. Tek bakışta."}</h2>
           <p>{coach ? "Öğrencilerin, programların ve bekleyen işlemler tek bir akışta." : "Antrenmanın, öğünlerin ve günlük hedeflerin artık daha kolay ulaşılır."}</p>
         </div>
