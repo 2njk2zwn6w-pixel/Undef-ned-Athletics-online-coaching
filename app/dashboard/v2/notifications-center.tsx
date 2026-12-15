@@ -179,17 +179,17 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
       {permission === "unsupported" && <p className="v2-muted">Bu tarayıcı sistem bildirimlerini desteklemiyor. Uygulama içi bildirimler kullanılabilir.</p>}
       {!isCoach && <>
         <label className="v2-field"><span><input type="checkbox" checked={prefs.training_enabled} onChange={e => setPrefs(old => ({ ...old, training_enabled: e.target.checked }))}/> Otomatik antrenman hatırlatmaları</span></label>
-        <p className="v2-muted">09.00, 12.00, 15.00, 18.00 ve 21.00 · Günlük antrenmana başladıysan o gün yeniden hatırlatılmaz.</p>
-        <label className="v2-field"><span><input type="checkbox" checked={prefs.meals_enabled} onChange={e => setPrefs(old => ({ ...old, meals_enabled: e.target.checked }))}/> 3 saatte bir su ve öğün hatırlatmaları</span></label>
-        <p className="v2-muted">Her gün 09.00, 12.00, 15.00, 18.00 ve 21.00 saatlerinde su hedefin ve öğün kayıtların için otomatik bildirim oluşturulur.</p>
-        <p className="v2-muted">Günlük görev hatırlatması her gece 00.00'da otomatik gönderilir.</p>
+        <p className="v2-muted">13.00 ve 20.00 · Günlük antrenmana başladıysan o gün yeniden hatırlatılmaz.</p>
+        <label className="v2-field"><span><input type="checkbox" checked={prefs.meals_enabled} onChange={e => setPrefs(old => ({ ...old, meals_enabled: e.target.checked }))}/> Su ve öğün hatırlatmaları (günde en fazla ikişer kez)</span></label>
+        <p className="v2-muted">Su: 10.00 ve 17.00 · Öğün: 11.00 ve 19.00 · Hatırlatmalar ayrı saatlerde gönderilir.</p>
+        <p className="v2-muted">Günlük görev hatırlatması her sabah 08.00'de bir kez gönderilir.</p>
         <label className="v2-field"><span><input type="checkbox" checked={prefs.checkin_enabled} onChange={e => setPrefs(old => ({ ...old, checkin_enabled: e.target.checked }))}/> Haftalık check-in hatırlatıcısı</span></label>
         {prefs.checkin_enabled && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 12 }}>
           <p className="v2-muted">Form Check günü: Pazar (sabit)</p>
           <label className="v2-field">Saat<input type="time" className="v2-input" value={prefs.checkin_time} onChange={e => setPrefs(old => ({ ...old, checkin_time: e.target.value }))}/></label>
         </div>}
       </>}
-      <p className="v2-muted">Saatler Türkiye saatine göredir. Hatırlatma ayarlarını buradan kapatabilirsin; gece 00.00 günlük görev bildirimi her gün gönderilir. Bildirimlerin telefon ekranına ulaşması için cihazda push izni açık olmalıdır.</p>
+      <p className="v2-muted">Saatler Türkiye saatine göredir. Hatırlatma ayarlarını buradan kapatabilirsin; günlük görev bildirimi sabah 08.00'de bir kez gönderilir. Bildirimlerin telefon ekranına ulaşması için cihazda push izni açık olmalıdır.</p>
       <button type="button" className="v2-button" onClick={() => void savePrefs()} disabled={loading || !prefsLoaded}>{loading ? "Kaydediliyor…" : "Tercihlerimi kaydet"}</button>
     </div>}
     <div style={{ display: "grid", gap: 10, marginTop: 18 }}>
