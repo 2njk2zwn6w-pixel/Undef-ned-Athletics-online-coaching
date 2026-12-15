@@ -381,3 +381,74 @@
     font-size: .73rem;
   }
 }
+
+/* Premium UX refresh: accessible, quiet surfaces and clear primary actions. */
+.coachPrimaryActions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+  margin: 0 0 20px;
+}
+.coachPrimaryActions button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  min-width: 0;
+  min-height: 64px;
+  padding: 14px 16px;
+  text-align: left;
+  border: 1px solid #d4b77c24;
+  border-radius: 16px;
+  color: #f1eadf;
+  background: linear-gradient(145deg,#202127,#16191d);
+  font-size: .89rem;
+  font-weight: 650;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease;
+}
+.coachPrimaryActions button svg { flex-shrink: 0; color: #d5b77c; }
+.coachPrimaryActions button span { min-width: 0; }
+.coachPrimaryActions button small {
+  margin-left: auto;
+  border-radius: 8px;
+  padding: 4px 6px;
+  font-size: .7rem;
+  white-space: nowrap;
+  background: #d4b77c20;
+  color: #e9cb91;
+}
+.coachPrimaryActions button:hover, .athleteQuickNav button:hover { transform: translateY(-2px); border-color: #d4b77c75; }
+.coachPrimaryActions button:focus-visible, .athleteQuickNav button:focus-visible { outline: 2px solid #e4c58b; outline-offset: 3px; }
+.athleteQuickNav button { border-radius: 16px; min-height: 60px; background: linear-gradient(145deg,#24231f,#171a1e); font-weight: 650; transition: transform .16s ease, border-color .16s ease; }
+.coachAccordion { border-color: #ffffff16; background: #17191e; }
+.coachAccordion > summary { min-height: 56px; color: #f0e7d7; }
+.coachAccordion > summary span { color: #9fa4af; }
+.coachAccordion > summary::after { content: '+'; font-size: 19px; margin-left: 10px; color: #d4b77c; }
+.coachAccordion[open] > summary::after { content: '−'; }
+.statCard, .focusCard, .weekCard { box-shadow: none; }
+.workspace button:active { transform: scale(.985); }
+@media (prefers-reduced-motion: reduce) {
+  .coachPrimaryActions button, .athleteQuickNav button { transition: none; }
+  .coachPrimaryActions button:hover, .athleteQuickNav button:hover { transform: none; }
+}
+@media (max-width: 1050px) {
+  .coachPrimaryActions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 850px) {
+  .pageHeading { padding: 19px 0 20px; }
+  .pageHeading h1 { font-size: clamp(1.65rem, 6vw, 2.1rem); letter-spacing: -.045em; }
+  .pageHeading p:last-child { margin-top: 5px; font-size: .85rem; line-height: 1.5; }
+  .eyebrow { font-size: .67rem; letter-spacing: .11em; }
+  .coachPrimaryActions { gap: 9px; margin-bottom: 16px; }
+  .coachPrimaryActions button { min-height: 64px; padding: 12px; border-radius: 14px; gap: 10px; }
+  .coachPrimaryActions button small { position: absolute; top: 5px; right: 7px; padding: 2px 5px; font-size: .63rem; }
+  .athleteQuickNav { gap: 8px; }
+  .athleteQuickNav button { min-height: 62px; }
+  .topbar { height: 68px; }
+  .bottomNav { border-top-color: #d4b77c23; }
+  .bottomNav button { min-width: 44px; }
+}
+@media (max-width: 380px) {
+  .coachPrimaryActions button { font-size: .79rem; }
+  .coachPrimaryActions button svg { width: 18px; height: 18px; }
+}
