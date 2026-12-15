@@ -112,7 +112,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
         db.from("athlete_coaches").select("coach_id,athlete_id").eq(ownFilter, profile.id),
         db.from("training_plans").select("*").eq(ownFilter, profile.id).order("created_at", { ascending: false }),
         db.from("nutrition_plans").select("*").eq(ownFilter, profile.id).order("created_at", { ascending: false }),
-        db.from("check_ins").select("id", { count: "exact", head: true }).eq(ownFilter, profile.id).eq("status", "pending"),
+        db.from("check_ins").select("id", { count: "exact", head: true }).eq(ownFilter, profile.id).eq("status", "pending").is("coach_viewed_at", null),
         db.from("messages").select("id", { count: "exact", head: true }).eq("receiver_id", profile.id).is("read_at", null),
       ]);
       if ([links, plans, meals, checks, unread].some(r => r.error)) throw new Error("Panel verileri alınamadı. Bağlantını kontrol edip tekrar dene.");
