@@ -9,5 +9,5 @@ export default async function ExerciseLibraryPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  return <ExerciseAnimationLibrary exercises={library} />;
+  return <ExerciseAnimationLibrary exercises={library.filter(exercise => exercise.animated)} />;
 }
