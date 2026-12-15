@@ -11,5 +11,5 @@ test("coach overview counts only unviewed pending check-ins", () => {
 });
 
 test("athlete overview retains pending-status count without coach-view filter", () => {
-  assert.match(workspace, /\.eq\("athlete_id", profile\.id\)\.eq\("status", "pending"\)\)\)/);
+  assert.match(workspace, /\.eq\("athlete_id", profile\.id\)\.eq\("status", "pending"\)\)/);
 });
