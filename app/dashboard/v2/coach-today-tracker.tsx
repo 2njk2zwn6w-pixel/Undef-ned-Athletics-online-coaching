@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { coachFollowUpWindow } from "@/lib/coaching/coach-followups";
 import { normalizeNutrition } from "@/lib/coaching/nutrition";
+import styles from "./coach-today-tracker.module.css";
 
 type Athlete = { id: string; full_name: string | null; email?: string | null; status?: string | null };
 type Plan = { id: string; athlete_id: string; is_active: boolean; plan_data: unknown };
@@ -32,6 +33,8 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [expanded, setExpanded] = useState(false);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"all" | "pending" | "done">("all");
   const requestVersion = useRef(0);
   const ids = athletes.filter(a => a.status !== "inactive").map(a => a.id);
   const idsKey = ids.join(",");
@@ -99,38 +102,52 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
   const closedCount = active.filter(a => !!dailyMap.get(a.id)?.closed_at).length;
   const trainedCount = active.filter(a => workoutSet.has(a.id)).length;
 
-  return <details onToggle={event => setExpanded(event.currentTarget.open)} style={{marginTop:14,border:"1px solid #d4b77c35",borderRadius:14,padding:14}}>
-    <summary style={{cursor:"pointer",fontWeight:700}}>Bugünkü öğrenci takibi · {day}</summary>
-    {expanded && <>
-    <p className="v2-muted">Türkiye saatine göre yalnızca sana bağlı aktif öğrenciler. Boş alanlar henüz kayıt girilmediğini gösterir.</p>
-    <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center",margin:"12px 0"}}>
-      <span className="v2-muted">Görevini tamamlayan: <strong>{closedCount} / {active.length}</strong></span>
-      <span className="v2-muted">Antrenman tamamlayan: <strong>{trainedCount} / {active.length}</strong></span>
-      <button type="button" className="v2-button secondary" disabled={loading} onClick={() => void reload(day, idsKey ? idsKey.split(",") : [])}>Yenile</button>
-    </div>
-    {error && <p className="v2-error" role="alert">{error}</p>}
-    {loading && <p className="v2-muted" role="status">Günlük kayıtlar yükleniyor…</p>}
-    {!loading && !error && <div style={{overflowX:"auto"}}>
-      <table>
-        <thead><tr><th>Sporcu</th><th>Su</th><th>Adım</th><th>Öğün</th><th>Antrenman</th><th>Günlük görev</th></tr></thead>
-        <tbody>{active.map(athlete => {
-          const row = dailyMap.get(athlete.id);
-          const plans = nutritionPlans.filter(p => p.athlete_id === athlete.id && p.is_active);
-          const expected = plans.flatMap(plan => normalizeNutrition(plan.plan_data, plan.id).map(meal => ({key: plan.id + ":" + meal.id, legacy: meal.legacy_entry})));
-          const done = completedByAthlete.get(athlete.id) || new Set<string>();
-          const eaten = expected.filter(meal => done.has(meal.key) || (meal.legacy && done.has(meal.legacy))).length;
-          return <tr key={athlete.id}>
-            <td><button type="button" className="v2-button secondary" onClick={() => onSelect(athlete.id)}>{displayName(athlete)}</button></td>
-            <td>{row?.water_liters == null ? "—" : Number(row.water_liters).toLocaleString("tr-TR") + " L"}</td>
-            <td>{row?.steps == null ? "—" : Number(row.steps).toLocaleString("tr-TR")}</td>
-            <td>{expected.length ? `${eaten} / ${expected.length}` : "Plan yok"}</td>
-            <td>{workoutSet.has(athlete.id) ? "Tamamlandı" : "Kayıt yok"}</td>
-            <td>{row?.closed_at ? "Tamamlandı" : "Henüz değil"}</td>
-          </tr>;
-        })}</tbody>
-      </table>
-      {!active.length && <p className="v2-muted">Aktif öğrenci bulunmuyor.</p>}
+  const entries = active.map(athlete => {
+    const row = dailyMap.get(athlete.id);
+    const plans = nutritionPlans.filter(p => p.athlete_id === athlete.id && p.is_active);
+    const expected = plans.flatMap(plan => normalizeNutrition(plan.plan_data, plan.id).map(meal => ({key: plan.id + ":" + meal.id, legacy: meal.legacy_entry})));
+    const done = completedByAthlete.get(athlete.id) || new Set<string>();
+    const eaten = expected.filter(meal => done.has(meal.key) || (meal.legacy && done.has(meal.legacy))).length;
+    return { athlete, row, eaten, expected: expected.length, trained: workoutSet.has(athlete.id), finished: !!row?.closed_at };
+  });
+  const visible = entries.filter(item => {
+    const match = displayName(item.athlete).toLocaleLowerCase("tr-TR").includes(query.trim().toLocaleLowerCase("tr-TR"));
+    return match && (filter === "all" || (filter === "done" ? item.finished : !item.finished));
+  });
+
+  return <details className={styles.root} onToggle={event => setExpanded(event.currentTarget.open)}>
+    <summary className={styles.summary}><span>Bugünkü öğrenci takibi</span><small>{day} · {closedCount}/{active.length} tamamladı</small></summary>
+    {expanded && <div className={styles.content}>
+      <div className={styles.overview}>
+        <div><strong>{closedCount} / {active.length}</strong><span>Günlük görev tamamlandı</span></div>
+        <div><strong>{trainedCount} / {active.length}</strong><span>Antrenman tamamlandı</span></div>
+      </div>
+      <div className={styles.toolbar}>
+        <label className={styles.search}><span className={styles.srOnly}>Öğrenci ara</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Öğrenci ara..." /></label>
+        <div className={styles.filters} role="group" aria-label="Günlük görev filtresi">
+          {(["all","pending","done"] as const).map(option => <button key={option} type="button" aria-pressed={filter === option} onClick={() => setFilter(option)}>{option === "all" ? "Tümü" : option === "pending" ? "Eksikler" : "Tamamlanan"}</button>)}
+        </div>
+        <button type="button" className={styles.refresh} disabled={loading} onClick={() => void reload(day, idsKey ? idsKey.split(",") : [])}>Yenile</button>
+      </div>
+      <p className={styles.hint}>Türkiye saatine göre yalnızca sana bağlı aktif öğrenciler gösterilir. Kayıt yok, görev yapılmadığı anlamına gelmeyebilir.</p>
+      {error && <p className="v2-error" role="alert">{error}</p>}
+      {loading && <p className="v2-muted" role="status">Günlük kayıtlar yükleniyor…</p>}
+      {!loading && !error && <div className={styles.cards}>
+        {visible.map(({athlete,row,eaten,expected,trained,finished}) => <article key={athlete.id} className={styles.card}>
+          <div className={styles.cardTop}>
+            <div className={styles.identity}><span className={styles.avatar} aria-hidden="true">{displayName(athlete).slice(0,1).toLocaleUpperCase("tr-TR")}</span><div><strong>{displayName(athlete)}</strong><small>{finished ? "Günlük görev tamamlandı" : "Günlük görev bekliyor"}</small></div></div>
+            <span className={finished ? styles.done : styles.pending}>{finished ? "Tamamlandı" : "Bekliyor"}</span>
+          </div>
+          <div className={styles.metrics}>
+            <div><span>Öğünler</span><strong>{expected ? eaten + " / " + expected : "Plan yok"}</strong></div>
+            <div><span>Su</span><strong>{row?.water_liters == null ? "Kayıt yok" : Number(row.water_liters).toLocaleString("tr-TR") + " L"}</strong></div>
+            <div><span>Adım</span><strong>{row?.steps == null ? "Kayıt yok" : Number(row.steps).toLocaleString("tr-TR")}</strong></div>
+            <div><span>Antrenman</span><strong>{trained ? "Tamamlandı" : "Kayıt yok"}</strong></div>
+          </div>
+          <button type="button" className={styles.openProfile} onClick={() => onSelect(athlete.id)}>Öğrenci gelişimini aç <span aria-hidden="true">→</span></button>
+        </article>)}
+        {!visible.length && <div className={styles.empty}>{!active.length ? "Henüz aktif öğrencin yok." : "Bu filtreye uygun öğrenci bulunamadı."}</div>}
+      </div>}
     </div>}
-    </>}
   </details>;
 }
