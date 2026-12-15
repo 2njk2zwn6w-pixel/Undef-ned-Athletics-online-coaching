@@ -1,3 +1,4 @@
+import animationCatalog from "@/data/exercise-animation-catalog.json";
 import { ADDITIONAL_EXERCISE_GUIDES } from "./additional-exercise-guides";
 import { EXTRA_EXERCISE_GUIDES } from "./exercise-catalog-extra";
 /** Static 3D exercise image guides. Technique sources: docs/EXERCISE_GUIDES_TR.md. */
@@ -33,7 +34,27 @@ export const ORIGINAL_EXERCISE_GUIDES: readonly ExerciseGuide[] = [
   { id: "plank", name: "Plank", category: "Merkez", muscles: "Karın · gövde stabilizasyonu", equipment: "Mat", variant: "Ön kol plank · izometrik tutuş", aliases: ["Forearm Plank", "Front Plank", "Dirsek Plank", "Ön Kol Plank"], image: { src: "/exercises/3d/plank.webp", width: 1774, height: 887, alt: "Plank: sabit ön kol plank duruşunun yan ve ön çapraz açıdan 3D görünümleri." }, positionLabels: ["Yan görünüm", "Ön çapraz görünüm"], cues: ["Dirseklerini omuzlarının altına yerleştir.", "Başından topuklarına kadar dengeli bir hat koru.", "Kalçanı düşürmeden düzenli nefes al; bu harekette eklemler sabit kalır."], sourceUrls: [NASM + "plank"] },
 ];
 
-export const EXERCISE_GUIDES: readonly ExerciseGuide[] = [...ORIGINAL_EXERCISE_GUIDES, ...EXTRA_EXERCISE_GUIDES, ...ADDITIONAL_EXERCISE_GUIDES];
+/** Single source of selectable exercises: only records with custom SVG animations. */
+export const EXERCISE_GUIDES: readonly ExerciseGuide[] = animationCatalog
+  .filter(exercise => exercise.animated)
+  .map(exercise => ({
+    id: exercise.id,
+    name: exercise.name,
+    category: exercise.bodyPart,
+    muscles: exercise.bodyPart,
+    equipment: exercise.equipment,
+    variant: "Animated exercise",
+    aliases: [],
+    cues: [],
+    sourceUrls: ["https://github.com/ozansozuozgit/flow-exercise-dataset"],
+    image: {
+      src: `https://raw.githubusercontent.com/ozansozuozgit/flow-exercise-dataset/main/assets/${exercise.id}/frame-00.svg`,
+      width: 768,
+      height: 768,
+      alt: `${exercise.name} animation preview`,
+    },
+    positionLabels: ["Başlangıç", "Hareket"] as const,
+  }));
 
 /** Exact aliases only: a new variation must never silently get an unrelated demo. */
 export function normalizeExerciseAlias(value: string): string {
