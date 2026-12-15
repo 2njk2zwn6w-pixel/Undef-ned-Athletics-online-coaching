@@ -65,6 +65,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
   const [error, setError] = useState("");
   const loadVersion = useRef(0);
   const previousTab = useRef<Tab>("overview");
+  const lastNewestActivePlanId = useRef<string | null>(null);
 
   const navigate = useCallback((next: Tab) => {
     if (!coach && (next === "athletes" || next === "pricing")) next = "overview";
@@ -135,7 +136,17 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
       setSelectedAthlete(old => nextPeople.some(p => p.id === old) ? old : nextPeople[0]?.id ?? "");
       const nextTraining = (plans.data ?? []) as CoachingPlan[];
       setTraining(nextTraining); setNutrition((meals.data ?? []) as CoachingPlan[]);
-      setSelectedPlan(old => nextTraining.some(p => p.id === old && (p.is_active || p.id === active.data?.plan_id)) ? old : active.data?.plan_id || nextTraining.find(p => p.is_active)?.id || "");
+      // When a coach assigns a new plan, show it instead of silently staying on an older active plan.
+      const newestActivePlanId = nextTraining.find(p => p.is_active)?.id ?? null;
+      const changedAssignment = lastNewestActivePlanId.current !== null && newestActivePlanId !== lastNewestActivePlanId.current;
+      lastNewestActivePlanId.current = newestActivePlanId;
+      setSelectedPlan(old => {
+        const ongoingId = active.data?.plan_id;
+        if (ongoingId && nextTraining.some(p => p.id === ongoingId)) return ongoingId;
+        if (changedAssignment && newestActivePlanId) return newestActivePlanId;
+        if (nextTraining.some(p => p.id === old && p.is_active)) return old;
+        return newestActivePlanId ?? "";
+      });
       setStats({ pending: checks.count ?? 0, unread: unread.count ?? 0, sessions: sessions.count ?? 0, weight: measurement.data?.body_weight_kg ?? null, activePlan: active.data?.plan_id ?? null });
       setReady(true);
     } catch (e) {
@@ -145,7 +156,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
 
   useEffect(() => { void refresh(); return () => { loadVersion.current++; }; }, [refresh]);
   useEffect(() => {
-    if (tab === "overview" && previousTab.current !== "overview") void refresh();
+    if ((tab === "overview" || (!coach && tab === "training")) && previousTab.current !== tab) void refresh();
     previousTab.current = tab;
   }, [tab, refresh]);
   useEffect(() => {
@@ -262,7 +273,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
           {!!contacts.length && !contacts.some(p => `${p.full_name ?? ""} ${p.email ?? ""}`.toLocaleLowerCase("tr-TR").includes(search.toLocaleLowerCase("tr-TR"))) && <div className="v2-empty">Aramana uygun sporcu bulunamadı.</div>}
         </section>}
         {coach && (visited.includes("training") || visited.includes("nutrition")) && <section hidden={tab !== "training" && tab !== "nutrition"}><CoachPrograms coachId={profile.id} athletes={contacts} initialAthleteId={selectedAthlete} initialKind={tab === "nutrition" ? "nutrition" : "training"} onChange={refresh}/></section>}
-        {!coach && visited.includes("training") && <section hidden={tab !== "training"}>{availableTraining.length > 1 && <label className="v2-field">Program seç<select className="v2-input" value={currentPlan?.id ?? ""} onChange={e => setSelectedPlan(e.target.value)}>{availableTraining.map(p => <option key={p.id} value={p.id}>{p.title}{p.is_active ? "" : " · devam eden seans"}</option>)}</select></label>}{currentPlan ? <WorkoutPanel athleteId={profile.id} plan={currentPlan} onChange={refresh}/> : <div className="v2-empty"><h3>Programın hazırlanıyor</h3><p>Koçun program atadığında burada görüntülenecek. Bu sırada profilini ve başlangıç ölçümlerini tamamlayabilirsin.</p><button type="button" className="v2-button secondary" onClick={() => navigate("progress")}>Ölçümlerime git</button></div>}</section>}
+        {!coach && visited.includes("training") && <section hidden={tab !== "training"}>{availableTraining.length > 1 && <label className="v2-field">Program seç<select className="v2-input" value={currentPlan?.id ?? ""} onChange={e => setSelectedPlan(e.target.value)}>{availableTraining.map(p => <option key={p.id} value={p.id}>{p.title}{p.is_active ? "" : " · devam eden seans"}</option>)}</select></label>}{currentPlan ? <WorkoutPanel key={currentPlan.id} athleteId={profile.id} plan={currentPlan} onChange={refresh}/> : <div className="v2-empty"><h3>Programın hazırlanıyor</h3><p>Koçun program atadığında burada görüntülenecek. Bu sırada profilini ve başlangıç ölçümlerini tamamlayabilirsin.</p><button type="button" className="v2-button secondary" onClick={() => navigate("progress")}>Ölçümlerime git</button></div>}</section>}
         {!coach && visited.includes("nutrition") && <section hidden={tab !== "nutrition"}>{nutrition.some(p => p.is_active) ? <AthleteNutrition athleteId={profile.id} plans={nutrition.filter(p => p.is_active)} onChange={refresh}/> : <div className="v2-empty"><h3>Beslenme programın hazırlanıyor</h3><p>Koçun planını atadığında öğünlerini burada tek dokunuşla takip edebileceksin.</p><button type="button" className="v2-button secondary" onClick={() => navigate("messages")}>Koçuma mesaj gönder</button></div>}</section>}
         {(visited.includes("progress") || visited.includes("formcheck")) && <section hidden={tab !== "progress" && tab !== "formcheck"}>{coach && <label className="v2-field">Sporcu seç<select className="v2-input" value={selectedAthlete} onChange={e => setSelectedAthlete(e.target.value)}>{contacts.map(p => <option key={p.id} value={p.id}>{displayName(p)}</option>)}</select></label>}{coach && !athlete ? <div className="v2-empty">Gelişimini incelemek için önce bir sporcu ekle.</div> : <><ProgressPanel key={`${coach ? selectedAthlete : profile.id}:${tab === "formcheck" ? "checkins" : "measurements"}`} athleteId={coach ? selectedAthlete : profile.id} viewerId={profile.id} coachId={coach ? profile.id : contacts[0]?.id} initialTab={tab === "formcheck" ? "checkins" : "measurements"} focusCheckinId={tab === "formcheck" ? focusedCheckinId : null}/>{tab !== "formcheck" && <PersonalRecords key={`records-${coach ? selectedAthlete : profile.id}`} athleteId={coach ? selectedAthlete : profile.id} coachId={coach ? profile.id : undefined}/>} {tab !== "formcheck" && <WorkoutHistory key={`history-${coach ? selectedAthlete : profile.id}`} athleteId={coach ? selectedAthlete : profile.id}/>}{coach && athlete && <ProfilePanel key={athlete.id} profile={athlete} viewerId={profile.id} canManage onChange={changedProfile}/>}</>}</section>}
         {visited.includes("game") && <section hidden={tab !== "game"}><GamePanel key={coach ? `coach-${profile.id}` : profile.id} athleteId={profile.id} coach={coach} athletes={contacts} active={tab==="game"} focusSection={gameDestination}/></section>}
