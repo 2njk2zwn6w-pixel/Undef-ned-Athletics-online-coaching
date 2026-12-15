@@ -31,7 +31,7 @@ function Animation({ exercise, running }: { exercise: Exercise; running: boolean
 export default function ExerciseAnimationLibrary({ exercises }: Props) {
   const [query, setQuery] = useState("");
   const [part, setPart] = useState("all");
-  const [onlyAnimated, setOnlyAnimated] = useState(true);
+  
   const [selected, setSelected] = useState<Exercise | null>(null);
   const [playing, setPlaying] = useState(true);
   const [visible, setVisible] = useState(36);
@@ -40,10 +40,10 @@ export default function ExerciseAnimationLibrary({ exercises }: Props) {
     setReduceMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
   const shown = useMemo(() => exercises.filter(e => {
-    return (!onlyAnimated || e.animated) && (part === "all" || e.bodyPart === part) &&
+    return e.animated && (part === "all" || e.bodyPart === part) &&
       (`${e.name} ${e.equipment} ${e.id}`).toLowerCase().includes(query.toLowerCase().trim());
-  }), [exercises, query, part, onlyAnimated]);
-  useEffect(() => setVisible(36), [query, part, onlyAnimated]);
+  }), [exercises, query, part]);
+  useEffect(() => setVisible(36), [query, part]);
   const groups = Array.from(new Set(exercises.map(e => e.bodyPart))).sort();
   return <main style={{minHeight:"100vh",background:"#0a0a0d",color:"#f5f1e7",padding:"24px max(18px,calc((100vw - 1100px)/2))",fontFamily:"Arial,sans-serif"}}>
     <a href="/dashboard" style={{color:"#d6b76a",textDecoration:"none"}}>← Panele dön</a>
@@ -55,7 +55,7 @@ export default function ExerciseAnimationLibrary({ exercises }: Props) {
         <option value="all">Tüm kas grupları</option>
         {groups.map(g=><option key={g} value={g}>{categories[g] || g}</option>)}
       </select>
-      <label style={{display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={onlyAnimated} onChange={e=>setOnlyAnimated(e.target.checked)}/> Sadece animasyonlu</label>
+
     </div>
     <p style={{color:"#bbb"}}>{shown.length} sonuç</p>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(215px,1fr))",gap:12}}>
