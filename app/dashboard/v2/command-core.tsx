@@ -22,7 +22,7 @@ const coachActions: Action[] = [
   { label: "Gelişim", icon: "progress", tab: "progress" },
   { label: "Arena", icon: "swords", tab: "game", destination: "boss" },
   { label: "Ayarlar", icon: "settings", tab: "profile" },
-  { label: "Bildirimler", icon: "calendar", tab: "notifications" },
+  { label: "Bildirimler", icon: "bell", tab: "notifications" },
 ];
 
 export function CommandCore({
@@ -99,7 +99,7 @@ export function CommandCore({
     </nav>}
     {open && <div className={styles.shortcuts} aria-label="Diğer hızlı bağlantılar">
       <button type="button" className={styles.notifications} onClick={() => choose("shop")}>
-        <Icon name="nutrition" width={17} height={17}/>
+        <Icon name="shopping-bag" width={17} height={17}/>
         Alışveriş · Supplement Store
       </button>
       <button type="button" className={styles.notifications} onClick={() => choose("appointments")}>

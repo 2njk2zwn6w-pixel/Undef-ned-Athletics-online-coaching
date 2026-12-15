@@ -195,6 +195,21 @@ function Conversation({ userId, contact, onRead, enabled }: { userId: string; co
     return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
   }, [load, enabled]);
 
+  // Realtime signals prompt a fresh RLS-scoped fetch; polling remains as a fallback.
+  useEffect(() => {
+    if (!enabled) return;
+    const db = createClient();
+    const channel = db.channel(`conversation:${userId}:${contact.id}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, payload => {
+        const row = (payload.new || payload.old) as { sender_id?: string; receiver_id?: string };
+        if ((row.sender_id === userId && row.receiver_id === contact.id) ||
+            (row.sender_id === contact.id && row.receiver_id === userId)) {
+          void load();
+        }
+      }).subscribe();
+    return () => { void db.removeChannel(channel); };
+  }, [enabled, userId, contact.id, load]);
+
   useEffect(() => {
     if (stickToBottom.current && scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
   }, [messages]);
