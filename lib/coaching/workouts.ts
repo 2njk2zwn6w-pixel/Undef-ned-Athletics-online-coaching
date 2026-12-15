@@ -1,5 +1,6 @@
 import type { TrainingDay, TrainingExercise } from "./types";
 import { findExerciseGuide } from "./exercise-guides";
+import { VERIFIED_ANIMATION_ALIASES } from "./verified-animation-aliases";
 
 export type WorkoutSession = {
   id: string;
@@ -147,8 +148,9 @@ export function exerciseNameKey(name: string): string {
 export function sameMovement(savedName: string, currentName: string): boolean {
   const savedGuide = findExerciseGuide(savedName);
   const currentGuide = findExerciseGuide(currentName);
-  if (savedGuide && currentGuide) return savedGuide.id === currentGuide.id;
-  return exerciseNameKey(savedName) === exerciseNameKey(currentName);
+  if (savedGuide && currentGuide && savedGuide.id === currentGuide.id) return true;
+  const canonical = (name: string) => exerciseNameKey(VERIFIED_ANIMATION_ALIASES[name] ?? name);
+  return canonical(savedName) === canonical(currentName);
 }
 
 /** Program slots can change movements; their IDs or legacy keys alone cannot identify past performance. */
