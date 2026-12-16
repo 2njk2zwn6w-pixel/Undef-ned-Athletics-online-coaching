@@ -254,3 +254,77 @@
 @media (min-width: 851px) {
   .host:not(.expanded) .core { display: none; }
 }
+
+/* Responsive command wheel: each section owns its space, including short PWA
+   viewports. The wheel and its close button share the same grid centre. */
+.expanded {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(390px, 1fr) auto;
+  align-items: center;
+  justify-items: center;
+  gap: 12px;
+  padding: max(18px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
+.expanded .backdrop { position: fixed; z-index: 0; }
+.expanded .backdrop:active { transform: none; }
+.expanded .header {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  width: 100%;
+}
+.expanded .wheel { position: relative; inset: auto; grid-area: 2 / 1; }
+.expanded .core {
+  position: relative;
+  inset: auto;
+  grid-area: 2 / 1;
+  transform: none;
+  transition: box-shadow .2s;
+  z-index: 4;
+}
+/* The workspace's generic button:active transform must never replace the
+   orbit transform or the closed hub's horizontal centring. */
+.expanded .action:active {
+  transform: translate(-50%, -50%) rotate(var(--angle)) translateY(calc(-1 * var(--radius))) rotate(calc(-1 * var(--angle)));
+}
+.expanded .core:active, .expanded .core:hover { transform: none; }
+.expanded .shortcuts {
+  position: relative;
+  inset: auto;
+  grid-area: 3 / 1;
+  transform: none;
+  width: min(100%, 620px);
+  max-width: 100%;
+  align-self: center;
+}
+.expanded .shortcuts .notifications {
+  white-space: normal;
+  text-align: center;
+  min-height: 44px;
+  line-height: 1.25;
+}
+.expanded .shortcuts .notifications svg { flex-shrink: 0; }
+@media (max-width: 850px) {
+  .expanded { grid-template-rows: auto minmax(320px, 1fr) auto; }
+  .host:not(.expanded) .core:active { transform: translateX(-50%); }
+}
+@media (max-width: 355px) {
+  .expanded { grid-template-rows: auto minmax(300px, 1fr) auto; }
+}
+@media (max-height: 580px) {
+  .expanded { grid-template-rows: auto minmax(270px, 1fr) auto; gap: 8px; }
+  .expanded .wheel { --radius: 92px; }
+  .expanded .action { width: 76px; }
+  .expanded .actionLabel { font-size: 11px; }
+}
+@media (max-height: 500px) and (min-width: 500px) {
+  .expanded { grid-template-columns: minmax(0, 1fr) minmax(180px, .8fr); grid-template-rows: auto minmax(270px, 1fr); }
+  .expanded .header { grid-area: 1 / 1 / 2 / 3; }
+  .expanded .shortcuts { grid-area: 2 / 2; flex-direction: column; }
+}
