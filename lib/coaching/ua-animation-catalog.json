@@ -1,0 +1,5168 @@
+[
+  {
+    "id": "EX-0001",
+    "name": "Incline Barbell Bench Press",
+    "category": "Göğüs",
+    "muscles": "Üst Göğüs",
+    "equipment": "30° incline bench · Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "incline-barbell"
+  },
+  {
+    "id": "EX-0002",
+    "name": "Incline Dumbbell Bench Press",
+    "category": "Göğüs",
+    "muscles": "Üst Göğüs",
+    "equipment": "30° incline bench · Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "incline-dumbbell"
+  },
+  {
+    "id": "EX-0003",
+    "name": "Incline Smith Machine Press",
+    "category": "Göğüs",
+    "muscles": "Üst Göğüs",
+    "equipment": "Smith machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0003"
+  },
+  {
+    "id": "EX-0004",
+    "name": "Incline Machine Chest Press",
+    "category": "Göğüs",
+    "muscles": "Üst Göğüs",
+    "equipment": "Incline chest press machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "incline-machine"
+  },
+  {
+    "id": "EX-0005",
+    "name": "Incline Cable Fly",
+    "category": "Göğüs",
+    "muscles": "Üst Göğüs",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0005"
+  },
+  {
+    "id": "EX-0006",
+    "name": "Low to High Cable Fly",
+    "category": "Göğüs",
+    "muscles": "Üst Göğüs",
+    "equipment": "Low cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "low-high-cable"
+  },
+  {
+    "id": "EX-0007",
+    "name": "Incline Dumbbell Fly",
+    "category": "Göğüs",
+    "muscles": "Üst Göğüs",
+    "equipment": "30° incline bench · Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "incline-fly"
+  },
+  {
+    "id": "EX-0008",
+    "name": "Reverse Grip Bench Press",
+    "category": "Göğüs",
+    "muscles": "Üst Göğüs",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0008"
+  },
+  {
+    "id": "EX-0009",
+    "name": "Incline Dumbbell Squeeze Press",
+    "category": "Göğüs",
+    "muscles": "Üst Göğüs",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0009"
+  },
+  {
+    "id": "EX-0010",
+    "name": "Barbell Bench Press",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Flat bench · Barbell",
+    "aliases": [
+      "Flat Bench Press, Bench Press"
+    ],
+    "environment": "gym",
+    "motionReference": "bench"
+  },
+  {
+    "id": "EX-0011",
+    "name": "Dumbbell Bench Press",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Flat bench · Dumbbells",
+    "aliases": [
+      "Flat Dumbbell Press"
+    ],
+    "environment": "home_and_gym",
+    "motionReference": "dumbbell-press"
+  },
+  {
+    "id": "EX-0012",
+    "name": "Smith Machine Bench Press",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Smith machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0012"
+  },
+  {
+    "id": "EX-0013",
+    "name": "Machine Chest Press",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Seated chest press machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "machine-chest"
+  },
+  {
+    "id": "EX-0014",
+    "name": "Cable Chest Press",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0014"
+  },
+  {
+    "id": "EX-0015",
+    "name": "Dumbbell Floor Press",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0015"
+  },
+  {
+    "id": "EX-0016",
+    "name": "Barbell Floor Press",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0016"
+  },
+  {
+    "id": "EX-0017",
+    "name": "Dumbbell Fly",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Flat bench · Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "dumbbell-fly"
+  },
+  {
+    "id": "EX-0018",
+    "name": "Cable Crossover",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "High cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "cable-crossover"
+  },
+  {
+    "id": "EX-0019",
+    "name": "Pec Deck Fly",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Pec deck machine",
+    "aliases": [
+      "Butterfly Machine"
+    ],
+    "environment": "gym",
+    "motionReference": "pec-deck"
+  },
+  {
+    "id": "EX-0020",
+    "name": "Single Arm Cable Fly",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0020"
+  },
+  {
+    "id": "EX-0021",
+    "name": "Dumbbell Squeeze Press",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0021"
+  },
+  {
+    "id": "EX-0022",
+    "name": "Push-Up",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Bodyweight · Floor",
+    "aliases": [
+      "Pushup"
+    ],
+    "environment": "home_and_gym",
+    "motionReference": "push-up"
+  },
+  {
+    "id": "EX-0023",
+    "name": "Wide-Grip Push-Up",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0023"
+  },
+  {
+    "id": "EX-0024",
+    "name": "Diamond Push-Up",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0024"
+  },
+  {
+    "id": "EX-0025",
+    "name": "Deficit Push-Up",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Push-up blocks",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0025"
+  },
+  {
+    "id": "EX-0026",
+    "name": "Banded Push-Up",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0026"
+  },
+  {
+    "id": "EX-0027",
+    "name": "Weighted Push-Up",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Weight plate",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0027"
+  },
+  {
+    "id": "EX-0028",
+    "name": "Archer Push-Up",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0028"
+  },
+  {
+    "id": "EX-0029",
+    "name": "One-Arm Push-Up",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0029"
+  },
+  {
+    "id": "EX-0030",
+    "name": "Clap Push-Up",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0030"
+  },
+  {
+    "id": "EX-0031",
+    "name": "Ring Push-Up",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Gymnastic rings",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0031"
+  },
+  {
+    "id": "EX-0032",
+    "name": "TRX Chest Press",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Suspension trainer",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0032"
+  },
+  {
+    "id": "EX-0033",
+    "name": "Resistance Band Chest Press",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0033"
+  },
+  {
+    "id": "EX-0034",
+    "name": "Resistance Band Chest Fly",
+    "category": "Göğüs",
+    "muscles": "Genel Göğüs",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0034"
+  },
+  {
+    "id": "EX-0035",
+    "name": "Decline Barbell Bench Press",
+    "category": "Göğüs",
+    "muscles": "Alt Göğüs",
+    "equipment": "20° decline bench · Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "decline-barbell"
+  },
+  {
+    "id": "EX-0036",
+    "name": "Decline Dumbbell Bench Press",
+    "category": "Göğüs",
+    "muscles": "Alt Göğüs",
+    "equipment": "20° decline bench · Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "decline-dumbbell"
+  },
+  {
+    "id": "EX-0037",
+    "name": "Decline Smith Machine Bench Press",
+    "category": "Göğüs",
+    "muscles": "Alt Göğüs",
+    "equipment": "Smith machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0037"
+  },
+  {
+    "id": "EX-0038",
+    "name": "Decline Machine Chest Press",
+    "category": "Göğüs",
+    "muscles": "Alt Göğüs",
+    "equipment": "Lever machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0038"
+  },
+  {
+    "id": "EX-0039",
+    "name": "High to Low Cable Fly",
+    "category": "Göğüs",
+    "muscles": "Alt Göğüs",
+    "equipment": "High cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "high-low-cable"
+  },
+  {
+    "id": "EX-0040",
+    "name": "Chest Dip",
+    "category": "Göğüs",
+    "muscles": "Alt Göğüs",
+    "equipment": "Parallel bars",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "chest-dips"
+  },
+  {
+    "id": "EX-0041",
+    "name": "Assisted Dip",
+    "category": "Göğüs",
+    "muscles": "Alt Göğüs",
+    "equipment": "Assisted machine",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0041"
+  },
+  {
+    "id": "EX-0042",
+    "name": "Weighted Dip",
+    "category": "Göğüs",
+    "muscles": "Alt Göğüs",
+    "equipment": "Weight plate",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0042"
+  },
+  {
+    "id": "EX-0043",
+    "name": "Incline Push-Up",
+    "category": "Göğüs",
+    "muscles": "Alt Göğüs",
+    "equipment": "Bench",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0043"
+  },
+  {
+    "id": "EX-0044",
+    "name": "Wide-Grip Lat Pulldown",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Cable · Wide overhand grip",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "lat-pulldown"
+  },
+  {
+    "id": "EX-0045",
+    "name": "Close-Grip Lat Pulldown",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Cable · Close neutral grip",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "close-lat-pulldown"
+  },
+  {
+    "id": "EX-0046",
+    "name": "Neutral-Grip Lat Pulldown",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0046"
+  },
+  {
+    "id": "EX-0047",
+    "name": "Reverse-Grip Lat Pulldown",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Cable · Underhand grip",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "reverse-lat-pulldown"
+  },
+  {
+    "id": "EX-0048",
+    "name": "Single-Arm Lat Pulldown",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0048"
+  },
+  {
+    "id": "EX-0049",
+    "name": "V-Bar Lat Pulldown",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0049"
+  },
+  {
+    "id": "EX-0050",
+    "name": "Straight-Arm Pulldown",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Cable · Straight bar",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "straight-arm-pulldown"
+  },
+  {
+    "id": "EX-0051",
+    "name": "Single-Arm Straight-Arm Pulldown",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0051"
+  },
+  {
+    "id": "EX-0052",
+    "name": "Machine Pullover",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Lever machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0052"
+  },
+  {
+    "id": "EX-0053",
+    "name": "Dumbbell Pullover",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0053"
+  },
+  {
+    "id": "EX-0054",
+    "name": "Cable Pullover",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0054"
+  },
+  {
+    "id": "EX-0055",
+    "name": "Resistance Band Lat Pulldown",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0055"
+  },
+  {
+    "id": "EX-0056",
+    "name": "Pull-Up",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Bodyweight · Wide bar",
+    "aliases": [
+      "Pullup"
+    ],
+    "environment": "home_and_gym",
+    "motionReference": "pull-up"
+  },
+  {
+    "id": "EX-0057",
+    "name": "Wide-Grip Pull-Up",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Pull-up rack",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0057"
+  },
+  {
+    "id": "EX-0058",
+    "name": "Neutral-Grip Pull-Up",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Bodyweight · Neutral handles",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "neutral-pull-up"
+  },
+  {
+    "id": "EX-0059",
+    "name": "Close-Grip Pull-Up",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Pull-up rack",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0059"
+  },
+  {
+    "id": "EX-0060",
+    "name": "Assisted Pull-Up",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Assisted machine",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0060"
+  },
+  {
+    "id": "EX-0061",
+    "name": "Weighted Pull-Up",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Weight plate",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0061"
+  },
+  {
+    "id": "EX-0062",
+    "name": "Chin-Up",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Bodyweight · Underhand grip",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "chin-up"
+  },
+  {
+    "id": "EX-0063",
+    "name": "Archer Pull-Up",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Pull-up rack",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0063"
+  },
+  {
+    "id": "EX-0064",
+    "name": "Scapular Pull-Up",
+    "category": "Sırt",
+    "muscles": "Lat",
+    "equipment": "Pull-up rack",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0064"
+  },
+  {
+    "id": "EX-0065",
+    "name": "Bent-Over Barbell Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Barbell · Bent-over row",
+    "aliases": [
+      "Barbell Row, Bent Over Row"
+    ],
+    "environment": "gym",
+    "motionReference": "barbell-row"
+  },
+  {
+    "id": "EX-0066",
+    "name": "Underhand Barbell Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0066"
+  },
+  {
+    "id": "EX-0067",
+    "name": "Pendlay Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0067"
+  },
+  {
+    "id": "EX-0068",
+    "name": "Yates Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0068"
+  },
+  {
+    "id": "EX-0069",
+    "name": "T-Bar Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Landmine · Neutral handles",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "t-bar-row"
+  },
+  {
+    "id": "EX-0070",
+    "name": "Chest-Supported T-Bar Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Chest-supported T-bar",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0070"
+  },
+  {
+    "id": "EX-0071",
+    "name": "Landmine Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Landmine barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0071"
+  },
+  {
+    "id": "EX-0072",
+    "name": "Meadows Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Landmine barbell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0072"
+  },
+  {
+    "id": "EX-0073",
+    "name": "One-Arm Dumbbell Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Bench · Dumbbell",
+    "aliases": [
+      "Single Arm Dumbbell Row"
+    ],
+    "environment": "home_and_gym",
+    "motionReference": "single-dumbbell-row"
+  },
+  {
+    "id": "EX-0074",
+    "name": "Bent-Over Dumbbell Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0074"
+  },
+  {
+    "id": "EX-0075",
+    "name": "Chest-Supported Dumbbell Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Incline bench · Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "chest-supported-row"
+  },
+  {
+    "id": "EX-0076",
+    "name": "Seal Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Seal row bench",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0076"
+  },
+  {
+    "id": "EX-0077",
+    "name": "Kroc Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0077"
+  },
+  {
+    "id": "EX-0078",
+    "name": "Seated Cable Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Low cable · Seated row",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "seated-cable-row"
+  },
+  {
+    "id": "EX-0079",
+    "name": "Close-Grip Seated Cable Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0079"
+  },
+  {
+    "id": "EX-0080",
+    "name": "Wide-Grip Seated Cable Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0080"
+  },
+  {
+    "id": "EX-0081",
+    "name": "Single-Arm Cable Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0081"
+  },
+  {
+    "id": "EX-0082",
+    "name": "High Cable Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0082"
+  },
+  {
+    "id": "EX-0083",
+    "name": "Machine Seated Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Selectorized · Seated row",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "machine-row"
+  },
+  {
+    "id": "EX-0084",
+    "name": "Iso-Lateral Machine Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Plate loaded · Independent arms",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "iso-lateral-row"
+  },
+  {
+    "id": "EX-0085",
+    "name": "Machine High Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "High row · Chest supported",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "machine-high-row"
+  },
+  {
+    "id": "EX-0086",
+    "name": "Machine Low Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Lever machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0086"
+  },
+  {
+    "id": "EX-0087",
+    "name": "Chest-Supported Machine Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Lever machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0087"
+  },
+  {
+    "id": "EX-0088",
+    "name": "Resistance Band Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0088"
+  },
+  {
+    "id": "EX-0089",
+    "name": "Inverted Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Rack",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0089"
+  },
+  {
+    "id": "EX-0090",
+    "name": "Ring Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Gymnastic rings",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0090"
+  },
+  {
+    "id": "EX-0091",
+    "name": "TRX Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Suspension trainer",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0091"
+  },
+  {
+    "id": "EX-0092",
+    "name": "Renegade Row",
+    "category": "Sırt",
+    "muscles": "Orta Sırt",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0092"
+  },
+  {
+    "id": "EX-0093",
+    "name": "Barbell Shrug",
+    "category": "Sırt",
+    "muscles": "Trapez",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0093"
+  },
+  {
+    "id": "EX-0094",
+    "name": "Dumbbell Shrug",
+    "category": "Sırt",
+    "muscles": "Trapez",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0094"
+  },
+  {
+    "id": "EX-0095",
+    "name": "Smith Machine Shrug",
+    "category": "Sırt",
+    "muscles": "Trapez",
+    "equipment": "Smith machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0095"
+  },
+  {
+    "id": "EX-0096",
+    "name": "Machine Shrug",
+    "category": "Sırt",
+    "muscles": "Trapez",
+    "equipment": "Lever machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0096"
+  },
+  {
+    "id": "EX-0097",
+    "name": "Cable Shrug",
+    "category": "Sırt",
+    "muscles": "Trapez",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0097"
+  },
+  {
+    "id": "EX-0098",
+    "name": "Behind-the-Back Barbell Shrug",
+    "category": "Sırt",
+    "muscles": "Trapez",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0098"
+  },
+  {
+    "id": "EX-0099",
+    "name": "Incline Dumbbell Shrug",
+    "category": "Sırt",
+    "muscles": "Trapez",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0099"
+  },
+  {
+    "id": "EX-0100",
+    "name": "Kelso Shrug",
+    "category": "Sırt",
+    "muscles": "Trapez",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0100"
+  },
+  {
+    "id": "EX-0101",
+    "name": "Face Pull",
+    "category": "Sırt",
+    "muscles": "Trapez",
+    "equipment": "Cable · Rope",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "face-pull"
+  },
+  {
+    "id": "EX-0102",
+    "name": "Resistance Band Face Pull",
+    "category": "Sırt",
+    "muscles": "Trapez",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0102"
+  },
+  {
+    "id": "EX-0103",
+    "name": "Prone Y Raise",
+    "category": "Sırt",
+    "muscles": "Trapez",
+    "equipment": "Bench",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0103"
+  },
+  {
+    "id": "EX-0104",
+    "name": "Prone T Raise",
+    "category": "Sırt",
+    "muscles": "Trapez",
+    "equipment": "Bench",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0104"
+  },
+  {
+    "id": "EX-0105",
+    "name": "Prone W Raise",
+    "category": "Sırt",
+    "muscles": "Trapez",
+    "equipment": "Bench",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0105"
+  },
+  {
+    "id": "EX-0106",
+    "name": "Conventional Deadlift",
+    "category": "Sırt",
+    "muscles": "Alt Sırt",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0106"
+  },
+  {
+    "id": "EX-0107",
+    "name": "Sumo Deadlift",
+    "category": "Sırt",
+    "muscles": "Alt Sırt",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0107"
+  },
+  {
+    "id": "EX-0108",
+    "name": "Rack Pull",
+    "category": "Sırt",
+    "muscles": "Alt Sırt",
+    "equipment": "Rack",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0108"
+  },
+  {
+    "id": "EX-0109",
+    "name": "Block Pull",
+    "category": "Sırt",
+    "muscles": "Alt Sırt",
+    "equipment": "Deadlift blocks",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0109"
+  },
+  {
+    "id": "EX-0110",
+    "name": "Barbell Good Morning",
+    "category": "Sırt",
+    "muscles": "Alt Sırt",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0110"
+  },
+  {
+    "id": "EX-0111",
+    "name": "Seated Good Morning",
+    "category": "Sırt",
+    "muscles": "Alt Sırt",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0111"
+  },
+  {
+    "id": "EX-0112",
+    "name": "Back Extension",
+    "category": "Sırt",
+    "muscles": "Alt Sırt",
+    "equipment": "Roman chair",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0112"
+  },
+  {
+    "id": "EX-0113",
+    "name": "Weighted Back Extension",
+    "category": "Sırt",
+    "muscles": "Alt Sırt",
+    "equipment": "Roman chair",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0113"
+  },
+  {
+    "id": "EX-0114",
+    "name": "Reverse Hyperextension",
+    "category": "Sırt",
+    "muscles": "Alt Sırt",
+    "equipment": "Reverse hyper machine",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0114"
+  },
+  {
+    "id": "EX-0115",
+    "name": "Superman Hold",
+    "category": "Sırt",
+    "muscles": "Alt Sırt",
+    "equipment": "Exercise mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0115"
+  },
+  {
+    "id": "EX-0116",
+    "name": "Bird Dog",
+    "category": "Sırt",
+    "muscles": "Alt Sırt",
+    "equipment": "Exercise mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0116"
+  },
+  {
+    "id": "EX-0117",
+    "name": "Standing Barbell Overhead Press",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Standing · Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "barbell-overhead"
+  },
+  {
+    "id": "EX-0118",
+    "name": "Seated Barbell Overhead Press",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0118"
+  },
+  {
+    "id": "EX-0119",
+    "name": "Standing Dumbbell Shoulder Press",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0119"
+  },
+  {
+    "id": "EX-0120",
+    "name": "Seated Dumbbell Shoulder Press",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Seated · Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "seated-db-shoulder"
+  },
+  {
+    "id": "EX-0121",
+    "name": "Arnold Press",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Seated · Rotating dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "arnold-press"
+  },
+  {
+    "id": "EX-0122",
+    "name": "Machine Shoulder Press",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Seated · Shoulder press machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "machine-shoulder"
+  },
+  {
+    "id": "EX-0123",
+    "name": "Smith Machine Shoulder Press",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Smith machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0123"
+  },
+  {
+    "id": "EX-0124",
+    "name": "Single-Arm Dumbbell Shoulder Press",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0124"
+  },
+  {
+    "id": "EX-0125",
+    "name": "Landmine Press",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Landmine barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0125"
+  },
+  {
+    "id": "EX-0126",
+    "name": "Barbell Front Raise",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0126"
+  },
+  {
+    "id": "EX-0127",
+    "name": "Dumbbell Front Raise",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Standing · Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "db-front-raise"
+  },
+  {
+    "id": "EX-0128",
+    "name": "Alternating Dumbbell Front Raise",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0128"
+  },
+  {
+    "id": "EX-0129",
+    "name": "Cable Front Raise",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0129"
+  },
+  {
+    "id": "EX-0130",
+    "name": "Plate Front Raise",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Weight plate",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0130"
+  },
+  {
+    "id": "EX-0131",
+    "name": "Resistance Band Front Raise",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0131"
+  },
+  {
+    "id": "EX-0132",
+    "name": "Pike Push-Up",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0132"
+  },
+  {
+    "id": "EX-0133",
+    "name": "Handstand Push-Up",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Wall",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0133"
+  },
+  {
+    "id": "EX-0134",
+    "name": "Z Press",
+    "category": "Omuz",
+    "muscles": "Ön Omuz",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0134"
+  },
+  {
+    "id": "EX-0135",
+    "name": "Dumbbell Lateral Raise",
+    "category": "Omuz",
+    "muscles": "Yan Omuz",
+    "equipment": "Standing · Dumbbells",
+    "aliases": [
+      "Side Lateral Raise, Side Raise"
+    ],
+    "environment": "home_and_gym",
+    "motionReference": "db-lateral"
+  },
+  {
+    "id": "EX-0136",
+    "name": "Seated Dumbbell Lateral Raise",
+    "category": "Omuz",
+    "muscles": "Yan Omuz",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0136"
+  },
+  {
+    "id": "EX-0137",
+    "name": "Single-Arm Dumbbell Lateral Raise",
+    "category": "Omuz",
+    "muscles": "Yan Omuz",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0137"
+  },
+  {
+    "id": "EX-0138",
+    "name": "Cable Lateral Raise",
+    "category": "Omuz",
+    "muscles": "Yan Omuz",
+    "equipment": "Low pulley · Single D-handle",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "cable-lateral"
+  },
+  {
+    "id": "EX-0139",
+    "name": "Behind-the-Back Cable Lateral Raise",
+    "category": "Omuz",
+    "muscles": "Yan Omuz",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0139"
+  },
+  {
+    "id": "EX-0140",
+    "name": "Lean-Away Cable Lateral Raise",
+    "category": "Omuz",
+    "muscles": "Yan Omuz",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0140"
+  },
+  {
+    "id": "EX-0141",
+    "name": "Machine Lateral Raise",
+    "category": "Omuz",
+    "muscles": "Yan Omuz",
+    "equipment": "Seated · Elbow pad machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "machine-lateral"
+  },
+  {
+    "id": "EX-0142",
+    "name": "Incline Dumbbell Lateral Raise",
+    "category": "Omuz",
+    "muscles": "Yan Omuz",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0142"
+  },
+  {
+    "id": "EX-0143",
+    "name": "Leaning Dumbbell Lateral Raise",
+    "category": "Omuz",
+    "muscles": "Yan Omuz",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0143"
+  },
+  {
+    "id": "EX-0144",
+    "name": "Resistance Band Lateral Raise",
+    "category": "Omuz",
+    "muscles": "Yan Omuz",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0144"
+  },
+  {
+    "id": "EX-0145",
+    "name": "Lying Cable Lateral Raise",
+    "category": "Omuz",
+    "muscles": "Yan Omuz",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0145"
+  },
+  {
+    "id": "EX-0146",
+    "name": "Reverse Pec Deck Fly",
+    "category": "Omuz",
+    "muscles": "Arka Omuz",
+    "equipment": "Seated · Reverse fly machine",
+    "aliases": [
+      "Rear Delt Pec Deck, Reverse Fly"
+    ],
+    "environment": "gym",
+    "motionReference": "reverse-pec-deck"
+  },
+  {
+    "id": "EX-0147",
+    "name": "Bent-Over Dumbbell Reverse Fly",
+    "category": "Omuz",
+    "muscles": "Arka Omuz",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0147"
+  },
+  {
+    "id": "EX-0148",
+    "name": "Incline Dumbbell Reverse Fly",
+    "category": "Omuz",
+    "muscles": "Arka Omuz",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0148"
+  },
+  {
+    "id": "EX-0149",
+    "name": "Cable Rear Delt Fly",
+    "category": "Omuz",
+    "muscles": "Arka Omuz",
+    "equipment": "Cable station",
+    "aliases": [
+      "Cable Reverse Fly"
+    ],
+    "environment": "gym",
+    "motionReference": "ex-0149"
+  },
+  {
+    "id": "EX-0150",
+    "name": "Single-Arm Cable Rear Delt Fly",
+    "category": "Omuz",
+    "muscles": "Arka Omuz",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0150"
+  },
+  {
+    "id": "EX-0151",
+    "name": "Rear Delt Machine Row",
+    "category": "Omuz",
+    "muscles": "Arka Omuz",
+    "equipment": "Lever machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0151"
+  },
+  {
+    "id": "EX-0152",
+    "name": "Rear Delt Row",
+    "category": "Omuz",
+    "muscles": "Arka Omuz",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0152"
+  },
+  {
+    "id": "EX-0153",
+    "name": "Band Pull-Apart",
+    "category": "Omuz",
+    "muscles": "Arka Omuz",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0153"
+  },
+  {
+    "id": "EX-0154",
+    "name": "TRX Reverse Fly",
+    "category": "Omuz",
+    "muscles": "Arka Omuz",
+    "equipment": "Suspension trainer",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0154"
+  },
+  {
+    "id": "EX-0155",
+    "name": "Cable External Rotation",
+    "category": "Omuz",
+    "muscles": "Rotator Cuff",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0155"
+  },
+  {
+    "id": "EX-0156",
+    "name": "Band External Rotation",
+    "category": "Omuz",
+    "muscles": "Rotator Cuff",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0156"
+  },
+  {
+    "id": "EX-0157",
+    "name": "Dumbbell External Rotation",
+    "category": "Omuz",
+    "muscles": "Rotator Cuff",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0157"
+  },
+  {
+    "id": "EX-0158",
+    "name": "Cable Internal Rotation",
+    "category": "Omuz",
+    "muscles": "Rotator Cuff",
+    "equipment": "Cable station",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0158"
+  },
+  {
+    "id": "EX-0159",
+    "name": "Band Internal Rotation",
+    "category": "Omuz",
+    "muscles": "Rotator Cuff",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0159"
+  },
+  {
+    "id": "EX-0160",
+    "name": "Side-Lying External Rotation",
+    "category": "Omuz",
+    "muscles": "Rotator Cuff",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0160"
+  },
+  {
+    "id": "EX-0161",
+    "name": "Cuban Rotation",
+    "category": "Omuz",
+    "muscles": "Rotator Cuff",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0161"
+  },
+  {
+    "id": "EX-0162",
+    "name": "Barbell Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Straight bar",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "barbell-curl"
+  },
+  {
+    "id": "EX-0163",
+    "name": "EZ-Bar Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · EZ bar",
+    "aliases": [
+      "EZ Curl"
+    ],
+    "environment": "gym",
+    "motionReference": "ez-bar-curl"
+  },
+  {
+    "id": "EX-0164",
+    "name": "Wide-Grip Barbell Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Bar",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0164"
+  },
+  {
+    "id": "EX-0165",
+    "name": "Close-Grip Barbell Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Bar",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0165"
+  },
+  {
+    "id": "EX-0166",
+    "name": "Dumbbell Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0166"
+  },
+  {
+    "id": "EX-0167",
+    "name": "Alternating Dumbbell Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0167"
+  },
+  {
+    "id": "EX-0168",
+    "name": "Seated Dumbbell Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Seated · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0168"
+  },
+  {
+    "id": "EX-0169",
+    "name": "Incline Dumbbell Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "45° incline bench · Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "incline-db-curl"
+  },
+  {
+    "id": "EX-0170",
+    "name": "Supinating Dumbbell Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Supinating dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "curl"
+  },
+  {
+    "id": "EX-0171",
+    "name": "Hammer Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Neutral dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "hammer-curl"
+  },
+  {
+    "id": "EX-0172",
+    "name": "Cross-Body Hammer Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0172"
+  },
+  {
+    "id": "EX-0173",
+    "name": "Rope Hammer Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Rope",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0173"
+  },
+  {
+    "id": "EX-0174",
+    "name": "Preacher Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Preacher · Bar",
+    "aliases": [
+      "Scott Curl"
+    ],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0174"
+  },
+  {
+    "id": "EX-0175",
+    "name": "EZ-Bar Preacher Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Preacher · Ez",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0175"
+  },
+  {
+    "id": "EX-0176",
+    "name": "Dumbbell Preacher Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Preacher · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0176"
+  },
+  {
+    "id": "EX-0177",
+    "name": "Machine Preacher Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Preacher · Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0177"
+  },
+  {
+    "id": "EX-0178",
+    "name": "Spider Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Spider · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0178"
+  },
+  {
+    "id": "EX-0179",
+    "name": "Concentration Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Concentration · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0179"
+  },
+  {
+    "id": "EX-0180",
+    "name": "Cable Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Cablebar",
+    "aliases": [
+      "Cable Biceps Curl"
+    ],
+    "environment": "gym",
+    "motionReference": "ex-0180"
+  },
+  {
+    "id": "EX-0181",
+    "name": "Straight-Bar Cable Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Cablewide",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0181"
+  },
+  {
+    "id": "EX-0182",
+    "name": "Rope Cable Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Rope",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0182"
+  },
+  {
+    "id": "EX-0183",
+    "name": "Single-Arm Cable Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Cablehandle",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0183"
+  },
+  {
+    "id": "EX-0184",
+    "name": "Bayesian Cable Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Bayesian · Cablehandle",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0184"
+  },
+  {
+    "id": "EX-0185",
+    "name": "High Cable Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "High · Cablehandles",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0185"
+  },
+  {
+    "id": "EX-0186",
+    "name": "Drag Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Bar",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0186"
+  },
+  {
+    "id": "EX-0187",
+    "name": "Reverse Barbell Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Bar",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0187"
+  },
+  {
+    "id": "EX-0188",
+    "name": "Reverse EZ-Bar Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Ez",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0188"
+  },
+  {
+    "id": "EX-0189",
+    "name": "Zottman Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0189"
+  },
+  {
+    "id": "EX-0190",
+    "name": "Resistance Band Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0190"
+  },
+  {
+    "id": "EX-0191",
+    "name": "Resistance Band Hammer Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0191"
+  },
+  {
+    "id": "EX-0192",
+    "name": "21s Biceps Curl",
+    "category": "Kol",
+    "muscles": "Biceps",
+    "equipment": "Standing · Bar",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0192"
+  },
+  {
+    "id": "EX-0193",
+    "name": "Rope Triceps Pushdown",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Pushdown · Rope",
+    "aliases": [
+      "Rope Pushdown"
+    ],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0193"
+  },
+  {
+    "id": "EX-0194",
+    "name": "Straight-Bar Triceps Pushdown",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Pushdown · Cablebar",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0194"
+  },
+  {
+    "id": "EX-0195",
+    "name": "V-Bar Triceps Pushdown",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Pushdown · Vbar",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0195"
+  },
+  {
+    "id": "EX-0196",
+    "name": "Reverse-Grip Triceps Pushdown",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Pushdown · Cablebar",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0196"
+  },
+  {
+    "id": "EX-0197",
+    "name": "Single-Arm Cable Triceps Pushdown",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Pushdown · Handle",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0197"
+  },
+  {
+    "id": "EX-0198",
+    "name": "Cross-Body Cable Triceps Extension",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Cross · Handle",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0198"
+  },
+  {
+    "id": "EX-0199",
+    "name": "Overhead Cable Triceps Extension",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Overhead · Overcable",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0199"
+  },
+  {
+    "id": "EX-0200",
+    "name": "Overhead Rope Triceps Extension",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Overhead · Overcable-Rope",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0200"
+  },
+  {
+    "id": "EX-0201",
+    "name": "Single-Arm Overhead Cable Triceps Extension",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Overhead · Overcable-Handle",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0201"
+  },
+  {
+    "id": "EX-0202",
+    "name": "Overhead Dumbbell Triceps Extension",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Overhead · Db-Two",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0202"
+  },
+  {
+    "id": "EX-0203",
+    "name": "Single-Arm Overhead Dumbbell Triceps Extension",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Overhead · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0203"
+  },
+  {
+    "id": "EX-0204",
+    "name": "Seated Overhead Dumbbell Triceps Extension",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Seated · Db-Two",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0204"
+  },
+  {
+    "id": "EX-0205",
+    "name": "EZ-Bar Skull Crusher",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Skull · Ez",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0205"
+  },
+  {
+    "id": "EX-0206",
+    "name": "Barbell Skull Crusher",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Skull · Bar",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0206"
+  },
+  {
+    "id": "EX-0207",
+    "name": "Dumbbell Skull Crusher",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Skull · Db-Neutral",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0207"
+  },
+  {
+    "id": "EX-0208",
+    "name": "Incline Skull Crusher",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Incline-Skull · Ez",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0208"
+  },
+  {
+    "id": "EX-0209",
+    "name": "Rolling Dumbbell Triceps Extension",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Rolling · Db-Neutral",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0209"
+  },
+  {
+    "id": "EX-0210",
+    "name": "JM Press",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Jm · Bar",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0210"
+  },
+  {
+    "id": "EX-0211",
+    "name": "Close-Grip Bench Press",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Press · Bar",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0211"
+  },
+  {
+    "id": "EX-0212",
+    "name": "Smith Machine Close-Grip Bench Press",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Press · Smith",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0212"
+  },
+  {
+    "id": "EX-0213",
+    "name": "Tate Press",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Tate · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0213"
+  },
+  {
+    "id": "EX-0214",
+    "name": "Dumbbell Triceps Kickback",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Kick · Db-Neutral",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0214"
+  },
+  {
+    "id": "EX-0215",
+    "name": "Cable Triceps Kickback",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Kick · Handle",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0215"
+  },
+  {
+    "id": "EX-0216",
+    "name": "Machine Triceps Extension",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Machine · Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0216"
+  },
+  {
+    "id": "EX-0217",
+    "name": "Triceps Dip",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Dip · Body",
+    "aliases": [
+      "Parallel Bar Dip"
+    ],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0217"
+  },
+  {
+    "id": "EX-0218",
+    "name": "Bench Dip",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Bench-Dip · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0218"
+  },
+  {
+    "id": "EX-0219",
+    "name": "Close-Grip Push-Up",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Push · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0219"
+  },
+  {
+    "id": "EX-0220",
+    "name": "Bodyweight Triceps Extension",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Body-Ext · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0220"
+  },
+  {
+    "id": "EX-0221",
+    "name": "Resistance Band Triceps Pushdown",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Pushdown · Band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0221"
+  },
+  {
+    "id": "EX-0222",
+    "name": "Resistance Band Overhead Triceps Extension",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Overhead · Band-Over",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0222"
+  },
+  {
+    "id": "EX-0223",
+    "name": "TRX Triceps Extension",
+    "category": "Kol",
+    "muscles": "Triceps",
+    "equipment": "Body-Ext · Trx",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0223"
+  },
+  {
+    "id": "EX-0224",
+    "name": "Barbell Wrist Curl",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Wrist · Bar",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0224"
+  },
+  {
+    "id": "EX-0225",
+    "name": "Dumbbell Wrist Curl",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Wrist · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0225"
+  },
+  {
+    "id": "EX-0226",
+    "name": "Reverse Wrist Curl",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Wrist · Bar",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0226"
+  },
+  {
+    "id": "EX-0227",
+    "name": "Behind-the-Back Wrist Curl",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Behind · Bar",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0227"
+  },
+  {
+    "id": "EX-0228",
+    "name": "Reverse Dumbbell Curl",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Reverse-Curl · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0228"
+  },
+  {
+    "id": "EX-0229",
+    "name": "Wrist Roller",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Roller · Roller",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0229"
+  },
+  {
+    "id": "EX-0230",
+    "name": "Farmer's Carry",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Carry · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0230"
+  },
+  {
+    "id": "EX-0231",
+    "name": "Suitcase Carry",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Carry · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0231"
+  },
+  {
+    "id": "EX-0232",
+    "name": "Plate Pinch Hold",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Hold · Plate",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0232"
+  },
+  {
+    "id": "EX-0233",
+    "name": "Dead Hang",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Hang · Barhang",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0233"
+  },
+  {
+    "id": "EX-0234",
+    "name": "Towel Hang",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Hang · Towel",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0234"
+  },
+  {
+    "id": "EX-0235",
+    "name": "Fat-Grip Hold",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Hold · Fatdb",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0235"
+  },
+  {
+    "id": "EX-0236",
+    "name": "Dumbbell Pronation",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Rotation · Offsetdb",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0236"
+  },
+  {
+    "id": "EX-0237",
+    "name": "Dumbbell Supination",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Rotation · Offsetdb",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0237"
+  },
+  {
+    "id": "EX-0238",
+    "name": "Hand Gripper",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Finger · Gripper",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0238"
+  },
+  {
+    "id": "EX-0239",
+    "name": "Finger Extension Band",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Finger · Fingerband",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0239"
+  },
+  {
+    "id": "EX-0240",
+    "name": "Radial Deviation",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Deviation · Offsetdb",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0240"
+  },
+  {
+    "id": "EX-0241",
+    "name": "Ulnar Deviation",
+    "category": "Kol",
+    "muscles": "Ön Kol",
+    "equipment": "Deviation · Offsetdb",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0241"
+  },
+  {
+    "id": "EX-0242",
+    "name": "Barbell Back Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Standard · Bar",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0242"
+  },
+  {
+    "id": "EX-0243",
+    "name": "High-Bar Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "High · Bar",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0243"
+  },
+  {
+    "id": "EX-0244",
+    "name": "Low-Bar Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Low · Bar",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0244"
+  },
+  {
+    "id": "EX-0245",
+    "name": "Front Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "High · Front",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0245"
+  },
+  {
+    "id": "EX-0246",
+    "name": "Zercher Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Standard · Zercher",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0246"
+  },
+  {
+    "id": "EX-0247",
+    "name": "Hack Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Machine · Hack",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0247"
+  },
+  {
+    "id": "EX-0248",
+    "name": "Pendulum Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Machine · Pendulum",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0248"
+  },
+  {
+    "id": "EX-0249",
+    "name": "Smith Machine Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Standard · Smith",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0249"
+  },
+  {
+    "id": "EX-0250",
+    "name": "Belt Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Standard · Belt",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0250"
+  },
+  {
+    "id": "EX-0251",
+    "name": "Goblet Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Standard · Goblet",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0251"
+  },
+  {
+    "id": "EX-0252",
+    "name": "Dumbbell Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Standard · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0252"
+  },
+  {
+    "id": "EX-0253",
+    "name": "Landmine Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Standard · Landmine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0253"
+  },
+  {
+    "id": "EX-0254",
+    "name": "Safety-Bar Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Standard · Safety",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0254"
+  },
+  {
+    "id": "EX-0255",
+    "name": "Cyclist Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Cyclist · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0255"
+  },
+  {
+    "id": "EX-0256",
+    "name": "Heel-Elevated Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Heel · Bar",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0256"
+  },
+  {
+    "id": "EX-0257",
+    "name": "Bodyweight Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Standard · Body",
+    "aliases": [
+      "Air Squat"
+    ],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0257"
+  },
+  {
+    "id": "EX-0258",
+    "name": "Jump Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Jump · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0258"
+  },
+  {
+    "id": "EX-0259",
+    "name": "Wall Sit",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Wall · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0259"
+  },
+  {
+    "id": "EX-0260",
+    "name": "Sissy Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Sissy · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0260"
+  },
+  {
+    "id": "EX-0261",
+    "name": "Spanish Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Spanish · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0261"
+  },
+  {
+    "id": "EX-0262",
+    "name": "Pistol Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Pistol · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0262"
+  },
+  {
+    "id": "EX-0263",
+    "name": "Assisted Pistol Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Pistol · Assist",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0263"
+  },
+  {
+    "id": "EX-0264",
+    "name": "Shrimp Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Shrimp · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0264"
+  },
+  {
+    "id": "EX-0265",
+    "name": "45-Degree Leg Press",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "45-Press · Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0265"
+  },
+  {
+    "id": "EX-0266",
+    "name": "Horizontal Leg Press",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Horizontal-Press · Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0266"
+  },
+  {
+    "id": "EX-0267",
+    "name": "Vertical Leg Press",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Vertical-Press · Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0267"
+  },
+  {
+    "id": "EX-0268",
+    "name": "Single-Leg Press",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "45-Press · Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0268"
+  },
+  {
+    "id": "EX-0269",
+    "name": "Narrow-Stance Leg Press",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "45-Press · Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0269"
+  },
+  {
+    "id": "EX-0270",
+    "name": "Leg Extension",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Extension · Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0270"
+  },
+  {
+    "id": "EX-0271",
+    "name": "Single-Leg Leg Extension",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Extension · Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0271"
+  },
+  {
+    "id": "EX-0272",
+    "name": "Reverse Nordic Curl",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Nordic · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0272"
+  },
+  {
+    "id": "EX-0273",
+    "name": "Bulgarian Split Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Split · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0273"
+  },
+  {
+    "id": "EX-0274",
+    "name": "Dumbbell Split Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Split · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0274"
+  },
+  {
+    "id": "EX-0275",
+    "name": "Smith Machine Split Squat",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Split · Smith",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0275"
+  },
+  {
+    "id": "EX-0276",
+    "name": "Walking Lunge",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Walking-Lunge · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0276"
+  },
+  {
+    "id": "EX-0277",
+    "name": "Forward Lunge",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Forward-Lunge · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0277"
+  },
+  {
+    "id": "EX-0278",
+    "name": "Reverse Lunge",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Reverse-Lunge · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0278"
+  },
+  {
+    "id": "EX-0279",
+    "name": "Lateral Lunge",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Lateral-Lunge · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0279"
+  },
+  {
+    "id": "EX-0280",
+    "name": "Jumping Lunge",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Jump-Lunge · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0280"
+  },
+  {
+    "id": "EX-0281",
+    "name": "Step-Up",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Step · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0281"
+  },
+  {
+    "id": "EX-0282",
+    "name": "Dumbbell Step-Up",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Step · Db",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0282"
+  },
+  {
+    "id": "EX-0283",
+    "name": "Poliquin Step-Up",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Poliquin-Step · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0283"
+  },
+  {
+    "id": "EX-0284",
+    "name": "Peterson Step-Up",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Peterson-Step · Body",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0284"
+  },
+  {
+    "id": "EX-0285",
+    "name": "Terminal Knee Extension",
+    "category": "Bacak",
+    "muscles": "Quadriceps",
+    "equipment": "Tke · Band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0285"
+  },
+  {
+    "id": "EX-0286",
+    "name": "Seated Leg Curl",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Seated curl machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0286"
+  },
+  {
+    "id": "EX-0287",
+    "name": "Lying Leg Curl",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Lying curl machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0287"
+  },
+  {
+    "id": "EX-0288",
+    "name": "Standing Leg Curl",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Standing curl machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0288"
+  },
+  {
+    "id": "EX-0289",
+    "name": "Single-Leg Seated Leg Curl",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Seated curl machine · Unilateral",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0289"
+  },
+  {
+    "id": "EX-0290",
+    "name": "Single-Leg Lying Leg Curl",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Lying curl machine · Unilateral",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0290"
+  },
+  {
+    "id": "EX-0291",
+    "name": "Cable Leg Curl",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Low cable · Ankle strap",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0291"
+  },
+  {
+    "id": "EX-0292",
+    "name": "Resistance Band Leg Curl",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0292"
+  },
+  {
+    "id": "EX-0293",
+    "name": "Sliding Leg Curl",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Sliders",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0293"
+  },
+  {
+    "id": "EX-0294",
+    "name": "Swiss-Ball Leg Curl",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Stability ball",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0294"
+  },
+  {
+    "id": "EX-0295",
+    "name": "Nordic Hamstring Curl",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Nordic anchor",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0295"
+  },
+  {
+    "id": "EX-0296",
+    "name": "Assisted Nordic Hamstring Curl",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Resistance band · Nordic anchor",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0296"
+  },
+  {
+    "id": "EX-0297",
+    "name": "Glute-Ham Raise",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Glute-ham developer",
+    "aliases": [
+      "GHR"
+    ],
+    "environment": "gym",
+    "motionReference": "ex-0297"
+  },
+  {
+    "id": "EX-0298",
+    "name": "Romanian Deadlift",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Barbell",
+    "aliases": [
+      "RDL"
+    ],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0298"
+  },
+  {
+    "id": "EX-0299",
+    "name": "Dumbbell Romanian Deadlift",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0299"
+  },
+  {
+    "id": "EX-0300",
+    "name": "Single-Leg Romanian Deadlift",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Dumbbells · Unilateral",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0300"
+  },
+  {
+    "id": "EX-0301",
+    "name": "Stiff-Leg Deadlift",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Barbell · Stiff leg",
+    "aliases": [
+      "SLDL"
+    ],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0301"
+  },
+  {
+    "id": "EX-0302",
+    "name": "Dumbbell Stiff-Leg Deadlift",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Dumbbells · Stiff leg",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0302"
+  },
+  {
+    "id": "EX-0303",
+    "name": "B-Stance Romanian Deadlift",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Dumbbells · B stance",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0303"
+  },
+  {
+    "id": "EX-0304",
+    "name": "Snatch-Grip Romanian Deadlift",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Barbell · Wide grip",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0304"
+  },
+  {
+    "id": "EX-0305",
+    "name": "Dumbbell Good Morning",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Dumbbells · At shoulders",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0305"
+  },
+  {
+    "id": "EX-0306",
+    "name": "Cable Pull-Through",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Low cable · Rope",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0306"
+  },
+  {
+    "id": "EX-0307",
+    "name": "Kettlebell Swing",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Kettlebell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0307"
+  },
+  {
+    "id": "EX-0308",
+    "name": "Hamstring Walkout",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0308"
+  },
+  {
+    "id": "EX-0309",
+    "name": "Razor Curl",
+    "category": "Bacak",
+    "muscles": "Hamstrings",
+    "equipment": "Nordic anchor",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0309"
+  },
+  {
+    "id": "EX-0310",
+    "name": "Barbell Hip Thrust",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Barbell",
+    "aliases": [
+      "Hip Thrust"
+    ],
+    "environment": "gym",
+    "motionReference": "ex-0310"
+  },
+  {
+    "id": "EX-0311",
+    "name": "Dumbbell Hip Thrust",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Dumbbell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0311"
+  },
+  {
+    "id": "EX-0312",
+    "name": "Smith Machine Hip Thrust",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Smith machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0312"
+  },
+  {
+    "id": "EX-0313",
+    "name": "Machine Hip Thrust",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0313"
+  },
+  {
+    "id": "EX-0314",
+    "name": "Single-Leg Hip Thrust",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0314"
+  },
+  {
+    "id": "EX-0315",
+    "name": "Bodyweight Hip Thrust",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0315"
+  },
+  {
+    "id": "EX-0316",
+    "name": "Glute Bridge",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0316"
+  },
+  {
+    "id": "EX-0317",
+    "name": "Barbell Glute Bridge",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0317"
+  },
+  {
+    "id": "EX-0318",
+    "name": "Single-Leg Glute Bridge",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0318"
+  },
+  {
+    "id": "EX-0319",
+    "name": "Frog Pump",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0319"
+  },
+  {
+    "id": "EX-0320",
+    "name": "Banded Frog Pump",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0320"
+  },
+  {
+    "id": "EX-0321",
+    "name": "Cable Glute Kickback",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Cable",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0321"
+  },
+  {
+    "id": "EX-0322",
+    "name": "Machine Glute Kickback",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0322"
+  },
+  {
+    "id": "EX-0323",
+    "name": "Resistance Band Glute Kickback",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0323"
+  },
+  {
+    "id": "EX-0324",
+    "name": "Donkey Kick",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0324"
+  },
+  {
+    "id": "EX-0325",
+    "name": "Quadruped Hip Extension",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0325"
+  },
+  {
+    "id": "EX-0326",
+    "name": "Sumo Squat",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0326"
+  },
+  {
+    "id": "EX-0327",
+    "name": "Dumbbell Sumo Deadlift",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Dumbbell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0327"
+  },
+  {
+    "id": "EX-0328",
+    "name": "Glute-Focused Back Extension",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Bench",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0328"
+  },
+  {
+    "id": "EX-0329",
+    "name": "Long-Stride Reverse Lunge",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0329"
+  },
+  {
+    "id": "EX-0330",
+    "name": "High Box Step-Up",
+    "category": "Kalça",
+    "muscles": "Gluteus Maximus",
+    "equipment": "Step box",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0330"
+  },
+  {
+    "id": "EX-0331",
+    "name": "Hip Abduction Machine",
+    "category": "Kalça",
+    "muscles": "Gluteus Medius/Minimus",
+    "equipment": "Machine",
+    "aliases": [
+      "Abductor Machine"
+    ],
+    "environment": "gym",
+    "motionReference": "ex-0331"
+  },
+  {
+    "id": "EX-0332",
+    "name": "Cable Hip Abduction",
+    "category": "Kalça",
+    "muscles": "Gluteus Medius/Minimus",
+    "equipment": "Cable",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0332"
+  },
+  {
+    "id": "EX-0333",
+    "name": "Resistance Band Hip Abduction",
+    "category": "Kalça",
+    "muscles": "Gluteus Medius/Minimus",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0333"
+  },
+  {
+    "id": "EX-0334",
+    "name": "Side-Lying Hip Abduction",
+    "category": "Kalça",
+    "muscles": "Gluteus Medius/Minimus",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0334"
+  },
+  {
+    "id": "EX-0335",
+    "name": "Clamshell",
+    "category": "Kalça",
+    "muscles": "Gluteus Medius/Minimus",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0335"
+  },
+  {
+    "id": "EX-0336",
+    "name": "Banded Clamshell",
+    "category": "Kalça",
+    "muscles": "Gluteus Medius/Minimus",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0336"
+  },
+  {
+    "id": "EX-0337",
+    "name": "Fire Hydrant",
+    "category": "Kalça",
+    "muscles": "Gluteus Medius/Minimus",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0337"
+  },
+  {
+    "id": "EX-0338",
+    "name": "Banded Fire Hydrant",
+    "category": "Kalça",
+    "muscles": "Gluteus Medius/Minimus",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0338"
+  },
+  {
+    "id": "EX-0339",
+    "name": "Lateral Band Walk",
+    "category": "Kalça",
+    "muscles": "Gluteus Medius/Minimus",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0339"
+  },
+  {
+    "id": "EX-0340",
+    "name": "Monster Walk",
+    "category": "Kalça",
+    "muscles": "Gluteus Medius/Minimus",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0340"
+  },
+  {
+    "id": "EX-0341",
+    "name": "Side Plank Hip Abduction",
+    "category": "Kalça",
+    "muscles": "Gluteus Medius/Minimus",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0341"
+  },
+  {
+    "id": "EX-0342",
+    "name": "Seated Band Hip Abduction",
+    "category": "Kalça",
+    "muscles": "Gluteus Medius/Minimus",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0342"
+  },
+  {
+    "id": "EX-0343",
+    "name": "Hip Adduction Machine",
+    "category": "Hip Adduction",
+    "muscles": "Adductors",
+    "equipment": "Machine",
+    "aliases": [
+      "Adductor Machine"
+    ],
+    "environment": "gym",
+    "motionReference": "ex-0343"
+  },
+  {
+    "id": "EX-0344",
+    "name": "Cable Hip Adduction",
+    "category": "Hip Adduction",
+    "muscles": "Adductors",
+    "equipment": "Cable",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0344"
+  },
+  {
+    "id": "EX-0345",
+    "name": "Side-Lying Hip Adduction",
+    "category": "Hip Adduction",
+    "muscles": "Adductors",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0345"
+  },
+  {
+    "id": "EX-0346",
+    "name": "Copenhagen Plank",
+    "category": "Hip Adduction",
+    "muscles": "Adductors",
+    "equipment": "Bench",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0346"
+  },
+  {
+    "id": "EX-0347",
+    "name": "Cossack Squat",
+    "category": "Hip Adduction",
+    "muscles": "Adductors",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0347"
+  },
+  {
+    "id": "EX-0348",
+    "name": "Adductor Slide",
+    "category": "Hip Adduction",
+    "muscles": "Adductors",
+    "equipment": "Slider",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0348"
+  },
+  {
+    "id": "EX-0349",
+    "name": "Adductor Ball Squeeze",
+    "category": "Hip Adduction",
+    "muscles": "Adductors",
+    "equipment": "Ball",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0349"
+  },
+  {
+    "id": "EX-0350",
+    "name": "Standing Calf Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0350"
+  },
+  {
+    "id": "EX-0351",
+    "name": "Seated Calf Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Dumbbell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0351"
+  },
+  {
+    "id": "EX-0352",
+    "name": "Smith Machine Calf Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Smith machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0352"
+  },
+  {
+    "id": "EX-0353",
+    "name": "Machine Standing Calf Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0353"
+  },
+  {
+    "id": "EX-0354",
+    "name": "Machine Seated Calf Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0354"
+  },
+  {
+    "id": "EX-0355",
+    "name": "Leg Press Calf Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0355"
+  },
+  {
+    "id": "EX-0356",
+    "name": "Hack Squat Calf Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0356"
+  },
+  {
+    "id": "EX-0357",
+    "name": "Donkey Calf Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0357"
+  },
+  {
+    "id": "EX-0358",
+    "name": "Single-Leg Standing Calf Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0358"
+  },
+  {
+    "id": "EX-0359",
+    "name": "Dumbbell Calf Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Dumbbell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0359"
+  },
+  {
+    "id": "EX-0360",
+    "name": "Barbell Calf Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0360"
+  },
+  {
+    "id": "EX-0361",
+    "name": "Deficit Calf Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Calf block",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0361"
+  },
+  {
+    "id": "EX-0362",
+    "name": "Bent-Knee Calf Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0362"
+  },
+  {
+    "id": "EX-0363",
+    "name": "Pogo Jump",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0363"
+  },
+  {
+    "id": "EX-0364",
+    "name": "Jump Rope",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Jump rope",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0364"
+  },
+  {
+    "id": "EX-0365",
+    "name": "Tibialis Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0365"
+  },
+  {
+    "id": "EX-0366",
+    "name": "Wall Tibialis Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Wall",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0366"
+  },
+  {
+    "id": "EX-0367",
+    "name": "Tibialis Machine Raise",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0367"
+  },
+  {
+    "id": "EX-0368",
+    "name": "Banded Dorsiflexion",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Resistance band",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0368"
+  },
+  {
+    "id": "EX-0369",
+    "name": "Single-Leg Calf Raise Hold",
+    "category": "Baldır",
+    "muscles": "Baldır",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0369"
+  },
+  {
+    "id": "EX-0370",
+    "name": "Crunch",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0370"
+  },
+  {
+    "id": "EX-0371",
+    "name": "Weighted Crunch",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Weight plate",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0371"
+  },
+  {
+    "id": "EX-0372",
+    "name": "Cable Crunch",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Cable",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0372"
+  },
+  {
+    "id": "EX-0373",
+    "name": "Machine Abdominal Crunch",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Abdominal machine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0373"
+  },
+  {
+    "id": "EX-0374",
+    "name": "Decline Crunch",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Decline bench",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0374"
+  },
+  {
+    "id": "EX-0375",
+    "name": "Reverse Crunch",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0375"
+  },
+  {
+    "id": "EX-0376",
+    "name": "Bicycle Crunch",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0376"
+  },
+  {
+    "id": "EX-0377",
+    "name": "Toe-Touch Crunch",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0377"
+  },
+  {
+    "id": "EX-0378",
+    "name": "V-Up",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0378"
+  },
+  {
+    "id": "EX-0379",
+    "name": "Tuck-Up",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0379"
+  },
+  {
+    "id": "EX-0380",
+    "name": "Sit-Up",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0380"
+  },
+  {
+    "id": "EX-0381",
+    "name": "Weighted Sit-Up",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Weight plate",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0381"
+  },
+  {
+    "id": "EX-0382",
+    "name": "Butterfly Sit-Up",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0382"
+  },
+  {
+    "id": "EX-0383",
+    "name": "Jackknife Sit-Up",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0383"
+  },
+  {
+    "id": "EX-0384",
+    "name": "Hollow Body Crunch",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0384"
+  },
+  {
+    "id": "EX-0385",
+    "name": "Dead Bug",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0385"
+  },
+  {
+    "id": "EX-0386",
+    "name": "Ab Wheel Rollout",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Ab wheel",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0386"
+  },
+  {
+    "id": "EX-0387",
+    "name": "Barbell Rollout",
+    "category": "Abdominals",
+    "muscles": "Rectus Abdominis",
+    "equipment": "Barbell / landmine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0387"
+  },
+  {
+    "id": "EX-0388",
+    "name": "Lying Leg Raise",
+    "category": "Abdominals",
+    "muscles": "Leg Raise",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0388"
+  },
+  {
+    "id": "EX-0389",
+    "name": "Hanging Leg Raise",
+    "category": "Abdominals",
+    "muscles": "Leg Raise",
+    "equipment": "Pull-up rack",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0389"
+  },
+  {
+    "id": "EX-0390",
+    "name": "Hanging Knee Raise",
+    "category": "Abdominals",
+    "muscles": "Leg Raise",
+    "equipment": "Pull-up rack",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0390"
+  },
+  {
+    "id": "EX-0391",
+    "name": "Captain's Chair Knee Raise",
+    "category": "Abdominals",
+    "muscles": "Leg Raise",
+    "equipment": "Captain chair",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0391"
+  },
+  {
+    "id": "EX-0392",
+    "name": "Roman Chair Leg Raise",
+    "category": "Abdominals",
+    "muscles": "Leg Raise",
+    "equipment": "Roman chair",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0392"
+  },
+  {
+    "id": "EX-0393",
+    "name": "Bench Reverse Crunch",
+    "category": "Abdominals",
+    "muscles": "Leg Raise",
+    "equipment": "Bench",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0393"
+  },
+  {
+    "id": "EX-0394",
+    "name": "Garhammer Raise",
+    "category": "Abdominals",
+    "muscles": "Leg Raise",
+    "equipment": "Pull-up rack",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0394"
+  },
+  {
+    "id": "EX-0395",
+    "name": "Flutter Kick",
+    "category": "Abdominals",
+    "muscles": "Leg Raise",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0395"
+  },
+  {
+    "id": "EX-0396",
+    "name": "Scissor Kick",
+    "category": "Abdominals",
+    "muscles": "Leg Raise",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0396"
+  },
+  {
+    "id": "EX-0397",
+    "name": "Dragon Flag",
+    "category": "Abdominals",
+    "muscles": "Leg Raise",
+    "equipment": "Bench",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0397"
+  },
+  {
+    "id": "EX-0398",
+    "name": "Hanging Windshield Wiper",
+    "category": "Abdominals",
+    "muscles": "Leg Raise",
+    "equipment": "Pull-up rack",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0398"
+  },
+  {
+    "id": "EX-0399",
+    "name": "L-Sit Hold",
+    "category": "Abdominals",
+    "muscles": "Leg Raise",
+    "equipment": "Parallettes",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0399"
+  },
+  {
+    "id": "EX-0400",
+    "name": "Seated Knee Tuck",
+    "category": "Abdominals",
+    "muscles": "Leg Raise",
+    "equipment": "Bench",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0400"
+  },
+  {
+    "id": "EX-0401",
+    "name": "Russian Twist",
+    "category": "Obliques",
+    "muscles": "Obliques",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0401"
+  },
+  {
+    "id": "EX-0402",
+    "name": "Weighted Russian Twist",
+    "category": "Obliques",
+    "muscles": "Obliques",
+    "equipment": "Stability / medicine ball",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0402"
+  },
+  {
+    "id": "EX-0403",
+    "name": "Cable Woodchopper",
+    "category": "Obliques",
+    "muscles": "Obliques",
+    "equipment": "Cable",
+    "aliases": [
+      "Cable Chop"
+    ],
+    "environment": "gym",
+    "motionReference": "ex-0403"
+  },
+  {
+    "id": "EX-0404",
+    "name": "High-to-Low Cable Woodchopper",
+    "category": "Obliques",
+    "muscles": "Obliques",
+    "equipment": "Cable",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0404"
+  },
+  {
+    "id": "EX-0405",
+    "name": "Low-to-High Cable Woodchopper",
+    "category": "Obliques",
+    "muscles": "Obliques",
+    "equipment": "Cable",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0405"
+  },
+  {
+    "id": "EX-0406",
+    "name": "Dumbbell Side Bend",
+    "category": "Obliques",
+    "muscles": "Obliques",
+    "equipment": "Dumbbell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0406"
+  },
+  {
+    "id": "EX-0407",
+    "name": "Cable Side Bend",
+    "category": "Obliques",
+    "muscles": "Obliques",
+    "equipment": "Cable",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0407"
+  },
+  {
+    "id": "EX-0408",
+    "name": "Heel Touch",
+    "category": "Obliques",
+    "muscles": "Obliques",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0408"
+  },
+  {
+    "id": "EX-0409",
+    "name": "Side Plank Hip Dip",
+    "category": "Obliques",
+    "muscles": "Obliques",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0409"
+  },
+  {
+    "id": "EX-0410",
+    "name": "Oblique Crunch",
+    "category": "Obliques",
+    "muscles": "Obliques",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0410"
+  },
+  {
+    "id": "EX-0411",
+    "name": "Landmine Rotation",
+    "category": "Obliques",
+    "muscles": "Obliques",
+    "equipment": "Barbell / landmine",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0411"
+  },
+  {
+    "id": "EX-0412",
+    "name": "Plank",
+    "category": "Core / Stability",
+    "muscles": "Core",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0412"
+  },
+  {
+    "id": "EX-0413",
+    "name": "Weighted Plank",
+    "category": "Core / Stability",
+    "muscles": "Core",
+    "equipment": "Weight plate",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0413"
+  },
+  {
+    "id": "EX-0414",
+    "name": "RKC Plank",
+    "category": "Core / Stability",
+    "muscles": "Core",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0414"
+  },
+  {
+    "id": "EX-0415",
+    "name": "Side Plank",
+    "category": "Core / Stability",
+    "muscles": "Core",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0415"
+  },
+  {
+    "id": "EX-0416",
+    "name": "Reverse Plank",
+    "category": "Core / Stability",
+    "muscles": "Core",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0416"
+  },
+  {
+    "id": "EX-0417",
+    "name": "Long-Lever Plank",
+    "category": "Core / Stability",
+    "muscles": "Core",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0417"
+  },
+  {
+    "id": "EX-0418",
+    "name": "Plank Shoulder Tap",
+    "category": "Core / Stability",
+    "muscles": "Core",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0418"
+  },
+  {
+    "id": "EX-0419",
+    "name": "Plank Up-Down",
+    "category": "Core / Stability",
+    "muscles": "Core",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0419"
+  },
+  {
+    "id": "EX-0420",
+    "name": "Stability Ball Plank",
+    "category": "Core / Stability",
+    "muscles": "Core",
+    "equipment": "Stability / medicine ball",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0420"
+  },
+  {
+    "id": "EX-0421",
+    "name": "Stir the Pot",
+    "category": "Core / Stability",
+    "muscles": "Core",
+    "equipment": "Stability / medicine ball",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0421"
+  },
+  {
+    "id": "EX-0422",
+    "name": "Pallof Press",
+    "category": "Core / Stability",
+    "muscles": "Core",
+    "equipment": "Cable",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0422"
+  },
+  {
+    "id": "EX-0423",
+    "name": "Pallof Hold",
+    "category": "Core / Stability",
+    "muscles": "Core",
+    "equipment": "Cable",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0423"
+  },
+  {
+    "id": "EX-0424",
+    "name": "Bear Plank",
+    "category": "Core / Stability",
+    "muscles": "Core",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0424"
+  },
+  {
+    "id": "EX-0425",
+    "name": "Hollow Body Hold",
+    "category": "Core / Stability",
+    "muscles": "Core",
+    "equipment": "Bodyweight · Mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0425"
+  },
+  {
+    "id": "EX-0426",
+    "name": "Turkish Get-Up",
+    "category": "Functional / Bodyweight",
+    "muscles": "Core",
+    "equipment": "Kettlebell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0426"
+  },
+  {
+    "id": "EX-0427",
+    "name": "Burpee",
+    "category": "Functional / Bodyweight",
+    "muscles": "Full Body",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0427"
+  },
+  {
+    "id": "EX-0428",
+    "name": "Squat Thrust",
+    "category": "Functional / Bodyweight",
+    "muscles": "Full Body",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0428"
+  },
+  {
+    "id": "EX-0429",
+    "name": "Mountain Climber",
+    "category": "Functional / Bodyweight",
+    "muscles": "Full Body",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0429"
+  },
+  {
+    "id": "EX-0430",
+    "name": "Jumping Jack",
+    "category": "Functional / Bodyweight",
+    "muscles": "Full Body",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0430"
+  },
+  {
+    "id": "EX-0431",
+    "name": "High Knees",
+    "category": "Functional / Bodyweight",
+    "muscles": "Full Body",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0431"
+  },
+  {
+    "id": "EX-0432",
+    "name": "Butt Kicks",
+    "category": "Functional / Bodyweight",
+    "muscles": "Full Body",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0432"
+  },
+  {
+    "id": "EX-0433",
+    "name": "Bear Crawl",
+    "category": "Functional / Bodyweight",
+    "muscles": "Full Body",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0433"
+  },
+  {
+    "id": "EX-0434",
+    "name": "Crab Walk",
+    "category": "Functional / Bodyweight",
+    "muscles": "Full Body",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0434"
+  },
+  {
+    "id": "EX-0435",
+    "name": "Inchworm",
+    "category": "Functional / Bodyweight",
+    "muscles": "Full Body",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0435"
+  },
+  {
+    "id": "EX-0436",
+    "name": "Broad Jump",
+    "category": "Plyometrics",
+    "muscles": "Full Body",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0436"
+  },
+  {
+    "id": "EX-0437",
+    "name": "Box Jump",
+    "category": "Plyometrics",
+    "muscles": "Full Body",
+    "equipment": "Plyo box",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0437"
+  },
+  {
+    "id": "EX-0438",
+    "name": "Lateral Box Jump",
+    "category": "Plyometrics",
+    "muscles": "Full Body",
+    "equipment": "Plyo box",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0438"
+  },
+  {
+    "id": "EX-0439",
+    "name": "Skater Jump",
+    "category": "Plyometrics",
+    "muscles": "Full Body",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0439"
+  },
+  {
+    "id": "EX-0440",
+    "name": "Tuck Jump",
+    "category": "Plyometrics",
+    "muscles": "Full Body",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0440"
+  },
+  {
+    "id": "EX-0441",
+    "name": "Kettlebell Clean",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Kettlebell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0441"
+  },
+  {
+    "id": "EX-0442",
+    "name": "Kettlebell Snatch",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Kettlebell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0442"
+  },
+  {
+    "id": "EX-0443",
+    "name": "Dumbbell Thruster",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0443"
+  },
+  {
+    "id": "EX-0444",
+    "name": "Barbell Thruster",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0444"
+  },
+  {
+    "id": "EX-0445",
+    "name": "Dumbbell Clean and Press",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0445"
+  },
+  {
+    "id": "EX-0446",
+    "name": "Barbell Clean and Press",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0446"
+  },
+  {
+    "id": "EX-0447",
+    "name": "Push Press",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0447"
+  },
+  {
+    "id": "EX-0448",
+    "name": "Push Jerk",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0448"
+  },
+  {
+    "id": "EX-0449",
+    "name": "Power Clean",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0449"
+  },
+  {
+    "id": "EX-0450",
+    "name": "Hang Clean",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0450"
+  },
+  {
+    "id": "EX-0451",
+    "name": "Power Snatch",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0451"
+  },
+  {
+    "id": "EX-0452",
+    "name": "Hang Snatch",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0452"
+  },
+  {
+    "id": "EX-0453",
+    "name": "Barbell Snatch",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0453"
+  },
+  {
+    "id": "EX-0454",
+    "name": "Clean and Jerk",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Barbell",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0454"
+  },
+  {
+    "id": "EX-0455",
+    "name": "Dumbbell Snatch",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0455"
+  },
+  {
+    "id": "EX-0456",
+    "name": "Devil Press",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0456"
+  },
+  {
+    "id": "EX-0457",
+    "name": "Man Maker",
+    "category": "Olympic / Full Body",
+    "muscles": "Full Body",
+    "equipment": "Dumbbells",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0457"
+  },
+  {
+    "id": "EX-0458",
+    "name": "Sled Push",
+    "category": "Conditioning",
+    "muscles": "Full Body",
+    "equipment": "Sled / prowler",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0458"
+  },
+  {
+    "id": "EX-0459",
+    "name": "Sled Pull",
+    "category": "Conditioning",
+    "muscles": "Full Body",
+    "equipment": "Sled / prowler",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0459"
+  },
+  {
+    "id": "EX-0460",
+    "name": "Prowler Sprint",
+    "category": "Conditioning",
+    "muscles": "Full Body",
+    "equipment": "Sled / prowler",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0460"
+  },
+  {
+    "id": "EX-0461",
+    "name": "Battle Rope Slam",
+    "category": "Conditioning",
+    "muscles": "Full Body",
+    "equipment": "Battle ropes",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0461"
+  },
+  {
+    "id": "EX-0462",
+    "name": "Battle Rope Alternating Wave",
+    "category": "Conditioning",
+    "muscles": "Full Body",
+    "equipment": "Battle ropes",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0462"
+  },
+  {
+    "id": "EX-0463",
+    "name": "Medicine Ball Slam",
+    "category": "Conditioning",
+    "muscles": "Full Body",
+    "equipment": "Medicine ball",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0463"
+  },
+  {
+    "id": "EX-0464",
+    "name": "Medicine Ball Chest Pass",
+    "category": "Conditioning",
+    "muscles": "Full Body",
+    "equipment": "Medicine ball",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0464"
+  },
+  {
+    "id": "EX-0465",
+    "name": "Medicine Ball Rotational Throw",
+    "category": "Conditioning",
+    "muscles": "Full Body",
+    "equipment": "Medicine ball",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0465"
+  },
+  {
+    "id": "EX-0466",
+    "name": "Sandbag Carry",
+    "category": "Conditioning",
+    "muscles": "Full Body",
+    "equipment": "Sandbag",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0466"
+  },
+  {
+    "id": "EX-0467",
+    "name": "Sandbag Clean",
+    "category": "Conditioning",
+    "muscles": "Full Body",
+    "equipment": "Sandbag",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0467"
+  },
+  {
+    "id": "EX-0468",
+    "name": "Tire Flip",
+    "category": "Conditioning",
+    "muscles": "Full Body",
+    "equipment": "Training tire",
+    "aliases": [],
+    "environment": "gym",
+    "motionReference": "ex-0468"
+  },
+  {
+    "id": "EX-0469",
+    "name": "Wall Ball",
+    "category": "Conditioning",
+    "muscles": "Full Body",
+    "equipment": "Medicine ball",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0469"
+  },
+  {
+    "id": "EX-0470",
+    "name": "Hindu Push-Up",
+    "category": "Calisthenics / Upper Body",
+    "muscles": "Üst Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0470"
+  },
+  {
+    "id": "EX-0471",
+    "name": "Dive Bomber Push-Up",
+    "category": "Calisthenics / Upper Body",
+    "muscles": "Üst Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0471"
+  },
+  {
+    "id": "EX-0472",
+    "name": "Pseudo Planche Push-Up",
+    "category": "Calisthenics / Upper Body",
+    "muscles": "Üst Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0472"
+  },
+  {
+    "id": "EX-0473",
+    "name": "Staggered Push-Up",
+    "category": "Calisthenics / Upper Body",
+    "muscles": "Üst Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0473"
+  },
+  {
+    "id": "EX-0474",
+    "name": "Spiderman Push-Up",
+    "category": "Calisthenics / Upper Body",
+    "muscles": "Üst Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0474"
+  },
+  {
+    "id": "EX-0475",
+    "name": "Explosive Push-Up",
+    "category": "Calisthenics / Upper Body",
+    "muscles": "Üst Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0475"
+  },
+  {
+    "id": "EX-0476",
+    "name": "Tempo Push-Up",
+    "category": "Calisthenics / Upper Body",
+    "muscles": "Üst Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0476"
+  },
+  {
+    "id": "EX-0477",
+    "name": "Isometric Push-Up Hold",
+    "category": "Calisthenics / Upper Body",
+    "muscles": "Üst Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0477"
+  },
+  {
+    "id": "EX-0478",
+    "name": "Wall Handstand Hold",
+    "category": "Calisthenics / Upper Body",
+    "muscles": "Üst Vücut",
+    "equipment": "Wall · Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0478"
+  },
+  {
+    "id": "EX-0479",
+    "name": "Wall Walk",
+    "category": "Calisthenics / Upper Body",
+    "muscles": "Üst Vücut",
+    "equipment": "Wall · Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0479"
+  },
+  {
+    "id": "EX-0480",
+    "name": "Scapular Push-Up",
+    "category": "Calisthenics / Upper Body",
+    "muscles": "Üst Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0480"
+  },
+  {
+    "id": "EX-0481",
+    "name": "Reverse Snow Angel",
+    "category": "Calisthenics / Upper Body",
+    "muscles": "Üst Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0481"
+  },
+  {
+    "id": "EX-0482",
+    "name": "Superman Pull",
+    "category": "Calisthenics / Upper Body",
+    "muscles": "Üst Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0482"
+  },
+  {
+    "id": "EX-0483",
+    "name": "Prone Cobra Hold",
+    "category": "Calisthenics / Upper Body",
+    "muscles": "Üst Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0483"
+  },
+  {
+    "id": "EX-0484",
+    "name": "Tempo Bodyweight Squat",
+    "category": "Calisthenics / Lower Body",
+    "muscles": "Alt Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0484"
+  },
+  {
+    "id": "EX-0485",
+    "name": "Pulse Squat",
+    "category": "Calisthenics / Lower Body",
+    "muscles": "Alt Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0485"
+  },
+  {
+    "id": "EX-0486",
+    "name": "Squat Hold",
+    "category": "Calisthenics / Lower Body",
+    "muscles": "Alt Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0486"
+  },
+  {
+    "id": "EX-0487",
+    "name": "Frog Squat",
+    "category": "Calisthenics / Lower Body",
+    "muscles": "Alt Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0487"
+  },
+  {
+    "id": "EX-0488",
+    "name": "Curtsy Lunge",
+    "category": "Calisthenics / Lower Body",
+    "muscles": "Alt Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0488"
+  },
+  {
+    "id": "EX-0489",
+    "name": "Split Squat Hold",
+    "category": "Calisthenics / Lower Body",
+    "muscles": "Alt Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0489"
+  },
+  {
+    "id": "EX-0490",
+    "name": "Reverse Lunge to Knee Drive",
+    "category": "Calisthenics / Lower Body",
+    "muscles": "Alt Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0490"
+  },
+  {
+    "id": "EX-0491",
+    "name": "Glute Bridge March",
+    "category": "Calisthenics / Lower Body",
+    "muscles": "Alt Vücut",
+    "equipment": "Exercise mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0491"
+  },
+  {
+    "id": "EX-0492",
+    "name": "Single-Leg Wall Sit",
+    "category": "Calisthenics / Lower Body",
+    "muscles": "Alt Vücut",
+    "equipment": "Wall · Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0492"
+  },
+  {
+    "id": "EX-0493",
+    "name": "Squat Jump to Stick Landing",
+    "category": "Calisthenics / Lower Body",
+    "muscles": "Alt Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0493"
+  },
+  {
+    "id": "EX-0494",
+    "name": "Single-Leg Box Squat",
+    "category": "Calisthenics / Lower Body",
+    "muscles": "Alt Vücut",
+    "equipment": "Plyo box",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0494"
+  },
+  {
+    "id": "EX-0495",
+    "name": "Single-Leg Hip Hinge",
+    "category": "Calisthenics / Lower Body",
+    "muscles": "Alt Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0495"
+  },
+  {
+    "id": "EX-0496",
+    "name": "Side-Lying Leg Circle",
+    "category": "Calisthenics / Lower Body",
+    "muscles": "Alt Vücut",
+    "equipment": "Exercise mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0496"
+  },
+  {
+    "id": "EX-0497",
+    "name": "Standing Hip Circle",
+    "category": "Calisthenics / Lower Body",
+    "muscles": "Alt Vücut",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0497"
+  },
+  {
+    "id": "EX-0498",
+    "name": "Cross-Body Mountain Climber",
+    "category": "Calisthenics / Core",
+    "muscles": "Core/Kondisyon",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0498"
+  },
+  {
+    "id": "EX-0499",
+    "name": "Slow Mountain Climber",
+    "category": "Calisthenics / Core",
+    "muscles": "Core/Kondisyon",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0499"
+  },
+  {
+    "id": "EX-0500",
+    "name": "Bear Crawl Hold",
+    "category": "Calisthenics / Core",
+    "muscles": "Core/Kondisyon",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0500"
+  },
+  {
+    "id": "EX-0501",
+    "name": "Plank Jack",
+    "category": "Calisthenics / Core",
+    "muscles": "Core/Kondisyon",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0501"
+  },
+  {
+    "id": "EX-0502",
+    "name": "Plank Knee to Elbow",
+    "category": "Calisthenics / Core",
+    "muscles": "Core/Kondisyon",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0502"
+  },
+  {
+    "id": "EX-0503",
+    "name": "Side Plank Reach Through",
+    "category": "Calisthenics / Core",
+    "muscles": "Core/Kondisyon",
+    "equipment": "Exercise mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0503"
+  },
+  {
+    "id": "EX-0504",
+    "name": "Dead Bug Heel Tap",
+    "category": "Calisthenics / Core",
+    "muscles": "Core/Kondisyon",
+    "equipment": "Exercise mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0504"
+  },
+  {
+    "id": "EX-0505",
+    "name": "Hollow Body Rock",
+    "category": "Calisthenics / Core",
+    "muscles": "Core/Kondisyon",
+    "equipment": "Exercise mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0505"
+  },
+  {
+    "id": "EX-0506",
+    "name": "Seated Flutter Kick",
+    "category": "Calisthenics / Core",
+    "muscles": "Core/Kondisyon",
+    "equipment": "Exercise mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0506"
+  },
+  {
+    "id": "EX-0507",
+    "name": "Seated Leg Lift",
+    "category": "Calisthenics / Core",
+    "muscles": "Core/Kondisyon",
+    "equipment": "Exercise mat",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0507"
+  },
+  {
+    "id": "EX-0508",
+    "name": "Crab Toe Touch",
+    "category": "Calisthenics / Core",
+    "muscles": "Core/Kondisyon",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0508"
+  },
+  {
+    "id": "EX-0509",
+    "name": "Burpee Broad Jump",
+    "category": "Bodyweight Conditioning",
+    "muscles": "Core/Kondisyon",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0509"
+  },
+  {
+    "id": "EX-0510",
+    "name": "Lateral Shuffle",
+    "category": "Bodyweight Conditioning",
+    "muscles": "Core/Kondisyon",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0510"
+  },
+  {
+    "id": "EX-0511",
+    "name": "Fast Feet",
+    "category": "Bodyweight Conditioning",
+    "muscles": "Core/Kondisyon",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0511"
+  },
+  {
+    "id": "EX-0512",
+    "name": "Shadow Boxing",
+    "category": "Bodyweight Conditioning",
+    "muscles": "Core/Kondisyon",
+    "equipment": "Bodyweight",
+    "aliases": [],
+    "environment": "home_and_gym",
+    "motionReference": "ex-0512"
+  }
+]

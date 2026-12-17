@@ -1,3 +1,4 @@
+import { UA_ANIMATION_CATALOG, UA_ANIMATION_ASSETS, UA_ANIMATIONS_ENABLED, type UAAnimationAsset } from "./ua-animation-release";
 import { ADDITIONAL_EXERCISE_GUIDES } from "./additional-exercise-guides";
 import { EXTRA_EXERCISE_GUIDES } from "./exercise-catalog-extra";
 /** Static 3D exercise image guides. Technique sources: docs/EXERCISE_GUIDES_TR.md. */
@@ -5,7 +6,7 @@ export type ExerciseGuideImage = { src: string; width: number; height: number; a
 export type ExerciseGuide = {
   id: string; name: string; category: string; muscles: string; equipment: string; variant: string;
   aliases: readonly string[]; cues: readonly string[]; sourceUrls: readonly string[];
-  image: ExerciseGuideImage; positionLabels: readonly [string, string];
+  image: ExerciseGuideImage; positionLabels: readonly [string, string]; animation?: UAAnimationAsset;
 };
 
 const ACE = "https://www.acefitness.org/resources/everyone/exercise-library/";
@@ -33,11 +34,43 @@ export const ORIGINAL_EXERCISE_GUIDES: readonly ExerciseGuide[] = [
   { id: "plank", name: "Plank", category: "Merkez", muscles: "Karın · gövde stabilizasyonu", equipment: "Mat", variant: "Ön kol plank · izometrik tutuş", aliases: ["Forearm Plank", "Front Plank", "Dirsek Plank", "Ön Kol Plank"], image: { src: "/exercises/3d/plank.webp", width: 1774, height: 887, alt: "Plank: sabit ön kol plank duruşunun yan ve ön çapraz açıdan 3D görünümleri." }, positionLabels: ["Yan görünüm", "Ön çapraz görünüm"], cues: ["Dirseklerini omuzlarının altına yerleştir.", "Başından topuklarına kadar dengeli bir hat koru.", "Kalçanı düşürmeden düzenli nefes al; bu harekette eklemler sabit kalır."], sourceUrls: [NASM + "plank"] },
 ];
 
-export const EXERCISE_GUIDES: readonly ExerciseGuide[] = [...ORIGINAL_EXERCISE_GUIDES, ...EXTRA_EXERCISE_GUIDES, ...ADDITIONAL_EXERCISE_GUIDES];
+const LEGACY_EXERCISE_GUIDES: readonly ExerciseGuide[] = [...ORIGINAL_EXERCISE_GUIDES, ...EXTRA_EXERCISE_GUIDES, ...ADDITIONAL_EXERCISE_GUIDES];
 
 /** Exact aliases only: a new variation must never silently get an unrelated demo. */
 export function normalizeExerciseAlias(value: string): string {
   return value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").toLowerCase().replace(/[’']/g, "").replace(/[-–—_]/g, " ").replace(/\s+/g, " ").trim();
 }
-const guideByAlias = new Map(EXERCISE_GUIDES.flatMap(guide => [guide.name, ...guide.aliases].map(name => [normalizeExerciseAlias(name), guide] as const)));
-export function findExerciseGuide(name: string): ExerciseGuide | undefined { return guideByAlias.get(normalizeExerciseAlias(name)); }
+const legacyByAlias = new Map(LEGACY_EXERCISE_GUIDES.flatMap(guide => [guide.name, ...guide.aliases].map(name => [normalizeExerciseAlias(name), guide] as const)));
+const aliasesFor = (name: string) => LEGACY_EXERCISE_GUIDES.filter(g => [g.name, ...g.aliases].some(n => normalizeExerciseAlias(n) === normalizeExerciseAlias(name)));
+const legacyMatches = UA_ANIMATIONS_ENABLED ? UA_ANIMATION_CATALOG.map(row => ({ row, matching: aliasesFor(row.name) })) : [];
+const legacyUseCount = new Map<string, number>();
+for (const { matching } of legacyMatches) {
+  if (matching.length === 1) legacyUseCount.set(matching[0].id, (legacyUseCount.get(matching[0].id) ?? 0) + 1);
+}
+const releasedGuides: ExerciseGuide[] = UA_ANIMATIONS_ENABLED ? legacyMatches.map(({ row, matching }) => {
+  const legacy = matching.length === 1 && legacyUseCount.get(matching[0].id) === 1 ? matching[0] : undefined;
+  const asset = UA_ANIMATION_ASSETS.get(row.id)!;
+  return {
+    id: row.id, name: row.name, category: row.category, muscles: row.muscles,
+    equipment: row.equipment, variant: legacy?.variant ?? row.name,
+    aliases: [...row.aliases, ...(legacy ? [legacy.name, ...legacy.aliases] : [])],
+    cues: legacy?.cues ?? [], sourceUrls: legacy?.sourceUrls ?? [],
+    image: { src: asset.poster, width: asset.width, height: asset.height, alt: row.name + " hareket animasyonu" },
+    positionLabels: ["Başlangıç", "Hareket"], animation: asset,
+  };
+}) : [];
+
+// Preserve the current library until every verified photoreal clip is present.
+export const EXERCISE_GUIDES: readonly ExerciseGuide[] = UA_ANIMATIONS_ENABLED ? releasedGuides : LEGACY_EXERCISE_GUIDES;
+const canonicalByName = new Map(EXERCISE_GUIDES.map(g => [normalizeExerciseAlias(g.name), g] as const));
+const releasedAliases = new Map<string, ExerciseGuide | null>();
+for (const guide of releasedGuides) for (const name of guide.aliases) {
+  const key = normalizeExerciseAlias(name);
+  const previous = releasedAliases.get(key);
+  releasedAliases.set(key, previous === undefined || previous === guide ? guide : null);
+}
+export function findExerciseGuide(name: string): ExerciseGuide | undefined {
+  const key = normalizeExerciseAlias(name);
+  if (!UA_ANIMATIONS_ENABLED) return legacyByAlias.get(key);
+  return canonicalByName.get(key) ?? releasedAliases.get(key) ?? legacyByAlias.get(key);
+}

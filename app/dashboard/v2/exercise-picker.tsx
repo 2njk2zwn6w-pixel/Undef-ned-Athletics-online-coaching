@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { EXERCISE_GUIDES, findExerciseGuide, normalizeExerciseAlias, type ExerciseGuide } from "@/lib/coaching/exercise-guides";
+import { UA_ANIMATIONS_ENABLED } from "@/lib/coaching/ua-animation-release";
 import { safeExerciseImageUrl } from "@/lib/coaching/workouts";
 import { Icon } from "./icons";
 import styles from "./exercise-picker.module.css";
@@ -100,7 +101,7 @@ export function ExercisePicker({ exerciseName, imageUrl, onSelect }: {
       onClick={event => { if (event.target === event.currentTarget) closePicker(); }}>
       <div className={styles.dialogContent}>
         <header className={styles.header}>
-          <div><span className={styles.eyebrow}>UNDEFINED · HAREKET KÜTÜPHANESİ</span><h2 id={`${id}-title`}>Hareketi görerek seç.</h2><p>{EXERCISE_GUIDES.length} hareket · 3D tarzı görseller ve şematik pozisyon rehberleri</p></div>
+          <div><span className={styles.eyebrow}>UNDEFINED · HAREKET KÜTÜPHANESİ</span><h2 id={`${id}-title`}>Hareketi görerek seç.</h2><p>{EXERCISE_GUIDES.length} hareket · {UA_ANIMATIONS_ENABLED ? "Undefined Athletics hareket animasyonları" : "3D tarzı görseller ve şematik pozisyon rehberleri"}</p></div>
           <button type="button" className={styles.closeButton} onClick={closePicker} aria-label="Hareket kütüphanesini kapat"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
         </header>
         <div className={styles.filters}>
@@ -122,3 +123,4 @@ export function ExercisePicker({ exerciseName, imageUrl, onSelect }: {
     </dialog>, document.body)}
   </div>;
 }
+
