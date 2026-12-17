@@ -8,11 +8,11 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "predev": "tsx scripts/generate-exercise-diagrams.ts",
-    "prebuild": "node scripts/validate-ua-animation-artifacts.mjs && node scripts/fetch-detoksfit-product-images.mjs && tsx scripts/generate-exercise-diagrams.ts",
-    "pretest": "node scripts/validate-ua-animation-artifacts.mjs && tsx scripts/generate-exercise-diagrams.ts",
+    "predev": "node scripts/unpack-ua-animation-shards.mjs && tsx scripts/generate-exercise-diagrams.ts",
+    "prebuild": "node scripts/unpack-ua-animation-shards.mjs && node scripts/validate-ua-animation-artifacts.mjs && node scripts/fetch-detoksfit-product-images.mjs && tsx scripts/generate-exercise-diagrams.ts",
+    "pretest": "node scripts/unpack-ua-animation-shards.mjs && node scripts/validate-ua-animation-artifacts.mjs && tsx scripts/generate-exercise-diagrams.ts",
     "exercises:generate": "tsx scripts/generate-exercise-diagrams.ts",
-    "exercises:validate-release": "node scripts/validate-ua-animation-artifacts.mjs"
+    "exercises:validate-release": "node scripts/unpack-ua-animation-shards.mjs && node scripts/validate-ua-animation-artifacts.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.6.1",

@@ -8,7 +8,7 @@ const catalog: UAAnimationCatalogEntry[] = Array.from({length:512},(_,i)=>({
 const make = () => ({version:UA_ANIMATION_VERSION,complete:true,assets:catalog.map((row,i)=>({
   id:row.id,src:"/exercises/animations/ua-photo-v29/"+row.id+".mp4",
   poster:"/exercises/animations/ua-photo-v29/"+row.id+".webp",
-  sha256:String(i+1).padStart(64,"0"),width:886,height:886,duration:6,formChecked:true,styleChecked:true,
+  sha256:String(i+1).padStart(64,"0"),posterSha256:String(i+513).padStart(64,"0"),technicalChecked:true,width:886,height:886,duration:6,formChecked:true,styleChecked:true,
 }))});
 test("full reviewed release enables exactly 512",()=>assert.equal(completeUAAnimationRelease(make(),catalog).size,512));
 test("incomplete or disabled release is never visible",()=>{
@@ -23,4 +23,13 @@ test("wrong version, stale/failed review and duplicated videos fail closed",()=>
 test("invalid URL or mismatched ID cannot map to another exercise",()=>{
   const d=make();d.assets[6].src=d.assets[7].src;assert.equal(completeUAAnimationRelease(d,catalog).size,0);
   const f=make();f.assets[7].id=f.assets[6].id;assert.equal(completeUAAnimationRelease(f,catalog).size,0);
+});
+
+test("technical preview requires explicit opt-in and technical validation",()=>{
+  const preview={...make(),mode:"technical_preview"};
+  preview.assets.forEach(a=>{a.formChecked=false;a.styleChecked=false;});
+  assert.equal(completeUAAnimationRelease(preview,catalog).size,0);
+  assert.equal(completeUAAnimationRelease(preview,catalog,true).size,512);
+  preview.assets[12].technicalChecked=false;
+  assert.equal(completeUAAnimationRelease(preview,catalog,true).size,0);
 });

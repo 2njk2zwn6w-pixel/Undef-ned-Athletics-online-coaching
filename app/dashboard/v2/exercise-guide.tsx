@@ -84,14 +84,14 @@ export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseNa
   const catalogImage = guide?.image && guide.image.src && Number.isFinite(guide.image.width) && guide.image.width > 0 && Number.isFinite(guide.image.height) && guide.image.height > 0 ? guide.image : undefined;
   const image: GuideImage | undefined = customImageUrl ? { src: customImageUrl, alt: `${exerciseName} için koçun eklediği görsel`, width: 1600, height: 900 } : hasCustomImage ? undefined : catalogImage;
   const positionLabels = hasCustomImage ? undefined : guide?.positionLabels;
-  const title = animation ? "Hareket animasyonu" : customImageUrl ? "Koçun eklediği görsel" : image ? guide?.image.renderMode === "svg-diagram" ? "Şematik pozisyon rehberi" : "3D pozisyon rehberi" : guide ? "Teknik ipuçları" : "Koçun eklediği görsel";
+  const title = animation ? (animation.preview ? "Hareket animasyonu · önizleme" : "Hareket animasyonu") : customImageUrl ? "Koçun eklediği görsel" : image ? guide?.image.renderMode === "svg-diagram" ? "Şematik pozisyon rehberi" : "3D pozisyon rehberi" : guide ? "Teknik ipuçları" : "Koçun eklediği görsel";
 
   return <section className={`${styles.guide} ${open ? styles.open : ""}`} aria-label={`${exerciseName} hareket rehberi`}>
     <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={id} onClick={toggle}>
       <span className={styles.guideBadge}><PictureIcon /></span><span className={styles.toggleCopy}><strong>{title}</strong><small>{hasCustomImage ? exerciseName : guide?.equipment}</small></span><svg className={styles.chevron} viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d={open ? "m5 12 5-5 5 5" : "m5 8 5 5 5-5"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
     {open && <div id={id} className={styles.content}>
-      <div className={styles.visualHeading}><span>{animation ? "UNDEFINED ATHLETICS · ANİMASYON" : hasCustomImage ? "KOÇUN GÖRSELİ" : image ? guide?.image.renderMode === "svg-diagram" ? "ŞEMATİK POZİSYON REHBERİ" : "3D POZİSYON REHBERİ" : "HAREKET DETAYI"}</span><span>{guide?.category ?? exerciseName}</span></div>
+      <div className={styles.visualHeading}><span>{animation ? (animation.preview ? "UNDEFINED ATHLETICS · ÖNİZLEME" : "UNDEFINED ATHLETICS · ANİMASYON") : hasCustomImage ? "KOÇUN GÖRSELİ" : image ? guide?.image.renderMode === "svg-diagram" ? "ŞEMATİK POZİSYON REHBERİ" : "3D POZİSYON REHBERİ" : "HAREKET DETAYI"}</span><span>{guide?.category ?? exerciseName}</span></div>
       {animation && failedAnimation !== animation.src ? <video key={animation.src} src={animation.src} poster={animation.poster}
         controls muted loop autoPlay playsInline preload="metadata" aria-label={exerciseName + " hareket animasyonu"}
         style={{ width: "100%", height: "auto", aspectRatio: "1 / 1", display: "block", borderRadius: 12, background: "#181818" }}

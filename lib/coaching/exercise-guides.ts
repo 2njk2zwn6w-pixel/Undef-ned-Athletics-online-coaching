@@ -42,7 +42,8 @@ export function normalizeExerciseAlias(value: string): string {
 }
 const legacyByAlias = new Map(LEGACY_EXERCISE_GUIDES.flatMap(guide => [guide.name, ...guide.aliases].map(name => [normalizeExerciseAlias(name), guide] as const)));
 const aliasesFor = (name: string) => LEGACY_EXERCISE_GUIDES.filter(g => [g.name, ...g.aliases].some(n => normalizeExerciseAlias(n) === normalizeExerciseAlias(name)));
-const legacyMatches = UA_ANIMATIONS_ENABLED ? UA_ANIMATION_CATALOG.map(row => ({ row, matching: aliasesFor(row.name) })) : [];
+const extraAliases = (id: string): readonly string[] => id === "EX-0002" ? ["Incline Dumbbell Press", "Incline DB Press", "Incline Dambıl Press", "Eğimli Dambıl Press", "Eğimli Sehpa Dambıl Press"] : [];
+const legacyMatches = UA_ANIMATIONS_ENABLED ? UA_ANIMATION_CATALOG.map(row => ({ row, matching: [...new Set([row.name, ...row.aliases, ...extraAliases(row.id)].flatMap(aliasesFor))] })) : [];
 const legacyUseCount = new Map<string, number>();
 for (const { matching } of legacyMatches) {
   if (matching.length === 1) legacyUseCount.set(matching[0].id, (legacyUseCount.get(matching[0].id) ?? 0) + 1);
@@ -53,7 +54,7 @@ const releasedGuides: ExerciseGuide[] = UA_ANIMATIONS_ENABLED ? legacyMatches.ma
   return {
     id: row.id, name: row.name, category: row.category, muscles: row.muscles,
     equipment: row.equipment, variant: legacy?.variant ?? row.name,
-    aliases: [...row.aliases, ...(legacy ? [legacy.name, ...legacy.aliases] : [])],
+    aliases: [...row.aliases, ...extraAliases(row.id), ...(legacy ? [legacy.name, ...legacy.aliases] : [])],
     cues: legacy?.cues ?? [], sourceUrls: legacy?.sourceUrls ?? [],
     image: { src: asset.poster, width: asset.width, height: asset.height, alt: row.name + " hareket animasyonu" },
     positionLabels: ["Başlangıç", "Hareket"], animation: asset,
