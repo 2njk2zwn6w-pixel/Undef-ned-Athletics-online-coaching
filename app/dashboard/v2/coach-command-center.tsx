@@ -13,13 +13,12 @@ type Request={id:string;athlete_id:string;applicant_name:string;amount_try:numbe
 const money=(n:number)=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0}).format(n);
 const date=(d:string)=>new Date(d).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"});
 const name=(id:string,athletes:Athlete[])=>athletes.find(a=>a.id===id)?.full_name||athletes.find(a=>a.id===id)?.email||"Sporcu";
-export default function CoachCommandCenter({coachId,athletes,nutritionPlans,onAthlete,onTab,onOpenCheckin}:{coachId:string;athletes:Athlete[];nutritionPlans:NutritionPlan[];onAthlete:(id:string)=>void;onTab:(tab:"progress"|"formcheck"|"athletes"|"messages")=>void;onOpenCheckin:(athleteId:string,checkinId:string)=>void}){
+export default function CoachCommandCenter({coachId,athletes,nutritionPlans,onAthlete,onTab,onViewed,onOpenCheckin}:{coachId:string;athletes:Athlete[];nutritionPlans:NutritionPlan[];onAthlete:(id:string)=>void;onTab:(tab:"progress"|"formcheck"|"athletes"|"messages")=>void;onViewed?:()=>void;onOpenCheckin:(athleteId:string,checkinId:string)=>void}){
  const [checks,setChecks]=useState<Check[]>([]);const [sessions,setSessions]=useState<Session[]>([]);const [requests,setRequests]=useState<Request[]>([]);
  const [unread,setUnread]=useState(0);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
  const [markingId,setMarkingId]=useState<string|null>(null);
  const [mealLogs,setMealLogs]=useState<MealLog[]>([]);const [weeklyChecks,setWeeklyChecks]=useState<WeeklyCheck[]>([]);
  const [followUpError,setFollowUpError]=useState("");
- const [showPendingChecks,setShowPendingChecks]=useState(true);
  const lastFetchStarted=useRef(0);
  const load=useCallback(async()=>{
   lastFetchStarted.current=Date.now();
@@ -62,6 +61,7 @@ export default function CoachCommandCenter({coachId,athletes,nutritionPlans,onAt
    setError("Form görüntülendi olarak işaretlenemedi: "+(failure?.message||"Kayıt doğrulanamadı."));
   }else{
    setChecks(old=>old.filter(item=>item.id!==check.id));
+   onViewed?.();
   }
   setMarkingId(null);
  }
@@ -81,15 +81,12 @@ export default function CoachCommandCenter({coachId,athletes,nutritionPlans,onAt
   {title:"3 gündür tamamlanan öğün kaydı yok",ids:followUps.noMealCompletionLog},
   {title:"Son tamamlanan Pazar Form Check eksik",ids:followUps.noSundayCheckin}
  ];
- const cards=[["Aktif sporcular",athletes.length,"athletes" as const],["Form kontrolü",pendingChecks.length,"formcheck" as const],["Son 7 gün kaydı yok",inactive.length,"athletes" as const],["7 gün içinde paket bitişi",ending.length,"athletes" as const]];
+ const cards=[["Aktif sporcular",athletes.length,"athletes" as const],["Son 7 gün kaydı yok",inactive.length,"athletes" as const],["7 gün içinde paket bitişi",ending.length,"athletes" as const]] as const;
  return <section className="v2-card" aria-label="Koç Komuta Merkezi">
   <div className="v2-section-heading"><div><p style={{color:"#d4b77c",letterSpacing:".13em",fontSize:12}}>UNDEFINED · COACH CONTROL</p><h2>Koç Komuta Merkezi</h2></div><button type="button" className="v2-button secondary" onClick={()=>{setError("");void load().catch(e=>setError(e.message));}}>Yenile</button></div>
   <p className="v2-muted">Yalnızca sana bağlı sporcuların ve kendi koçluk satışların. Antrenman uyarıları son 7 gündeki tamamlanan kayıtları temel alır.</p>
   {loading?<p className="v2-muted">Koç verileri yükleniyor…</p>:<>
-   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))",gap:10}}>
-    {cards.map(([title,count,tab])=><button type="button" key={title} onClick={()=>{if(tab==="formcheck"){setShowPendingChecks(v=>!v);}else onTab(tab as "athletes"|"progress"|"formcheck");}} style={{background:"#d4b77c12",border:"1px solid #d4b77c35",borderRadius:14,color:"inherit",textAlign:"left",padding:15,display:"grid",gap:8}}><span style={{color:"#c8bca4",fontSize:13}}>{title}</span><strong style={{fontSize:27,color:"#e6d0a0"}}>{count}</strong>{tab==="formcheck"&&<small style={{color:"#e9cf94"}}>{showPendingChecks?"Bekleyen formları kapat ▲":"Bekleyen formları göster ▼"}</small>}</button>)}
-   </div>
-   {showPendingChecks && !!pendingChecks.length&&<div id="ua-pending-checkins" style={{marginTop:16,padding:14,border:"1px solid #d4b77c55",borderRadius:14,background:"#d4b77c0b"}}><h3>Bekleyen Form Check · {pendingChecks.length}</h3><p className="v2-muted">Öğrenciye dokunarak formu açabilirsin. Gördüğün formu bu ekrandan da işaretleyebilirsin.</p>
+   {!!pendingChecks.length&&<div id="ua-pending-checkins" style={{marginTop:16,padding:14,border:"1px solid #d4b77c55",borderRadius:14,background:"#d4b77c0b"}}><h3>Bekleyen Form Check</h3><p className="v2-muted">Öğrenciye dokunarak formu açabilirsin. Gördüğün formu bu ekrandan da işaretleyebilirsin.{pendingChecks.length>20?" En yeni 20 form listeleniyor.":""}</p>
     {pendingChecks.slice(0,20).map(check=><div key={check.id} style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:10,padding:"12px 0",borderBottom:"1px solid #ffffff22"}}>
      <button type="button" onClick={()=>onOpenCheckin(check.athlete_id,check.id)} style={{display:"grid",gap:5,flex:"1 1 180px",textAlign:"left",border:0,background:"none",color:"inherit",cursor:"pointer",padding:0}}>
       <strong>{name(check.athlete_id,athletes)}</strong><small className="v2-muted">{date(check.check_in_date)} · Formu aç</small>
@@ -99,11 +96,17 @@ export default function CoachCommandCenter({coachId,athletes,nutritionPlans,onAt
        : <button type="button" className="v2-button secondary" disabled={markingId===check.id} onClick={()=>void markViewed(check)}>{markingId===check.id?"İşaretleniyor…":"✓ Forma baktım"}</button>}
     </div>)}
    </div>}
-   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:10,marginTop:14}}>
+   <details style={{marginTop:14,border:"1px solid #d4b77c35",borderRadius:14,padding:14}}>
+    <summary style={{fontWeight:700,cursor:"pointer"}}>Koçluk özeti ve mesajlar</summary>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,145px),1fr))",gap:10,marginTop:12}}>
+     {cards.map(([title,count,tab])=><button type="button" key={title} onClick={()=>onTab(tab)} style={{background:"#d4b77c12",border:"1px solid #d4b77c35",borderRadius:14,color:"inherit",textAlign:"left",padding:15,display:"grid",gap:8}}><span style={{color:"#c8bca4",fontSize:13}}>{title}</span><strong style={{fontSize:27,color:"#e6d0a0"}}>{count}</strong></button>)}
+    </div>
+   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,220px),1fr))",gap:10,marginTop:14}}>
     <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Bu ay onaylanan paket tutarı</span><h3>{money(monthly)}</h3><small className="v2-muted">Gelir özeti; banka tahsilatı ve iadeler ayrıca kontrol edilmeli.</small></div>
     <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Ödeme bekleyen başvurular</span><h3>{pending.length}</h3><button type="button" className="v2-button secondary" onClick={()=>onTab("athletes")}>Başvuruları yönet</button></div>
     <div style={{border:"1px solid #ffffff22",borderRadius:12,padding:14}}><span className="v2-muted">Okunmamış mesajlar</span><h3>{unread}</h3><button type="button" className="v2-button secondary" onClick={()=>onTab("messages")}>Mesajları aç</button></div>
    </div>
+   </details>
    <details style={{marginTop:18,border:"1px solid #d4b77c35",borderRadius:14,padding:14}}>
     <summary style={{fontWeight:700,cursor:"pointer"}}>Öğrenci takip uyarıları · {followUpError?"Veri alınamadı":followUpGroups.reduce((count,g)=>count+g.ids.length,0)}</summary>
     <p className="v2-muted">Yalnız aktif ve atanmış öğrenciler için kayıt eksikliği sinyalleri. Dinlenme, yeni başlangıç veya farklı planlar nedeniyle uyarılar kesin bir uyumsuzluk anlamına gelmez.</p>

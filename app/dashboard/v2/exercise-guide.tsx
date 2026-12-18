@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
+import { privateExerciseMediaPath, type PrivateExerciseMediaId } from "@/lib/coaching/private-exercise-media";
 import { findExerciseGuide } from "@/lib/coaching/exercise-guides";
 import { VERIFIED_ANIMATION_ALIASES } from "@/lib/coaching/verified-animation-aliases";
 import { safeExerciseImageUrl, safeVideoUrl } from "@/lib/coaching/workouts";
@@ -69,7 +70,31 @@ function VisualGuide({ image, name, variant, labels, id, custom = false, hasCues
 }
 
 /** Images mount only when a guide is opened. No animation loops or playback controls. */
-export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseName: string; videoUrl?: string; imageUrl?: string }) {
+function PrivateExercisePreview({src, poster, title}: {src:string; poster?: string; title:string}) {
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const start = async (event: MouseEvent<HTMLButtonElement>) => {
+    // Keep src absent until user action, using the actual tap to call play for iOS.
+    const video = event.currentTarget.parentElement?.querySelector("video");
+    if (!video) return;
+    video.hidden = false;
+    video.src = src;
+    setPlaying(true);
+    video.focus();
+    try { await video.play(); } catch {
+      // Browser policies may refuse programmatic play; the native controls remain available.
+    }
+  };
+  if (failed) return <p role="status" className="v2-muted">Video açılamadı. Hareketin mevcut görsel rehberini kullanabilirsin.</p>;
+  return <div>
+    {!playing && <button type="button" className="v2-button secondary" onClick={start}>Hareket videosunu oynat</button>}
+    <video hidden={!playing} tabIndex={0} aria-label={title + " hareket videosu"} poster={playing ? poster : undefined}
+      controls muted playsInline loop preload="none" onError={()=>setFailed(true)}
+      style={{width:"100%",maxHeight:"52vh",background:"#101217",borderRadius:"12px"}}/>
+  </div>;
+}
+
+export function ExerciseGuide({ exerciseName, videoUrl, imageUrl, privateMediaIds = [] }: { exerciseName: string; videoUrl?: string; imageUrl?: string; privateMediaIds?: readonly PrivateExerciseMediaId[] }) {
   const guide = findExerciseGuide(exerciseName) ?? findExerciseGuide(legacyNameByAnimation.get(exerciseName.trim().toLowerCase()) ?? ""), video = safeVideoUrl(videoUrl);
   const customImageUrl = safeExerciseImageUrl(imageUrl);
   const hasCustomImage = !!imageUrl?.trim();
@@ -92,6 +117,7 @@ export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseNa
   const catalogImage = guide?.image && guide.image.src && Number.isFinite(guide.image.width) && guide.image.width > 0 && Number.isFinite(guide.image.height) && guide.image.height > 0 ? guide.image : undefined;
   const image: GuideImage | undefined = customImageUrl ? { src: customImageUrl, alt: `${exerciseName} için koçun eklediği görsel`, width: 1600, height: 900 } : hasCustomImage ? undefined : catalogImage;
   const positionLabels = hasCustomImage ? undefined : guide?.positionLabels;
+  const privateSource = privateExerciseMediaPath(guide?.id,privateMediaIds,hasCustomImage);
   const title = customImageUrl ? "Koçun eklediği görsel" : image ? guide?.image.renderMode === "svg-diagram" ? "Şematik pozisyon rehberi" : "3D pozisyon rehberi" : guide ? "Teknik ipuçları" : "Koçun eklediği görsel";
 
   return <section className={`${styles.guide} ${open ? styles.open : ""}`} aria-label={`${exerciseName} hareket rehberi`}>
@@ -101,6 +127,7 @@ export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseNa
     {open && <div id={id} className={styles.content}>
       <div className={styles.visualHeading}><span>{hasCustomImage ? "KOÇUN GÖRSELİ" : image ? guide?.image.renderMode === "svg-diagram" ? "ŞEMATİK POZİSYON REHBERİ" : "3D POZİSYON REHBERİ" : "HAREKET DETAYI"}</span><span>{guide?.category ?? exerciseName}</span></div>
       {image ? <VisualGuide key={image.src} image={image} name={exerciseName} variant={hasCustomImage ? undefined : guide?.variant} labels={positionLabels} id={id} custom={hasCustomImage} hasCues={!!guide} /> : <MissingImage invalid={hasCustomImage && !customImageUrl} hasCues={!!guide} />}
+      {privateSource && <PrivateExercisePreview key={privateSource} src={privateSource} poster={catalogImage?.src} title={exerciseName}/>}
       {guide && <div className={styles.cues}>
         <span className={styles.variant}>{guide.variant}</span><p className={styles.muscles}>{guide.muscles}</p>
         <ol>{guide.cues.map(cue => <li key={cue}>{cue}</li>)}</ol>

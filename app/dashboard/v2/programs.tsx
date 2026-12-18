@@ -5,11 +5,14 @@ import { createClient } from "@/utils/supabase/client";
 import { displayName, formatDate, type CoachingPlan, type Profile, type TrainingDay, type TrainingExercise } from "@/lib/coaching/types";
 import { normalizeTraining, safeExerciseImageUrl, safeVideoUrl } from "@/lib/coaching/workouts";
 import { EXERCISE_GUIDES, findExerciseGuide } from "@/lib/coaching/exercise-guides";
+import { renameExercise } from "@/lib/coaching/exercise-rename";
 import { cleanNutritionAmounts, copyNutrition, effectivePieceGrams, displayPortionAmount, formatNutrient, NUTRIENTS, NUTRIENT_LABELS, normalizeNutrition, portionNote, portionNutrition, summarizeNutrition, validateNutrition, type LibraryFood, type Nutrients, type NutritionFood, type NutritionMeal, type NutritionPortion } from "@/lib/coaching/nutrition";
 import { Icon } from "./icons";
 import { ExercisePicker } from "./exercise-picker";
 import { ExerciseGuide } from "./exercise-guide";
 import styles from "./programs.module.css";
+
+import { replaceNutritionMeals } from "@/lib/coaching/weekly-nutrition";
 
 type Kind = "training" | "nutrition";
 type TrainingTemplate = { id:string; coach_id:string; title:string; notes:string; plan_data:TrainingDay[]; updated_at:string };
@@ -17,7 +20,7 @@ type NutritionTemplate = { id:string; coach_id:string; title:string; notes:strin
 type Targets = Record<keyof Nutrients, string>;
 type Draft = {
   id: string | null; revision: string | null; kind: Kind; title: string; notes: string;
-  athleteId: string; days: TrainingDay[]; meals: NutritionMeal[]; targets: Targets; dirty: boolean;
+  athleteId: string; days: TrainingDay[]; meals: NutritionMeal[]; targets: Targets; dirty: boolean; nutritionEnvelope?: unknown;
 };
 const emptyTargets = (): Targets => ({ calories: "", protein_g: "", carbs_g: "", fats_g: "" });
 const newId = () => crypto.randomUUID();
@@ -176,6 +179,17 @@ function NutritionEditor({ meals, onChange, library }: { meals: NutritionMeal[];
   </section>)}<button type="button" className={styles.addButton} disabled={meals.length >= 12} onClick={() => onChange([...meals, newMeal(meals.length + 1)])}><Icon name="plus"/>Yeni öğün ekle</button></>;
 }
 
+function ExerciseNameInput({ exercise, onChange }: { exercise: TrainingExercise; onChange: (patch: Partial<TrainingExercise>) => void }) {
+  const original = useRef<TrainingExercise | null>(null);
+  return <Field label="Egzersiz" hint="Hareket değişirse eski özel görsel, video ve teknik not temizlenir. Aynı hareketin diğer adı bunları korur.">
+    <input className="v2-input" required maxLength={120} list="undefined-exercise-library" value={exercise.name}
+      onFocus={() => { original.current = exercise; }}
+      onBlur={() => { original.current = null; }}
+      onChange={e => onChange(renameExercise(original.current ?? exercise, e.target.value))}
+      placeholder="Egzersiz ara veya kendi adını yaz" />
+  </Field>;
+}
+
 function TrainingEditor({ days, onChange }: { days: TrainingDay[]; onChange: (days: TrainingDay[]) => void }) {
   const editDay = (id: string, patch: Partial<TrainingDay>) => onChange(days.map(day => day.id === id ? { ...day, ...patch } : day));
   const editExercise = (day: TrainingDay, id: string, patch: Partial<TrainingExercise>) => editDay(day.id, { exercises: day.exercises.map(exercise => exercise.id === id ? { ...exercise, ...patch } : exercise) });
@@ -183,11 +197,8 @@ function TrainingEditor({ days, onChange }: { days: TrainingDay[]; onChange: (da
     <div className={styles.sectionHead}><div className={styles.sectionIdentity}><span className={styles.sectionIcon}><Icon name="training"/></span><div><strong>{day.day || "Yeni antrenman günü"}</strong><small>{day.exercises.length} hareket · {day.exercises.reduce((sum, exercise) => sum + (Number.isFinite(exercise.sets) ? exercise.sets : 0), 0)} hedef set</small></div></div><RowActions index={index} total={days.length} label="Günü" onMove={direction => onChange(move(days, index, direction))} onRemove={() => onChange(days.filter(item => item.id !== day.id))} /></div>
     <div className={styles.sectionBody}><Field label="Gün adı"><input className="v2-input" required maxLength={80} value={day.day} onChange={e => editDay(day.id, { day: e.target.value })} placeholder="Örn. Üst vücut A" /></Field>
       {day.exercises.map((exercise, exerciseIndex) => <div className={styles.exercise} key={exercise.id}><div className={styles.rowHead}><div className={styles.itemTitle}><Icon name="training"/><h4>{exercise.name || "Yeni hareket"}</h4>{findExerciseGuide(exercise.name) && <span>{findExerciseGuide(exercise.name)?.category}</span>}</div><RowActions index={exerciseIndex} total={day.exercises.length} label="Egzersizi" onMove={direction => editDay(day.id, { exercises: move(day.exercises, exerciseIndex, direction) })} onRemove={() => editDay(day.id, { exercises: day.exercises.filter(item => item.id !== exercise.id) })} /></div>
-        <Field label="Egzersiz"><input className="v2-input" required maxLength={120} list="undefined-exercise-library" value={exercise.name} onChange={e => editExercise(day, exercise.id, { name: e.target.value })} placeholder="Egzersiz ara veya kendi adını yaz" /></Field>
-        <ExercisePicker exerciseName={exercise.name} imageUrl={exercise.imageUrl} onSelect={guide => editExercise(day, exercise.id, {
-          name: guide.name,
-          ...(findExerciseGuide(exercise.name)?.id === guide.id ? {} : { imageUrl: undefined, video_url: undefined, notes: "" }),
-        })}/>
+        <ExerciseNameInput exercise={exercise} onChange={patch => editExercise(day, exercise.id, patch)} />
+        <ExercisePicker exerciseName={exercise.name} imageUrl={exercise.imageUrl} onSelect={guide => editExercise(day, exercise.id, renameExercise(exercise, guide.name, guide.id))} />
         <div className={styles.numericGrid}><Field label="Hedef set"><input className="v2-input" inputMode="numeric" type="number" min="1" max="30" required value={numericValue(exercise.sets)} onChange={e => editExercise(day, exercise.id, { sets: numberFrom(e.target.value) })} /></Field><Field label="Hedef tekrar"><input className="v2-input" required maxLength={40} value={exercise.reps} onChange={e => editExercise(day, exercise.id, { reps: e.target.value })} /></Field><Field label="RIR"><input className="v2-input" inputMode="numeric" type="number" min="0" max="10" value={numericValue(exercise.rir)} onChange={e => editExercise(day, exercise.id, { rir: e.target.value === "" ? null : numberFrom(e.target.value) })} placeholder="İsteğe bağlı" /></Field><Field label="Dinlenme (sn)"><input className="v2-input" inputMode="numeric" type="number" min="0" max="900" required value={numericValue(exercise.rest_seconds)} onChange={e => editExercise(day, exercise.id, { rest_seconds: numberFrom(e.target.value) })} /></Field></div>
         <details className={styles.detailFields}><summary>Teknik notu, görsel ve video <span>{exercise.notes || exercise.video_url || exercise.imageUrl ? "Ek bilgi var" : "İsteğe bağlı"}</span></summary><Field label="Egzersiz notu"><textarea className="v2-input" maxLength={2000} value={exercise.notes} onChange={e => editExercise(day, exercise.id, { notes: e.target.value })} placeholder="Teknik, tempo veya dikkat edilecek noktalar" /></Field><Field label="Özel hareket görseli (HTTPS)" hint="Kendi görsel bağlantını ekleyebilirsin. Boş bırakırsan kütüphane görseli kullanılır."><input className="v2-input" inputMode="url" maxLength={1000} value={exercise.imageUrl ?? ""} onChange={e => editExercise(day, exercise.id, { imageUrl: e.target.value })} placeholder="https://…" /></Field><Field label="Video bağlantısı"><input className="v2-input" inputMode="url" maxLength={1000} value={exercise.video_url ?? ""} onChange={e => editExercise(day, exercise.id, { video_url: e.target.value })} placeholder="https://…" /></Field></details>
       </div>)}
@@ -336,7 +347,7 @@ export function CoachPrograms({ coachId, athletes, initialAthleteId, initialKind
     let days = kind === "training" ? normalizeTraining(plan.plan_data, plan.id) : [];
     let meals = kind === "nutrition" ? normalizeNutrition(plan.plan_data, plan.id) : [];
     if (copy) { days = days.map(day => ({ ...day, id: newId(), exercises: day.exercises.map(({ legacy_entry: _legacy, ...exercise }) => ({ ...exercise, id: newId() })) })); meals = copyNutrition(meals, newId); }
-    setDrafts(current => ({ ...current, [context]: { id: copy ? null : plan.id, revision: copy ? null : plan.updated_at, kind, title: `${plan.title}${copy ? " · Kopya" : ""}`.slice(0, 120), notes: (kind === "training" ? plan.description : plan.notes) ?? "", athleteId, days, meals, targets: Object.fromEntries(NUTRIENTS.map(key => [key, plan[key] != null ? String(plan[key]) : ""])) as Targets, dirty: copy } })); setError(""); setNotice(copy ? "Kopya taslak hazır. Sporcu seçip kaydettiğinde ayrı bir program atanır." : "");
+    setDrafts(current => ({ ...current, [context]: { id: copy ? null : plan.id, revision: copy ? null : plan.updated_at, kind, title: `${plan.title}${copy ? " · Kopya" : ""}`.slice(0, 120), notes: (kind === "training" ? plan.description : plan.notes) ?? "", athleteId, days, meals, ...(kind === "nutrition" && !copy ? { nutritionEnvelope: plan.plan_data } : {}), targets: Object.fromEntries(NUTRIENTS.map(key => [key, plan[key] != null ? String(plan[key]) : ""])) as Targets, dirty: copy } })); setError(""); setNotice(copy ? "Kopya taslak hazır. Sporcu seçip kaydettiğinde ayrı bir program atanır." : "");
   }
   async function toggleActive(plan: CoachingPlan) {
     if (pending.current || !confirm(plan.is_active ? `“${plan.title}” arşivlensin mi? Sporcu aktif programlarında görmeyecek; kayıtları korunacak.` : `“${plan.title}” tekrar aktif olsun mu?`)) return;
@@ -371,7 +382,7 @@ export function CoachPrograms({ coachId, athletes, initialAthleteId, initialKind
           if (value !== null && (!Number.isFinite(value) || value < 0 || value > (key === "calories" ? 30000 : 99999))) throw new Error("Günlük hedef değerlerini kontrol et.");
           macros[key] = value === null ? null : key === "calories" ? Math.round(value) : Math.round(value * 100) / 100;
         }
-        const payload = { ...base, notes: draft.notes.trim(), plan_data: cleanNutritionAmounts(draft.meals), ...macros };
+        const payload = { ...base, notes: draft.notes.trim(), plan_data: replaceNutritionMeals(draft.nutritionEnvelope, cleanNutritionAmounts(draft.meals)), ...macros };
         const result = draft.id
           ? await db.from("nutrition_plans").update(payload).eq("id", draft.id).eq("coach_id", coachId).eq("athlete_id", athleteId).eq("updated_at", draft.revision!).select("*").single()
           : await db.from("nutrition_plans").insert({ ...payload, is_active: true }).select("*").single();

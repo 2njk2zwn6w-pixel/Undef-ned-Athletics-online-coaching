@@ -525,3 +525,27 @@
  .bottomNav {grid-template-columns:repeat(2,minmax(0,1fr)) 60px repeat(2,minmax(0,1fr));gap:1px;}
  .bottomNav button span {font-size:9px;}
 }
+
+/* Home entry points only. Leave the bottom dock and central command hub alone. */
+.homeHeading h1 { margin: 0; }
+.homeActions.athleteQuickNav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.homeActions button { overflow-wrap: anywhere; }
+.homeActions button > span { min-width: 0; }
+.homeActions.coachPrimaryActions button small {
+  display: block;
+  position: static;
+  margin: 2px 0 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  white-space: normal;
+}
+.homeActions button[data-priority] { border-color: #d4b77c70; }
+.homeActions.athleteQuickNav .sundayAction { grid-column: 1 / -1; min-height: 44px; flex-direction: row; gap: 8px; }
+@media (max-width: 850px) {
+  .homeActions.coachPrimaryActions button { padding: 8px 10px; gap: 7px; }
+  .homeActions.coachPrimaryActions button small { font-size: .7rem; }
+  .homeActions.athleteQuickNav button { flex-direction: row; gap: 5px; min-height: 48px; }
+}
+
+.homeActions.athleteQuickNav .homeProgressLink { grid-column: 1 / -1; min-height: 44px; justify-content: center; border-color: transparent; background: transparent; box-shadow: none; }

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
+import { isPrivateExerciseMediaId, type PrivateExerciseMediaId } from "@/lib/coaching/private-exercise-media";
 import type { Profile } from "@/lib/coaching/types";
 import Workspace from "./v2/workspace";
 import SignOutButton from "./sign-out-button";
@@ -18,5 +19,10 @@ export default async function DashboardPage() {
   if (profile.status === "inactive") {
     return <main className="auth-shell"><section className="auth-card"><div className="brand">UNDEFINED<span>.</span></div><h1>Üyeliğin duraklatıldı.</h1><p className="sub">Programlarına devam etmek için koçunla iletişime geç.</p><SignOutButton/></section></main>;
   }
-  return <Workspace initialProfile={profile as Profile}/>;
+  let privateMediaIds: PrivateExerciseMediaId[] = [];
+  if (process.env.UA_PRIVATE_EXERCISE_MEDIA === "1" && !user.is_anonymous) {
+    const {data, error} = await supabase.from("ua_private_exercise_media_grants").select("guide_id").eq("user_id",user.id);
+    if (!error) privateMediaIds = (data ?? []).map(row=>row.guide_id).filter(isPrivateExerciseMediaId);
+  }
+  return <Workspace initialProfile={profile as Profile} privateMediaIds={privateMediaIds}/>;
 }

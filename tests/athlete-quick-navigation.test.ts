@@ -6,11 +6,14 @@ const source = readFileSync("app/dashboard/v2/workspace.tsx","utf8");
 const css = readFileSync("app/dashboard/v2/workspace.module.css","utf8");
 
 test("athlete home displays one-tap shortcuts without exposing coach controls", () => {
-  assert.match(source, /!coach && <nav className=\{styles\.athleteQuickNav\}/);
-  assert.match(source, /aria-label="Bugünkü hızlı işlemler"/);
-  assert.match(source, /onClick=\{\(\) => navigate\("training"\)\}/);
-  assert.match(source, /onClick=\{\(\) => navigate\("nutrition"\)\}/);
-  assert.match(source, /onClick=\{\(\) => navigate\("progress"\)\}/);
+  const actions = readFileSync("app/dashboard/v2/home-actions.tsx","utf8");
+  assert.match(source, /<HomeActions coach=\{coach\}/);
+  assert.match(actions, /aria-label=\{coach \? "Koç hızlı erişim" : "Bugünkü hızlı işlemler"\}/);
+  const studentActions = actions.slice(actions.indexOf('] : ['), actions.indexOf('  ];'));
+  assert.match(studentActions, /tab: "training", label: "Antrenmanım"/);
+  assert.match(studentActions, /tab: "nutrition", label: "Öğünlerim"/);
+  assert.doesNotMatch(studentActions, /tab: "athletes"|tab: "messages"/);
+  assert.match(actions, /!coach && <button[^>]*homeProgressLink\} onClick=\{\(\) => onSelect\("progress"\)/);
 });
 
 test("quick shortcuts remain usable on small mobile displays", () => {
