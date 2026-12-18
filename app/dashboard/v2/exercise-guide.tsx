@@ -8,6 +8,41 @@ import styles from "./exercise-guide.module.css";
 
 const GUIDE_OPENED = "undefined:exercise-guide-opened";
 
+// Explicit owner-selected YouTube references. No download, stored video, arbitrary URL,
+// or shared player script. Only canonical exercise IDs and reviewed aliases match.
+const YOUTUBE_EXERCISE_REFERENCES = new Map([
+  ["leg-extension", { id: "4ZDm5EbiFI8", title: "Leg Extension" }],
+  ["rope-pushdown", { id: "-xa-6cQaZKY", title: "Rope Pushdown" }],
+  ["dead-bug", { id: "XkTtXA3-IqU", title: "Dead Bug" }],
+  ["single-arm-cable-pushdown", { id: "w5a5sErWIEw", title: "Single-Arm Cable Pushdown" }],
+  ["abductor-machine", { id: "uwKOs7z3O3g", title: "Hip Abduction Machine" }],
+  ["machine-hip-thrust", { id: "ZSPmIyX9RZs", title: "Machine Hip Thrust" }],
+]);
+const YOUTUBE_PROGRAM_ALIASES = new Map([
+  ["lever leg extension", "leg-extension"],
+  ["rope triceps pushdown", "rope-pushdown"],
+  ["cable pushdown (with rope attachment)", "rope-pushdown"],
+  ["single arm cable triceps pushdown", "single-arm-cable-pushdown"],
+  ["cable one arm tricep pushdown", "single-arm-cable-pushdown"],
+  ["hip abduction machine", "abductor-machine"],
+]);
+function ExerciseSourceVideo({ id, title }: { id: string; title: string }) {
+  const [show, setShow] = useState(false);
+  return <div aria-label={`Hareket videosu: ${title}`} style={{padding: "12px 16px"}}>
+    <button type="button" className="v2-button secondary" aria-expanded={show} onClick={() => setShow(value => !value)}>
+      {show ? "Videoyu kapat" : "Hareket videosunu izle"}
+    </button>
+    {show && <div style={{display:"grid",gap:8,marginTop:8}}>
+      <iframe title={`${title} · YouTube`} src={`https://www.youtube-nocookie.com/embed/${id}?playsinline=1`}
+        allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"
+        style={{width:"100%",aspectRatio:"16 / 9",minHeight:200,border:0,borderRadius:12}} />
+      <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer">YouTube’da aç</a>
+    </div>}
+  </div>;
+}
+
+
 type GuideImage = { src: string; alt: string; width: number; height: number };
 
 function PictureIcon() {
@@ -79,8 +114,12 @@ export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseNa
     window.dispatchEvent(new CustomEvent(GUIDE_OPENED, { detail: id }));
     setOpen(true);
   };
+  const lookupName = exerciseName.toLowerCase().trim().replace(/[-–—_]/g, " ").replace(/\s+/g, " ");
+  const sourceKey = YOUTUBE_PROGRAM_ALIASES.get(lookupName) ?? guide?.id ?? "";
+  const source = !video ? YOUTUBE_EXERCISE_REFERENCES.get(sourceKey) : undefined;
+  const sourceVideo = source && <ExerciseSourceVideo key={source.id} {...source} />;
   const coachVideo = video && <a className={styles.coachVideo} href={video} target="_blank" rel="noopener noreferrer"><span className={styles.videoCopy}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg><span>Koçun videosunu izle</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>;
-  if (!guide && !hasCustomImage) return coachVideo || null;
+  if (!guide && !hasCustomImage) return coachVideo || sourceVideo || null;
   const catalogImage = guide?.image && guide.image.src && Number.isFinite(guide.image.width) && guide.image.width > 0 && Number.isFinite(guide.image.height) && guide.image.height > 0 ? guide.image : undefined;
   const image: GuideImage | undefined = customImageUrl ? { src: customImageUrl, alt: `${exerciseName} için koçun eklediği görsel`, width: 1600, height: 900 } : hasCustomImage ? undefined : catalogImage;
   const positionLabels = hasCustomImage ? undefined : guide?.positionLabels;
@@ -102,6 +141,7 @@ export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseNa
       </div>}
     </div>}
     {coachVideo}
+    {sourceVideo}
   </section>;
 }
 
