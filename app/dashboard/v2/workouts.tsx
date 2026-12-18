@@ -10,6 +10,7 @@ import {
   normalizeTraining, parseSetValues, selectMovementHistory,
 } from "@/lib/coaching/workouts";
 import type { LegacyWorkoutSet, WorkoutSession, WorkoutSet } from "@/lib/coaching/workouts";
+import type { PrivateExerciseMediaId } from "@/lib/coaching/private-exercise-media";
 import { ExerciseGuide } from "./exercise-guide";
 import styles from "./workouts.module.css";
 
@@ -105,7 +106,7 @@ function SetEntry({ exercise, index, saved, previous, best, disabled, onSave, on
   </div>;
 }
 
-export function WorkoutPanel({ athleteId, plan, onChange }: { athleteId: string; plan: CoachingPlan; onChange?: () => void }) {
+export function WorkoutPanel({ athleteId, plan, onChange, privateMediaIds = [] }: { athleteId: string; plan: CoachingPlan; onChange?: () => void; privateMediaIds?: readonly PrivateExerciseMediaId[] }) {
   const days = useMemo(() => normalizeTraining(plan.plan_data, plan.id), [plan.plan_data, plan.id]);
   const [selectedDay, setSelectedDay] = useState(days[0]?.id ?? "");
   const [active, setActive] = useState<WorkoutSession | null>(null);
@@ -320,7 +321,7 @@ export function WorkoutPanel({ athleteId, plan, onChange }: { athleteId: string;
         return <article key={`${active?.id ?? "preview"}:${day.id}:${exercise.id}`} className={`v2-card ${styles.exercise}`}>
           <header className={styles.exerciseHeader}><span className={styles.exerciseNumber}>{String(exerciseIndex + 1).padStart(2, "0")}</span><div><span className={styles.exerciseLabel}>PROGRAM HEDEFİ</span><h3>{exercise.name}</h3><div className={styles.targetTags} aria-label="Koçun belirlediği hedefler"><span>{exercise.sets} set</span><span>{exercise.reps || "Serbest"} tekrar</span>{exercise.rir !== null && <span title="Set sonunda yedekte bırakılacak tekrar">RIR {exercise.rir}</span>}<span>{exercise.rest_seconds} sn dinlenme</span></div></div></header>
           {exercise.notes && <p className={styles.coachNote}>{exercise.notes}</p>}
-          <ExerciseGuide exerciseName={exercise.name} videoUrl={exercise.video_url} imageUrl={exercise.imageUrl} />
+          <ExerciseGuide key={exercise.name} exerciseName={exercise.name} videoUrl={exercise.video_url} imageUrl={exercise.imageUrl} privateMediaIds={privateMediaIds} />
           {best !== null && <p className={styles.best}>Önceki en yüksek ağırlık <strong>{number(best)} kg</strong></p>}
           {active ? <>
             <div className={styles.setHeading}><span>GERÇEKLEŞEN SETLERİN</span><strong>{exerciseTotal.completedSets}<small> / {exercise.sets}</small></strong></div>

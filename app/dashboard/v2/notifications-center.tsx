@@ -3,6 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 import PushOptIn from "./push-opt-in";
+import {
+  appendNotificationHistoryPage, emptyNotificationHistory, NOTIFICATION_PAGE_SIZE,
+  notificationDestination, updateLatestNotificationPage,
+} from "@/lib/coaching/notification-history";
+import type { NotificationDestination } from "@/lib/coaching/notification-history";
+const alertFields = "id,type,title,body,link_tab,created_at,read_at";
 
 type Alert = {
   id: string;
@@ -36,13 +42,26 @@ const defaultPrefs = (id: string): Prefs => ({
 });
 function humanTime(value: string) { return value.slice(0, 5); }
 
-export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnreadChange }: {
+type NotificationsCenterProps = {
   userId: string;
   isCoach: boolean;
-  onNavigate: (tab: "messages" | "training" | "nutrition" | "progress" | "game" | "athletes") => void;
+  onNavigate: (tab: NotificationDestination) => void;
   onUnreadChange?: (value: number) => void;
-}) {
-  const [alerts, setAlerts] = useState<Alert[]>([]);
+};
+
+export default function NotificationsCenter(props: NotificationsCenterProps) {
+  return <NotificationCenterForUser key={props.userId} {...props} />;
+}
+
+function NotificationCenterForUser({ userId, isCoach, onNavigate, onUnreadChange }: NotificationsCenterProps) {
+  const [history, setHistory] = useState(() => emptyNotificationHistory<Alert>());
+  const [unread, setUnread] = useState<number | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [olderLoading, setOlderLoading] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+  const olderRequest = useRef(0);
+  const olderPending = useRef(false);
+  const alerts = history.rows;
   const [prefs, setPrefs] = useState<Prefs>(() => defaultPrefs(userId));
   const [prefsLoaded, setPrefsLoaded] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -62,42 +81,102 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
   const refresh = useCallback(async (notify: boolean) => {
     lastRefreshStarted.current = Date.now();
     const seq = ++version.current;
-    const { data, error: fetchError } = await createClient().from("notifications")
-      .select("id,type,title,body,link_tab,created_at,read_at")
-      .eq("user_id", userId).order("created_at", { ascending: false }).limit(60);
-    if (seq !== version.current) return;
-    if (fetchError) { setError("Bildirimler yüklenemedi. Bağlantını kontrol edip tekrar dene."); return; }
-    const next = (data ?? []) as Alert[];
-    // Never alert about historic messages on first load.
-    if (baseline.current && notify && currentPrefs.current.message_alerts && typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
-      for (const item of [...next].reverse()) {
-        if (!seen.current.has(item.id) && item.read_at === null) {
-          try { const popup = new Notification(item.title, { body: item.body, tag: item.id }); popup.onclick = () => { window.focus(); if (item.link_tab === "messages") onNavigate("messages"); popup.close(); }; } catch { /* Browser may disable alerts */ }
+    try {
+      const db = createClient();
+      const [page, countResult] = await Promise.all([
+        db.from("notifications").select(alertFields).eq("user_id", userId)
+          .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(60),
+        db.from("notifications").select("id", { count: "exact", head: true })
+          .eq("user_id", userId).is("read_at", null),
+      ]);
+      if (seq !== version.current) return;
+      setHistoryLoading(false);
+      const count = countResult.error ? null : countResult.count;
+      setUnread(count);
+      onUnreadRef.current?.(count ?? 0); // No numeric badge when the total is unavailable.
+      if (page.error) { setHistoryError("Bildirimler yüklenemedi. Bağlantını kontrol edip tekrar dene."); return; }
+      setHistoryError("");
+      const fetched = (page.data ?? []) as Alert[];
+      // Never alert about historic messages on first load.
+      if (baseline.current && notify && currentPrefs.current.message_alerts && typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
+        for (const item of [...fetched].reverse()) {
+          if (!seen.current.has(item.id) && item.read_at === null) {
+            try { const popup = new Notification(item.title, { body: item.body, tag: item.id }); popup.onclick = () => { window.focus(); const target = notificationDestination(item.link_tab, isCoach); if (target) onNavigate(target); popup.close(); }; } catch { /* Browser may disable alerts */ }
+          }
         }
       }
+      fetched.forEach(item => seen.current.add(item.id));
+      baseline.current = true;
+      setHistory(current => updateLatestNotificationPage(current, fetched));
+    } catch {
+      if (seq !== version.current) return;
+      setHistoryLoading(false);
+      setUnread(null);
+      onUnreadRef.current?.(0);
+      setHistoryError("Bildirimler yüklenemedi. Bağlantını kontrol edip tekrar dene.");
     }
-    next.forEach(item => seen.current.add(item.id));
-    baseline.current = true;
-    setAlerts(next);
-    onUnreadRef.current?.(next.filter(item => !item.read_at).length);
-  }, [userId, onNavigate]);
+  }, [userId, isCoach, onNavigate]);
+
+  const applyReadTimestamps = useCallback((updated: ReadonlyMap<string, string | null>) => {
+    setHistory(current => ({
+      ...current,
+      rows: current.rows.map(row => updated.has(row.id) ? { ...row, read_at: updated.get(row.id) ?? null } : row),
+    }));
+  }, []);
 
   useEffect(() => {
     baseline.current = false;
     seen.current = new Set();
+    olderPending.current = false;
+    setOlderLoading(false);
+    setHistory(emptyNotificationHistory<Alert>());
+    setHistoryLoading(true);
+    setUnread(null);
+    onUnreadRef.current?.(0);
     setPermission(typeof window !== "undefined" && "Notification" in window ? Notification.permission : "unsupported");
     void refresh(false);
     const db = createClient();
     const channel = db.channel(`athletics-alerts-${userId}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => { void refresh(true); })
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => { void refresh(false); })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, ({ new: row }) => {
+        if (typeof row.id === "string" && (typeof row.read_at === "string" || row.read_at === null)) {
+          applyReadTimestamps(new Map([[row.id, row.read_at]]));
+        }
+        void refresh(false);
+      })
       .subscribe();
     // Realtime handles inserts and updates; polling is only a fallback.
     const timer = window.setInterval(() => { if (document.visibilityState === "visible") void refresh(true); }, 60000);
     const focus = () => { if (document.visibilityState === "visible" && Date.now() - lastRefreshStarted.current >= 30000) void refresh(true); };
     window.addEventListener("focus", focus);
-    return () => { version.current++; void db.removeChannel(channel); window.clearInterval(timer); window.removeEventListener("focus", focus); };
-  }, [userId, refresh]);
+    return () => { version.current++; olderRequest.current++; void db.removeChannel(channel); window.clearInterval(timer); window.removeEventListener("focus", focus); };
+  }, [userId, refresh, applyReadTimestamps]);
+
+  async function loadOlder() {
+    const last = alerts[alerts.length - 1];
+    if (!last || !history.hasMore || olderPending.current) return;
+    olderPending.current = true;
+    const request = ++olderRequest.current;
+    setOlderLoading(true);
+    setHistory(current => ({ ...current, olderLoaded: true }));
+    setHistoryError("");
+    try {
+      const { data, error: olderError } = await createClient().from("notifications").select(alertFields)
+        .eq("user_id", userId)
+        .or(`created_at.lt.${last.created_at},and(created_at.eq.${last.created_at},id.lt.${last.id})`)
+        .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(NOTIFICATION_PAGE_SIZE + 1);
+      if (olderError) throw olderError;
+      if (request === olderRequest.current) {
+        const fetched = (data ?? []) as Alert[];
+        fetched.forEach(item => seen.current.add(item.id));
+        setHistory(current => appendNotificationHistoryPage(current, last, fetched));
+      }
+    } catch {
+      if (request === olderRequest.current) setHistoryError("Eski bildirimler yüklenemedi. Tekrar dene.");
+    } finally {
+      if (request === olderRequest.current) { olderPending.current = false; setOlderLoading(false); }
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -134,26 +213,29 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
 
   async function openAlert(alert: Alert) {
     if (!alert.read_at) {
+      const readAt = new Date().toISOString();
       const { error: updateError } = await createClient().from("notifications")
-        .update({ read_at: new Date().toISOString() }).eq("id", alert.id).eq("user_id", userId).is("read_at", null);
+        .update({ read_at: readAt }).eq("id", alert.id).eq("user_id", userId).is("read_at", null);
       if (updateError) setError("Bildirim okundu olarak işaretlenemedi.");
-      else void refresh(false);
+      else { applyReadTimestamps(new Map([[alert.id, readAt]])); void refresh(false); }
     }
-    if (alert.link_tab === "billing") onNavigate(isCoach ? "athletes" : "progress");
-    else if (alert.link_tab === "athletes" && isCoach) onNavigate("athletes");
-    else if (alert.link_tab && ["messages", "training", "nutrition", "progress", "game"].includes(alert.link_tab)) onNavigate(alert.link_tab as "messages" | "training" | "nutrition" | "progress" | "game");
+    const target = notificationDestination(alert.link_tab, isCoach);
+    if (target) onNavigate(target);
   }
   async function markAllRead() {
     if (loading) return;
     setLoading(true);
     setError("");
     setNotice("");
+    const readAt = new Date().toISOString();
+    const visibleUnread = alerts.filter(alert => !alert.read_at).map(alert => alert.id);
     try {
       const { error: updateError } = await createClient().from("notifications")
-        .update({ read_at: new Date().toISOString() })
+        .update({ read_at: readAt })
         .eq("user_id", userId)
         .is("read_at", null);
       if (updateError) throw updateError;
+      applyReadTimestamps(new Map(visibleUnread.map(id => [id, readAt])));
       setNotice("Tüm bildirimler okundu olarak işaretlendi.");
       await refresh(false);
     } catch {
@@ -162,9 +244,8 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
       setLoading(false);
     }
   }
-  const unread = alerts.filter(item => !item.read_at).length;
   return <section className="v2-card" aria-label="Bildirimler ve hatırlatıcılar">
-    <div className="v2-section-heading"><div><h2>Bildirim merkezi</h2><p className="v2-muted">{unread ? `${unread} okunmamış bildirim` : "Yeni bildirimin yok."}</p></div><div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{unread > 0 && <button className="v2-button secondary" type="button" disabled={loading} onClick={() => void markAllRead()}>Tümünü okundu işaretle</button>}<button className="v2-button secondary" type="button" onClick={() => setShowSettings(value => !value)}>{showSettings ? "Ayarları kapat" : "Hatırlatıcı ayarları"}</button></div></div>
+    <div className="v2-section-heading"><div><h2>Bildirim merkezi</h2><p className="v2-muted">{unread === null ? (historyLoading ? "Bildirimler yükleniyor…" : "Okunmamış bildirim sayısı alınamadı.") : unread > 0 ? `${unread} okunmamış bildirim` : "Yeni bildirimin yok."}</p></div><div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{unread !== null && unread > 0 && <button className="v2-button secondary" type="button" disabled={loading} onClick={() => void markAllRead()}>Tümünü okundu işaretle</button>}<button className="v2-button secondary" type="button" onClick={() => setShowSettings(value => !value)}>{showSettings ? "Ayarları kapat" : "Hatırlatıcı ayarları"}</button></div></div>
     {error && <p className="v2-error" role="alert">{error}</p>}
     {notice && <p className="v2-muted" role="status">{notice}</p>}
     {showSettings && <div className="v2-card" style={{ marginTop: 14 }}>
@@ -193,11 +274,13 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
       <button type="button" className="v2-button" onClick={() => void savePrefs()} disabled={loading || !prefsLoaded}>{loading ? "Kaydediliyor…" : "Tercihlerimi kaydet"}</button>
     </div>}
     <div style={{ display: "grid", gap: 10, marginTop: 18 }}>
-      {alerts.slice(0, 20).map(alert => <button key={alert.id} type="button" onClick={() => void openAlert(alert)} style={{ textAlign: "left", padding: 14, borderRadius: 12, border: "1px solid #ffffff18", background: alert.read_at ? "#ffffff04" : "#d4b77c12", color: "inherit" }}>
+      {historyError && <p className="v2-error" role="alert">{historyError} {!alerts.length && <button type="button" className="v2-button secondary" onClick={() => void refresh(false)}>Tekrar dene</button>}</p>}
+      {alerts.map(alert => <button key={alert.id} type="button" onClick={() => void openAlert(alert)} style={{ textAlign: "left", padding: 14, borderRadius: 12, border: "1px solid #ffffff18", background: alert.read_at ? "#ffffff04" : "#d4b77c12", color: "inherit" }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}><strong>{alert.title}</strong><small className="v2-muted">{new Date(alert.created_at).toLocaleString("tr-TR")}</small></div>
         <span className="v2-muted">{alert.body}</span>
       </button>)}
-      {!alerts.length && <p className="v2-muted">Mesajlar ve plan hatırlatıcıları burada görünecek.</p>}
+      {!historyLoading && !historyError && !alerts.length && <p className="v2-muted">Mesajlar ve plan hatırlatıcıları burada görünecek.</p>}
+      {history.hasMore && <button type="button" className="v2-button secondary" disabled={olderLoading} onClick={() => void loadOlder()}>{olderLoading ? "Yükleniyor…" : "Daha eski bildirimler"}</button>}
     </div>
   </section>;
 }

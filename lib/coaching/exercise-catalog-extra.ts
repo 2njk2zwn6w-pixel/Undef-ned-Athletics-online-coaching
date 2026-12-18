@@ -59,7 +59,8 @@ const ALIASES: Record<string, readonly string[]> = {
  "seated-leg-curl":["Seated Hamstring Curl","Oturarak Leg Curl"],
  "front-squat":["Barbell Front Squat","Ön Squat"],
  "glute-bridge":["Yerde Kalça Köprüsü"],
- "push-up":["Şınav"],
+ "push-up":["Şınav","Pushup"],
+ "chest-dips":["Chest Dip"],
  "cable-crunch":["Kablo Crunch"],
  "farmer-s-carry":["Farmers Walk"]
 };
