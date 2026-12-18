@@ -45,6 +45,7 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
   const [goal, setGoal] = useState("");
   const [experience, setExperience] = useState("beginner");
   const [requests, setRequests] = useState<Application[]>([]);
+  const [indefinite, setIndefinite] = useState<Level | null>(null);
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [loading, setLoading] = useState(true);
@@ -53,15 +54,18 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
 
   const load = useCallback(async () => {
     const db = createClient();
-    const [r, e, owner, p] = await Promise.all([
+    const [r, e, owner, p, manual] = await Promise.all([
       db.from("ua_student_coaching_requests").select("id,plan_code,coaching_level,amount_try,status,created_at").eq("athlete_id", athleteId).order("created_at", { ascending: false }).limit(10),
       db.from("ua_student_coaching_enrollments").select("plan_code,coaching_level,started_at,ends_at").eq("athlete_id", athleteId).maybeSingle(),
       db.rpc("ua_coach_price_catalog"),
       db.from("profiles").select("full_name,goal").eq("id", athleteId).maybeSingle(),
+      db.from("ua_student_manual_coaching_access").select("coaching_level").eq("athlete_id", athleteId).eq("is_active", true).limit(2),
     ]);
     if (r.error || e.error || owner.error || p.error) throw new Error("Koçluk bilgilerin yüklenemedi.");
     setRequests((r.data ?? []) as Application[]);
     setEnrollment(e.data as Enrollment | null);
+    const manualLevel = manual.error || manual.data?.length !== 1 ? null : manual.data[0].coaching_level;
+    setIndefinite(manualLevel === "advanced" || manualLevel === "standard" ? manualLevel : null);
     const fresh = owner.data as Catalog;
     if (!fresh || !Array.isArray(fresh.prices) || fresh.prices.length !== 8) throw new Error("Koçun paket fiyatları alınamadı.");
     setCatalog(fresh);
@@ -94,19 +98,20 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
   const pending = requests.find(r => r.status === "pending");
   const active = enrollment && new Date(enrollment.ends_at).getTime() > Date.now();
   const plan = packages.find(p => p.code === enrollment?.plan_code);
-  const renewalReminder = enrollment ? packageExpiryReminder(enrollment.ends_at) : null;
+  const renewalReminder = enrollment && !indefinite ? packageExpiryReminder(enrollment.ends_at) : null;
   return <div style={{ display: "grid", gap: 20 }}>
     <section className="v2-card">
       <p style={{ color: "#d4b77c", letterSpacing: ".15em", fontWeight: 700, fontSize: 12 }}>UNDEFINED · ONLINE COACHING</p>
       <h2>Gerçek değişim, doğru planla başlar.</h2>
       <p className="v2-muted">Koçun: <strong>{catalog?.coach_name ?? "Koç bilgisi yükleniyor…"}</strong>. Hedefine özel antrenman, beslenme ve birebir takip. Paketini seç, başvurunu bırak. Ödeme WhatsApp üzerinden IBAN ile gerçekleşir.</p>
-      {active && <div style={{ padding: 16, borderRadius: 14, background: "#d4b77c13", border: "1px solid #d4b77c40" }}>
+      {indefinite && <p role="status"><strong>AKTİF {indefinite === "advanced" ? "İLERİ SEVİYE" : "NORMAL"} KOÇLUK · SÜRESİZ</strong><br/>Koçun ücretsiz tanımladı. Bitiş tarihi yok.</p>}
+      {!indefinite && active && <div style={{ padding: 16, borderRadius: 14, background: "#d4b77c13", border: "1px solid #d4b77c40" }}>
         <strong style={{ color: "#e6d0a0" }}>AKTİF {enrollment.coaching_level === "advanced" ? "İLERİ SEVİYE" : "NORMAL"} KOÇLUK · {plan?.title}</strong><p className="v2-muted" style={{ marginBottom: 0 }}>Paket bitişi: {day(enrollment.ends_at)}. Dilersen yeni paket alarak süreni uzatabilirsin.</p>
       </div>}
-      {!active && enrollment && <p className="v2-muted">Eski koçluk paketin sona erdi. Kayıtların korunuyor; yeni paket talebi gönderebilirsin.</p>}
+      {!indefinite && !active && enrollment && <p className="v2-muted">Eski koçluk paketin sona erdi. Kayıtların korunuyor; yeni paket talebi gönderebilirsin.</p>}
       {renewalReminder && <p role="status" className="v2-muted" style={{borderLeft:"3px solid #d4b77c",padding:"10px 12px",marginTop:12}}>{renewalReminder} Ödeme yalnız koç onayından sonra geçerli olur.</p>}
       {pending && <p role="status" style={{ color: "#e6d0a0" }}>Ödeme bekleyen {pending.coaching_level === "advanced" ? "İleri Seviye" : "Normal"} · {packages.find(p => p.code === pending.plan_code)?.title} başvurun bulunuyor. Talebini aşağıdan güncelleyebilirsin.</p>}
-      {isLinked && !enrollment && <p className="v2-muted">Mevcut öğrenci hesabın etkilenmez; bu bölüm yalnızca yeni uzaktan eğitim paketi başvuruları içindir.</p>}
+      {!indefinite && isLinked && !enrollment && <p className="v2-muted">Mevcut öğrenci hesabın etkilenmez; bu bölüm yalnızca yeni uzaktan eğitim paketi başvuruları içindir.</p>}
     </section>
     <section className="v2-card" aria-label="Uzaktan eğitim paketleri">
       <p style={{ color: "#d4b77c", fontSize: 12, fontWeight: 700, letterSpacing: ".12em" }}>UNDEFINED ATHLETICS · CHOOSE YOUR PATH</p>
