@@ -17,6 +17,7 @@ import { GamePanel } from "./gamification";
 import { CommandCore, type CommandTab, type GameDestination } from "./command-core";
 import CoachInvite from "./coach-invite";
 import OwnerCoachInvites from "./owner-coach-invites";
+import ManualCoachingAccess from "./manual-coaching-access";
 import DailyMotivation from "./daily-motivation";
 import CoachPackagePrices from "./coach-package-prices";
 import { AthleteOnlineCoaching, StudentCoachingAdmin } from "./online-coaching";
@@ -253,6 +254,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
           <OwnerCoachInvites/>
           <DailyMotivation/>
           <StudentCoachingAdmin/>
+          <ManualCoachingAccess coachId={profile.id} athletes={contacts}/>
           <AthleteActivity athletes={contacts} plans={nutrition}/>
 
           <div className={styles.athleteGrid}>{contacts.filter(p => `${p.full_name ?? ""} ${p.email ?? ""}`.toLocaleLowerCase("tr-TR").includes(search.toLocaleLowerCase("tr-TR"))).map(person => <article className={styles.athleteCard} key={person.id}><div className={styles.personHeader}><div className={styles.avatar}>{displayName(person).slice(0, 2).toLocaleUpperCase("tr-TR")}</div><span className={styles.pill}>{person.status === "inactive" ? "Duraklatıldı" : "Aktif"}</span></div><h2>{displayName(person)}</h2><p>{person.email}</p><div className={styles.personGoal}>{person.goal || "Hedef henüz eklenmedi"}</div><div className={styles.personStats}><span><b>{training.filter(p => p.athlete_id === person.id && p.is_active).length}</b> Antrenman</span><span><b>{nutrition.filter(p => p.athlete_id === person.id && p.is_active).length}</b> Beslenme</span></div><div className={styles.cardActions}><button className="v2-button" onClick={() => { setSelectedAthlete(person.id); navigate("training"); }}>Program yaz</button><button className="v2-button secondary" onClick={() => { setSelectedAthlete(person.id); navigate("progress"); }}>Profili aç</button></div></article>)}</div>
