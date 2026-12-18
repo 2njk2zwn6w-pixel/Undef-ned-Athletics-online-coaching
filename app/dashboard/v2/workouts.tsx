@@ -1,5 +1,6 @@
 "use client";
 
+import { getWorkoutRepInputMode, workoutExternalWeightInput } from "@/lib/coaching/workout-input-mode";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -69,16 +70,18 @@ function SetEntry({ exercise, index, saved, previous, best, disabled, onSave, on
   const [error, setError] = useState("");
   const mutation = useRef(false);
   const key = `${exercise.id}:${index}`;
-  const values = parseSetValues(weight, reps);
+  const inputMode = getWorkoutRepInputMode(exercise.name, saved ? Number(saved.weight_kg) : undefined);
+  const bodyweightReps = inputMode === "bodyweight-reps";
+  const values = parseSetValues(workoutExternalWeightInput(inputMode, weight), reps);
   const unchanged = !!saved && values?.weight === Number(saved.weight_kg) && values?.reps === saved.reps;
-  const dirty = saved ? !unchanged : weight !== "" || reps !== "";
+  const dirty = saved ? !unchanged : (!bodyweightReps && weight !== "") || reps !== "";
 
   useEffect(() => { onDirty(key, dirty); return () => onDirty(key, false); }, [dirty, key, onDirty]);
 
   async function save(event: FormEvent, completed = true) {
     event.preventDefault();
     if (mutation.current || disabled) return;
-    if (!values) { setError("Ağırlık 0–2000 kg, tekrar 1–1000 arasında olmalı."); return; }
+    if (!values) { setError(bodyweightReps ? "Tekrar 1–1000 arasında olmalı." : "Ağırlık 0–2000 kg, tekrar 1–1000 arasında olmalı."); return; }
     mutation.current = true;
     setPending(true);
     setError("");
@@ -89,19 +92,21 @@ function SetEntry({ exercise, index, saved, previous, best, disabled, onSave, on
   }
 
   return <div className={`${styles.setRow} ${saved?.completed && unchanged ? styles.saved : ""}`}>
-    <form onSubmit={save} className={styles.setForm}>
+    <form onSubmit={save} className={`${styles.setForm} ${bodyweightReps ? styles.bodyweightSetForm : ""}`}>
       <span className={styles.setIndex} aria-label={`${index + 1}. set`}>{index + 1}</span>
-      <label className={styles.setField}><span>Kg</span><input className="v2-input" aria-label={`${exercise.name}, ${index + 1}. set, kilogram`} inputMode="decimal" autoComplete="off" placeholder={previous ? String(previous.weight) : "0"} value={weight} disabled={disabled || pending} onChange={event => setWeight(event.target.value)} maxLength={8} required /></label>
+      {!bodyweightReps && <label className={styles.setField}><span>Kg</span><input className="v2-input" aria-label={`${exercise.name}, ${index + 1}. set, kilogram`} inputMode="decimal" autoComplete="off" placeholder={previous ? String(previous.weight) : "0"} value={weight} disabled={disabled || pending} onChange={event => setWeight(event.target.value)} maxLength={8} required /></label>}
       <label className={styles.setField}><span>Tekrar</span><input className="v2-input" aria-label={`${exercise.name}, ${index + 1}. set, tekrar`} inputMode="numeric" autoComplete="off" placeholder={previous ? String(previous.reps) : "—"} value={reps} disabled={disabled || pending} onChange={event => setReps(event.target.value)} maxLength={4} required /></label>
       <button className={`v2-button ${styles.saveButton}`} disabled={disabled || pending || (!!saved?.completed && unchanged)} aria-label={`${exercise.name}, ${index + 1}. seti kaydet`}>
         {pending ? "…" : saved?.completed && unchanged ? "✓" : "Kaydet"}
       </button>
     </form>
     <div className={styles.setMeta}>
-      <span>{previous ? `Önceki: ${number(previous.weight)} kg × ${previous.reps}` : "Önceki seans kaydı yok."}</span>
+      <span>{previous
+        ? bodyweightReps && previous.weight === 0 ? `Önceki: ${previous.reps} tekrar` : `Önceki: ${number(previous.weight)} kg × ${previous.reps}`
+        : "Önceki seans kaydı yok."}</span>
       {saved?.completed && unchanged && <button type="button" className={styles.undo} disabled={disabled || pending} onClick={event => void save(event, false)}>Geri al</button>}
     </div>
-    {saved?.completed && unchanged && best !== null && Number(saved.weight_kg) > best && <p className={styles.record}>Bu harekette yeni ağırlık rekorun.</p>}
+    {!bodyweightReps && saved?.completed && unchanged && best !== null && Number(saved.weight_kg) > best && <p className={styles.record}>Bu harekette yeni ağırlık rekorun.</p>}
     {error && <p className="v2-error" role="alert">{error}</p>}
   </div>;
 }
@@ -422,7 +427,7 @@ export function WorkoutHistory({ athleteId }: { athleteId: string }) {
       {expanded === session.id && <div className={styles.historyDetails}>
         {detailLoading === session.id ? <p role="status">Setler yükleniyor…</p> : <>
           {details[session.id]?.length === 0 && <p className="v2-muted">Bu seansta set kaydı yok.</p>}
-          {(details[session.id] ?? []).map(set => <div className={styles.historySet} key={set.id}><div><strong>{set.exercise_name}</strong><span>{set.set_index + 1}. set{!set.completed && " · Tamamlanmadı"}</span></div><strong>{number(Number(set.weight_kg))} kg × {set.reps}</strong></div>)}
+          {(details[session.id] ?? []).map(set => <div className={styles.historySet} key={set.id}><div><strong>{set.exercise_name}</strong><span>{set.set_index + 1}. set{!set.completed && " · Tamamlanmadı"}</span></div><strong>{getWorkoutRepInputMode(set.exercise_name,Number(set.weight_kg)) === "bodyweight-reps" ? `${set.reps} tekrar` : `${number(Number(set.weight_kg))} kg × ${set.reps}`}</strong></div>)}
           {session.notes && <p className={styles.coachNote}>{session.notes}</p>}
         </>}
       </div>}

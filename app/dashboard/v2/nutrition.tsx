@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
-import { localDate, type CoachingPlan } from "@/lib/coaching/types";
+import type { CoachingPlan } from "@/lib/coaching/types";
+import { istanbulDay } from "@/lib/coaching/daily-mission";
+import { selectDailyNutrition } from "@/lib/coaching/weekly-nutrition";
 import { displayPortionAmount, formatNutrient, NUTRIENTS, NUTRIENT_LABELS, normalizeNutrition, portionNote, portionNutrition, selectedPortion, summarizeNutrition, type Nutrients, type NutritionMeal } from "@/lib/coaching/nutrition";
 import { Icon } from "./icons";
 import styles from "./programs.module.css";
@@ -24,37 +26,45 @@ function DailyProgress({target, consumed, ready}: {target: Partial<Nutrients>; c
 
 export function AthleteNutrition({ athleteId, plans, onChange }: { athleteId: string; plans: CoachingPlan[]; onChange?: () => void }) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const [date, setDate] = useState(() => localDate()); const currentDate = useRef(date); currentDate.current = date;
+  const [date, setDate] = useState(istanbulDay); const currentDate = useRef(date); currentDate.current = date;
+  const [loadedScope, setLoadedScope] = useState("");
+  const scope = athleteId + ":" + date;
   const [records, setRecords] = useState<Record<string, MealRecord>>({});
   const [loading, setLoading] = useState(true); const [error, setError] = useState("");
   const [busy, setBusy] = useState<Record<string, boolean>>({}); const pending = useRef(new Set<string>());
   const [messages, setMessages] = useState<Record<string, { error: boolean; text: string }>>({}); const version = useRef(0);
-  const normalized = useMemo(() => plans.map(plan => ({ plan, meals: normalizeNutrition(plan.plan_data, plan.id) })), [plans]);
-  useEffect(() => { const check = () => setDate(localDate()); const id = window.setInterval(check, 60000); window.addEventListener("focus", check); return () => { window.clearInterval(id); window.removeEventListener("focus", check); }; }, []);
+  const menu = useMemo(() => selectDailyNutrition(plans, date), [plans, date]);
+  const normalized = useMemo(() => menu.plans.map(plan => ({ plan, meals: normalizeNutrition(plan.plan_data, plan.id) })), [menu]);
+  useEffect(() => { const check = () => setDate(istanbulDay()); const id = window.setInterval(check, 60000); window.addEventListener("focus", check); return () => { window.clearInterval(id); window.removeEventListener("focus", check); }; }, []);
   const load = useCallback(async () => {
-    const call = ++version.current; setLoading(true); setError(""); setMessages({});
+    const call = ++version.current; setLoadedScope(""); setLoading(true); setError(""); setMessages({});
     try {
       const db = createClient(); const { data: { user }, error: authError } = await db.auth.getUser();
       if (authError || user?.id !== athleteId) throw new Error("Oturumun doğrulanamadı. Yeniden giriş yap.");
       const result = await db.from("ua_v2_logs").select("entry_key,payload").eq("athlete_id", athleteId).eq("kind", "meal").eq("log_date", date).limit(1000);
       if (call !== version.current) return;
       if (result.error) throw result.error;
+      setLoadedScope(scope);
       setRecords(Object.fromEntries((result.data as MealLog[] ?? []).map(row => [row.entry_key, parseRecord(row.payload)])));
     } catch (error) { if (call === version.current) setError(`Öğün takibi yüklenemedi: ${errorText(error)}`); }
     finally { if (call === version.current) setLoading(false); }
-  }, [athleteId, date]);
+  }, [athleteId, date, scope]);
   useEffect(() => { setRecords({}); void load(); return () => { version.current++; }; }, [load]);
+  const ready = loadedScope === scope && !loading && !error;
   function recordFor(planId: string, meal: NutritionMeal): MealRecord {
+    if (!ready) return emptyRecord();
     return records[`${planId}:${meal.id}`] ?? (meal.legacy_entry ? records[meal.legacy_entry] : undefined) ?? emptyRecord();
   }
   async function persist(planId: string, meal: NutritionMeal, patch: Partial<MealRecord>) {
     const key = `${planId}:${meal.id}`; const savedDate = date;
-    if (loading || error || pending.current.has(key)) return;
+    if (!ready || pending.current.has(key) || !menu.plans.some(plan => plan.id === planId)) return;
+    if (savedDate !== istanbulDay()) { setDate(istanbulDay()); return; }
     pending.current.add(key); setBusy(current => ({ ...current, [key]: true })); setMessages(current => ({ ...current, [key]: { text: "", error: false } }));
     const payload = { ...recordFor(planId, meal), ...patch };
     try {
       const db = createClient(); const { data: { user }, error: authError } = await db.auth.getUser();
       if (authError || user?.id !== athleteId) throw new Error("Oturumun doğrulanamadı. Yeniden giriş yap.");
+      if (savedDate !== istanbulDay()) { setDate(istanbulDay()); return; }
       const result = await db.from("ua_v2_logs").upsert({ athlete_id: athleteId, kind: "meal", entry_key: key, log_date: savedDate, payload, updated_at: new Date().toISOString() }, { onConflict: "athlete_id,kind,entry_key,log_date" }).select("entry_key,payload").single();
       if (result.error) throw result.error;
       if (!result.data) throw new Error("Öğün kaydı doğrulanamadı.");
@@ -66,7 +76,8 @@ export function AthleteNutrition({ athleteId, plans, onChange }: { athleteId: st
   const allMeals = normalized.flatMap(item => item.meals.map(meal => ({ planId: item.plan.id, meal })));
   const completed = allMeals.filter(item => recordFor(item.planId, item.meal).done).length;
 
-  if (!plans.length) return <div className="v2-empty"><h3>Beslenme programın hazır olduğunda burada.</h3><p>Koçun programını atadığında öğünlerini ve günlük takibini görebileceksin.</p></div>;
+  if (menu.mode === "unavailable") return <div className="v2-empty" role="status"><h3>Bugünkü beslenme planı belirlenemedi.</h3><p>Koçundan haftalık programı kontrol etmesini iste.</p></div>;
+  if (!menu.plans.length) return <div className="v2-empty"><h3>Beslenme programın hazır olduğunda burada.</h3><p>Koçun programını atadığında öğünlerini ve günlük takibini görebileceksin.</p></div>;
   return <div className={styles.workspace}>
     {error && <div className="v2-error" role="alert">{error} <button type="button" className="v2-button secondary" onClick={() => void load()}>Tekrar dene</button></div>}
     {normalized.map(({ plan, meals }) => {
@@ -76,9 +87,9 @@ export function AthleteNutrition({ athleteId, plans, onChange }: { athleteId: st
 
       return <article className={styles.mealPlan} style={{gap:12,marginTop:0}} key={plan.id}>
 
-        <p style={{fontSize:12,color:"#d4b77c",margin:"0 0 4px"}}>Tamamlanan öğünler / Günlük plan hedefi</p><DailyProgress target={Object.fromEntries(NUTRIENTS.map(key => [key, total.known > 0 ? total.totals[key] : plan[key] == null ? undefined : Number(plan[key])]))} consumed={consumed.totals} ready={!loading && !error}/>
+        <p style={{fontSize:12,color:"#d4b77c",margin:"0 0 4px"}}>Tamamlanan öğünler / Günlük plan hedefi</p><DailyProgress target={Object.fromEntries(NUTRIENTS.map(key => [key, total.known > 0 ? total.totals[key] : plan[key] == null ? undefined : Number(plan[key])]))} consumed={consumed.totals} ready={ready}/>
         <details style={{fontSize:12,color:"#9da3ad"}}><summary>Plan ve hesaplama detayları</summary><p>{plan.title}</p>{plan.notes && <p className={styles.previewNotes}>{plan.notes}</p>}</details>{!total.complete && <p style={{fontSize:12,color:"#d4b77c",margin:0}}>Bilinen toplam: {total.known ? `${formatNutrient(total.totals.calories)} kcal · P ${formatNutrient(total.totals.protein_g)} g · K ${formatNutrient(total.totals.carbs_g)} g · Y ${formatNutrient(total.totals.fats_g)} g` : "Veri yok"}. Eksik besinler dahil değil.</p>}
-        <div className={styles.planTitle}><strong>Bugünkü öğünler</strong><span className={styles.badge}>{loading || error ? "—" : completed} / {allMeals.length} tamamlandı</span></div>
+        <div className={styles.planTitle}><strong>Bugünkü öğünler</strong><span className={styles.badge}>{ready ? completed : "—"} / {allMeals.length} tamamlandı</span></div>
         {!meals.length && <div className="v2-empty">Programın öğün bilgileri görüntülenemedi. Koçundan programı kontrol etmesini iste.</div>}
         <div className={styles.mealGrid} style={{gridTemplateColumns:"1fr",gap:8}}>{meals.map(meal => {
           const key = `${plan.id}:${meal.id}`; const record = recordFor(plan.id, meal);
@@ -93,11 +104,11 @@ export function AthleteNutrition({ athleteId, plans, onChange }: { athleteId: st
               return <div className={styles.foodLine} style={{padding:"7px 0",gap:3}} key={food.id}><div className={styles.foodLineTop}><strong>{chosen.name}</strong><span>{displayPortionAmount(chosen)}</span></div>
                 
                 {values ? <div className={styles.foodMacros}><strong>{formatNutrient(values.calories)} <small>kcal</small></strong><span>P {formatNutrient(values.protein_g)} g</span><span>K {formatNutrient(values.carbs_g)} g</span><span>Y {formatNutrient(values.fats_g)} g</span></div> : <small>Makro verisi yok.</small>}
-                {food.alternatives.length > 0 && <label className="v2-field"><span>Koçunun alternatifleri</span><select className="v2-input" value={chosen.id === food.id ? "" : chosen.id} disabled={loading || !!error || busy[key]} onChange={e => { const choices = { ...record.choices }; if (e.target.value) choices[food.id] = e.target.value; else delete choices[food.id]; void persist(plan.id, meal, { choices }); }}><option value="">{food.name} (ana seçenek)</option>{food.alternatives.map(alt => <option value={alt.id} key={alt.id}>{alt.name} · {displayPortionAmount(alt)}</option>)}</select></label>}
+                {food.alternatives.length > 0 && <label className="v2-field"><span>Koçunun alternatifleri</span><select className="v2-input" value={chosen.id === food.id ? "" : chosen.id} disabled={!ready || busy[key]} onChange={e => { const choices = { ...record.choices }; if (e.target.value) choices[food.id] = e.target.value; else delete choices[food.id]; void persist(plan.id, meal, { choices }); }}><option value="">{food.name} (ana seçenek)</option>{food.alternatives.map(alt => <option value={alt.id} key={alt.id}>{alt.name} · {displayPortionAmount(alt)}</option>)}</select></label>}
                 <details style={{fontSize:11,color:"#9da3ad"}}><summary>Besin detayları</summary>{portionNote(chosen) && <p>{portionNote(chosen)}</p>}{chosen.source && <p>{chosen.source}</p>}<p>Lif, vitamin ve mineral: kayıtlı veri yok.</p></details>
               </div>;
             })}</div>
-            <div className={styles.mealFooter}><div className={styles.mealNutrition}>{mealTotal.known > 0 ? <><div><span>Öğün toplamı</span><strong>{formatNutrient(mealTotal.totals.calories)} <small>kcal</small></strong></div><p>P {formatNutrient(mealTotal.totals.protein_g)} g · K {formatNutrient(mealTotal.totals.carbs_g)} g · Y {formatNutrient(mealTotal.totals.fats_g)} g{!mealTotal.complete && <small>Makrosu bilinen besinlerin toplamı</small>}</p></> : <span>Öğününü bitirdiğinde kaydet.</span>}</div><div className={styles.mealSaveRow}>{record.done ? <><span className={styles.mealSaved} role="status"><Icon name="check" width={18} height={18}/>{busy[key] ? "Kaydediliyor…" : "Yedim · Kaydedildi"}</span><button type="button" className={styles.undoButton} disabled={loading || !!error || busy[key]} onClick={() => void persist(plan.id, meal, { done: false })}>Geri al</button></> : <><span className={styles.mealSaveHint}>Bugünkü öğün takibine ekle.</span><button type="button" className="v2-button" disabled={loading || !!error || busy[key]} onClick={() => void persist(plan.id, meal, { done: true })}><Icon name="check" width={18} height={18}/>{busy[key] ? "Kaydediliyor…" : "Yedim"}</button></>}</div></div>
+            <div className={styles.mealFooter}><div className={styles.mealNutrition}>{mealTotal.known > 0 ? <><div><span>Öğün toplamı</span><strong>{formatNutrient(mealTotal.totals.calories)} <small>kcal</small></strong></div><p>P {formatNutrient(mealTotal.totals.protein_g)} g · K {formatNutrient(mealTotal.totals.carbs_g)} g · Y {formatNutrient(mealTotal.totals.fats_g)} g{!mealTotal.complete && <small>Makrosu bilinen besinlerin toplamı</small>}</p></> : <span>Öğününü bitirdiğinde kaydet.</span>}</div><div className={styles.mealSaveRow}>{record.done ? <><span className={styles.mealSaved} role="status"><Icon name="check" width={18} height={18}/>{busy[key] ? "Kaydediliyor…" : "Yedim · Kaydedildi"}</span><button type="button" className={styles.undoButton} disabled={!ready || busy[key]} onClick={() => void persist(plan.id, meal, { done: false })}>Geri al</button></> : <><span className={styles.mealSaveHint}>Bugünkü öğün takibine ekle.</span><button type="button" className="v2-button" disabled={!ready || busy[key]} onClick={() => void persist(plan.id, meal, { done: true })}><Icon name="check" width={18} height={18}/>{busy[key] ? "Kaydediliyor…" : "Yedim"}</button></>}</div></div>
             {messages[key]?.text && messages[key].error && <p className="v2-error" role="alert">{messages[key].text}</p>}{messages[key]?.text && !messages[key].error && !record.done && <p className={styles.saveNotice} role="status">{messages[key].text}</p>}
             </div>}
           </section>;

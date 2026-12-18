@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
-import { displayName, localDate, type Profile, type CoachingPlan } from "@/lib/coaching/types";
+import { displayName, type Profile, type CoachingPlan } from "@/lib/coaching/types";
 import { normalizeNutrition } from "@/lib/coaching/nutrition";
+import { istanbulDay } from "@/lib/coaching/daily-mission";
+import { mealWasCompleted, selectDailyNutrition } from "@/lib/coaching/weekly-nutrition";
 
 type SetRecord = { exercise_name: string; weight_kg: number; reps: number; set_index: number; updated_at: string; completed: boolean };
 type MealRecord = { entry_key: string; payload: unknown; log_date: string };
@@ -18,29 +20,41 @@ export default function AthleteActivity({ athletes, plans }: { athletes: Profile
   const [error, setError] = useState("");
   const athlete = athletes.find(p => p.id === selected) ?? athletes[0];
   const athleteId = athlete?.id ?? "";
-  const today = localDate();
-  const start = localDate(new Date(Date.now() - 6 * 86400000));
+  const [today, setToday] = useState(istanbulDay);
+  const [loadedScope, setLoadedScope] = useState("");
+  const version = useRef(0);
+  const scope = athleteId + ":" + today;
+  const start = new Date(Date.parse(today + "T00:00:00Z") - 6 * 86400000).toISOString().slice(0,10);
+  useEffect(() => {
+    const update = () => setToday(istanbulDay());
+    const interval = window.setInterval(update, 60000);
+    window.addEventListener("focus", update);
+    return () => { window.clearInterval(interval); window.removeEventListener("focus", update); };
+  }, []);
   const load = useCallback(async () => {
-    if (!athleteId) { setActivity(null); return; }
+    const call = ++version.current;
+    setLoadedScope("");
+    if (!athleteId) { setActivity(null); setLoading(false); return; }
     setLoading(true); setError("");
     const db = createClient();
     const [sets, meals, sessions, daily] = await Promise.all([
-      db.from("workout_sets").select("exercise_name,weight_kg,reps,set_index,updated_at,completed").eq("athlete_id", athleteId).eq("completed", true).gte("updated_at", `${start}T00:00:00`).order("updated_at", { ascending: false }).limit(30),
+      db.from("workout_sets").select("exercise_name,weight_kg,reps,set_index,updated_at,completed").eq("athlete_id", athleteId).eq("completed", true).gte("updated_at", `${start}T00:00:00+03:00`).order("updated_at", { ascending: false }).limit(30),
       db.from("ua_v2_logs").select("entry_key,payload,log_date").eq("athlete_id", athleteId).eq("kind", "meal").eq("log_date", today).limit(500),
       db.from("workout_sessions").select("completed_at,completed_sets,total_volume,log_date,day_name").eq("athlete_id", athleteId).gte("log_date", start).order("log_date", { ascending: false }).limit(30),
       db.from("daily_logs").select("log_date,water_liters,sleep_hours,energy_level,steps,cardio_minutes,closed_at").eq("athlete_id", athleteId).gte("log_date", start).order("log_date", { ascending: false }).limit(7)
     ]);
+    if (call !== version.current) return;
     if (sets.error || meals.error || sessions.error || daily.error) setError("Sporcu kayıtları alınamadı. Erişim izinlerini kontrol et.");
-    else setActivity({ sets: sets.data as SetRecord[], meals: meals.data as MealRecord[], sessions: sessions.data as SessionRecord[], daily: (daily.data || []) as DailyRecord[], note: "" });
+    else { setLoadedScope(scope); setActivity({ sets: sets.data as SetRecord[], meals: meals.data as MealRecord[], sessions: sessions.data as SessionRecord[], daily: (daily.data || []) as DailyRecord[], note: "" }); }
     setLoading(false);
-  }, [athleteId, start, today]);
-  useEffect(() => { void load(); }, [load]);
+  }, [athleteId, start, today, scope]);
+  useEffect(() => { void load(); return () => { version.current++; }; }, [load]);
 
   if (!athleteId) return <section className="v2-card"><h2>Sporcu aktivite takibi</h2><p className="v2-muted">Takip için önce bir sporcu ekle.</p></section>;
-  const activePlans = plans.filter(p => p.athlete_id === athleteId && p.is_active);
-  const plannedMeals = activePlans.flatMap(plan => normalizeNutrition(plan.plan_data, plan.id).map(meal => `${plan.id}:${meal.id}`));
-  const completedMeals = new Set((activity?.meals ?? []).filter(row => Boolean((row.payload as { done?: boolean } | null)?.done)).map(row => row.entry_key));
-  const mealsDone = plannedMeals.filter(key => completedMeals.has(key)).length;
+  const menu = selectDailyNutrition(plans.filter(p => p.athlete_id === athleteId), today);
+  const plannedMeals = menu.plans.flatMap(plan => normalizeNutrition(plan.plan_data, plan.id).map(meal => ({planId:plan.id,meal})));
+  const completedMeals = new Map((activity?.meals ?? []).map(row => [row.entry_key,row.payload]));
+  const mealsDone = plannedMeals.filter(entry => mealWasCompleted(completedMeals,entry.planId,entry.meal)).length;
   const workoutsDone = activity?.sessions.filter(s => s.completed_at).length ?? 0;
   return <section className="v2-card" aria-label="Sporcu antrenman ve beslenme takibi">
     <div className="v2-section-heading"><div><h2>Sporcu aktivite takibi</h2><p className="v2-muted">Son 7 günün antrenmanı ve bugün işaretlenen öğünler.</p></div><button type="button" className="v2-button secondary" onClick={() => void load()} disabled={loading}>Yenile</button></div>
@@ -49,9 +63,9 @@ export default function AthleteActivity({ athletes, plans }: { athletes: Profile
     </label>
     {loading && <p className="v2-muted">Kayıtlar yükleniyor…</p>}
     {error && <p className="v2-error" role="alert">{error}</p>}
-    {activity && !loading && !error && <>
+    {activity && loadedScope === scope && !loading && !error && <>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, margin: "16px 0" }}>
-        <div className="v2-card"><span className="v2-muted">Bugünkü öğünler</span><h3>{mealsDone} / {plannedMeals.length}</h3></div>
+        <div className="v2-card"><span className="v2-muted">Bugünkü öğünler</span><h3>{menu.mode === "unavailable" ? "Plan kontrol edilmeli" : `${mealsDone} / ${plannedMeals.length}`}</h3></div>
         <div className="v2-card"><span className="v2-muted">7 günde antrenman</span><h3>{workoutsDone}</h3></div>
         <div className="v2-card"><span className="v2-muted">Kaydedilen set (son 30)</span><h3>{activity.sets.length}{activity.sets.length === 30 ? "+" : ""}</h3></div>
       </div>

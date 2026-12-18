@@ -5,10 +5,11 @@ import { createClient } from "@/utils/supabase/client";
 import { coachFollowUpWindow } from "@/lib/coaching/coach-followups";
 import { coachTodayLoadPhase, coachTodayLoadScope, coachTodaySummary } from "@/lib/coaching/coach-today-status";
 import { normalizeNutrition } from "@/lib/coaching/nutrition";
+import { mealWasCompleted, selectDailyNutrition } from "@/lib/coaching/weekly-nutrition";
 import styles from "./coach-today-tracker.module.css";
 
 type Athlete = { id: string; full_name: string | null; email?: string | null; status?: string | null };
-type Plan = { id: string; athlete_id: string; is_active: boolean; plan_data: unknown };
+type Plan = { id: string; coach_id: string; athlete_id: string; is_active: boolean; plan_data: unknown };
 type Daily = { athlete_id: string; water_liters: number | null; steps: number | null; closed_at: string | null };
 type MealLog = { athlete_id: string; entry_key: string; payload: unknown };
 type Workout = { athlete_id: string; completed_at: string | null };
@@ -16,11 +17,6 @@ type TrackerLoad =
   | { scope: string; status: "loading" | "error" }
   | { scope: string; status: "ready"; daily: Daily[]; meals: MealLog[]; workouts: Workout[]; refreshedAt: number }
   | null;
-
-function isMealDone(payload: unknown): boolean {
-  return typeof payload === "object" && payload !== null && !Array.isArray(payload)
-    && (payload as { done?: unknown }).done === true;
-}
 
 function displayName(athlete: Athlete) {
   return athlete.full_name?.trim() || athlete.email?.split("@")[0] || "Sporcu";
@@ -103,11 +99,10 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
 
   const dailyMap = new Map((snapshot?.daily ?? []).map(row => [row.athlete_id, row]));
   const workoutSet = new Set((snapshot?.workouts ?? []).filter(row => !!row.completed_at).map(row => row.athlete_id));
-  const completedByAthlete = new Map<string, Set<string>>();
+  const completedByAthlete = new Map<string, Map<string, unknown>>();
   for (const meal of snapshot?.meals ?? []) {
-    if (!isMealDone(meal.payload)) continue;
-    const keys = completedByAthlete.get(meal.athlete_id) || new Set<string>();
-    keys.add(meal.entry_key);
+    const keys = completedByAthlete.get(meal.athlete_id) || new Map<string, unknown>();
+    keys.set(meal.entry_key,meal.payload);
     completedByAthlete.set(meal.athlete_id, keys);
   }
   const closedCount = active.filter(a => !!dailyMap.get(a.id)?.closed_at).length;
@@ -115,11 +110,11 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
 
   const entries = active.map(athlete => {
     const row = dailyMap.get(athlete.id);
-    const plans = nutritionPlans.filter(p => p.athlete_id === athlete.id && p.is_active);
-    const expected = plans.flatMap(plan => normalizeNutrition(plan.plan_data, plan.id).map(meal => ({key: plan.id + ":" + meal.id, legacy: meal.legacy_entry})));
-    const done = completedByAthlete.get(athlete.id) || new Set<string>();
-    const eaten = expected.filter(meal => done.has(meal.key) || (meal.legacy && done.has(meal.legacy))).length;
-    return { athlete, row, eaten, expected: expected.length, trained: workoutSet.has(athlete.id), finished: !!row?.closed_at };
+    const menu = selectDailyNutrition(nutritionPlans.filter(p => p.athlete_id === athlete.id), day);
+    const expected = menu.plans.flatMap(plan => normalizeNutrition(plan.plan_data, plan.id).map(meal => ({planId: plan.id, meal})));
+    const done = completedByAthlete.get(athlete.id) || new Map<string, unknown>();
+    const eaten = expected.filter(entry => mealWasCompleted(done, entry.planId, entry.meal)).length;
+    return { athlete, row, eaten, menuUnavailable:menu.mode === "unavailable", expected: expected.length, trained: workoutSet.has(athlete.id), finished: !!row?.closed_at };
   });
   const visible = entries.filter(item => {
     const match = displayName(item.athlete).toLocaleLowerCase("tr-TR").includes(query.trim().toLocaleLowerCase("tr-TR"));
@@ -146,13 +141,13 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
       {active.length > 0 && phase === "error" && <p className="v2-error" role="alert">Bugünkü takip kayıtları yüklenemedi. Yenile'ye basarak tekrar dene.</p>}
       {active.length > 0 && (phase === "idle" || phase === "loading") && <p className="v2-muted" role="status">Günlük kayıtlar yükleniyor…</p>}
       {snapshot && <div className={styles.cards}>
-        {visible.map(({athlete,row,eaten,expected,trained,finished}) => <article key={athlete.id} className={styles.card}>
+        {visible.map(({athlete,row,eaten,expected,trained,finished,menuUnavailable}) => <article key={athlete.id} className={styles.card}>
           <div className={styles.cardTop}>
             <div className={styles.identity}><span className={styles.avatar} aria-hidden="true">{displayName(athlete).slice(0,1).toLocaleUpperCase("tr-TR")}</span><div><strong>{displayName(athlete)}</strong><small>{finished ? "Gün sonu bilgisi geldi" : "Gün sonu bilgisi yok"}</small></div></div>
             <span className={finished ? styles.done : styles.pending}>{finished ? "Bildirildi" : "Bildirilmedi"}</span>
           </div>
           <div className={styles.metrics}>
-            <div><span>Öğünler</span><strong>{expected ? eaten + " / " + expected : "Plan yok"}</strong></div>
+            <div><span>Öğünler</span><strong>{menuUnavailable ? "Plan kontrol edilmeli" : expected ? eaten + " / " + expected : "Plan yok"}</strong></div>
             <div><span>Su</span><strong>{row?.water_liters == null ? "Kayıt yok" : Number(row.water_liters).toLocaleString("tr-TR") + " L"}</strong></div>
             <div><span>Adım</span><strong>{row?.steps == null ? "Kayıt yok" : Number(row.steps).toLocaleString("tr-TR")}</strong></div>
             <div><span>Antrenman</span><strong>{trained ? "Tamamlandı" : "Kayıt yok"}</strong></div>

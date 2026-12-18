@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { normalizeNutrition } from "@/lib/coaching/nutrition";
+import { mealWasCompleted, selectDailyNutrition } from "@/lib/coaching/weekly-nutrition";
 import {
   adjustWater, canSaveDailyMission, dailyCompletion, dailyMissionCalendar, dailyMissionLoadPhase,
   dailyMissionLoadScope, istanbulDay, selectDailyMissionDate, syncDailyMissionCalendar,
@@ -11,7 +12,7 @@ import type { Profile } from "@/lib/coaching/types";
 import styles from "./daily-mission.module.css";
 
 type Draft = { water_liters: string; steps: string; cardio_minutes: string; sleep_hours: string; energy_level: string; notes: string };
-type Summary = { meals: number; eaten: number; workouts: number };
+type Summary = { meals: number; eaten: number; workouts: number; mealPlanUnavailable?: boolean };
 type MissionLoad = { scope: string; phase: "loading" } | { scope: string; phase: "error"; message: string }
   | { scope: string; phase: "ready"; draft: Draft; summary: Summary; closedAt: string | null };
 type Feedback = { scope: string; kind: "notice" | "error"; message: string };
@@ -67,13 +68,14 @@ function DailyMissionView({ athleteId, profile, onNavigate }: MissionProps) {
       const db=createClient();
       const [daily,plans,logs,workouts]=await Promise.all([
         db.from("daily_logs").select("water_liters,steps,cardio_minutes,sleep_hours,energy_level,notes,closed_at").eq("athlete_id",athleteId).eq("log_date",date).maybeSingle(),
-        db.from("nutrition_plans").select("id,plan_data").eq("athlete_id",athleteId).eq("is_active",true).limit(30),
+        db.from("nutrition_plans").select("id,plan_data,coach_id,athlete_id,is_active").eq("athlete_id",athleteId).eq("is_active",true).limit(30),
         db.from("ua_v2_logs").select("entry_key,payload").eq("athlete_id",athleteId).eq("kind","meal").eq("log_date",date).limit(2000),
         db.from("workout_sessions").select("id",{count:"exact",head:true}).eq("athlete_id",athleteId).eq("log_date",date).not("completed_at","is",null),
       ]);
       const issue=daily.error||plans.error||logs.error||workouts.error;
       if(issue)throw issue;
       if(seq!==version.current)return;
+      const menu=selectDailyNutrition(plans.data||[],date);
       const row=daily.data;
       const nextDraft: Draft = row ? {
         water_liters:row.water_liters==null?"":String(row.water_liters),
@@ -84,13 +86,10 @@ function DailyMissionView({ athleteId, profile, onNavigate }: MissionProps) {
         notes:row.notes||"",
       } : empty();
       const logged=new Map((logs.data||[]).map(r=>[r.entry_key,r.payload]));
-      const all=(plans.data||[]).flatMap(plan=>normalizeNutrition(plan.plan_data,plan.id).map(meal=>{
-        const payload=logged.get(plan.id+":"+meal.id)??(meal.legacy_entry?logged.get(meal.legacy_entry):null);
-        return payload&&typeof payload==="object"&&!Array.isArray(payload)&&(payload as {done?:boolean}).done===true;
-      }));
+      const all=menu.plans.flatMap(plan=>normalizeNutrition(plan.plan_data,plan.id).map(meal=>mealWasCompleted(logged, plan.id, meal)));
       setLoad({
         scope, phase: "ready", draft: nextDraft, closedAt: row?.closed_at ?? null,
-        summary: { meals: all.length, eaten: all.filter(Boolean).length, workouts: workouts.count || 0 },
+        summary: { meals: all.length, eaten: all.filter(Boolean).length, workouts: workouts.count || 0, mealPlanUnavailable: menu.mode === "unavailable" },
       });
     } catch (error) {
       if (seq !== version.current) return;
@@ -121,6 +120,7 @@ function DailyMissionView({ athleteId, profile, onNavigate }: MissionProps) {
       return;
     }
     if(finalize){
+      if(summary.mealPlanUnavailable){setMessage("error","Öğün planı netleşmeden günü tamamlandı olarak işaretleyemezsin.");return;}
       const completion=dailyCompletion({
         water:num(nextDraft.water_liters),
         waterTarget:Number(profile.daily_water_target_l||0),
@@ -251,7 +251,7 @@ function DailyMissionView({ athleteId, profile, onNavigate }: MissionProps) {
       })}
       <div className={styles.missionShortcut}>
         <span aria-hidden="true">ÖĞ</span>
-        <div><strong>Öğünler</strong><small>{snapshot?summary.eaten+" / "+summary.meals+" tamamlandı":phase==="loading"?"…":"—"}</small></div>
+        <div><strong>Öğünler</strong><small>{snapshot?(summary.mealPlanUnavailable?"Öğün planı kontrol edilmeli":summary.eaten+" / "+summary.meals+" tamamlandı"):phase==="loading"?"…":"—"}</small></div>
         <button type="button" onClick={()=>onNavigate?.("nutrition")} disabled={!onNavigate}>Aç ↗</button>
         <button type="button" onClick={reload} disabled={busy||phase==="loading"} aria-label="Öğün tamamlanma durumunu yenile" title="Öğünleri yenile">↻</button>
       </div>
@@ -260,7 +260,7 @@ function DailyMissionView({ athleteId, profile, onNavigate }: MissionProps) {
       <button type="button" disabled={!onNavigate} onClick={()=>onNavigate?.("training")}>Antrenmana git</button>
       <span>{snapshot ? (summary.workouts ? "✓ "+summary.workouts+" antrenman tamamlandı" : "Antrenmanı programından kaydet") : phase==="loading"?"Yükleniyor…":"Kayıt alınamadı"}</span>
     </div>
-    {!editable&&<p className={styles.archived} role="status">Bu gün arşivlendi. Geçmiş kayıtları görüntüleyebilirsin, ancak değiştiremezsin.</p>}
+    {date!==today&&<p className={styles.archived} role="status">Bu gün arşivlendi. Geçmiş kayıtları görüntüleyebilirsin, ancak değiştiremezsin.</p>}
     {closedAt&&<p className={styles.success} role="status">✓ Gün sonu tamamlandı · {new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"short",timeStyle:"short"}).format(new Date(closedAt))}</p>}
     <form className={styles.form} onSubmit={(e:FormEvent)=>{e.preventDefault();void save(false);}}>
       <details className={styles.optionalNote}>

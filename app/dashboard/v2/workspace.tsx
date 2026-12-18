@@ -13,6 +13,7 @@ import { ProgressPanel } from "./progress";
 import { MessagesPanel } from "./messages";
 import { ProfilePanel } from "./profile";
 import { DailyMission } from "./daily-mission";
+import { HomeActions } from "./home-actions";
 import { AnnouncementBoard } from "./announcement-board";
 import { GamePanel } from "./gamification";
 import { CommandCore, type CommandTab, type GameDestination } from "./command-core";
@@ -66,6 +67,8 @@ export default function Workspace({ initialProfile, privateMediaIds = [] }: { in
   const [error, setError] = useState("");
   const loadVersion = useRef(0);
   const previousTab = useRef<Tab>("overview");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focusAfterHomeAction = useRef(false);
   const lastNewestActivePlanId = useRef<string | null>(null);
 
   const navigate = useCallback((next: Tab) => {
@@ -81,6 +84,18 @@ export default function Workspace({ initialProfile, privateMediaIds = [] }: { in
     // "Smooth" on every tab made mobile transitions appear unresponsive.
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [coach]);
+
+  const navigateFromHome = useCallback((next: Tab) => {
+    focusAfterHomeAction.current = true;
+    navigate(next);
+  }, [navigate]);
+
+  useEffect(() => {
+    if (tab !== "overview" && focusAfterHomeAction.current) {
+      focusAfterHomeAction.current = false;
+      heading.current?.focus({ preventScroll: true });
+    }
+  }, [tab]);
 
   const commandNavigate = useCallback((next: CommandTab, destination?: GameDestination) => {
     if (next === "game" && destination) setGameDestination(old => ({ section: destination, sequence: (old?.sequence ?? 0) + 1 }));
@@ -214,41 +229,16 @@ export default function Workspace({ initialProfile, privateMediaIds = [] }: { in
     </aside>
     <main className={styles.main} id="workspace-content" aria-busy={!ready && syncing} aria-live="off">
       <header className={styles.topbar}><div><span className={styles.mobileBrand}>UNDEFINED<span>.</span></span><span className={styles.breadcrumb}>{coach ? "Koç stüdyosu" : "Sporcu alanı"}<span>/</span><b>{tab === "overview" && !coach ? "Bugün" : labels[tab]}</b></span></div><div className={styles.headerActions}><button type="button" aria-label="Paneli yenile" title="Yenile" onClick={refresh} disabled={syncing}><Icon name="refresh"/></button><button type="button" aria-label={`Bildirimler${unreadAlerts ? `, ${unreadAlerts} okunmamış` : ""}`} onClick={() => navigate("notifications")}><Icon name="bell"/>{unreadAlerts > 0 && <b className={styles.badge}>{unreadAlerts}</b>}</button><button type="button" aria-label={`Mesajlar${stats.unread ? `, ${stats.unread} okunmamış` : ""}`} onClick={() => navigate("messages")}><Icon name="message"/>{stats.unread > 0 && <b className={styles.badge}>{stats.unread}</b>}</button><button type="button" aria-label="Profilimi aç" className={styles.avatar} onClick={() => navigate("profile")}>{name.slice(0, 1).toLocaleUpperCase("tr-TR")}</button></div></header>
-      {tab === "overview" && <section className={styles.previewHero} aria-label="Premium koçluk özeti">
-        <div className={styles.previewHeroText}>
-          <span className={styles.previewPill}>UNDEFINED · PREMIUM KOÇLUK</span>
-          <h2>{coach ? "Koç stüdyon. Daha net, daha hızlı." : "Günün planı. Tek bakışta."}</h2>
-          <p>{coach ? "Öğrencilerin, programların ve bekleyen işlemler tek bir akışta." : "Antrenmanın, öğünlerin ve günlük hedeflerin artık daha kolay ulaşılır."}</p>
-        </div>
-        <button type="button" className={styles.previewHeroButton} onClick={() => navigate(coach ? "athletes" : "training")}>
-          {coach ? "Öğrencilerime git" : "Antrenmanı aç"} <span aria-hidden="true">→</span>
-        </button>
-      </section>}
-      {tab === "overview" && <AnnouncementBoard isCoach={coach}/> }
-      <section className={styles.pageHeading} aria-live="polite" aria-atomic="true"><div><p className={styles.eyebrow}>{coach ? "UNDEFINED · COACHING STUDIO" : "UNDEFINED · ATHLETE CLUB"}</p><h1>{tab === "overview" ? `Merhaba, ${name}` : !coach && tab === "training" ? "Antrenmanım" : !coach && tab === "nutrition" ? "Beslenmem" : pageTitles[tab]}</h1><p>{tab === "overview" ? coach ? "Bugünün planı, sporcuların ve gelişimlerinin tamamı burada." : "Planına odaklan. Her setini, her adımını kaydet." : tab === "athletes" ? "Sporcularını tanı, programlarını ve gelişimlerini yönet." : tab === "training" ? coach ? "Her sporcuya özel, net ve takip edilebilir antrenmanlar." : "Hedeflerini gör; kaldırdığın ağırlığı ve tekrarını kendin kaydet." : tab === "nutrition" ? "Öğünlerin, porsiyonların ve günlük beslenme takibin." : tab === "formcheck" ? "Haftalık formunu tek ekrandan koçuna gönder." : tab === "progress" ? "Ölçümler, haftalık değerlendirmeler ve değişimin." : tab === "game" ? "Antrenman ve öğün kayıtlarını puana çevir, haftalık hedefini tamamla." : tab === "messages" ? coach ? "Sporcularınla iletişimde kal." : "Koçunla mesajlaş ve sorularını paylaş." : tab === "coaching" ? "Hedefine uygun koçluk paketlerini keşfet." : tab === "pricing" ? "Koçluk paketlerinin ve ders ücretlerinin tamamını buradan yönet." : tab === "appointments" ? "PT seanslarını planla, talepleri yönet ve onayları takip et." : tab === "notifications" ? "Sana özel bildirimleri ve hatırlatıcılarını yönet." : tab === "shop" ? "Supplement ürünlerini ve indirim kodunu keşfet." : "Profil bilgilerini buradan güncelleyebilirsin."}</p></div><span className={styles.date}><Icon name="calendar" width={17} height={17}/>{todayLabel}</span></section>
+      <section className={`${styles.pageHeading} ${tab === "overview" ? styles.homeHeading : ""}`} aria-live="polite" aria-atomic="true"><div><p className={styles.eyebrow}>{coach ? "UNDEFINED · COACHING STUDIO" : "UNDEFINED · ATHLETE CLUB"}</p><h1 ref={heading} tabIndex={-1}>{tab === "overview" ? `Merhaba, ${name}` : !coach && tab === "training" ? "Antrenmanım" : !coach && tab === "nutrition" ? "Beslenmem" : pageTitles[tab]}</h1>{tab !== "overview" && <p>{tab === "athletes" ? "Sporcularını tanı, programlarını ve gelişimlerini yönet." : tab === "training" ? coach ? "Her sporcuya özel, net ve takip edilebilir antrenmanlar." : "Hedeflerini gör; kaldırdığın ağırlığı ve tekrarını kendin kaydet." : tab === "nutrition" ? "Öğünlerin, porsiyonların ve günlük beslenme takibin." : tab === "formcheck" ? "Haftalık formunu tek ekrandan koçuna gönder." : tab === "progress" ? "Ölçümler, haftalık değerlendirmeler ve değişimin." : tab === "game" ? "Antrenman ve öğün kayıtlarını puana çevir, haftalık hedefini tamamla." : tab === "messages" ? coach ? "Sporcularınla iletişimde kal." : "Koçunla mesajlaş ve sorularını paylaş." : tab === "coaching" ? "Hedefine uygun koçluk paketlerini keşfet." : tab === "pricing" ? "Koçluk paketlerinin ve ders ücretlerinin tamamını buradan yönet." : tab === "appointments" ? "PT seanslarını planla, talepleri yönet ve onayları takip et." : tab === "notifications" ? "Sana özel bildirimleri ve hatırlatıcılarını yönet." : tab === "shop" ? "Supplement ürünlerini ve indirim kodunu keşfet." : "Profil bilgilerini buradan güncelleyebilirsin."}</p>}</div><span className={styles.date}><Icon name="calendar" width={17} height={17}/>{todayLabel}</span></section>
+      {tab === "overview" && <HomeActions coach={coach} isSunday={isSunday} pending={ready && !error ? stats.pending : null} unread={ready && !error ? stats.unread : null} onSelect={navigateFromHome}/>}
       {error && <div className="v2-error" role="alert">{error} <button className="v2-button secondary" onClick={refresh}>Tekrar dene</button></div>}
       {!ready && <div className="v2-empty" role="status">{syncing ? "Çalışma alanın yükleniyor…" : "Verileri almak için tekrar dene."}</div>}
       {ready && <>
         <section hidden={tab !== "overview"} aria-label={coach ? "Koç özeti" : "Bugünkü özet"}>
 
-          {!coach && isSunday && <section className={styles.formCheckShortcut} aria-label="Form Check hızlı erişim">
-            <div className={styles.formCheckShortcutIcon}><Icon name="camera" width={28} height={28}/></div>
-            <div className={styles.formCheckShortcutText}><span className={styles.eyebrow}>HAFTALIK FORM KONTROLÜ</span><h2>Form Check zamanı.</h2><p>Fotoğraflarını, kilonu ve haftalık durumunu koçuna kolayca gönder.</p></div>
-            <button type="button" className={styles.formCheckShortcutButton} onClick={() => navigate("formcheck")}>Form Check Gönder <span aria-hidden="true">→</span></button>
-          </section>}
-          {coach && <nav className={styles.coachPrimaryActions} aria-label="Koç hızlı erişim">
-            <button type="button" onClick={() => navigate("athletes")}><Icon name="people" width={21} height={21}/><span>Öğrenciler</span></button>
-            <button type="button" onClick={() => navigate("training")}><Icon name="training" width={21} height={21}/><span>Program hazırla</span></button>
-            <button type="button" onClick={() => navigate("formcheck")}><Icon name="camera" width={21} height={21}/><span>Form kontrolleri</span>{stats.pending > 0 && <small>{stats.pending} bekliyor</small>}</button>
-            <button type="button" onClick={() => navigate("messages")}><Icon name="message" width={21} height={21}/><span>Mesajlar</span>{stats.unread > 0 && <small>{stats.unread} yeni</small>}</button>
-          </nav>}
-          {!coach && <nav className={styles.athleteQuickNav} aria-label="Bugünkü hızlı işlemler">
-            <button type="button" onClick={() => navigate("training")}><Icon name="training" width={19} height={19}/><span>Antrenmanım</span></button>
-            <button type="button" onClick={() => navigate("nutrition")}><Icon name="nutrition" width={19} height={19}/><span>Öğünlerim</span></button>
-            <button type="button" onClick={() => navigate("progress")}><Icon name="progress" width={19} height={19}/><span>Gelişimim</span></button>
-          </nav>}
+          {coach && <details className={styles.coachAccordion} open><summary><strong>Öğrenci takibi</strong><span>Günlük durum ve kontroller</span></summary><div className={styles.coachAccordionBody}><CoachCommandCenter coachId={profile.id} athletes={contacts} nutritionPlans={nutrition} onAthlete={setSelectedAthlete} onTab={navigate} onViewed={refresh} onOpenCheckin={(athleteId, checkinId) => { setSelectedAthlete(athleteId); setFocusedCheckinId(checkinId); navigate("formcheck"); }}/><CoachTodayTracker athletes={contacts} nutritionPlans={nutrition} onSelect={(id) => { setSelectedAthlete(id); navigate("progress"); }}/></div></details>}
+          {tab === "overview" && <AnnouncementBoard isCoach={coach}/>}
           {!coach && <DailyMission athleteId={profile.id} profile={profile} onNavigate={navigate}/> }
-          {coach && <details className={styles.coachAccordion} open><summary><strong>Öğrenci takibi</strong><span>Günlük durum ve kontroller</span></summary><div className={styles.coachAccordionBody}><CoachCommandCenter coachId={profile.id} athletes={contacts} nutritionPlans={nutrition} onAthlete={setSelectedAthlete} onTab={navigate} onOpenCheckin={(athleteId, checkinId) => { setSelectedAthlete(athleteId); setFocusedCheckinId(checkinId); navigate("formcheck"); }}/><CoachTodayTracker athletes={contacts} nutritionPlans={nutrition} onSelect={(id) => { setSelectedAthlete(id); navigate("progress"); }}/></div></details>}
           <details className={styles.coachAccordion} ><summary><strong>{coach ? "Takım istatistikleri" : "İlerleme ve istatistikler"}</strong><span>Detayları göster</span></summary><div className={styles.coachAccordionBody}>
           <div className={styles.stats}>
             <Stat icon={coach ? "people" : "training"} label={coach ? "Sporcuların" : "Antrenman planın"} value={coach ? contacts.length : activeTraining.length} detail={coach ? "Birlikte gelişiyoruz" : stats.activePlan ? "Antrenmanın devam ediyor" : "Sana özel planlar"}/>
@@ -258,6 +248,18 @@ export default function Workspace({ initialProfile, privateMediaIds = [] }: { in
           <div className={styles.overviewGrid}><div className={styles.focusCard}><div className={styles.focusIcon}><Icon name="training" width={40} height={40}/></div><span className={styles.eyebrow}>{coach ? "PROGRAM STÜDYOSU" : stats.activePlan ? "KALDIĞIN YERDEN" : "BUGÜNKÜ ODAĞIN"}</span><h2>{coach ? "Her sporcuya özel." : currentPlan?.title || "Yeni bir başlangıç."}</h2><p>{coach ? "Antrenman ve beslenme programlarını oluştur, sporcularına ata, sonuçlarını birlikte takip et." : currentPlan ? "Koçunun hedefleri yanında. Gerçek ağırlık ve tekrarlarını her setin sonunda kaydet." : "Koçun program atadığında burada göreceksin. Bu sırada profilini ve başlangıç ölçümlerini tamamlayabilirsin."}</p><div className={styles.heroActions}><button className="v2-button" onClick={() => navigate(coach || currentPlan ? "training" : "profile")}><Icon name={coach ? "plus" : "training"}/>{coach ? "Antrenman yaz" : stats.activePlan ? "Antrenmana devam et" : currentPlan ? "Programımı aç" : "Profilimi tamamla"}</button><button className="v2-button secondary" onClick={() => navigate("nutrition")}><Icon name="nutrition"/>{coach ? "Beslenme yaz" : "Öğünlerim"}</button></div></div><div className={styles.weekCard}><span className={styles.eyebrow}>SON 7 GÜN</span><h2>Antrenman ritmi</h2><div className={styles.largeNumber}>{stats.sessions}<span>tamamlanan antrenman</span></div><p>{coach ? "Sporcularının tamamladığı antrenmanları gelişim alanında inceleyebilirsin." : "Her tamamlanan antrenman, gelişim geçmişine kaydedilir."}</p><button className="v2-button secondary" onClick={() => navigate("progress")}>Gelişimi incele</button></div></div>
           </div></details>
           {coach ? <details className={styles.coachAccordion}><summary><strong>Öğrenci listesi</strong><span>Son eklenenleri göster</span></summary><div className={styles.coachAccordionBody}><section className="v2-card"><div className="v2-section-heading"><h2>Sporcularına bir bakış</h2><button className="v2-button secondary" onClick={() => navigate("athletes")}>Tüm sporcular</button></div>{contacts.length ? <div className={styles.quickList}>{contacts.slice(0, 5).map(person => <button key={person.id} onClick={() => { setSelectedAthlete(person.id); navigate("progress"); }}><span className={styles.avatar}>{displayName(person).slice(0, 2).toLocaleUpperCase("tr-TR")}</span><span><strong>{displayName(person)}</strong><small>{person.goal || person.email}</small></span><span className={styles.pill}>{training.filter(p => p.athlete_id === person.id && p.is_active).length} program</span></button>)}</div> : <Empty title="İlk sporcunu ekle" text="Güvenli davet bağlantını paylaş; öğrenci kendi hesabından onaylasın." action="Sporcu ekle" onClick={() => navigate("athletes")}/>}</section></div></details> : null }
+          <details className={styles.coachAccordion}><summary><strong>Koçluk alanı hakkında</strong><span>Tanıtımı göster</span></summary><div className={styles.coachAccordionBody}>
+            <section className={styles.previewHero} aria-label="Premium koçluk özeti">
+              <div className={styles.previewHeroText}>
+                <span className={styles.previewPill}>UNDEFINED · PREMIUM KOÇLUK</span>
+                <h2>{coach ? "Koç stüdyon. Daha net, daha hızlı." : "Günün planı. Tek bakışta."}</h2>
+                <p>{coach ? "Öğrencilerin, programların ve bekleyen işlemler tek bir akışta." : "Antrenmanın, öğünlerin ve günlük hedeflerin artık daha kolay ulaşılır."}</p>
+              </div>
+              <button type="button" className={styles.previewHeroButton} onClick={() => navigate(coach ? "athletes" : "training")}>
+                {coach ? "Öğrencilerime git" : "Antrenmanı aç"} <span aria-hidden="true">→</span>
+              </button>
+            </section>
+          </div></details>
         </section>
         {!coach && visited.includes("coaching") && <section hidden={tab !== "coaching"}><AthleteOnlineCoaching athleteId={profile.id} isLinked={contacts.length > 0}/></section>}
         {coach && visited.includes("pricing") && <section hidden={tab !== "pricing"} aria-label="Fiyat yönetimi"><CoachPackagePrices/></section>}

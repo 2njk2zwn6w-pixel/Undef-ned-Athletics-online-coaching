@@ -12,13 +12,15 @@ import { ExercisePicker } from "./exercise-picker";
 import { ExerciseGuide } from "./exercise-guide";
 import styles from "./programs.module.css";
 
+import { replaceNutritionMeals } from "@/lib/coaching/weekly-nutrition";
+
 type Kind = "training" | "nutrition";
 type TrainingTemplate = { id:string; coach_id:string; title:string; notes:string; plan_data:TrainingDay[]; updated_at:string };
 type NutritionTemplate = { id:string; coach_id:string; title:string; notes:string; plan_data:NutritionMeal[]; calories:number|null; protein_g:number|null; carbs_g:number|null; fats_g:number|null; updated_at:string };
 type Targets = Record<keyof Nutrients, string>;
 type Draft = {
   id: string | null; revision: string | null; kind: Kind; title: string; notes: string;
-  athleteId: string; days: TrainingDay[]; meals: NutritionMeal[]; targets: Targets; dirty: boolean;
+  athleteId: string; days: TrainingDay[]; meals: NutritionMeal[]; targets: Targets; dirty: boolean; nutritionEnvelope?: unknown;
 };
 const emptyTargets = (): Targets => ({ calories: "", protein_g: "", carbs_g: "", fats_g: "" });
 const newId = () => crypto.randomUUID();
@@ -345,7 +347,7 @@ export function CoachPrograms({ coachId, athletes, initialAthleteId, initialKind
     let days = kind === "training" ? normalizeTraining(plan.plan_data, plan.id) : [];
     let meals = kind === "nutrition" ? normalizeNutrition(plan.plan_data, plan.id) : [];
     if (copy) { days = days.map(day => ({ ...day, id: newId(), exercises: day.exercises.map(({ legacy_entry: _legacy, ...exercise }) => ({ ...exercise, id: newId() })) })); meals = copyNutrition(meals, newId); }
-    setDrafts(current => ({ ...current, [context]: { id: copy ? null : plan.id, revision: copy ? null : plan.updated_at, kind, title: `${plan.title}${copy ? " · Kopya" : ""}`.slice(0, 120), notes: (kind === "training" ? plan.description : plan.notes) ?? "", athleteId, days, meals, targets: Object.fromEntries(NUTRIENTS.map(key => [key, plan[key] != null ? String(plan[key]) : ""])) as Targets, dirty: copy } })); setError(""); setNotice(copy ? "Kopya taslak hazır. Sporcu seçip kaydettiğinde ayrı bir program atanır." : "");
+    setDrafts(current => ({ ...current, [context]: { id: copy ? null : plan.id, revision: copy ? null : plan.updated_at, kind, title: `${plan.title}${copy ? " · Kopya" : ""}`.slice(0, 120), notes: (kind === "training" ? plan.description : plan.notes) ?? "", athleteId, days, meals, ...(kind === "nutrition" && !copy ? { nutritionEnvelope: plan.plan_data } : {}), targets: Object.fromEntries(NUTRIENTS.map(key => [key, plan[key] != null ? String(plan[key]) : ""])) as Targets, dirty: copy } })); setError(""); setNotice(copy ? "Kopya taslak hazır. Sporcu seçip kaydettiğinde ayrı bir program atanır." : "");
   }
   async function toggleActive(plan: CoachingPlan) {
     if (pending.current || !confirm(plan.is_active ? `“${plan.title}” arşivlensin mi? Sporcu aktif programlarında görmeyecek; kayıtları korunacak.` : `“${plan.title}” tekrar aktif olsun mu?`)) return;
@@ -380,7 +382,7 @@ export function CoachPrograms({ coachId, athletes, initialAthleteId, initialKind
           if (value !== null && (!Number.isFinite(value) || value < 0 || value > (key === "calories" ? 30000 : 99999))) throw new Error("Günlük hedef değerlerini kontrol et.");
           macros[key] = value === null ? null : key === "calories" ? Math.round(value) : Math.round(value * 100) / 100;
         }
-        const payload = { ...base, notes: draft.notes.trim(), plan_data: cleanNutritionAmounts(draft.meals), ...macros };
+        const payload = { ...base, notes: draft.notes.trim(), plan_data: replaceNutritionMeals(draft.nutritionEnvelope, cleanNutritionAmounts(draft.meals)), ...macros };
         const result = draft.id
           ? await db.from("nutrition_plans").update(payload).eq("id", draft.id).eq("coach_id", coachId).eq("athlete_id", athleteId).eq("updated_at", draft.revision!).select("*").single()
           : await db.from("nutrition_plans").insert({ ...payload, is_active: true }).select("*").single();
