@@ -4,8 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 
 type Level = "standard" | "advanced";
-type Athlete = { id: string; full_name?: string | null; status?: string | null };
+type Athlete = { id: string; full_name?: string | null; email?: string | null; status?: string | null };
 type Grant = { athlete_id: string; coaching_level: Level; is_active: boolean };
+const athleteLabel = (athlete: Athlete) => athlete.full_name?.trim() || athlete.email?.trim() || "";
 
 export default function ManualCoachingAccess({ coachId, athletes }: { coachId: string; athletes: Athlete[] }) {
   const [allowed, setAllowed] = useState(false);
@@ -36,12 +37,12 @@ export default function ManualCoachingAccess({ coachId, athletes }: { coachId: s
   }, [coachId]);
 
   useEffect(() => { void load(); }, [load]);
-  const person = athletes.find(x => x.id === selected && x.status === "active");
+  const person = athletes.find(x => x.id === selected && x.status === "active" && athleteLabel(x));
   const current = grants.find(x => x.athlete_id === person?.id);
 
   async function save(active: boolean) {
     if (!person || !loaded || busy || (!active && !current)) return;
-    const name = person.full_name?.trim() || "İsimsiz öğrenci";
+    const name = athleteLabel(person);
     if (!window.confirm(active ? `${name} için ücretsiz, süresiz koçluk tanımlansın mı? Ödeme kaydı açılmaz.`
       : `${name} için süresiz üyelik kaldırılsın mı? Öğrenci hesabı, mevcut ücretli paket ve programlar değişmez.`)) return;
     setBusy(true); setError(""); setMessage("");
@@ -70,9 +71,11 @@ export default function ManualCoachingAccess({ coachId, athletes }: { coachId: s
         setSelected(id); setLevel(grants.find(x => x.athlete_id === id)?.coaching_level ?? "standard"); setMessage(""); setError("");
       }}>
         <option value="">Öğrenci seç</option>
-        {athletes.filter(a => a.status === "active").map(a => <option key={a.id} value={a.id}>{a.full_name?.trim() || "İsimsiz öğrenci"}</option>)}
+        {athletes.filter(a => a.status === "active" && athleteLabel(a)).map(a => <option key={a.id} value={a.id}>{athleteLabel(a)}</option>)}
       </select>
     </label>
+    {!athletes.some(a => a.status === "active" && athleteLabel(a)) && <p className="v2-muted">Seçilebilir öğrenci yok. Öğrencinin aktif bağlantısını ve profilini kontrol et.</p>}
+    {person && !person.full_name?.trim() && <p className="v2-muted">Bu öğrenci profilinde ad henüz kayıtlı değil. Şimdilik e-posta ile gösteriliyor.</p>}
     {person && <div style={{ display: "grid", gap: 8 }}>
       {current?.is_active && <p>Süresiz üyelik aktif.</p>}
       <label className="v2-field">Koçluk seviyesi
