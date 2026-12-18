@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import {createClient} from "@/utils/supabase/client";
+import {istanbulScheduledIso} from "@/lib/coaching/istanbul-scheduling";
 type Entry={id:string;title:string;body:string;scheduled_at:string;sent_at:string|null};
 export default function DailyMotivation(){
  const [allowed,setAllowed]=useState(false),[title,setTitle]=useState("Günlük Motivasyon"),[body,setBody]=useState(""),[when,setWhen]=useState(""),[items,setItems]=useState<Entry[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
@@ -13,10 +14,15 @@ export default function DailyMotivation(){
  useEffect(()=>{void refresh().catch(e=>setError(e.message));},[refresh]);
  async function send(){
   if(busy||!body.trim())return;
-  if(!window.confirm(when?"Mesaj belirtilen tarihe planlansın mı?":"Bu mesaj yalnızca aktif öğrencilerinize gönderilmek üzere kuyruğa alınsın mı?"))return;
+  let date:string|null=null;
+  try{date=when?istanbulScheduledIso(when):null;}
+  catch(e){setNotice("");setError(e instanceof Error?e.message:"Geçerli bir planlama zamanı seç.");return;}
+  const confirmation=date
+   ? `Mesaj ${new Date(date).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"medium",timeStyle:"short"})} Türkiye saatine planlansın mı?`
+   : "Bu mesaj yalnızca aktif öğrencilerinize gönderilmek üzere kuyruğa alınsın mı?";
+  if(!window.confirm(confirmation))return;
   setBusy(true);setError("");setNotice("");
   try{
-   const date=when?new Date(when).toISOString():null;
    const {error:e}=await createClient().rpc("ua_daily_motivation_create",{p_title:title,p_body:body,p_scheduled_at:date});
    if(e)throw e;
    setBody("");setWhen("");setNotice("Mesaj kaydedildi. Gönderim zamanında sunucu görevi çalıştığında dağıtılacak.");await refresh();
