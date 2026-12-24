@@ -5,6 +5,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { findExerciseGuide } from "@/lib/coaching/exercise-guides";
 import { safeExerciseImageUrl, safeVideoUrl } from "@/lib/coaching/workouts";
 import styles from "./exercise-guide.module.css";
+import { findExercise3D } from "@/lib/coaching/talktofit-catalog";
+import { Exercise3DPlayer } from "./exercise-3d";
 
 const GUIDE_OPENED = "undefined:exercise-guide-opened";
 
@@ -96,6 +98,7 @@ function VisualGuide({ image, name, variant, labels, id, custom = false, hasCues
 /** Media mounts only when a guide is opened; release animations are controllable and loop muted. */
 export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseName: string; videoUrl?: string; imageUrl?: string }) {
   const guide = findExerciseGuide(exerciseName), video = safeVideoUrl(videoUrl);
+  const exercise3D = findExercise3D(exerciseName);
   const customImageUrl = safeExerciseImageUrl(imageUrl);
   const hasCustomImage = !!imageUrl?.trim();
   const rawId = useId(), id = `guide-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -119,22 +122,23 @@ export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseNa
   const source = !video ? YOUTUBE_EXERCISE_REFERENCES.get(sourceKey) : undefined;
   const sourceVideo = source && <ExerciseSourceVideo key={source.id} {...source} />;
   const coachVideo = video && <a className={styles.coachVideo} href={video} target="_blank" rel="noopener noreferrer"><span className={styles.videoCopy}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg><span>Koçun videosunu izle</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>;
-  if (!guide && !hasCustomImage) return coachVideo || sourceVideo || null;
+  if (!guide && !hasCustomImage && !exercise3D) return coachVideo || sourceVideo || null;
   const catalogImage = guide?.image && guide.image.src && Number.isFinite(guide.image.width) && guide.image.width > 0 && Number.isFinite(guide.image.height) && guide.image.height > 0 ? guide.image : undefined;
   const image: GuideImage | undefined = customImageUrl ? { src: customImageUrl, alt: `${exerciseName} için koçun eklediği görsel`, width: 1600, height: 900 } : hasCustomImage ? undefined : catalogImage;
   const positionLabels = hasCustomImage ? undefined : guide?.positionLabels;
-  const title = animation ? (animation.preview ? "Hareket animasyonu · önizleme" : "Hareket animasyonu") : customImageUrl ? "Koçun eklediği görsel" : image ? guide?.image.renderMode === "svg-diagram" ? "Şematik pozisyon rehberi" : "3D pozisyon rehberi" : guide ? "Teknik ipuçları" : "Koçun eklediği görsel";
+  const title = exercise3D ? "3D hareket animasyonu" : animation ? (animation.preview ? "Hareket animasyonu · önizleme" : "Hareket animasyonu") : customImageUrl ? "Koçun eklediği görsel" : image ? guide?.image.renderMode === "svg-diagram" ? "Şematik pozisyon rehberi" : "3D pozisyon rehberi" : guide ? "Teknik ipuçları" : "Koçun eklediği görsel";
 
   return <section className={`${styles.guide} ${open ? styles.open : ""}`} aria-label={`${exerciseName} hareket rehberi`}>
     <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={id} onClick={toggle}>
-      <span className={styles.guideBadge}><PictureIcon /></span><span className={styles.toggleCopy}><strong>{title}</strong><small>{hasCustomImage ? exerciseName : guide?.equipment}</small></span><svg className={styles.chevron} viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d={open ? "m5 12 5-5 5 5" : "m5 8 5 5 5-5"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <span className={styles.guideBadge}><PictureIcon /></span><span className={styles.toggleCopy}><strong>{title}</strong><small>{exercise3D ? exercise3D.name : hasCustomImage ? exerciseName : guide?.equipment}</small></span><svg className={styles.chevron} viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d={open ? "m5 12 5-5 5 5" : "m5 8 5 5 5-5"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
     {open && <div id={id} className={styles.content}>
       <div className={styles.visualHeading}><span>{animation ? (animation.preview ? "UNDEFINED ATHLETICS · ÖNİZLEME" : "UNDEFINED ATHLETICS · ANİMASYON") : hasCustomImage ? "KOÇUN GÖRSELİ" : image ? guide?.image.renderMode === "svg-diagram" ? "ŞEMATİK POZİSYON REHBERİ" : "3D POZİSYON REHBERİ" : "HAREKET DETAYI"}</span><span>{guide?.category ?? exerciseName}</span></div>
+      {exercise3D && <Exercise3DPlayer key={exercise3D.id} exercise={exercise3D}/>}
       {animation && failedAnimation !== animation.src ? <video key={animation.src} src={animation.src} poster={animation.poster}
-        controls muted loop autoPlay playsInline preload="metadata" aria-label={exerciseName + " hareket animasyonu"}
+        controls muted loop autoPlay={!exercise3D} playsInline preload="metadata" aria-label={exerciseName + " hareket animasyonu"}
         style={{ width: "100%", height: "auto", aspectRatio: "1 / 1", display: "block", borderRadius: 12, background: "#181818" }}
-        onError={() => setFailedAnimation(animation.src)} /> : image ? <VisualGuide key={image.src} image={image} name={exerciseName} variant={hasCustomImage ? undefined : guide?.variant} labels={animation ? undefined : positionLabels} id={id} custom={hasCustomImage} hasCues={!!guide} /> : <MissingImage invalid={hasCustomImage && !customImageUrl} hasCues={!!guide} />}
+        onError={() => setFailedAnimation(animation.src)} /> : image ? <VisualGuide key={image.src} image={image} name={exerciseName} variant={hasCustomImage ? undefined : guide?.variant} labels={animation ? undefined : positionLabels} id={id} custom={hasCustomImage} hasCues={!!guide} /> : exercise3D && !hasCustomImage ? null : <MissingImage invalid={hasCustomImage && !customImageUrl} hasCues={!!guide} />}
       {guide && guide.cues.length > 0 && <div className={styles.cues}>
         <span className={styles.variant}>{guide.variant}</span><p className={styles.muscles}>{guide.muscles}</p>
         <ol>{guide.cues.map(cue => <li key={cue}>{cue}</li>)}</ol>
