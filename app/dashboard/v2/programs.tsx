@@ -8,6 +8,7 @@ import { EXERCISE_GUIDES, findExerciseGuide } from "@/lib/coaching/exercise-guid
 import { cleanNutritionAmounts, copyNutrition, effectivePieceGrams, displayPortionAmount, formatNutrient, NUTRIENTS, NUTRIENT_LABELS, normalizeNutrition, portionNote, portionNutrition, summarizeNutrition, validateNutrition, type LibraryFood, type Nutrients, type NutritionFood, type NutritionMeal, type NutritionPortion } from "@/lib/coaching/nutrition";
 import { Icon } from "./icons";
 import { ExercisePicker } from "./exercise-picker";
+import { findExercise3D } from "@/lib/coaching/talktofit-catalog";
 import { ExerciseGuide } from "./exercise-guide";
 import styles from "./programs.module.css";
 
@@ -184,7 +185,7 @@ function TrainingEditor({ days, onChange }: { days: TrainingDay[]; onChange: (da
     <div className={styles.sectionBody}><Field label="Gün adı"><input className="v2-input" required maxLength={80} value={day.day} onChange={e => editDay(day.id, { day: e.target.value })} placeholder="Örn. Üst vücut A" /></Field>
       {day.exercises.map((exercise, exerciseIndex) => <div className={styles.exercise} key={exercise.id}><div className={styles.rowHead}><div className={styles.itemTitle}><Icon name="training"/><h4>{exercise.name || "Yeni hareket"}</h4>{findExerciseGuide(exercise.name) && <span>{findExerciseGuide(exercise.name)?.category}</span>}</div><RowActions index={exerciseIndex} total={day.exercises.length} label="Egzersizi" onMove={direction => editDay(day.id, { exercises: move(day.exercises, exerciseIndex, direction) })} onRemove={() => editDay(day.id, { exercises: day.exercises.filter(item => item.id !== exercise.id) })} /></div>
         <Field label="Egzersiz"><input className="v2-input" required maxLength={120} list="undefined-exercise-library" value={exercise.name} onChange={e => editExercise(day, exercise.id, { name: e.target.value })} placeholder="Egzersiz ara veya kendi adını yaz" /></Field>
-        <ExercisePicker exerciseName={exercise.name} imageUrl={exercise.imageUrl} onSelect={guide => editExercise(day, exercise.id, {
+        <ExercisePicker exerciseName={exercise.name} imageUrl={exercise.imageUrl} onSelect3D={name=>editExercise(day,exercise.id,{name,...(findExercise3D(exercise.name)?.name===name?{}:{imageUrl:undefined,video_url:undefined,notes:""})})} onSelect={guide => editExercise(day, exercise.id, {
           name: guide.name,
           ...(findExerciseGuide(exercise.name)?.id === guide.id ? {} : { imageUrl: undefined, video_url: undefined, notes: "" }),
         })}/>

@@ -7,6 +7,9 @@ import { EXERCISE_GUIDES, findExerciseGuide, normalizeExerciseAlias, type Exerci
 import { safeExerciseImageUrl } from "@/lib/coaching/workouts";
 import { Icon } from "./icons";
 import styles from "./exercise-picker.module.css";
+import { Exercise3DLibrary } from "./exercise-3d";
+import { findExercise3D } from "@/lib/coaching/talktofit-catalog";
+import threeStyles from "./exercise-3d.module.css";
 
 const categories = Array.from(new Set(EXERCISE_GUIDES.map(guide => guide.category)));
 const searchIndex = new Map(EXERCISE_GUIDES.map(guide => [guide.id, normalizeExerciseAlias([
@@ -34,10 +37,11 @@ function GuideCard({ guide, selected, onSelect }: { guide: ExerciseGuide; select
   </button>;
 }
 
-export function ExercisePicker({ exerciseName, imageUrl, onSelect }: {
-  exerciseName: string; imageUrl?: string; onSelect: (guide: ExerciseGuide) => void;
+export function ExercisePicker({ exerciseName, imageUrl, onSelect, onSelect3D }: {
+  exerciseName: string; imageUrl?: string; onSelect: (guide: ExerciseGuide) => void; onSelect3D?: (name: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [mode,setMode] = useState<"3d"|"legacy">("3d");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [notice, setNotice] = useState("");
@@ -46,6 +50,7 @@ export function ExercisePicker({ exerciseName, imageUrl, onSelect }: {
   const searchRef = useRef<HTMLInputElement>(null);
   const id = useId();
   const currentGuide = findExerciseGuide(exerciseName);
+  const current3D = findExercise3D(exerciseName);
   const customImage = Boolean(imageUrl?.trim());
   const validCustomImage = Boolean(safeExerciseImageUrl(imageUrl));
   const terms = normalizeExerciseAlias(query).split(" ").filter(Boolean);
@@ -84,13 +89,13 @@ export function ExercisePicker({ exerciseName, imageUrl, onSelect }: {
   return <div className={styles.picker}>
     <div className={styles.editorRow}>
       <button type="button" ref={triggerRef} className={styles.trigger} aria-haspopup="dialog" aria-expanded={open}
-        onClick={() => { setQuery(""); setCategory(""); setNotice(""); setOpen(true); }}>
+        onClick={() => { setQuery(""); setCategory(""); setNotice(""); setMode(onSelect3D ? "3d" : "legacy"); setOpen(true); }}>
         <Icon name="training" width={19} height={19}/>Hareket kütüphanesinden seç
       </button>
       <div className={styles.source}>
         <span>Görsel kaynağı</span>
-        <strong>{customImage ? validCustomImage ? "Özel görsel bağlantısı" : "Özel bağlantıyı kontrol et" : currentGuide ? "Hareket kütüphanesi" : "Henüz eklenmedi"}</strong>
-        <small>{customImage ? validCustomImage ? "Özel görsel, kütüphane görselinin yerine gösterilir." : "Görsel için geçerli bir HTTPS bağlantısı gerekli." : currentGuide ? currentGuide.variant : "Kütüphaneden seçebilir veya özel bir hareket adı yazabilirsin."}</small>
+        <strong>{customImage ? validCustomImage ? "Özel görsel bağlantısı" : "Özel bağlantıyı kontrol et" : current3D ? "3D animasyon kütüphanesi" : currentGuide ? "Hareket kütüphanesi" : "Henüz eklenmedi"}</strong>
+        <small>{customImage ? validCustomImage ? "Özel görsel, kütüphane görselinin yerine gösterilir." : "Görsel için geçerli bir HTTPS bağlantısı gerekli." : current3D ? current3D.name : currentGuide ? currentGuide.variant : "Kütüphaneden seçebilir veya özel bir hareket adı yazabilirsin."}</small>
       </div>
     </div>
     {notice && <p className={styles.notice} role="status"><Icon name="check" width={16} height={16}/>{notice}</p>}
@@ -100,9 +105,11 @@ export function ExercisePicker({ exerciseName, imageUrl, onSelect }: {
       onClick={event => { if (event.target === event.currentTarget) closePicker(); }}>
       <div className={styles.dialogContent}>
         <header className={styles.header}>
-          <div><span className={styles.eyebrow}>UNDEFINED · HAREKET KÜTÜPHANESİ</span><h2 id={`${id}-title`}>Hareketi görerek seç.</h2><p>{EXERCISE_GUIDES.length} hareket · 3D tarzı görseller ve şematik pozisyon rehberleri</p></div>
+          <div><span className={styles.eyebrow}>UNDEFINED · HAREKET KÜTÜPHANESİ</span><h2 id={`${id}-title`}>Hareketi görerek seç.</h2><p>680 canlı 3D animasyon · mevcut görsel rehberler</p></div>
           <button type="button" className={styles.closeButton} onClick={closePicker} aria-label="Hareket kütüphanesini kapat"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
         </header>
+        {onSelect3D && <div className={threeStyles.tabs}><button type="button" aria-pressed={mode==="3d"} onClick={()=>setMode("3d")}>3D hareketler · 680</button><button type="button" aria-pressed={mode==="legacy"} onClick={()=>setMode("legacy")}>Mevcut rehberler · {EXERCISE_GUIDES.length}</button></div>}
+        {mode==="3d"&&onSelect3D ? <div className={styles.results}><p id={`${id}-policy`} className={styles.policy}>Hareketi değiştirmek özel görsel, video ve teknik notu temizler. Set hedeflerin korunur.</p><Exercise3DLibrary onSelect={e=>{onSelect3D(e.name);setNotice(e.name+" seçildi. Set hedeflerin korundu.");closePicker();}}/></div> : <>
         <div className={styles.filters}>
           <label className={styles.search}><span className={styles.srOnly}>Hareket, kas grubu veya ekipman ara</span><Icon name="search" width={20} height={20}/><input ref={searchRef} type="search" value={query} maxLength={120}
             onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Enter") event.preventDefault(); if (event.key === "Escape") { event.preventDefault(); closePicker(); } }}
@@ -117,6 +124,7 @@ export function ExercisePicker({ exerciseName, imageUrl, onSelect }: {
         <div className={styles.results}>
           {matches.length > 0 ? <div className={styles.grid}>{matches.map(guide => <GuideCard key={guide.id} guide={guide} selected={guide.id === currentGuide?.id} onSelect={() => selectGuide(guide)}/>)}</div> : <div className={styles.empty}><Icon name="search" width={32} height={32}/><strong>Bu aramada hareket bulunamadı.</strong><p>Başka bir ad, kas grubu veya ekipman deneyebilirsin. Kütüphanede olmayan hareketlerin adını editörde kendin yazabilirsin.</p><button type="button" className="v2-button secondary" onClick={() => { setQuery(""); setCategory(""); }}>Tüm hareketleri göster</button></div>}
         </div>
+        </>}
         <footer className={styles.footer}><span>Mevcut hareketi tekrar seçersen notların ve özel medyan korunur.</span><button type="button" onClick={closePicker}>Vazgeç</button></footer>
       </div>
     </dialog>, document.body)}
