@@ -66,6 +66,9 @@ jobs:
           "$TOOLS/aapt" dump badging "$APK" > apk-badging.txt
           grep -F "package: name='com.undefinedathletics.coaching.staging'" apk-badging.txt
           grep -F "targetSdkVersion:'36'" apk-badging.txt
+          "$TOOLS/aapt" dump permissions "$APK" > apk-permissions.txt
+          grep -F 'android.permission.POST_NOTIFICATIONS' apk-permissions.txt
+          if grep -E 'android.permission.(RECORD_AUDIO|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|SCHEDULE_EXACT_ALARM|USE_EXACT_ALARM)|com.google.android.c2dm.permission.RECEIVE' apk-permissions.txt; then exit 1; fi
           "$TOOLS/apksigner" verify --print-certs "$APK"
           unzip -l android/app/build/outputs/bundle/release/app-release.aab | grep -F 'base/manifest/AndroidManifest.xml'
       - uses: actions/upload-artifact@v4
@@ -100,6 +103,11 @@ jobs:
           sudo xcode-select -s "$XCODE/Contents/Developer"
           xcodebuild -version
       - run: npx expo prebuild --platform ios --no-install
+      - name: Verify local-only iOS notification entitlements
+        run: |
+          set -eu
+          test -f ios/UndefinedCoachingTEST/UndefinedCoachingTEST.entitlements
+          if grep -q 'aps-environment' ios/UndefinedCoachingTEST/UndefinedCoachingTEST.entitlements; then exit 1; fi
       - run: pod install
         working-directory: mobile/ios
       - run: |

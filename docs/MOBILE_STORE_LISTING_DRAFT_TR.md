@@ -27,3 +27,6 @@ Mobil bundle ID: com.undefinedathletics.coaching.staging. Staging origin dışı
 
 ## Yerel favori verisi (26.12.2026)
 Hareket favorisi olarak yalnızca 680 kişisel olmayan katalog kimliklerinden seçilen kimlikler cihazdaki AsyncStorage'da saklanır; sunucuya gönderilmez ve üyelik hesabıyla eşlenmez. Cihaz paylaşımında favori listesinin cihaz genelinde olduğunu kullanıcıya göster. Gerçek cihazda yeniden açma, favoriden kaldırma, Türkçe kas etiketi arama, tüm 22 kas grubu, çevrimdışı filtre ve depolama hata davranışı doğrulanmalıdır. AsyncStorage'da oturum anahtarı, üye fotoğrafı, mesaj, ölçüm veya plan saklanmaz.
+
+## Yerel dinlenme bitiş bildirimi (26.12.2026)
+İsteğe bağlı bildirim izninden sonra sadece telefon üzerinde sayaç bitiş uyarısı planlanır. Yeniden başlatma/sıfırlama eski uyarıyı iptal eder. Android pil politikaları nedeniyle teslimat gecikebilir; uzaktan push, FCM/APNs token kaydı ve koç mesajı bildirimleri bu sürümde etkin değildir. iOS APNs yetkisi kaldırılır, Android exact-alarm izinleri ve Firebase otomatik kayıt engellenir. Fiziksel cihazda izin reddi, ekran kilitli, yeniden başlatma, sıfırlama, uygulama kapalı/açık ve bildirim teslimatı kontrolü yayın öncesi gereklidir. Sayaç süresi uygulama işleminin tamamen kapanması halinde ekranda yeniden yüklenmez; önceki planlanan yerel uyarı süresi dolunca gelebilir.

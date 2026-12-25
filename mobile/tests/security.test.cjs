@@ -31,3 +31,19 @@ test('favorites accept only known catalog IDs and deduplicate stored values',()=
  assert.deepEqual(toggleFavorite(['one'],'one',ids),[]);
  assert.deepEqual(toggleFavorite(['one'],'unknown',ids),['one']);
 });
+test('rest alert queue skips stale requests, cancels old timer and schedules latest only',async()=>{
+ const {createRestAlertQueue}=require('../src/rest-notification-queue.ts');
+ const events=[];const queue=createRestAlertQueue({cancel:async()=>{events.push('cancel')},schedule:async d=>{events.push(d)}},()=>1000);
+ const first=queue.update(3000),second=queue.update(4000);
+ assert.equal(await first,false);assert.equal(await second,true);
+ assert.deepEqual(events,['cancel',4000]);
+ assert.equal(await queue.update(null),false);
+ assert.deepEqual(events,['cancel',4000,'cancel']);
+ assert.equal(await queue.update(999),false);
+ assert.deepEqual(events,['cancel',4000,'cancel','cancel']);
+});
+test('rest alert queue recovers after a driver failure without blocking reset',async()=>{
+ const {createRestAlertQueue}=require('../src/rest-notification-queue.ts');
+ let attempt=0;const queue=createRestAlertQueue({cancel:async()=>{if(++attempt===1)throw Error('native failure')},schedule:async()=>{}},()=>1);
+ await assert.rejects(queue.update(99));assert.equal(await queue.update(null),false);assert.equal(await queue.update(100),true);
+});
