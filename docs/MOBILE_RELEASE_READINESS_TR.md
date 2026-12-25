@@ -10,6 +10,7 @@
 | Web staging quality gate | 155 test, TypeScript, production build, npm audit 0; run 51852086084 |
 | Staging responsive HTTP/browser smoke | 21/21, run 51851659986; 4 gerçek auth yönlendirme kontrolü geçti, oturum açma testi değil. |
 | Public tablo RLS envanteri | 29/29 RLS etkin; RLS kapalı ve anon/authenticated okunabilir tablo 0. |
+| Antrenman ve geçmiş roller arası izolasyon | 12/12 sentetik SQL kontrolü; sporcu başka sporcunun planı/oturumu/setini göremez veya değiştiremez; yetkisiz set ekleme ve rol yükseltme engellendi; atanmış koç erişimi doğrulandı; tüm fixture kayıtları geri alındı. |
 | Hesap silme talebi roller arası izolasyon | 11/11 sentetik SQL yetki testi: kendi talebi, farklı kullanıcı, sahte durum, tekrar talep, güncelleme/silme ve anonim erişim; tüm fixture kayıtları rollback ile kaldırıldı. Script: scripts/qa/staging-account-deletion-rls.sql. |
 | Gizlilik/hesap silme talebi staging, RLS sahiplik | Talep mevcut, RLS kuralları ve önceki sentetik test doğrulandı |
 | 32 tablo / 24 risk kontrolü | Staging salt okunur sorgu başarılı |
