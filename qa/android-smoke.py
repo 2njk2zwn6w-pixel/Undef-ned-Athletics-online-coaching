@@ -18,7 +18,9 @@ def find(label,timeout=35,exact=True):
             tree=dump()
             for n in tree.iter("node"):
                 vals=[n.get("text",""),n.get("content-desc","")]
-                if any((v==label if exact else label in v) for v in vals):return n
+                if any((v==label if exact else label in v) for v in vals):
+                    b=list(map(int,re.findall(r"-?\d+",n.get("bounds",""))))
+                    if len(b)==4 and b[2]>b[0] and b[3]>b[1]:return n
         except (ET.ParseError,subprocess.SubprocessError):pass
         time.sleep(1)
     raise RuntimeError("Missing UI element: "+label)
@@ -50,10 +52,14 @@ def main():
     adb("shell","am","start","-n",PKG+"/.MainActivity")
     tap("Hareketler");tap("Favoriler (1)",exact=False);check("Barbell Squat")
     tap("Dinlenme");check("Dinlenme sayacı")
-    tap("30 sn");tap("Başlat");check("Sayaç çalışıyor")
+    tap("120 sn");tap("Başlat");check("Sayaç çalışıyor")
     snapshot("03-timer-running")
-    tap("Sıfırla");check("Set arası dinlenme")
+    # The default 320x640 emulator needs a short scroll to expose reset and alerts.
+    adb("shell","input","swipe","160","510","160","240","400")
+    tap("Sıfırla")
     check("Bitiş bildirimi",exact=False)
+    adb("shell","input","swipe","160","240","160","510","400")
+    check("Set arası dinlenme");check("02:00")
     snapshot("04-timer-reset")
     assert adb("shell","pidof",PKG).strip(),"App process not running"
     print("PASS: Android staging smoke complete; no account login or data change",flush=True)
