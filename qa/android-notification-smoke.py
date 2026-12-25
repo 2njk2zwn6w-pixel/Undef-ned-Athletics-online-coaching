@@ -58,7 +58,7 @@ def main():
     adb("shell","pm","clear-permission-flags",PKG,permission,"user-set","user-fixed")
     open_timer()
     scroll_bottom();tap("Bitiş bildirimi",exact=False)
-    tap("Don't allow");scroll_bottom()
+    permission_button(False);scroll_bottom()
     check("Bildirim izni verilmedi",exact=False)
     assert not permission_granted()
     print("PASS actual notification permission denial",flush=True)
@@ -110,3 +110,4 @@ except Exception:
 finally:
     try:adb("shell","cmd","statusbar","collapse")
     except Exception:pass
+
