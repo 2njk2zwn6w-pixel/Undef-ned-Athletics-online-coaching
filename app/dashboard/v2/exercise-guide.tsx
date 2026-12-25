@@ -2,48 +2,12 @@
 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
-import { findExerciseGuide } from "@/lib/coaching/exercise-guides";
 import { safeExerciseImageUrl, safeVideoUrl } from "@/lib/coaching/workouts";
 import styles from "./exercise-guide.module.css";
 import { findExercise3D } from "@/lib/coaching/talktofit-catalog";
 import { Exercise3DPlayer } from "./exercise-3d";
 
 const GUIDE_OPENED = "undefined:exercise-guide-opened";
-
-// Explicit owner-selected YouTube references. No download, stored video, arbitrary URL,
-// or shared player script. Only canonical exercise IDs and reviewed aliases match.
-const YOUTUBE_EXERCISE_REFERENCES = new Map([
-  ["leg-extension", { id: "4ZDm5EbiFI8", title: "Leg Extension" }],
-  ["rope-pushdown", { id: "-xa-6cQaZKY", title: "Rope Pushdown" }],
-  ["dead-bug", { id: "XkTtXA3-IqU", title: "Dead Bug" }],
-  ["single-arm-cable-pushdown", { id: "w5a5sErWIEw", title: "Single-Arm Cable Pushdown" }],
-  ["abductor-machine", { id: "uwKOs7z3O3g", title: "Hip Abduction Machine" }],
-  ["machine-hip-thrust", { id: "ZSPmIyX9RZs", title: "Machine Hip Thrust" }],
-]);
-const YOUTUBE_PROGRAM_ALIASES = new Map([
-  ["lever leg extension", "leg-extension"],
-  ["rope triceps pushdown", "rope-pushdown"],
-  ["cable pushdown (with rope attachment)", "rope-pushdown"],
-  ["single arm cable triceps pushdown", "single-arm-cable-pushdown"],
-  ["cable one arm tricep pushdown", "single-arm-cable-pushdown"],
-  ["hip abduction machine", "abductor-machine"],
-]);
-function ExerciseSourceVideo({ id, title }: { id: string; title: string }) {
-  const [show, setShow] = useState(false);
-  return <div aria-label={`Hareket videosu: ${title}`} style={{padding: "12px 16px"}}>
-    <button type="button" className="v2-button secondary" aria-expanded={show} onClick={() => setShow(value => !value)}>
-      {show ? "Videoyu kapat" : "Hareket videosunu izle"}
-    </button>
-    {show && <div style={{display:"grid",gap:8,marginTop:8}}>
-      <iframe title={`${title} · YouTube`} src={`https://www.youtube-nocookie.com/embed/${id}?playsinline=1`}
-        allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen
-        referrerPolicy="strict-origin-when-cross-origin"
-        style={{width:"100%",aspectRatio:"16 / 9",minHeight:200,border:0,borderRadius:12}} />
-      <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer">YouTube’da aç</a>
-    </div>}
-  </div>;
-}
-
 
 type GuideImage = { src: string; alt: string; width: number; height: number };
 
@@ -95,16 +59,13 @@ function VisualGuide({ image, name, variant, labels, id, custom = false, hasCues
   </>;
 }
 
-/** Media mounts only when a guide is opened; release animations are controllable and loop muted. */
+/** The staging catalog is exclusively Talktofit; coach-provided links remain attached to their plans. */
 export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseName: string; videoUrl?: string; imageUrl?: string }) {
-  const guide = findExerciseGuide(exerciseName), video = safeVideoUrl(videoUrl);
   const exercise3D = findExercise3D(exerciseName);
-  const customImageUrl = safeExerciseImageUrl(imageUrl);
+  const video = safeVideoUrl(videoUrl), customImageUrl = safeExerciseImageUrl(imageUrl);
   const hasCustomImage = !!imageUrl?.trim();
   const rawId = useId(), id = `guide-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [open, setOpen] = useState(false);
-  const animation = !hasCustomImage ? guide?.animation : undefined;
-  const [failedAnimation, setFailedAnimation] = useState<string | undefined>();
 
   useEffect(() => {
     const onOpened = (event: Event) => { if ((event as CustomEvent<string>).detail !== id) setOpen(false); };
@@ -117,35 +78,17 @@ export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseNa
     window.dispatchEvent(new CustomEvent(GUIDE_OPENED, { detail: id }));
     setOpen(true);
   };
-  const lookupName = exerciseName.toLowerCase().trim().replace(/[-–—_]/g, " ").replace(/\s+/g, " ");
-  const sourceKey = YOUTUBE_PROGRAM_ALIASES.get(lookupName) ?? guide?.id ?? "";
-  const source = !video ? YOUTUBE_EXERCISE_REFERENCES.get(sourceKey) : undefined;
-  const sourceVideo = source && <ExerciseSourceVideo key={source.id} {...source} />;
-  const coachVideo = video && <a className={styles.coachVideo} href={video} target="_blank" rel="noopener noreferrer"><span className={styles.videoCopy}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg><span>Koçun videosunu izle</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>;
-  if (!guide && !hasCustomImage && !exercise3D) return coachVideo || sourceVideo || null;
-  const catalogImage = guide?.image && guide.image.src && Number.isFinite(guide.image.width) && guide.image.width > 0 && Number.isFinite(guide.image.height) && guide.image.height > 0 ? guide.image : undefined;
-  const image: GuideImage | undefined = customImageUrl ? { src: customImageUrl, alt: `${exerciseName} için koçun eklediği görsel`, width: 1600, height: 900 } : hasCustomImage ? undefined : catalogImage;
-  const positionLabels = hasCustomImage ? undefined : guide?.positionLabels;
-  const title = exercise3D ? "3D hareket animasyonu" : animation ? (animation.preview ? "Hareket animasyonu · önizleme" : "Hareket animasyonu") : customImageUrl ? "Koçun eklediği görsel" : image ? guide?.image.renderMode === "svg-diagram" ? "Şematik pozisyon rehberi" : "3D pozisyon rehberi" : guide ? "Teknik ipuçları" : "Koçun eklediği görsel";
-
+  const coachVideo = video && <a className={styles.coachVideo} href={video} target="_blank" rel="noopener noreferrer"><span className={styles.videoCopy}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg><span>Koçun videosunu izle</span></span></a>;
+  if (!exercise3D && !hasCustomImage) return coachVideo || null;
+  const image: GuideImage | undefined = customImageUrl ? { src: customImageUrl, alt: `${exerciseName} için koçun eklediği görsel`, width: 1600, height: 900 } : undefined;
   return <section className={`${styles.guide} ${open ? styles.open : ""}`} aria-label={`${exerciseName} hareket rehberi`}>
     <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={id} onClick={toggle}>
-      <span className={styles.guideBadge}><PictureIcon /></span><span className={styles.toggleCopy}><strong>{title}</strong><small>{exercise3D ? exercise3D.name : hasCustomImage ? exerciseName : guide?.equipment}</small></span><svg className={styles.chevron} viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d={open ? "m5 12 5-5 5 5" : "m5 8 5 5 5-5"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <span className={styles.guideBadge}><PictureIcon /></span><span className={styles.toggleCopy}><strong>{exercise3D ? "3D hareket animasyonu" : "Koçun eklediği görsel"}</strong><small>{exercise3D?.name ?? exerciseName}</small></span><svg className={styles.chevron} viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d={open ? "m5 12 5-5 5 5" : "m5 8 5 5 5-5"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
     {open && <div id={id} className={styles.content}>
-      <div className={styles.visualHeading}><span>{animation ? (animation.preview ? "UNDEFINED ATHLETICS · ÖNİZLEME" : "UNDEFINED ATHLETICS · ANİMASYON") : hasCustomImage ? "KOÇUN GÖRSELİ" : image ? guide?.image.renderMode === "svg-diagram" ? "ŞEMATİK POZİSYON REHBERİ" : "3D POZİSYON REHBERİ" : "HAREKET DETAYI"}</span><span>{guide?.category ?? exerciseName}</span></div>
       {exercise3D && <Exercise3DPlayer key={exercise3D.id} exercise={exercise3D}/>}
-      {animation && failedAnimation !== animation.src ? <video key={animation.src} src={animation.src} poster={animation.poster}
-        controls muted loop autoPlay={!exercise3D} playsInline preload="metadata" aria-label={exerciseName + " hareket animasyonu"}
-        style={{ width: "100%", height: "auto", aspectRatio: "1 / 1", display: "block", borderRadius: 12, background: "#181818" }}
-        onError={() => setFailedAnimation(animation.src)} /> : image ? <VisualGuide key={image.src} image={image} name={exerciseName} variant={hasCustomImage ? undefined : guide?.variant} labels={animation ? undefined : positionLabels} id={id} custom={hasCustomImage} hasCues={!!guide} /> : exercise3D && !hasCustomImage ? null : <MissingImage invalid={hasCustomImage && !customImageUrl} hasCues={!!guide} />}
-      {guide && guide.cues.length > 0 && <div className={styles.cues}>
-        <span className={styles.variant}>{guide.variant}</span><p className={styles.muscles}>{guide.muscles}</p>
-        <ol>{guide.cues.map(cue => <li key={cue}>{cue}</li>)}</ol>
-      </div>}
+      {image ? <VisualGuide key={image.src} image={image} name={exerciseName} id={id} custom/> : hasCustomImage ? <MissingImage invalid/> : null}
     </div>}
     {coachVideo}
-    {sourceVideo}
   </section>;
 }
-

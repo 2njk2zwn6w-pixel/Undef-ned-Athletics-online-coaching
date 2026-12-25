@@ -8,8 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "predev": "node scripts/unpack-ua-animation-shards.mjs && tsx scripts/generate-exercise-diagrams.ts",
-    "prebuild": "node scripts/unpack-ua-animation-shards.mjs && node scripts/validate-ua-animation-artifacts.mjs && node scripts/fetch-detoksfit-product-images.mjs && tsx scripts/generate-exercise-diagrams.ts",
+    "predev": "node scripts/prune-staging-exercise-media.mjs",
+    "prebuild": "node scripts/prune-staging-exercise-media.mjs && node scripts/fetch-detoksfit-product-images.mjs",
     "pretest": "node scripts/unpack-ua-animation-shards.mjs && node scripts/validate-ua-animation-artifacts.mjs && tsx scripts/generate-exercise-diagrams.ts",
     "exercises:generate": "tsx scripts/generate-exercise-diagrams.ts",
     "exercises:validate-release": "node scripts/unpack-ua-animation-shards.mjs && node scripts/validate-ua-animation-artifacts.mjs"
