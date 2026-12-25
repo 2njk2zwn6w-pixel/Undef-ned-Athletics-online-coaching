@@ -122,6 +122,7 @@ jobs:
           APP=$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
           test -n "$APP"
           /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist" | grep -Fx 'com.undefinedathletics.coaching.staging'
+          python3 -c 'import plistlib,sys; from pathlib import Path; p=Path(sys.argv[1]); d=plistlib.loads((p/"PrivacyInfo.xcprivacy").read_bytes()); expected={"NSPrivacyCollectedDataType"+x for x in ("Name","EmailAddress","UserID","Health","Fitness","PhotosorVideos","EmailsOrTextMessages","OtherUserContent","GameplayContent")}; rows=d["NSPrivacyCollectedDataTypes"]; assert expected.issubset({r["NSPrivacyCollectedDataType"] for r in rows}); assert not d["NSPrivacyTracking"]; assert all(r["NSPrivacyCollectedDataTypeLinked"] and not r["NSPrivacyCollectedDataTypeTracking"] and "NSPrivacyCollectedDataTypePurposeAppFunctionality" in r["NSPrivacyCollectedDataTypePurposes"] for r in rows if r["NSPrivacyCollectedDataType"] in expected); print("PASS bundled iOS privacy declaration draft")' "$APP"
           tar -czf undefined-coaching-staging-simulator.tar.gz -C "$(dirname "$APP")" "$(basename "$APP")"
         working-directory: mobile/ios
       - uses: actions/upload-artifact@v4
