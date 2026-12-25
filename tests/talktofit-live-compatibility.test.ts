@@ -514,4 +514,7 @@ test("aliases do not mutate plans, IDs, targets, custom links or legacy tracking
  assert.equal(JSON.stringify(input),before); assert.deepEqual(rows[0].exercises,input[0].exercises);
  assert.ok(sameMovement("Leg Curl","Lying Leg Curl")); assert.ok(sameMovement("Bench Press","Barbell Bench Press"));
  assert.equal(sameMovement("Leg Curl","Seated Leg Curl"),false); assert.equal(sameMovement("Kelso Shrug","Dumbbell Shrug"),false);
+ const record=(name:string)=>({id:name,athlete_id:"a",session_id:"previous",exercise_id:"slot",exercise_name:name,set_index:0,weight_kg:80,reps:10,completed:true,updated_at:"2026-12-01"});
+ const past=selectMovementHistory({id:"old",name:"Lying Leg Curl"},[record("Leg Curl"),record("Seated Leg Curl")],[]);
+ assert.deepEqual(past.prior.map(r=>r.exercise_name),["Leg Curl"]);
 });
