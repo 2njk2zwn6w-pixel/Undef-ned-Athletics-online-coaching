@@ -89,20 +89,46 @@ export function readClip(bytes: ArrayBuffer): Asset<ClipHeader> {
   return new Asset(header, bytes, start)
 }
 
-async function get(url: string, signal?: AbortSignal) {
-  const response = await fetch(url, { signal })
+async function get(url: string) {
+  const response = await fetch(url)
   if (!response.ok) throw new Error(`${response.status} for ${url}`)
   return response
 }
 
-/** Fetches clips, and keeps the rigs and equipment that many clips share. */
-export class Library {
-  private readonly shared = new Map<string, Promise<Asset>>()
+/** Shared bounded caches across canvases: one request per asset, even while prefetching. */
+export class AssetCache<T> {
+  private readonly entries = new Map<string, Promise<T>>()
+  constructor(private readonly limit: number) {}
+  get(key: string, load: () => Promise<T>): Promise<T> {
+    const cached = this.entries.get(key)
+    if (cached) {
+      this.entries.delete(key)
+      this.entries.set(key, cached)
+      return cached
+    }
+    const request = Promise.resolve().then(load)
+    this.entries.set(key, request)
+    while (this.entries.size > this.limit) this.entries.delete(this.entries.keys().next().value!)
+    void request.catch(() => {
+      if (this.entries.get(key) === request) this.entries.delete(key)
+    })
+    return request
+  }
+}
 
+const clips = new AssetCache<Asset<ClipHeader>>(16)
+const shared = new AssetCache<Asset>(32)
+
+/** Fetches clips and reuses rigs and equipment across exercise and canvas changes. */
+export class Library {
   constructor(readonly base: string) {}
 
   async clip(id: string, sex: Sex, signal?: AbortSignal) {
-    return readClip(await (await get(`${this.base}/clips/${id}-${sex}.bin`, signal)).arrayBuffer())
+    signal?.throwIfAborted()
+    const url = `${this.base}/clips/${id}-${sex}.bin`
+    const clip = await clips.get(url, async () => readClip(await (await get(url)).arrayBuffer()))
+    signal?.throwIfAborted()
+    return clip
   }
 
   rig(name: string) {
@@ -117,18 +143,21 @@ export class Library {
     return `${this.base}/skins/${sex}.jpg`
   }
 
+  /** Warm only the intended exercise; no bulk download of the catalog. */
+  async prepare(id: string, sex: Sex) {
+    const { header: h } = await this.clip(id, sex)
+    const parts = [...(h.pieces ?? []).map(p => p[0]), ...(h.rigid ?? []), h.prop, h.stationary]
+    await Promise.all([this.rig(h.rig), ...[...new Set(parts.filter((p): p is string => Boolean(p)))].map(name => this.equipment(name))])
+  }
+
   private pair(folder: string, name: string) {
     const path = `${this.base}/${folder}/${name}`
-    let asset = this.shared.get(path)
-    if (!asset) {
-      asset = Promise.all([
+    return shared.get(path, async () => {
+      const [header, bytes] = await Promise.all([
         get(`${path}.json`).then((r) => r.json() as Promise<Header>),
         get(`${path}.bin`).then((r) => r.arrayBuffer()),
-      ]).then(([header, bytes]) => new Asset(header, bytes))
-      // A failed download may be tried again.
-      asset.catch(() => this.shared.delete(path))
-      this.shared.set(path, asset)
-    }
-    return asset
+      ])
+      return new Asset(header, bytes)
+    })
   }
 }

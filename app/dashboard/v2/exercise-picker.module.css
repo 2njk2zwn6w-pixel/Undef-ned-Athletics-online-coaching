@@ -69,3 +69,6 @@
   .footer{padding:8px 16px;gap:12px;font-size:11px}.empty{padding:22px 10px;min-height:240px}.empty strong{font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+
+/* Leave room for the mobile search and direct-select list. */
+@media(max-width:580px){.header{padding:15px 16px 11px}.header h2{font-size:21px}.header p{margin-top:5px}.eyebrow{margin-bottom:4px}.footer{padding:4px 16px}.results{padding-bottom:12px}}

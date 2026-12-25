@@ -12,5 +12,9 @@ if (process.env.RAILWAY_ENVIRONMENT_NAME === "staging") {
   }
 }
 
-const nextConfig: NextConfig = {};
+const nextConfig: NextConfig = {
+  async headers() {
+    return [{ source: '/exercises/talktofit-v2/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] }];
+  },
+};
 export default nextConfig;

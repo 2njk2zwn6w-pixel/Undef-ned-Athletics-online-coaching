@@ -69,6 +69,12 @@ export class ExercisePlayer {
   private loaded: Loaded | null = null
   private request: AbortController | null = null
   private raf = 0
+  private disposed = false
+  private pointerStart = [0, 0]
+  private readonly pointerDown = (e: PointerEvent) => { this.pointerStart = [e.clientX, e.clientY] }
+  private readonly pointerUp = (e: PointerEvent) => {
+    if (Math.hypot(e.clientX - this.pointerStart[0], e.clientY - this.pointerStart[1]) < 5) this.pick(e)
+  }
   private last = 0
   private clock = 0
   private running = true
@@ -106,11 +112,8 @@ export class ExercisePlayer {
     this.controls.addEventListener('change', () => this.wake())
     this.size = new ResizeObserver(() => this.resize())
     this.size.observe(canvas)
-    let down = [0, 0]
-    canvas.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]))
-    canvas.addEventListener('pointerup', (e) => {
-      if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) this.pick(e)
-    })
+    canvas.addEventListener('pointerdown', this.pointerDown)
+    canvas.addEventListener('pointerup', this.pointerUp)
   }
 
   get playing() {
@@ -133,16 +136,19 @@ export class ExercisePlayer {
   async load(id: string, sex: Sex, opacity: number[] = []) {
     this.request?.abort()
     const request = (this.request = new AbortController())
+    // The skin is independent of the clip header, so download both concurrently.
+    const textureRequest = this.texture(sex)
     const clip = await this.library.clip(id, sex, request.signal)
+    if (this.disposed || request.signal.aborted) return false
     const { rig, prop, stationary, pieces = [], rigid = [] } = clip.header
     const [bones, moving, fixed, texture, ...machine] = await Promise.all([
       this.library.rig(rig),
       prop ? this.library.equipment(prop) : null,
       stationary ? this.library.equipment(stationary) : null,
-      this.texture(sex),
+      textureRequest,
       ...[...pieces.map(([name]) => name), ...rigid].map((name) => this.library.equipment(name)),
     ])
-    if (request.signal.aborted) return false
+    if (this.disposed || request.signal.aborted) return false
     const skin = new Skin(clip, bones)
     this.clear()
 
@@ -257,12 +263,16 @@ export class ExercisePlayer {
   }
 
   dispose() {
+    if (this.disposed) return
+    this.disposed = true
+    this.canvas.removeEventListener('pointerdown', this.pointerDown)
+    this.canvas.removeEventListener('pointerup', this.pointerUp)
     this.request?.abort()
     cancelAnimationFrame(this.raf)
     this.size.disconnect()
     this.controls.dispose()
     this.clear()
-    for (const skin of this.skins.values()) void skin.then((t) => t.dispose())
+    for (const skin of this.skins.values()) void skin.then((t) => t.dispose(), () => {})
     this.renderer.dispose()
   }
 
@@ -367,11 +377,13 @@ export class ExercisePlayer {
   }
 
   private wake() {
+    if (this.disposed) return
     this.raf ||= requestAnimationFrame((time) => this.tick(time))
   }
 
   private tick(time: number) {
     this.raf = 0
+    if (this.disposed) return
     // A tab in the background must not jump ahead when it comes back.
     const dt = Math.min(1 / 12, this.last ? (time - this.last) / 1000 : 0)
     this.last = time

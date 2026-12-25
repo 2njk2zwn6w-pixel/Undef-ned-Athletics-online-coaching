@@ -27,3 +27,37 @@ test("staging selection and exercise detail use only the licensed catalog",()=>{
   assert.match(source("app/api/exercise-art/[id]/route.ts"),/status: 404/);
   assert.match(JSON.parse(source("package.json")).scripts.prebuild,/prune-staging-exercise-media/);
 });
+
+import { AssetCache } from "../vendor/talktofit-v2/web/src/player/asset";
+import { searchExercises } from "../lib/coaching/talktofit-search";
+
+test("coach search ranks exact original names and filters Turkish muscle/equipment",()=>{
+  assert.equal(searchExercises().length,680);
+  assert.equal(searchExercises({query:"barbell bench press"})[0]?.id,"barbell-bench-press");
+  assert.ok(searchExercises({query:"göğüs dambıl"}).length>0);
+  assert.ok(searchExercises({group:"Göğüs"}).every(e=>e.muscles.some(m=>m.name==="Chest"&&m.share===Math.max(...e.muscles.map(m=>m.share)))));
+  assert.ok(searchExercises({equipment:"Dambıl"}).every(e=>/dumbbell|\bdb\b/i.test(e.name)));
+  assert.deepEqual(searchExercises({recentOnly:true,recent:["barbell-bench-press","bodyweight-squat"]}).map(e=>e.id),["barbell-bench-press","bodyweight-squat"]);
+  assert.equal(searchExercises({query:"no-such-exercise-123"}).length,0);
+});
+test("asset loads coalesce, reuse completed promises, evict old entries and retry failures",async()=>{
+  const cache=new AssetCache<number>(2);
+  let calls=0;
+  const load=async()=>++calls;
+  const first=cache.get("one",load),second=cache.get("one",load);
+  assert.equal(first,second);
+  assert.deepEqual(await Promise.all([first,second]),[1,1]);
+  assert.equal(await cache.get("one",load),1);
+  await cache.get("two",load);await cache.get("three",load);
+  assert.equal(await cache.get("one",load),4);
+  await assert.rejects(cache.get("failed",async()=>{throw Error("network");}));
+  assert.equal(await cache.get("failed",async()=>7),7);
+});
+test("coach can add directly or in a batch without waiting for animation",()=>{
+  const source=(path:string)=>readFileSync(join(process.cwd(),path),"utf8");
+  const ui=source("app/dashboard/v2/exercise-3d.tsx");
+  assert.match(ui,/if\(onSelect\)\{rememberRecent\(\[e.id\]\);onSelect\(e\);return;\}/);
+  assert.match(ui,/onAddMany\?\.\(chosen\)/);
+  assert.match(ui,/<Exercise3DPlayer exercise=\{preview\}/);
+  assert.match(source("app/dashboard/v2/programs.tsx"),/onAddMany=\{list=>addMany/);
+});
