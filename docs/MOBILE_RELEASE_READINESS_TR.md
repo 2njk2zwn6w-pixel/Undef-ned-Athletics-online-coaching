@@ -5,8 +5,12 @@
 |---|---|
 | Expo 57 / API 36 temel Android APK/AAB, iOS simülatör derlemesi | Geçti (GitHub run 51849607360) |
 | Mobil favoriler ve sayaç bildirimleri içeren son kod TypeScript / npm audit / 7 test / iki platform bundle | Geçti (run 51850237762 validate) |
-| Son native APK/AAB ve iOS simulator | Sonuç bekliyor; run 51850237762 |
-| APK emulator smoke, iOS simulator install/launch evidence | Ayrı workflow, sonuç bekliyor; run 51851034301 |
+| Son native APK/AAB ve iOS simulator | Geçti; run 51850237762, staging kimlik / Android target API 36 doğrulandı |
+| APK emulator smoke, iOS simulator install/launch evidence | Android runner uygulama başlamadan önce libpulse.so.0 eksikliği ile durdu (51852161392). Sistem bağımlılıkları ve tanılama düzeltildi, yeni run 51852388707 bekliyor; iOS çalışma testi henüz doğrulanmadı. |
+| Web staging quality gate | 155 test, TypeScript, production build, npm audit 0; run 51852086084 |
+| Staging responsive HTTP/browser smoke | 21/21, run 51851659986; 4 gerçek auth yönlendirme kontrolü geçti, oturum açma testi değil. |
+| Public tablo RLS envanteri | 29/29 RLS etkin; RLS kapalı ve anon/authenticated okunabilir tablo 0. |
+| Hesap silme talebi roller arası izolasyon | 11/11 sentetik SQL yetki testi: kendi talebi, farklı kullanıcı, sahte durum, tekrar talep, güncelleme/silme ve anonim erişim; tüm fixture kayıtları rollback ile kaldırıldı. Script: scripts/qa/staging-account-deletion-rls.sql. |
 | Gizlilik/hesap silme talebi staging, RLS sahiplik | Talep mevcut, RLS kuralları ve önceki sentetik test doğrulandı |
 | 32 tablo / 24 risk kontrolü | Staging salt okunur sorgu başarılı |
 | Hedef sporcu silme/başka üyenin plan ve geçmişini koruma | Sentetik SQL transaction başarılı; geri alındı |
@@ -29,3 +33,6 @@ https://developer.apple.com/app-store/review/guidelines/
 https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/
 https://support.google.com/googleplay/android-developer/answer/13327111
 https://support.google.com/googleplay/android-developer/answer/16679511
+
+## Canlı ortam kontrolü
+26.12.2026: Railway production deployment 6b06b9f9-c929-48a3-820a-91d66d33922c SUCCESS; SHA 9a699b3c87618de392a21c83300cb4f1f450b721 değişmedi. Staging deployment 35b3be34-5fa5-4af2-b699-3f39fb0eb548 SUCCESS. Testler yalnızca staging veya geçici CI runner üzerinde; gerçek üyeler üzerinde işlem yapılmadı.
