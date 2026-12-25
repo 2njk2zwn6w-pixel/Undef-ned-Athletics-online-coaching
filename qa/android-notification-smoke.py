@@ -15,6 +15,26 @@ def scroll_top():
     adb("shell","input","swipe","160","170","160","510","400")
     adb("shell","input","swipe","160","170","160","510","400")
     time.sleep(.5)
+def permission_button(allow):
+    # Android's permission controller localizes text and may use a typographic apostrophe.
+    # Prefer the system resource ID, not display text or a guessed coordinate.
+    suffix="permission_allow_button" if allow else "permission_deny_button"
+    deadline=time.monotonic()+35
+    while time.monotonic()<deadline:
+        try:
+            for node in smoke.dump().iter("node"):
+                resource=node.get("resource-id","")
+                if "permissioncontroller" not in resource or not resource.endswith("/"+suffix):continue
+                if node.get("enabled")!="true":continue
+                b=list(map(int,re.findall(r"[0-9]+",node.get("bounds",""))))
+                if len(b)==4 and b[2]>b[0] and b[3]>b[1]:
+                    adb("shell","input","tap",str((b[0]+b[2])//2),str((b[1]+b[3])//2))
+                    return
+        except (smoke.ET.ParseError,smoke.subprocess.SubprocessError):pass
+        time.sleep(1)
+    # The known English button may use either the straight or typographic apostrophe.
+    label="Allow" if allow else "Don’t allow"
+    tap(label)
 def permission_granted():
     dump=adb("shell","dumpsys","package",PKG)
     m=re.search(r"android\.permission\.POST_NOTIFICATIONS:\s*granted=(true|false)",dump)
@@ -51,7 +71,7 @@ def main():
     print("PASS timer reaches zero with permission denied; no notification",flush=True)
     scroll_bottom();tap("Sıfırla")
     adb("shell","pm","clear-permission-flags",PKG,permission,"user-set","user-fixed")
-    scroll_bottom();tap("Bitiş bildirimi",exact=False);tap("Allow")
+    scroll_bottom();tap("Bitiş bildirimi",exact=False);permission_button(True)
     scroll_bottom();check("Bitiş bildirimi açık",exact=False)
     assert permission_granted()
     print("PASS actual notification permission grant",flush=True)

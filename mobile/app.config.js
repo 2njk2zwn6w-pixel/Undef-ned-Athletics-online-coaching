@@ -1,6 +1,10 @@
 const privacyManifest = require('./privacy-manifest-draft.cjs');
 const STAGING = 'https://undef-ned-athletics-online-coaching-staging.up.railway.app';
-module.exports = ({config}) => ({
+module.exports = ({config}) => {
+  // This project is a staging harness, never a store distribution profile.
+  const profile=process.env.EAS_BUILD_PROFILE;
+  if(profile && !['preview','simulator'].includes(profile)) throw new Error('Staging project cannot use production or store build profiles.');
+  return ({
   ...config, name: 'Undefined Coaching TEST', slug: 'undefined-coaching-staging',
   version: '1.0.0', orientation: 'portrait',
   icon: './assets/icon.png', scheme: 'undefined-coaching-test',
@@ -11,4 +15,5 @@ module.exports = ({config}) => ({
   extra:{environment:'staging',origin:STAGING},
   plugins:[['expo-notifications',{enableBackgroundRemoteNotifications:false,color:'#d4b77c'}],'./plugins/local-notifications-only.cjs'],
   updates:{enabled:false}
-});
+  });
+};
