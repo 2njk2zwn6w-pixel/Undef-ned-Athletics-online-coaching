@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { authRedirect } from "@/lib/coaching/auth-redirect";
 import { createClient } from "@/utils/supabase/server";
 
 /**
@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   const type = url.searchParams.get("type");
 
   if (!tokenHash || !["email", "signup", "recovery"].includes(type ?? "")) {
-    return NextResponse.redirect(new URL("/login?confirmation=invalid", url.origin));
+    return authRedirect("/login?confirmation=invalid");
   }
 
   const supabase = await createClient();
@@ -22,8 +22,8 @@ export async function GET(request: Request) {
   });
 
   if (error) {
-    return NextResponse.redirect(new URL("/login?confirmation=failed", url.origin));
+    return authRedirect("/login?confirmation=failed");
   }
 
-  return NextResponse.redirect(new URL(type === "recovery" ? "/reset-password" : "/dashboard", url.origin));
+  return authRedirect(type === "recovery" ? "/reset-password" : "/dashboard");
 }

@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { authRedirect } from "@/lib/coaching/auth-redirect";
 import { createClient } from "@/utils/supabase/server";
 
 export async function GET(request: Request) {
@@ -11,9 +11,9 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      return NextResponse.redirect(new URL(recovery ? "/reset-password" : "/dashboard", url.origin));
+      return authRedirect(recovery ? "/reset-password" : "/dashboard");
     }
   }
 
-  return NextResponse.redirect(new URL(recovery ? "/login?recovery=failed" : "/login?confirmation=failed", url.origin));
+  return authRedirect(recovery ? "/login?recovery=failed" : "/login?confirmation=failed");
 }

@@ -29,7 +29,7 @@ jobs:
         with:
           name: staging-ios-android-js-bundles
           path: mobile/dist/
-  android-test-apk:
+  android-debug:
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -50,12 +50,12 @@ jobs:
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
       - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
-      - run: ./gradlew :app:assembleRelease --no-daemon
+      - run: ./gradlew :app:assembleDebug --no-daemon
         working-directory: mobile/android
       - uses: actions/upload-artifact@v4
         with:
-          name: undefined-coaching-staging-test-apk
-          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+          name: undefined-coaching-staging-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
   ios-simulator:
     if: github.event_name == 'workflow_dispatch'
@@ -81,10 +81,10 @@ jobs:
           set -eu
           WS=$(find . -maxdepth 1 -name '*.xcworkspace' | head -1)
           SCHEME=$(basename "$WS" .xcworkspace)
-          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
         working-directory: mobile/ios
       - uses: actions/upload-artifact@v4
         with:
           name: undefined-coaching-ios-simulator
-          path: mobile/ios/build/Build/Products/Release-iphonesimulator/*.app
+          path: mobile/ios/build/Build/Products/Debug-iphonesimulator/*.app
           if-no-files-found: error
