@@ -29,7 +29,7 @@ test("staging selection and exercise detail use only the licensed catalog",()=>{
 });
 
 import { AssetCache } from "../vendor/talktofit-v2/web/src/player/asset";
-import { searchExercises } from "../lib/coaching/talktofit-search";
+import { searchExercises, moveSelection } from "../lib/coaching/talktofit-search";
 
 test("coach search ranks exact original names and filters Turkish muscle/equipment",()=>{
   assert.equal(searchExercises().length,680);
@@ -57,7 +57,26 @@ test("coach can add directly or in a batch without waiting for animation",()=>{
   const source=(path:string)=>readFileSync(join(process.cwd(),path),"utf8");
   const ui=source("app/dashboard/v2/exercise-3d.tsx");
   assert.match(ui,/if\(onSelect\)\{rememberRecent\(\[e.id\]\);onSelect\(e\);return;\}/);
-  assert.match(ui,/onAddMany\?\.\(chosen\)/);
+  assert.match(ui,/onAddMany\?\.\(list\)/);
   assert.match(ui,/<Exercise3DPlayer exercise=\{preview\}/);
   assert.match(source("app/dashboard/v2/programs.tsx"),/onAddMany=\{list=>addMany/);
+});
+
+test("mobile coach search, favorites and review preserve canonical movements",()=>{
+  const favorites=["barbell-bench-press","bodyweight-squat"];
+  assert.deepEqual(new Set(searchExercises({favoritesOnly:true,favorites}).map(e=>e.id)),new Set(favorites));
+  for(const query of ["şınav","barfiks","kalça itiş","yana açış","çömelme"]) assert.ok(searchExercises({query}).length>0,query);
+  const primary=searchExercises({group:"Göğüs"}), all=searchExercises({group:"Göğüs",includeSecondary:true});
+  assert.ok(primary.every(e=>all.some(x=>x.id===e.id)));
+  const original=["a","b","c"];
+  assert.deepEqual(moveSelection(original,1,-1),["b","a","c"]);
+  assert.deepEqual(moveSelection(original,0,-1),original);
+  assert.deepEqual(moveSelection(original,1,1),["a","c","b"]);
+  assert.deepEqual(original,["a","b","c"]);
+  const ui=readFileSync(join(process.cwd(),"app/dashboard/v2/exercise-3d.tsx"),"utf8");
+  assert.match(ui,/setChosen\(list=>moveSelection\(list,i,-1\)\)/);
+  assert.match(ui,/localStorage\.setItem\(favoritesKey/);
+  const css=readFileSync(join(process.cwd(),"app/dashboard/v2/exercise-picker.module.css"),"utf8");
+  assert.match(css,/height:100dvh/);
+  assert.match(css,/env\(safe-area-inset-bottom/);
 });

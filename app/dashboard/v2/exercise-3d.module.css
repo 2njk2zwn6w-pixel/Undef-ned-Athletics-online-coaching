@@ -32,3 +32,81 @@
   .exerciseRow{gap:5px}.library .nameButton{padding:10px 9px}.nameButton strong{font-size:13px}.nameButton small{font-size:11px}
   .library .previewButton,.library .addQuick{min-width:42px;padding:9px 8px}.batchBar{gap:8px}
 }
+
+/* Mobile-first coach workspace: one scroll region, optional preview and fixed draft actions. */
+.pickerLibrary{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.fullLibrary{display:flex;flex-direction:column;gap:0;min-height:0}
+.workspaceHead{flex:0 0 auto;min-width:0}
+.scopeTabs{display:flex;gap:4px;padding:4px;border:1px solid #39342b;border-radius:12px;background:#111215;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}
+.scopeTabs button{flex:1 0 auto;white-space:nowrap;min-height:42px;background:transparent!important;border-color:transparent!important;color:#a9a6a0!important;font-size:13px;font-weight:600;padding:8px 10px}
+.scopeTabs button[aria-pressed=true]{background:#2a251c!important;border:1px solid #6d5830!important;color:#f1d493!important}
+.scopeTabs span{font-size:11px;margin-left:3px;opacity:.85;font-variant-numeric:tabular-nums}
+.searchArea{display:flex;gap:8px;align-items:stretch;margin-bottom:9px}
+.searchBox{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:48px;border:1px solid #44403a;background:#191a1e;border-radius:12px;color:#bda779;padding:0 12px}
+.searchBox:focus-within{border-color:#cba75b;box-shadow:0 0 0 2px #cba75b20}
+.searchBox svg{flex-shrink:0}
+.library .searchBox input{border:0;background:transparent;outline:0;padding:11px 0;min-width:0;font-size:16px;color:#f4f0e7}
+.searchBox input::placeholder{color:#9b9892}
+.searchBox button{flex:0 0 36px;width:36px;min-height:40px;padding:0;border:0;background:transparent;font-size:22px;color:#d1c7b5}
+.library .filterToggle{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;min-height:48px;font-size:13px;color:#e0c488;background:#211e19;border:1px solid #5b4a2c;border-radius:12px}
+.quickGroups{padding-bottom:8px}
+.quickGroups button{border-color:#39342d;background:#1a1b1f;color:#c6c0b4;border-radius:999px;min-height:40px;font-size:12px}
+.advancedFilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid #3d372e;border-radius:12px;margin-bottom:8px;background:#18191c}
+.advancedFilters label{display:grid;font-size:12px;gap:5px;color:#d0c5b1}.advancedFilters select{min-height:42px}
+.advancedFilters small{color:#aaa49a;font-size:11px}.advancedFilters .secondaryFilter{display:flex;align-items:center;gap:8px}
+.advancedFilters .secondaryFilter input{width:20px;height:20px;accent-color:#cba75b;flex:0 0 20px}
+.advancedFilters>button{font-size:12px;min-height:42px}
+.resultBar{min-height:40px;margin:0 0 6px;flex:0 0 auto;font-weight:500}
+.resultBar button{min-height:36px;font-size:12px}.resultBar .reviewLink{color:#e9c986;border-color:#6d5830}
+.proLayout{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,1.18fr);gap:16px;align-items:start;min-width:0;min-height:0}
+.proListLayout{min-width:0;min-height:0;display:flex;flex-direction:column}
+.pickerLibrary .proLayout,.pickerLibrary .proListLayout{flex:1;overflow:hidden}
+.library .proList{max-height:58dvh;min-height:0;gap:6px;padding:2px 4px 4px 2px;scrollbar-width:thin}
+.pickerLibrary .proList{max-height:none;height:100%;overflow-y:auto;flex:1}
+.proRow{display:flex;align-items:center;gap:5px;min-width:0;border:1px solid #34312b;border-radius:11px;background:#1b1c20;padding:5px 6px;min-height:64px;transition:background .16s,border-color .16s}
+.proRow[data-selected=true]{border-color:#a88b4e;background:#282317}
+.proRow:hover{border-color:#655737}
+.library .favoriteButton,.library .proPreviewButton,.library .proSelectButton{display:flex;align-items:center;justify-content:center;flex:0 0 44px;height:44px;min-width:44px;padding:0;line-height:1}
+.library .favoriteButton{border:0;background:transparent;color:#a4a099;font-size:23px}
+.library .favoriteButton[aria-pressed=true]{color:#ecc774!important;background:transparent!important;border:0!important}
+.library .proName{flex:1;min-width:0;min-height:48px;padding:5px 4px;display:grid;text-align:left;gap:4px;background:transparent!important;border:0!important;color:#f3efe8!important}
+.proName strong,.queueName strong{font-size:14px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.proName small,.queueName small{color:#b6b0a5;font-size:11px;line-height:1.25;font-weight:400}
+.library .proPreviewButton{border-color:#5b4d33;color:#e4c78e;background:#211e19;font-size:12px;font-weight:700}
+.library .proSelectButton{border-color:#6a562d;color:#edce92;background:#2b2519;border-radius:11px}
+.library .proSelectButton[aria-pressed=true]{background:#cfad67!important;color:#15130e!important;border-color:#cfad67!important}
+.queueHead{display:flex;align-items:center;justify-content:space-between;color:#b9b1a3;font-size:12px;padding:2px}
+.queueHead button{min-height:40px;border:0;background:transparent;color:#d0b787;font-size:12px}
+.queueRow{display:flex;align-items:center;gap:9px;padding:7px 6px 7px 10px;border:1px solid #484033;border-radius:11px;background:#1b1c20;min-width:0}
+.queueIndex{display:flex;align-items:center;justify-content:center;flex:0 0 25px;width:25px;height:29px;border-radius:7px;background:#32291a;color:#e5c789;font-size:12px;font-variant-numeric:tabular-nums}
+.library .queueName{flex:1;min-width:0;display:grid;text-align:left;gap:4px;background:transparent;border:0;padding:5px 2px}
+.queueActions{display:flex;gap:4px}.library .queueActions button{width:44px;height:44px;min-width:44px;padding:0;font-size:18px;background:#242328;color:#e5d9bf;border-color:#4a4132}
+.queueActions button:last-child{color:#e1a3a0}
+.emptyState{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#b9b2a6;text-align:center;padding:18px}
+.emptyState svg{color:#cba75b}.emptyState strong{font-size:14px;font-weight:500}.emptyState button{min-height:44px;color:#e3c588}
+.proPreview{min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;max-height:65dvh}
+.pickerLibrary .proPreview{max-height:100%;height:100%}
+.proPreview .viewport{height:clamp(225px,35dvh,420px)}
+.proPreview .previewTop button{min-height:44px}
+.proBatchFooter{flex:0 0 auto;display:flex;gap:10px;align-items:center;padding:10px 0 2px;border-top:1px solid #443b2d;margin-top:7px}
+.library .queueSummary{display:grid;gap:1px;flex:0 0 auto;min-height:54px;text-align:left;min-width:114px;border-color:#4b4030;background:#1d1c19;padding:8px 12px}
+.queueSummary strong{font-size:13px}.queueSummary small{font-size:11px;color:inherit;opacity:.8}
+.proBatchFooter .selectExercise{margin:0;flex:1;min-height:54px;font-size:15px;border-radius:12px}
+@media(max-width:760px){
+  .scopeTabs{margin-bottom:9px}.scopeTabs button{flex:1;min-height:40px;font-size:12px;padding:6px 8px}
+  .searchArea{gap:6px}.searchBox{padding:0 9px}.library .filterToggle{padding:0 10px;gap:5px}
+  .quickGroups{padding-bottom:5px}.quickGroups button{min-height:40px}
+  .advancedFilters{grid-template-columns:minmax(0,1fr);gap:8px;padding:9px}.advancedFilters>button{min-height:40px}
+  .resultBar{margin-bottom:4px}
+  .proLayout{display:flex;flex-direction:column;overflow:hidden}.proLayout .proList{display:none}
+  .previewActive .workspaceHead{display:none}.previewActive .proLayout{flex:1}
+  .proPreview{width:100%;height:auto;max-height:none;overflow-y:auto;flex:1}
+  .fullLibrary .proPreview{max-height:none;overflow:visible}
+  .proRow{gap:3px;padding:4px 4px 4px 2px;min-height:63px}
+  .library .favoriteButton,.library .proPreviewButton,.library .proSelectButton{min-width:44px;flex-basis:44px;height:44px}
+  .library .proName{padding:5px 1px}.proName strong,.queueName strong{font-size:13px}.proName small,.queueName small{font-size:11px}
+  .queueRow{padding-left:6px;gap:5px}.queueActions{gap:2px}.library .queueActions button{min-width:44px}
+  .proBatchFooter{gap:8px;padding:8px 0 1px}.library .queueSummary{min-width:98px;padding:7px 9px}
+}
+@media(max-height:500px) and (max-width:760px){.workspaceHead{max-height:47dvh;overflow-y:auto}.advancedFilters{max-height:120px;overflow:auto}.pickerLibrary .proList{min-height:80px}}
+@media(prefers-reduced-motion:reduce){.proRow{transition:none}}
