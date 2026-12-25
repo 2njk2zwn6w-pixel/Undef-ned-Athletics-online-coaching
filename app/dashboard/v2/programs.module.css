@@ -357,3 +357,23 @@
 @media (prefers-reduced-motion: reduce) {
   .workspace *, .workspace *::before, .workspace *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Compact training-day overview. Inputs remain in the expanded card only. */
+.dayExerciseTools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--v2-muted,#a9a9a9);font-size:12px;margin:0 0 -8px}
+.dayExerciseTools>div{display:flex;gap:5px}
+.dayExerciseTools button{min-height:44px;padding:7px 10px;border:1px solid var(--v2-line,#403b32);border-radius:9px;background:var(--v2-surface,#17191c);color:var(--v2-gold,#d1af6a);font-size:12px}
+.exercise.compactExercise{gap:0;padding:0;border-radius:12px;background:#14161a;border-color:#39332a}
+.compactExercise[data-open=true]{border-color:#625238}
+.compactExerciseHead{display:flex;align-items:center;gap:7px;padding:7px 8px;min-width:0}
+.exerciseSummary{display:flex;align-items:center;text-align:left;gap:10px;min-width:0;flex:1;border:0;background:transparent;color:var(--v2-text,#f3efe7);font:inherit;min-height:54px;padding:5px 3px}
+.exerciseOrdinal{flex:0 0 29px;display:grid;place-items:center;background:#2a251b;color:#dabb79;border-radius:8px;height:29px;width:29px;font-size:12px;font-variant-numeric:tabular-nums}
+.exerciseSummaryText{display:grid;gap:3px;min-width:0;flex:1}
+.exerciseSummaryText strong{font-size:14px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.exerciseSummaryText small,.exerciseSummaryTargets small{font-size:11px;line-height:1.3;color:var(--v2-muted,#b4afa4)}
+.exerciseSummaryTargets{min-width:0;display:grid;text-align:right;gap:3px;flex:0 1 110px;color:#dfc58f;font-variant-numeric:tabular-nums}
+.exerciseSummaryTargets>span{font-size:13px;font-weight:650;line-height:1.25;overflow-wrap:anywhere}
+.exerciseChevron{font-size:18px;color:#d2b578;flex:0 0 14px}
+.compactExerciseBody{display:grid;gap:15px;padding:15px;border-top:1px solid #39332a;min-width:0}
+.compactActions{flex:0 0 auto;gap:4px;flex-wrap:nowrap}
+.compactActions button{width:44px;min-height:44px;padding:0!important;font-size:18px!important;line-height:1}
+@media(max-width:760px){.sectionBody{gap:14px}.compactExerciseHead{flex-wrap:wrap;gap:5px;padding:6px}.exerciseSummary{gap:7px;flex:1 0 100%;min-height:56px}.exerciseOrdinal{flex-basis:26px;width:26px;height:26px}.exerciseSummaryText strong{font-size:13px}.exerciseSummaryTargets{flex:0 1 91px}.exerciseSummaryTargets>span{font-size:12px}.exerciseSummaryTargets small,.exerciseSummaryText small{font-size:11px}.compactExercise[data-open=false] .compactActions{display:none}.compactActions{justify-content:flex-end;width:100%}.compactExerciseBody{padding:12px;gap:13px}.dayExerciseTools{margin:0 0 -5px}}

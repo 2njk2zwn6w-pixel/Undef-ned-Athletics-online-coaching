@@ -8,8 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "predev": "tsx scripts/generate-exercise-diagrams.ts",
-    "prebuild": "node scripts/fetch-detoksfit-product-images.mjs && tsx scripts/generate-exercise-diagrams.ts",
+    "predev": "node scripts/prune-staging-exercise-media.mjs",
+    "prebuild": "node scripts/prune-staging-exercise-media.mjs && node scripts/fetch-detoksfit-product-images.mjs",
     "pretest": "tsx scripts/generate-exercise-diagrams.ts",
     "exercises:generate": "tsx scripts/generate-exercise-diagrams.ts"
   },
@@ -18,14 +18,16 @@
     "@supabase/supabase-js": "2.120.0",
     "next": "15.5.29",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@types/node": "22.20.7",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "tsx": "4.23.15",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "@types/three": "0.188.0"
   },
   "engines": {
     "node": ">=22.0.0"

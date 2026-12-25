@@ -1,5 +1,6 @@
 import type { TrainingDay, TrainingExercise } from "./types";
 import { findExerciseGuide } from "./exercise-guides";
+import { resolveProgramExercise3D } from "./talktofit-catalog";
 import { VERIFIED_ANIMATION_ALIASES } from "./verified-animation-aliases";
 
 export type WorkoutSession = {
@@ -150,7 +151,9 @@ export function sameMovement(savedName: string, currentName: string): boolean {
   const currentGuide = findExerciseGuide(currentName);
   if (savedGuide && currentGuide && savedGuide.id === currentGuide.id) return true;
   const canonical = (name: string) => exerciseNameKey(VERIFIED_ANIMATION_ALIASES[name] ?? name);
-  return canonical(savedName) === canonical(currentName);
+  if (canonical(savedName) === canonical(currentName)) return true;
+  const saved3D = resolveProgramExercise3D(savedName), current3D = resolveProgramExercise3D(currentName);
+  return !!saved3D && !!current3D && saved3D.id === current3D.id;
 }
 
 /** Program slots can change movements; their IDs or legacy keys alone cannot identify past performance. */

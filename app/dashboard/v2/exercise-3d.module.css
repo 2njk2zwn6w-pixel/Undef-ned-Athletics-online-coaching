@@ -1,0 +1,137 @@
+.library,.player{color:#f2f0ea;min-width:0}.filters,.controls,.playerHeader,.switches,.muscles,.pages{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.filters{margin-bottom:16px}.filters label,.controls label{display:grid;gap:5px;font-size:12px;color:#d1c7b5}.filters label:first-child{flex:1;min-width:160px}.library input,.library select,.player select,.library button,.player button{font:inherit;color:#f1eee7;background:#202124;border:1px solid #4a4234;border-radius:9px;padding:9px 12px;min-width:0}.library input,.library select{width:100%;box-sizing:border-box}.library button,.player button{cursor:pointer}.library button[aria-pressed=true],.player button[aria-pressed=true],.selectExercise{background:#cba75b!important;border-color:#cba75b!important;color:#15130e!important}.library button:disabled,.player button:disabled{opacity:.45;cursor:not-allowed}.layout{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.5fr);gap:16px;align-items:start}.list{display:grid;gap:6px;max-height:600px;overflow:auto;overscroll-behavior:contain;padding:2px}.list>p{font-size:13px;margin:0 0 6px;color:#d1c7b5}.list>button{display:grid;gap:4px;text-align:left}.list small{opacity:.78;font-size:11px}.pages{justify-content:space-between;font-size:12px;padding:8px 0}.preview{min-width:0}.player{border:1px solid #4a4234;border-radius:15px;padding:12px;background:#121314}.playerHeader{justify-content:space-between;margin-bottom:10px}.playerHeader strong{font-size:16px;overflow-wrap:anywhere}.viewport{position:relative;height:clamp(290px,40vw,470px);border-radius:10px;overflow:hidden;background:#121314}.viewport canvas{display:block;width:100%;height:100%;touch-action:none}.overlay,.placeholder{display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:10px;padding:20px;background:#17181b;color:#d0c6b4;border-radius:10px}.overlay{position:absolute;inset:0}.placeholder{min-height:220px;border:1px dashed #4a4234}.controls,.muscles{margin-top:12px}.controls label{display:flex;align-items:center;max-width:100%}.controls select{max-width:100%}.muscles button{font-size:12px;padding:6px 10px}.attribution{display:block;margin-top:12px;color:#b6aa96;font-size:11px}.attribution a{color:#d8bd85;text-decoration:underline}.selectExercise{width:100%;margin-top:12px;font-weight:700}.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0}.tabs button{border:1px solid #4a4234;border-radius:9px;background:#202124;color:#eee;padding:9px 12px;cursor:pointer}.tabs button[aria-pressed=true]{background:#cba75b;color:#15130e}.tabs button:focus-visible,.library button:focus-visible,.player button:focus-visible{outline:2px solid #e1bd6d;outline-offset:2px}@media(max-width:760px){.layout{display:flex;flex-direction:column}.preview{width:100%;order:-1}.list{width:100%;max-height:380px}.placeholder{min-height:65px}.viewport{height:320px}.playerHeader strong{width:100%}.controls label{flex-wrap:wrap}}
+
+/* Compact coach-first selection. Preview is a separate, optional action. */
+.searchBar{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.42fr);gap:10px;margin:12px 0 10px}
+.searchBar label{display:grid;gap:6px;font-size:12px;color:#d1c7b5;min-width:0}
+.searchBar input,.searchBar select{min-height:44px;font-size:16px}
+.quickGroups{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;padding:3px 1px 9px}
+.quickGroups button{white-space:nowrap;flex:0 0 auto;min-height:40px;font-size:13px}
+.resultBar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:5px 0 10px;color:#d1c7b5;font-size:12px}
+.resultBar>div{display:flex;gap:6px;align-items:center}
+.resultBar button{font-size:12px;padding:6px 9px}
+.listOnly{min-width:0}
+.quickList{display:flex;flex-direction:column;gap:7px;max-height:min(54dvh,620px);overflow-y:auto;overscroll-behavior:contain;padding:3px 5px 5px 2px;scrollbar-color:#4a4234 transparent}
+.exerciseRow{display:flex;align-items:center;gap:7px;min-width:0}
+.library .nameButton{flex:1;min-width:0;text-align:left;display:grid;gap:4px;min-height:58px;padding:10px 12px}
+.nameButton strong{font-size:14px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.nameButton small{font-size:11px;opacity:.84;line-height:1.3}
+.library .previewButton,.library .addQuick{flex:0 0 auto;min-height:44px;min-width:44px;font-size:13px;line-height:1;padding:9px 10px}
+.library .addQuick{background:#cba75b;color:#15130e;border-color:#cba75b;font-weight:700}
+.library .previewButton{color:#efcf90;background:#201e1a}
+.library .more{min-height:44px;margin:3px 0;color:#e3c588}
+.chosen{display:flex;gap:6px;overflow:auto;scrollbar-width:thin;margin:0 0 10px;padding:3px 0}
+.chosen button{flex:0 0 auto;font-size:12px;color:#edcf94;background:#251f14;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.previewTop{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#d1c7b5;margin-bottom:8px}
+.previewTop button{min-height:36px;font-size:12px;padding:7px 10px}
+.batchBar{position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0 5px;background:#151619;border-top:1px solid #4a4234;margin-top:10px;color:#d1c7b5;font-size:13px}
+.batchBar .selectExercise{width:auto;flex:1;margin:0;min-height:44px}
+@media(max-width:760px){
+  .searchBar{grid-template-columns:minmax(0,1fr);gap:8px}.quickGroups button{min-height:40px}.quickList{max-height:45dvh;width:100%}
+  .layout .quickList{max-height:40dvh}.layout{gap:12px}
+  .preview{order:-1}.preview .viewport{height:clamp(220px,36dvh,320px)}
+  .exerciseRow{gap:5px}.library .nameButton{padding:10px 9px}.nameButton strong{font-size:13px}.nameButton small{font-size:11px}
+  .library .previewButton,.library .addQuick{min-width:42px;padding:9px 8px}.batchBar{gap:8px}
+}
+
+/* Mobile-first coach workspace: one scroll region, optional preview and fixed draft actions. */
+.pickerLibrary{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.fullLibrary{display:flex;flex-direction:column;gap:0;min-height:0}
+.workspaceHead{flex:0 0 auto;min-width:0}
+.scopeTabs{display:flex;gap:4px;padding:4px;border:1px solid #39342b;border-radius:12px;background:#111215;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}
+.scopeTabs button{flex:1 0 auto;white-space:nowrap;min-height:42px;background:transparent!important;border-color:transparent!important;color:#a9a6a0!important;font-size:13px;font-weight:600;padding:8px 10px}
+.scopeTabs button[aria-pressed=true]{background:#2a251c!important;border:1px solid #6d5830!important;color:#f1d493!important}
+.scopeTabs span{font-size:11px;margin-left:3px;opacity:.85;font-variant-numeric:tabular-nums}
+.searchArea{display:flex;gap:8px;align-items:stretch;margin-bottom:9px}
+.searchBox{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:48px;border:1px solid #44403a;background:#191a1e;border-radius:12px;color:#bda779;padding:0 12px}
+.searchBox:focus-within{border-color:#cba75b;box-shadow:0 0 0 2px #cba75b20}
+.searchBox svg{flex-shrink:0}
+.library .searchBox input{border:0;background:transparent;outline:0;padding:11px 0;min-width:0;font-size:16px;color:#f4f0e7}
+.searchBox input::placeholder{color:#9b9892}
+.searchBox button{flex:0 0 36px;width:36px;min-height:40px;padding:0;border:0;background:transparent;font-size:22px;color:#d1c7b5}
+.library .filterToggle{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;min-height:48px;font-size:13px;color:#e0c488;background:#211e19;border:1px solid #5b4a2c;border-radius:12px}
+.quickGroups{padding-bottom:8px}
+.quickGroups button{border-color:#39342d;background:#1a1b1f;color:#c6c0b4;border-radius:999px;min-height:40px;font-size:12px}
+.advancedFilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid #3d372e;border-radius:12px;margin-bottom:8px;background:#18191c}
+.advancedFilters label{display:grid;font-size:12px;gap:5px;color:#d0c5b1}.advancedFilters select{min-height:42px}
+.advancedFilters small{color:#aaa49a;font-size:11px}.advancedFilters .secondaryFilter{display:flex;align-items:center;gap:8px}
+.advancedFilters .secondaryFilter input{width:20px;height:20px;accent-color:#cba75b;flex:0 0 20px}
+.advancedFilters>button{font-size:12px;min-height:42px}
+.resultBar{min-height:40px;margin:0 0 6px;flex:0 0 auto;font-weight:500}
+.resultBar button{min-height:36px;font-size:12px}.resultBar .reviewLink{color:#e9c986;border-color:#6d5830}
+.proLayout{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,1.18fr);gap:16px;align-items:start;min-width:0;min-height:0}
+.proListLayout{min-width:0;min-height:0;display:flex;flex-direction:column}
+.pickerLibrary .proLayout,.pickerLibrary .proListLayout{flex:1;overflow:hidden}
+.library .proList{max-height:58dvh;min-height:0;gap:6px;padding:2px 4px 4px 2px;scrollbar-width:thin}
+.pickerLibrary .proList{max-height:none;height:100%;overflow-y:auto;flex:1}
+.proRow{display:flex;align-items:center;gap:5px;min-width:0;border:1px solid #34312b;border-radius:11px;background:#1b1c20;padding:5px 6px;min-height:64px;transition:background .16s,border-color .16s}
+.proRow[data-selected=true]{border-color:#a88b4e;background:#282317}
+.proRow:hover{border-color:#655737}
+.library .favoriteButton,.library .proPreviewButton,.library .proSelectButton{display:flex;align-items:center;justify-content:center;flex:0 0 44px;height:44px;min-width:44px;padding:0;line-height:1}
+.library .favoriteButton{border:0;background:transparent;color:#a4a099;font-size:23px}
+.library .favoriteButton[aria-pressed=true]{color:#ecc774!important;background:transparent!important;border:0!important}
+.library .proName{flex:1;min-width:0;min-height:48px;padding:5px 4px;display:grid;text-align:left;gap:4px;background:transparent!important;border:0!important;color:#f3efe8!important}
+.proName strong,.queueName strong{font-size:14px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.proName small,.queueName small{color:#b6b0a5;font-size:11px;line-height:1.25;font-weight:400}
+.library .proPreviewButton{border-color:#5b4d33;color:#e4c78e;background:#211e19;font-size:12px;font-weight:700}
+.library .proSelectButton{border-color:#6a562d;color:#edce92;background:#2b2519;border-radius:11px}
+.library .proSelectButton[aria-pressed=true]{background:#cfad67!important;color:#15130e!important;border-color:#cfad67!important}
+.queueHead{display:flex;align-items:center;justify-content:space-between;color:#b9b1a3;font-size:12px;padding:2px}
+.queueHead button{min-height:40px;border:0;background:transparent;color:#d0b787;font-size:12px}
+.queueRow{display:flex;align-items:center;gap:9px;padding:7px 6px 7px 10px;border:1px solid #484033;border-radius:11px;background:#1b1c20;min-width:0}
+.queueIndex{display:flex;align-items:center;justify-content:center;flex:0 0 25px;width:25px;height:29px;border-radius:7px;background:#32291a;color:#e5c789;font-size:12px;font-variant-numeric:tabular-nums}
+.library .queueName{flex:1;min-width:0;display:grid;text-align:left;gap:4px;background:transparent;border:0;padding:5px 2px}
+.queueActions{display:flex;gap:4px}.library .queueActions button{width:44px;height:44px;min-width:44px;padding:0;font-size:18px;background:#242328;color:#e5d9bf;border-color:#4a4132}
+.queueActions button:last-child{color:#e1a3a0}
+.emptyState{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#b9b2a6;text-align:center;padding:18px}
+.emptyState svg{color:#cba75b}.emptyState strong{font-size:14px;font-weight:500}.emptyState button{min-height:44px;color:#e3c588}
+.proPreview{min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;max-height:65dvh}
+.pickerLibrary .proPreview{max-height:100%;height:100%}
+.proPreview .viewport{height:clamp(225px,35dvh,420px)}
+.proPreview .previewTop button{min-height:44px}
+.proBatchFooter{flex:0 0 auto;display:flex;gap:10px;align-items:center;padding:10px 0 2px;border-top:1px solid #443b2d;margin-top:7px}
+.library .queueSummary{display:grid;gap:1px;flex:0 0 auto;min-height:54px;text-align:left;min-width:114px;border-color:#4b4030;background:#1d1c19;padding:8px 12px}
+.queueSummary strong{font-size:13px}.queueSummary small{font-size:11px;color:inherit;opacity:.8}
+.proBatchFooter .selectExercise{margin:0;flex:1;min-height:54px;font-size:15px;border-radius:12px}
+@media(max-width:760px){
+  .scopeTabs{margin-bottom:9px}.scopeTabs button{flex:1;min-height:40px;font-size:12px;padding:6px 8px}
+  .searchArea{gap:6px}.searchBox{padding:0 9px}.library .filterToggle{padding:0 10px;gap:5px}
+  .quickGroups{padding-bottom:5px}.quickGroups button{min-height:40px}
+  .advancedFilters{grid-template-columns:minmax(0,1fr);gap:8px;padding:9px}.advancedFilters>button{min-height:40px}
+  .resultBar{margin-bottom:4px}
+  .proLayout{display:flex;flex-direction:column;overflow:hidden}.proLayout .proList{display:none}
+  .previewActive .workspaceHead{display:none}.previewActive .proLayout{flex:1}
+  .proPreview{width:100%;height:auto;max-height:none;overflow-y:auto;flex:1}
+  .fullLibrary .proPreview{max-height:none;overflow:visible}
+  .proRow{gap:3px;padding:4px 4px 4px 2px;min-height:63px}
+  .library .favoriteButton,.library .proPreviewButton,.library .proSelectButton{min-width:44px;flex-basis:44px;height:44px}
+  .library .proName{padding:5px 1px}.proName strong,.queueName strong{font-size:13px}.proName small,.queueName small{font-size:11px}
+  .queueRow{padding-left:6px;gap:5px}.queueActions{gap:2px}.library .queueActions button{min-width:44px}
+  .proBatchFooter{gap:8px;padding:8px 0 1px}.library .queueSummary{min-width:98px;padding:7px 9px}
+}
+@media(max-height:500px) and (max-width:760px){.workspaceHead{max-height:47dvh;overflow-y:auto}.advancedFilters{max-height:120px;overflow:auto}.pickerLibrary .proList{min-height:80px}}
+@media(prefers-reduced-motion:reduce){.proRow{transition:none}}
+
+/* Shared browse + review canvas. Desktop has a persistent ordered queue. */
+.desktopQueueLayout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch;gap:12px}
+.desktopQueue{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;border:1px solid #453a2a;border-radius:13px;background:#17181b;padding:10px;scrollbar-width:thin}
+.queuePanel{display:grid;gap:8px;min-width:0}
+.queueTitle{display:flex;align-items:center;gap:7px;justify-content:space-between;min-width:0;padding:2px 1px}
+.queueTitle>div{display:grid;gap:3px;min-width:0}.queueTitle strong{font-size:14px;color:#eee8db;font-weight:650}
+.queueTitle small{font-size:11px;color:#bcb39f}
+.queueTitle button{min-height:44px;font-size:12px;color:#e6c681;border-color:#6a5632}
+.targetSummary{display:flex;gap:6px;flex-wrap:wrap;padding:8px;border:1px solid #3c3529;border-radius:10px;background:#211e19}
+.targetSummary span{font-size:12px;color:#e0c78d;font-weight:600;padding:2px 5px;border-right:1px solid #54452e}
+.targetSummary span:last-child{border-right:0}
+.batchTargets{display:grid;gap:10px;padding:11px;background:#141519;border:1px solid #443b2b;border-radius:10px}
+.batchTargets p{font-size:11px;color:#bdb3a2;margin:0;line-height:1.4}
+.targetFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.targetFields label{display:grid;gap:4px;font-size:12px;color:#bcb39f;min-width:0}
+.targetFields input{width:100%;min-height:44px;font-size:16px;padding:8px 9px}
+.batchTargets>button{min-height:42px;font-size:12px;color:#e3c588}
+.targetError{font-size:12px;color:#f4a9a2;margin:0;padding:8px}
+.proRow[data-keyboard-active=true]{outline:2px solid #d4b77c;outline-offset:-2px;background:#29251f}
+.srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-width:1000px){.desktopQueue .queueRow{gap:5px;padding-left:6px}.desktopQueue .queueActions button{width:40px;min-width:40px;min-height:44px}.desktopQueue .queueName strong{font-size:13px}.desktopQueue .emptyState{min-height:140px}.desktopQueueLayout .proPreview{max-height:100%}}
+@media(max-width:760px){.queuePanel{gap:7px}.queueTitle strong{font-size:13px}.targetSummary{padding:7px;gap:3px}.targetSummary span{font-size:11px;padding:2px 4px}.library .queueSummary{min-width:128px;max-width:45%}.queueSummary small{white-space:normal}.batchTargets{padding:9px}}
+
+.shortcutHint{color:#a9a397;font-size:11px;white-space:nowrap;padding:0 4px}

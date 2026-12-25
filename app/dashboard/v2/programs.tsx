@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { createClient } from "@/utils/supabase/client";
 import { displayName, formatDate, type CoachingPlan, type Profile, type TrainingDay, type TrainingExercise } from "@/lib/coaching/types";
 import { normalizeTraining, safeExerciseImageUrl, safeVideoUrl } from "@/lib/coaching/workouts";
-import { EXERCISE_GUIDES, findExerciseGuide } from "@/lib/coaching/exercise-guides";
 import { cleanNutritionAmounts, copyNutrition, effectivePieceGrams, displayPortionAmount, formatNutrient, NUTRIENTS, NUTRIENT_LABELS, normalizeNutrition, portionNote, portionNutrition, summarizeNutrition, validateNutrition, type LibraryFood, type Nutrients, type NutritionFood, type NutritionMeal, type NutritionPortion } from "@/lib/coaching/nutrition";
 import { Icon } from "./icons";
 import { ExercisePicker } from "./exercise-picker";
+import { appendCatalogExercises, availableExerciseSlots, validBatchTargets, type BatchTargets } from "@/lib/coaching/exercise-draft";
+import { muscleNames } from "@/lib/coaching/talktofit-search";
+import { EXERCISES_3D, findExercise3D, resolveProgramExercise3D } from "@/lib/coaching/talktofit-catalog";
 import { ExerciseGuide } from "./exercise-guide";
 import styles from "./programs.module.css";
 
@@ -36,11 +38,11 @@ function Field({ label, children, hint }: { label: string; children: ReactNode; 
   return <label className="v2-field"><span>{label}</span>{children}{hint && <span className={styles.hint}>{hint}</span>}</label>;
 }
 
-function RowActions({ index, total, label, onMove, onRemove }: { index: number; total: number; label: string; onMove: (direction: number) => void; onRemove: () => void }) {
-  return <div className={styles.rowActions}>
-    <button type="button" disabled={index === 0} aria-label={`${label} öne al`} onClick={() => onMove(-1)}>Öne al</button>
-    <button type="button" disabled={index === total - 1} aria-label={`${label} sona al`} onClick={() => onMove(1)}>Sona al</button>
-    <button type="button" className={styles.deleteButton} disabled={total <= 1} aria-label={`${label} kaldır`} onClick={onRemove}>Kaldır</button>
+function RowActions({ index, total, label, onMove, onRemove, compact=false }: { index: number; total: number; label: string; onMove: (direction: number) => void; onRemove: () => void; compact?:boolean }) {
+  return <div className={styles.rowActions+(compact?" "+styles.compactActions:"")}>
+    <button type="button" disabled={index === 0} aria-label={`${label} öne al`} onClick={() => onMove(-1)}>{compact?"↑":"Öne al"}</button>
+    <button type="button" disabled={index === total - 1} aria-label={`${label} sona al`} onClick={() => onMove(1)}>{compact?"↓":"Sona al"}</button>
+    <button type="button" className={styles.deleteButton} disabled={total <= 1} aria-label={`${label} kaldır`} onClick={onRemove}>{compact?"×":"Kaldır"}</button>
   </div>;
 }
 
@@ -179,19 +181,40 @@ function NutritionEditor({ meals, onChange, library }: { meals: NutritionMeal[];
 function TrainingEditor({ days, onChange }: { days: TrainingDay[]; onChange: (days: TrainingDay[]) => void }) {
   const editDay = (id: string, patch: Partial<TrainingDay>) => onChange(days.map(day => day.id === id ? { ...day, ...patch } : day));
   const editExercise = (day: TrainingDay, id: string, patch: Partial<TrainingExercise>) => editDay(day.id, { exercises: day.exercises.map(exercise => exercise.id === id ? { ...exercise, ...patch } : exercise) });
-  return <><datalist id="undefined-exercise-library">{EXERCISE_GUIDES.map(guide => <option key={guide.id} value={guide.name}>{guide.category} · {guide.equipment}</option>)}</datalist><div className={styles.sectionNav} aria-label="Antrenman günlerine git">{days.map(day => <button type="button" key={day.id} onClick={() => scrollToSection(`editor-day-${day.id}`)}><Icon name="training"/>{day.day || "Gün"}<span>{day.exercises.length}</span></button>)}</div>{days.map((day, index) => <section className={styles.sectionCard} key={day.id} id={`editor-day-${day.id}`}>
+  const [expanded,setExpanded]=useState<Set<string>>(()=>new Set());
+  const toggleExercise=(id:string)=>setExpanded(previous=>{const next=new Set(previous);if(next.has(id))next.delete(id);else next.add(id);return next;});
+  const expandDay=(day:TrainingDay,open:boolean)=>setExpanded(previous=>{const next=new Set(previous);for(const e of day.exercises){if(open)next.add(e.id);else next.delete(e.id);}return next;});
+  const invalid=(e:TrainingExercise)=>!e.name.trim()||!validBatchTargets(e)||Boolean(e.imageUrl?.trim()&&!safeExerciseImageUrl(e.imageUrl))||Boolean(e.video_url?.trim()&&!safeVideoUrl(e.video_url));
+  const capacity=(day:TrainingDay)=>availableExerciseSlots(day.exercises);
+  const addMany=(day:TrainingDay,names:string[],targets:BatchTargets)=>editDay(day.id,{exercises:appendCatalogExercises(day.exercises,names,targets,newId,name=>findExercise3D(name)?.name)});
+  return <><datalist id="undefined-exercise-library">{EXERCISES_3D.map(guide => <option key={guide.id} value={guide.name}>{guide.muscles.map(m => m.name).join(" · ")}</option>)}</datalist><div className={styles.sectionNav} aria-label="Antrenman günlerine git">{days.map(day => <button type="button" key={day.id} onClick={() => scrollToSection(`editor-day-${day.id}`)}><Icon name="training"/>{day.day || "Gün"}<span>{day.exercises.length}</span></button>)}</div>{days.map((day, index) => <section className={styles.sectionCard} key={day.id} id={`editor-day-${day.id}`}>
     <div className={styles.sectionHead}><div className={styles.sectionIdentity}><span className={styles.sectionIcon}><Icon name="training"/></span><div><strong>{day.day || "Yeni antrenman günü"}</strong><small>{day.exercises.length} hareket · {day.exercises.reduce((sum, exercise) => sum + (Number.isFinite(exercise.sets) ? exercise.sets : 0), 0)} hedef set</small></div></div><RowActions index={index} total={days.length} label="Günü" onMove={direction => onChange(move(days, index, direction))} onRemove={() => onChange(days.filter(item => item.id !== day.id))} /></div>
     <div className={styles.sectionBody}><Field label="Gün adı"><input className="v2-input" required maxLength={80} value={day.day} onChange={e => editDay(day.id, { day: e.target.value })} placeholder="Örn. Üst vücut A" /></Field>
-      {day.exercises.map((exercise, exerciseIndex) => <div className={styles.exercise} key={exercise.id}><div className={styles.rowHead}><div className={styles.itemTitle}><Icon name="training"/><h4>{exercise.name || "Yeni hareket"}</h4>{findExerciseGuide(exercise.name) && <span>{findExerciseGuide(exercise.name)?.category}</span>}</div><RowActions index={exerciseIndex} total={day.exercises.length} label="Egzersizi" onMove={direction => editDay(day.id, { exercises: move(day.exercises, exerciseIndex, direction) })} onRemove={() => editDay(day.id, { exercises: day.exercises.filter(item => item.id !== exercise.id) })} /></div>
+      <ExercisePicker maxSelection={capacity(day)} dayLabel={day.day} onAddMany={(list,targets)=>addMany(day,list.map(e=>e.name),targets)}/>
+      {day.exercises.length>0&&<div className={styles.dayExerciseTools}><span>{day.exercises.length} hareket</span><div><button type="button" onClick={()=>expandDay(day,true)}>Tümünü aç</button><button type="button" onClick={()=>expandDay(day,false)}>Tümünü daralt</button></div></div>}
+      {day.exercises.map((exercise, exerciseIndex) => {
+        const needsAttention=invalid(exercise);
+        const open=needsAttention||expanded.has(exercise.id);
+        const catalog=resolveProgramExercise3D(exercise.name);
+        return <div className={styles.exercise+" "+styles.compactExercise} key={exercise.id} data-open={open}>
+          <div className={styles.compactExerciseHead}>
+            <button type="button" className={styles.exerciseSummary} aria-expanded={open} disabled={needsAttention} aria-label={(exercise.name||"Yeni hareket")+" ayrıntıları"} onClick={()=>toggleExercise(exercise.id)}>
+              <span className={styles.exerciseOrdinal}>{exerciseIndex+1}</span>
+              <span className={styles.exerciseSummaryText}><strong>{exercise.name||"Yeni hareket"}</strong><small>{catalog?.muscles[0]?.name?muscleNames[catalog.muscles[0].name]||catalog.muscles[0].name:""}{needsAttention?" · Eksik bilgi":""}</small></span>
+              <span className={styles.exerciseSummaryTargets}><span>{Number.isFinite(exercise.sets)?exercise.sets:"–"} × {exercise.reps||"–"}</span><small>RIR {exercise.rir??"–"} · {Number.isFinite(exercise.rest_seconds)?exercise.rest_seconds:"–"} sn</small></span><span className={styles.exerciseChevron} aria-hidden="true">{open?"⌃":"⌄"}</span>
+            </button>
+            <RowActions compact index={exerciseIndex} total={day.exercises.length} label="Egzersizi" onMove={direction => editDay(day.id, { exercises: move(day.exercises, exerciseIndex, direction) })} onRemove={() => editDay(day.id, { exercises: day.exercises.filter(item => item.id !== exercise.id) })} />
+          </div>
+          {open&&<div className={styles.compactExerciseBody} onFocusCapture={()=>setExpanded(previous=>previous.has(exercise.id)?previous:new Set([...previous,exercise.id]))}>
         <Field label="Egzersiz"><input className="v2-input" required maxLength={120} list="undefined-exercise-library" value={exercise.name} onChange={e => editExercise(day, exercise.id, { name: e.target.value })} placeholder="Egzersiz ara veya kendi adını yaz" /></Field>
-        <ExercisePicker exerciseName={exercise.name} imageUrl={exercise.imageUrl} onSelect={guide => editExercise(day, exercise.id, {
-          name: guide.name,
-          ...(findExerciseGuide(exercise.name)?.id === guide.id ? {} : { imageUrl: undefined, video_url: undefined, notes: "" }),
-        })}/>
+        <ExercisePicker exerciseName={exercise.name} imageUrl={exercise.imageUrl} onSelect3D={name=>{if(resolveProgramExercise3D(exercise.name)?.name===name)return;editExercise(day,exercise.id,{name,imageUrl:undefined,video_url:undefined,notes:""});}}/>
         <div className={styles.numericGrid}><Field label="Hedef set"><input className="v2-input" inputMode="numeric" type="number" min="1" max="30" required value={numericValue(exercise.sets)} onChange={e => editExercise(day, exercise.id, { sets: numberFrom(e.target.value) })} /></Field><Field label="Hedef tekrar"><input className="v2-input" required maxLength={40} value={exercise.reps} onChange={e => editExercise(day, exercise.id, { reps: e.target.value })} /></Field><Field label="RIR"><input className="v2-input" inputMode="numeric" type="number" min="0" max="10" value={numericValue(exercise.rir)} onChange={e => editExercise(day, exercise.id, { rir: e.target.value === "" ? null : numberFrom(e.target.value) })} placeholder="İsteğe bağlı" /></Field><Field label="Dinlenme (sn)"><input className="v2-input" inputMode="numeric" type="number" min="0" max="900" required value={numericValue(exercise.rest_seconds)} onChange={e => editExercise(day, exercise.id, { rest_seconds: numberFrom(e.target.value) })} /></Field></div>
         <details className={styles.detailFields}><summary>Teknik notu, görsel ve video <span>{exercise.notes || exercise.video_url || exercise.imageUrl ? "Ek bilgi var" : "İsteğe bağlı"}</span></summary><Field label="Egzersiz notu"><textarea className="v2-input" maxLength={2000} value={exercise.notes} onChange={e => editExercise(day, exercise.id, { notes: e.target.value })} placeholder="Teknik, tempo veya dikkat edilecek noktalar" /></Field><Field label="Özel hareket görseli (HTTPS)" hint="Kendi görsel bağlantını ekleyebilirsin. Boş bırakırsan kütüphane görseli kullanılır."><input className="v2-input" inputMode="url" maxLength={1000} value={exercise.imageUrl ?? ""} onChange={e => editExercise(day, exercise.id, { imageUrl: e.target.value })} placeholder="https://…" /></Field><Field label="Video bağlantısı"><input className="v2-input" inputMode="url" maxLength={1000} value={exercise.video_url ?? ""} onChange={e => editExercise(day, exercise.id, { video_url: e.target.value })} placeholder="https://…" /></Field></details>
-      </div>)}
-      <button type="button" className={styles.addButton} disabled={day.exercises.length >= 30} onClick={() => editDay(day.id, { exercises: [...day.exercises, newExercise()] })}><Icon name="plus"/>Hareket ekle</button>
+
+          </div>}
+        </div>;
+      })}
+      <button type="button" className={styles.addButton} disabled={day.exercises.length >= 30} onClick={() => editDay(day.id, { exercises: [...day.exercises, newExercise()] })}><Icon name="plus"/>Özel hareket ekle</button>
       <details className={styles.detailFields}><summary>Antrenman notu <span>{day.notes ? "Not eklendi" : "İsteğe bağlı"}</span></summary><Field label="Isınma ve antrenman notları"><textarea className="v2-input" maxLength={2000} value={day.notes ?? ""} onChange={e => editDay(day.id, { notes: e.target.value })} placeholder="Isınma veya antrenman öncesi notlar" /></Field></details>
     </div>
   </section>)}<button type="button" className={styles.addButton} disabled={days.length >= 14} onClick={() => onChange([...days, newDay(days.length + 1)])}><Icon name="plus"/>Yeni antrenman günü ekle</button><p className={styles.hint}>Burada program hedeflerini belirlersin. Sporcun her sette gerçekleşen ağırlığı ve tekrarı kaydeder.</p></>;
