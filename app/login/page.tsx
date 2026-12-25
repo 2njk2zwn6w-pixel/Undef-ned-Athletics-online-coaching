@@ -28,6 +28,7 @@ export default function LoginPage() {
     if (params.get("role") === "coach") setRole("coach");
     const next = params.get("next") ?? "";
     if (/^\/(?:join|join-coach)\?token=[a-f0-9]{48}$/.test(next)) setAfterAuth(next);
+    if (next === "/account-deletion") setAfterAuth(next);
     const status = new URLSearchParams(window.location.search).get("confirmation");
     if (status === "failed" || status === "invalid") setConfirmationPending(true);
     if (status === "failed") setMessage("Doğrulama bağlantısı geçersiz veya süresi dolmuş olabilir. E-postanı girip yeni bağlantı iste.");

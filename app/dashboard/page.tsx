@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import type { Profile } from "@/lib/coaching/types";
@@ -18,5 +19,6 @@ export default async function DashboardPage() {
   if (profile.status === "inactive") {
     return <main className="auth-shell"><section className="auth-card"><div className="brand">UNDEFINED<span>.</span></div><h1>Üyeliğin duraklatıldı.</h1><p className="sub">Programlarına devam etmek için koçunla iletişime geç.</p><SignOutButton/></section></main>;
   }
-  return <Workspace initialProfile={profile as Profile}/>;
+  const nativeMobile = (await headers()).get("user-agent")?.includes("UndefinedCoachingNative/1.0") ?? false;
+  return <Workspace initialProfile={profile as Profile} nativeMobile={nativeMobile}/>;
 }
