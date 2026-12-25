@@ -54,10 +54,25 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
-          packages: "platform-tools platforms;android-36 platforms;android-37 build-tools;37.0.0"
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
       - run: sdkmanager --version
-      - run: ./gradlew :app:assembleRelease --no-daemon
+      - run: ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon
         working-directory: mobile/android
+      - name: Verify package identity and signing
+        run: |
+          set -eu
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          "$TOOLS/aapt" dump badging "$APK" > apk-badging.txt
+          grep -F "package: name='com.undefinedathletics.coaching.staging'" apk-badging.txt
+          grep -F "targetSdkVersion:'36'" apk-badging.txt
+          "$TOOLS/apksigner" verify --print-certs "$APK"
+          unzip -l android/app/build/outputs/bundle/release/app-release.aab | grep -F 'base/manifest/AndroidManifest.xml'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: undefined-coaching-staging-test-aab-not-for-store
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: undefined-coaching-staging-test-apk
@@ -93,8 +108,16 @@ jobs:
           SCHEME=$(basename "$WS" .xcworkspace)
           xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
         working-directory: mobile/ios
+      - name: Package simulator app preserving file modes
+        run: |
+          set -eu
+          APP=$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
+          test -n "$APP"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist" | grep -Fx 'com.undefinedathletics.coaching.staging'
+          tar -czf undefined-coaching-staging-simulator.tar.gz -C "$(dirname "$APP")" "$(basename "$APP")"
+        working-directory: mobile/ios
       - uses: actions/upload-artifact@v4
         with:
           name: undefined-coaching-ios-simulator
-          path: mobile/ios/build/Build/Products/Release-iphonesimulator/*.app
+          path: mobile/ios/undefined-coaching-staging-simulator.tar.gz
           if-no-files-found: error

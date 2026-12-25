@@ -10,8 +10,8 @@ Bu belge yayın onayı veya nihai gizlilik beyanı değildir. Tüm teknik kontro
 - Ekran görüntüsü planı: öğrenci ana paneli, program, hareket arama, dinlenme sayacı, gelişim ve form kontrolü, koç paneli. Yalnızca sentetik veriler; gerçek öğrenci fotoğrafları ve özel mesajları kullanılmaz.
 
 ## Test kapıları
-1. Expo 58 / React Native 0.88; npm audit, TypeScript, güvenli gezinme/katalog/sayaç testleri ve iki platform JS export.
-2. Android API 36 hedefli test APK, debug sertifikalı; Google Play için ayrıca gerçek AAB ve imzalama anahtarı gerekir. Test cihazında uygulama yükleme, izinler, geri düğmesi, klavye, düşük ağ hızı, animasyon, giriş ve çıkış testleri.
+1. Expo 57 / React Native 0.86; npm audit, TypeScript, güvenli gezinme/katalog/sayaç testleri ve iki platform JS export.
+2. Android API 36 hedefli test APK ve test AAB, debug sertifikalı; Google Play için ayrıca üretim kimliği ve imzalama anahtarı gerekir. SDK 58'in gerektirdiği compile SDK 37 CI altyapısında bulunamadığı için SDK 57 tercih edildi. Test cihazında uygulama yükleme, izinler, geri düğmesi, klavye, düşük ağ hızı, animasyon, giriş ve çıkış testleri.
 3. iOS Xcode 26.4+ imzasız simülatör derlemesi; fiziksel iPhone, TestFlight, dağıtım imzası ve App Store Connect doğrulamaları hesap açıldıktan sonra yapılır.
 4. Hem koç hem öğrenci rolünü sentetik hesaplarla test et: doğru yetki; diğer üyelerin verilerine erişim olmaması; plan/sürüm/geçmiş değişmezliği; çevrimdışı hareket kataloğu/sayaç; bağlantı geri geldiğinde tutarlı UI.
 5. WebView dış adres/ödeme engellemesi, giriş e-posta doğrulama/şifre sıfırlama, form fotoğrafı yükleme, erişilebilirlik, tablet ve çentikli ekran kontrolü. Yerel bildirim ve derin bağlantı henüz doğrulanmadı.
