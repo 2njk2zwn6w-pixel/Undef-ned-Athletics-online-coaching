@@ -93,15 +93,17 @@ def main():
     snapshot("04-timer-reset")
     assert adb("shell","pidof",PKG).strip(),"App process not running"
     print("PASS: Android staging smoke complete; no account login or data change",flush=True)
-try:main()
-except Exception:
-    try:snapshot("failure")
-    except Exception:pass
-    try:(out/"failure-ui.xml").write_text(adb("shell","cat","/sdcard/ua-smoke.xml"))
-    except Exception:pass
-    raise
-finally:
-    try:
-        adb("shell","svc","wifi","enable");adb("shell","svc","data","enable")
-        (out/"logcat.txt").write_text(adb("logcat","-d","-t","400",timeout=30))
-    except Exception:pass
+if __name__=='__main__':
+    try:main()
+    except Exception:
+        try:snapshot("failure")
+        except Exception:pass
+        try:(out/"failure-ui.xml").write_text(adb("shell","cat","/sdcard/ua-smoke.xml"))
+        except Exception:pass
+        raise
+    finally:
+        try:
+            adb("shell","svc","wifi","enable");adb("shell","svc","data","enable")
+            (out/"logcat.txt").write_text(adb("logcat","-d","-t","400",timeout=30))
+        except Exception:pass
+    

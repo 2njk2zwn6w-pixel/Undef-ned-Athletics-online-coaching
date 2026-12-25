@@ -61,6 +61,7 @@ jobs:
           adb shell settings put global animator_duration_scale 0
           adb install artifact/app-release.apk
           python3 qa/android-smoke.py
+          python3 qa/android-notification-smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
