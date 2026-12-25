@@ -41,7 +41,7 @@ def ocr(name):
 def clock_seconds(name):
     matches=[]
     for row in ocr(name):
-        m=re.fullmatch(r"([0-2]\\d):([0-5]\\d)",row["text"].strip())
+        m=re.fullmatch(r"([0-2][0-9]):([0-5][0-9])",row["text"].strip())
         if m and int(row["height"])>=28:
             sec=60*int(m.group(1))+int(m.group(2))
             if sec<=120:matches.append(sec)
