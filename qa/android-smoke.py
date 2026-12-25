@@ -1,5 +1,5 @@
 """Smoke test on disposable staging Android emulator, no login or member data."""
-import re, subprocess, time, xml.etree.ElementTree as ET
+import csv, io, re, subprocess, time, unicodedata, xml.etree.ElementTree as ET
 from pathlib import Path
 PKG="com.undefinedathletics.coaching.staging"
 out=Path("smoke-output");out.mkdir(exist_ok=True)
@@ -9,7 +9,9 @@ def snapshot(name):
     with (out/(name+".png")).open("wb") as f:
         subprocess.run(["adb","exec-out","screencap","-p"],stdout=f,check=True,timeout=30)
 def dump():
-    adb("shell","uiautomator","dump","/sdcard/ua-smoke.xml")
+    adb("shell","rm","-f","/sdcard/ua-smoke.xml")
+    result=adb("shell","uiautomator","dump","/sdcard/ua-smoke.xml")
+    if "dumped to:" not in result.lower():raise ET.ParseError("Fresh Android UI dump unavailable")
     return ET.fromstring(adb("shell","cat","/sdcard/ua-smoke.xml"))
 def find(label,timeout=35,exact=True):
     end=time.monotonic()+timeout
@@ -31,6 +33,33 @@ def tap(label,exact=True):
     adb("shell","input","tap",str((b[0]+b[2])//2),str((b[1]+b[3])//2))
 def check(label,exact=True):
     find(label,exact=exact); print("PASS",label,flush=True)
+def ocr(name):
+    snapshot(name)
+    data=subprocess.check_output(["tesseract",str(out/(name+".png")),"stdout","-l","eng+tur","--psm","11","tsv"],stderr=subprocess.DEVNULL,timeout=20).decode("utf8","replace")
+    (out/(name+"-ocr.tsv")).write_text(data)
+    return list(csv.DictReader(io.StringIO(data),delimiter="\t"))
+def clock_seconds(name):
+    matches=[]
+    for row in ocr(name):
+        m=re.fullmatch(r"([0-2]\\d):([0-5]\\d)",row["text"].strip())
+        if m and int(row["height"])>=28:
+            sec=60*int(m.group(1))+int(m.group(2))
+            if sec<=120:matches.append(sec)
+    assert len(matches)==1,("Timer OCR not unique",matches)
+    return matches[0]
+def tap_reset_while_running():
+    adb("shell","input","swipe","160","510","160","220","450")
+    time.sleep(1)
+    rows=ocr("03c-reset-visible")
+    matches=[]
+    for row in rows:
+        label=unicodedata.normalize("NFKD",row["text"].casefold().replace("ı","i"))
+        label="".join(c for c in label if c.isalnum())
+        if label=="sifirla":
+            matches.append(row)
+    assert len(matches)==1,"Reset button not uniquely visible in screenshot"
+    x=matches[0]
+    adb("shell","input","tap",str(int(x["left"])+int(x["width"])//2),str(int(x["top"])+int(x["height"])//2))
 def main():
     adb("shell","am","start","-n",PKG+"/.MainActivity")
     check("Hareketler")
@@ -52,11 +81,12 @@ def main():
     adb("shell","am","start","-n",PKG+"/.MainActivity")
     tap("Hareketler");tap("Favoriler (1)",exact=False);check("Barbell Squat")
     tap("Dinlenme");check("Dinlenme sayacı")
-    tap("120 sn");tap("Başlat");check("Sayaç çalışıyor")
-    snapshot("03-timer-running")
-    # The default 320x640 emulator needs a short scroll to expose reset and alerts.
-    adb("shell","input","swipe","160","510","160","240","400")
-    tap("Sıfırla")
+    tap("120 sn");tap("Başlat")
+    # UIAutomator waits for idle and cannot reliably read a changing clock. Use fresh screenshots.
+    time.sleep(2); first=clock_seconds("03a-timer-running");time.sleep(4);second=clock_seconds("03b-timer-running")
+    assert 0<second<first<120,(first,second)
+    print("PASS timer countdown screenshots",first,second,flush=True)
+    tap_reset_while_running()
     check("Bitiş bildirimi",exact=False)
     adb("shell","input","swipe","160","240","160","510","400")
     check("Set arası dinlenme");check("02:00")
