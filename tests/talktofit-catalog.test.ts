@@ -57,9 +57,9 @@ test("coach can add directly or in a batch without waiting for animation",()=>{
   const source=(path:string)=>readFileSync(join(process.cwd(),path),"utf8");
   const ui=source("app/dashboard/v2/exercise-3d.tsx");
   assert.match(ui,/if\(onSelect\)\{rememberRecent\(\[e.id\]\);onSelect\(e\);return;\}/);
-  assert.match(ui,/onAddMany\?\.\(list\)/);
+  assert.match(ui,/onAddMany\?\.\(list,/);
   assert.match(ui,/<Exercise3DPlayer exercise=\{preview\}/);
-  assert.match(source("app/dashboard/v2/programs.tsx"),/onAddMany=\{list=>addMany/);
+  assert.match(source("app/dashboard/v2/programs.tsx"),/onAddMany=\{\(list,targets\)=>addMany/);
 });
 
 test("mobile coach search, favorites and review preserve canonical movements",()=>{
@@ -79,4 +79,36 @@ test("mobile coach search, favorites and review preserve canonical movements",()
   const css=readFileSync(join(process.cwd(),"app/dashboard/v2/exercise-picker.module.css"),"utf8");
   assert.match(css,/height:100dvh/);
   assert.match(css,/env\(safe-area-inset-bottom/);
+});
+
+import { DEFAULT_BATCH_TARGETS, appendCatalogExercises, availableExerciseSlots, isUntouchedExercise, validBatchTargets } from "../lib/coaching/exercise-draft";
+import type { TrainingExercise } from "../lib/coaching/types";
+test("batch editor applies targets only to new movements and preserves existing plan records",()=>{
+  const blank:TrainingExercise={id:"blank",name:"",...DEFAULT_BATCH_TARGETS,notes:""};
+  const existing:TrainingExercise={id:"old",name:"Bodyweight Squat",sets:5,reps:"5",rir:1,rest_seconds:180,notes:"coach note",video_url:"https://example.org/video"};
+  const targets={sets:4,reps:" 10–12 ",rir:0,rest_seconds:120};
+  let n=0;
+  const resolve=(name:string)=>findExercise3D(name)?.name;
+  const result=appendCatalogExercises([existing,blank],["Barbell Bench Press","Bodyweight Squat","Barbell Bench Press","unknown"],targets,()=>String(++n),resolve);
+  assert.equal(result.length,3);
+  assert.deepEqual(result[0],existing);
+  assert.equal(result[1].id,"blank");assert.equal(result[1].name,"Barbell Bench Press");
+  assert.deepEqual(result[2],{id:"1",name:"Bodyweight Squat",sets:4,reps:"10–12",rir:0,rest_seconds:120,notes:""});
+  assert.equal(blank.name,"");
+  assert.equal(isUntouchedExercise({...blank,notes:"do not overwrite"}),false);
+  assert.equal(validBatchTargets({...targets,sets:0}),false);
+  assert.deepEqual(appendCatalogExercises([existing,blank],["Bodyweight Squat"],{...targets,sets:0},()=>String(++n),resolve),[existing,blank]);
+  const full=Array.from({length:30},(_,i)=>({...existing,id:String(i)}));
+  assert.equal(availableExerciseSlots(full),0);assert.equal(availableExerciseSlots([...full.slice(0,29),blank]),1);
+  assert.equal(appendCatalogExercises(full,["Bodyweight Squat"],targets,()=>String(++n),resolve).length,30);
+});
+test("responsive coach queue and compact editor have independent preview and draft controls",()=>{
+  const source=(p:string)=>readFileSync(join(process.cwd(),p),"utf8");
+  const ui=source("app/dashboard/v2/exercise-3d.tsx");
+  assert.match(ui,/desktopQueue&&!preview/);
+  assert.match(ui,/ArrowDown/);
+  assert.match(ui,/e\.ctrlKey\|\|e\.metaKey/);
+  assert.match(ui,/validBatchTargets\(targets\)/);
+  assert.match(source("app/dashboard/v2/programs.tsx"),/appendCatalogExercises\(day\.exercises/);
+  assert.match(source("app/dashboard/v2/programs.tsx"),/onFocusCapture=\{\(\)=>setExpanded/);
 });
