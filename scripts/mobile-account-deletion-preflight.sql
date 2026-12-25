@@ -59,6 +59,16 @@ direct_counts AS (
  SELECT 'workout_sessions' AS category, count(*)::bigint AS matched FROM public.workout_sessions, target WHERE (workout_sessions.athlete_id=target.id)
  UNION ALL
  SELECT 'workout_sets' AS category, count(*)::bigint AS matched FROM public.workout_sets, target WHERE (workout_sets.athlete_id=target.id)
+ UNION ALL
+ SELECT 'internal.ua_platform_admins' AS category, count(*)::bigint AS matched FROM internal.ua_platform_admins x, target WHERE (x.user_id=target.id)
+ UNION ALL
+ SELECT 'internal.ua_trial_role_permits' AS category, count(*)::bigint AS matched FROM internal.ua_trial_role_permits x, target WHERE (x.user_id=target.id)
+ UNION ALL
+ SELECT 'raid_private.coach_hits' AS category, count(*)::bigint AS matched FROM raid_private.coach_hits x, target WHERE (x.coach_id=target.id OR x.athlete_id=target.id)
+ UNION ALL
+ SELECT 'raid_private.coach_rewards' AS category, count(*)::bigint AS matched FROM raid_private.coach_rewards x, target WHERE (x.coach_id=target.id)
+ UNION ALL
+ SELECT 'raid_private.coach_rounds' AS category, count(*)::bigint AS matched FROM raid_private.coach_rounds x, target WHERE (x.coach_id=target.id OR x.winner_id=target.id OR x.reviewed_by=target.id)
 ),
 risk_counts AS (
  SELECT 'pending_request' AS category, count(*)::bigint AS matched FROM public.ua_account_deletion_requests x, target WHERE (x.user_id=target.id AND x.status IN ('pending','processing'))
@@ -100,6 +110,14 @@ risk_counts AS (
  SELECT 'storage_owned_exercise_videos_shared' AS category, count(*)::bigint AS matched FROM storage.objects x, target WHERE (x.bucket_id='exercise-videos' AND (x.owner_id=target.id::text OR x.owner=target.id))
  UNION ALL
  SELECT 'auth_sessions' AS category, count(*)::bigint AS matched FROM auth.sessions x, target WHERE (x.user_id=target.id)
+ UNION ALL
+ SELECT 'arena_other_athlete_hits' AS category, count(*)::bigint AS matched FROM raid_private.coach_hits x, target WHERE (x.coach_id=target.id AND x.athlete_id<>target.id)
+ UNION ALL
+ SELECT 'arena_coach_rounds_winner_other_coach' AS category, count(*)::bigint AS matched FROM raid_private.coach_rounds x, target WHERE (x.winner_id=target.id AND x.coach_id<>target.id)
+ UNION ALL
+ SELECT 'arena_coach_rounds_reviewer_other_coach' AS category, count(*)::bigint AS matched FROM raid_private.coach_rounds x, target WHERE (x.reviewed_by=target.id AND x.coach_id<>target.id)
+ UNION ALL
+ SELECT 'platform_admin_role' AS category, count(*)::bigint AS matched FROM internal.ua_platform_admins x, target WHERE (x.user_id=target.id)
 )
 SELECT jsonb_build_object(
  'account_exists', EXISTS(SELECT 1 FROM auth.users, target WHERE auth.users.id=target.id),
