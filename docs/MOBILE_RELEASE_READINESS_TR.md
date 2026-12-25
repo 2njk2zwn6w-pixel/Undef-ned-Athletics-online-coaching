@@ -6,7 +6,8 @@
 | Expo 57 / API 36 temel Android APK/AAB, iOS simülatör derlemesi | Geçti (GitHub run 51849607360) |
 | Mobil favoriler ve sayaç bildirimleri içeren son kod TypeScript / npm audit / 7 test / iki platform bundle | Geçti (run 51850237762 validate) |
 | Son native APK/AAB ve iOS simulator | Geçti; run 51850237762, staging kimlik / Android target API 36 doğrulandı |
-| APK emulator smoke, iOS simulator install/launch evidence | Android runner uygulama başlamadan önce libpulse.so.0 eksikliği ile durdu (51852161392). Sistem bağımlılıkları ve tanılama düzeltildi, yeni run 51852388707 bekliyor; iOS çalışma testi henüz doğrulanmadı. |
+| APK emulator smoke, iOS simulator install/launch evidence | 51852388707: Android emulator boot, APK install, native katalog, offline arama, favori ekleme ve uygulama yeniden açılınca korunma geçti. 30 sn sayaç çalıştı/süresi doldu fakat otomasyon çalışıyor durumunu zamanında yakalayamadı; 120 sn ve küçük ekran kaydırma ile 51852907223 çalışıyor. iOS çalışma testi henüz doğrulanmadı. |
+| Gerçek Auth/REST + SSR staging smoke | 12/12: hatalı şifre, geçerli giriş, kimlik/profil, SSR dashboard ve silme sayfası, talep oluşturma/okuma/tekrar talep/durum sahteciliği engeli, çıkış ve refresh reddi. Geçici fixture kullanıcı/profil/talep/kimlik/oturum kalan sayıları 0. Tarayıcı dokunma testi, e-posta teslimatı ve nihai silme süreci değildir. |
 | Web staging quality gate | 155 test, TypeScript, production build, npm audit 0; run 51852086084 |
 | Staging responsive HTTP/browser smoke | 21/21, run 51851659986; 4 gerçek auth yönlendirme kontrolü geçti, oturum açma testi değil. |
 | Public tablo RLS envanteri | 29/29 RLS etkin; RLS kapalı ve anon/authenticated okunabilir tablo 0. |
