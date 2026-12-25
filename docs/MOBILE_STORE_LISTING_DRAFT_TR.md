@@ -24,3 +24,6 @@ Hesap kimliği/iletişim, antrenman/beslenme, ölçümler ve form fotoğrafları
 
 ## Ortam ayrımı
 Mobil bundle ID: com.undefinedathletics.coaching.staging. Staging origin dışında gezinme yasak. Canlı sunucu ve veri tabanı kapsam dışı. Üretim bundle ID, endpoint ve yayın anahtarı ileride ayrı kontrollü sürümde tanımlanır; staging APK mağazaya gönderilmez.
+
+## Yerel favori verisi (26.12.2026)
+Hareket favorisi olarak yalnızca 680 kişisel olmayan katalog kimliklerinden seçilen kimlikler cihazdaki AsyncStorage'da saklanır; sunucuya gönderilmez ve üyelik hesabıyla eşlenmez. Cihaz paylaşımında favori listesinin cihaz genelinde olduğunu kullanıcıya göster. Gerçek cihazda yeniden açma, favoriden kaldırma, Türkçe kas etiketi arama, tüm 22 kas grubu, çevrimdışı filtre ve depolama hata davranışı doğrulanmalıdır. AsyncStorage'da oturum anahtarı, üye fotoğrafı, mesaj, ölçüm veya plan saklanmaz.
