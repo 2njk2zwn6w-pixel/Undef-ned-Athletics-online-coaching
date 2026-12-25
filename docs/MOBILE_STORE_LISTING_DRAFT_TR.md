@@ -1,0 +1,26 @@
+# UNDEFINED COACHING — mağaza hazırlık taslağı (26.12.2026)
+Bu belge yayın onayı veya nihai gizlilik beyanı değildir. Tüm teknik kontroller bağımsız staging ortamında, sentetik hesaplarla yapılır.
+
+## Mağaza metni
+- Uygulama adı: UNDEFINED COACHING (geçici)
+- Alt başlık: Antrenman ve koçluk takibi
+- Kısa açıklama: Koçunun programını takip et, gelişimini kaydet ve hareketleri keşfet.
+- Açıklama: UNDEFINED COACHING, antrenör ve sporcu arasındaki koçluk sürecini tek bir yerde yönetmeyi amaçlar. Öğrenciler kendilerine atanan antrenman ve beslenme programlarını görüntüleyebilir, antrenmanlarını kaydedebilir ve form kontrollerini koçlarına gönderebilir. Hareket kütüphanesi ve dinlenme sayacı antrenman sırasında hızlı erişim sunar.
+- Anahtar kelime taslağı: fitness,antrenman,koçluk,spor,egzersiz,program,takip
+- Ekran görüntüsü planı: öğrenci ana paneli, program, hareket arama, dinlenme sayacı, gelişim ve form kontrolü, koç paneli. Yalnızca sentetik veriler; gerçek öğrenci fotoğrafları ve özel mesajları kullanılmaz.
+
+## Test kapıları
+1. Expo 58 / React Native 0.88; npm audit, TypeScript, güvenli gezinme/katalog/sayaç testleri ve iki platform JS export.
+2. Android API 36 hedefli test APK, debug sertifikalı; Google Play için ayrıca gerçek AAB ve imzalama anahtarı gerekir. Test cihazında uygulama yükleme, izinler, geri düğmesi, klavye, düşük ağ hızı, animasyon, giriş ve çıkış testleri.
+3. iOS Xcode 26.4+ imzasız simülatör derlemesi; fiziksel iPhone, TestFlight, dağıtım imzası ve App Store Connect doğrulamaları hesap açıldıktan sonra yapılır.
+4. Hem koç hem öğrenci rolünü sentetik hesaplarla test et: doğru yetki; diğer üyelerin verilerine erişim olmaması; plan/sürüm/geçmiş değişmezliği; çevrimdışı hareket kataloğu/sayaç; bağlantı geri geldiğinde tutarlı UI.
+5. WebView dış adres/ödeme engellemesi, giriş e-posta doğrulama/şifre sıfırlama, form fotoğrafı yükleme, erişilebilirlik, tablet ve çentikli ekran kontrolü. Yerel bildirim ve derin bağlantı henüz doğrulanmadı.
+6. Uygulama içi hesap silme talebi staging'de mevcut; silme talebinin işlenmesi, yasal saklama ve veri silme akışı tamamlanmadan yayın olmaz.
+7. Mağaza inceleme hesapları sadece sentetik, destek ve gizlilik bağlantıları, hukuki yayıncı adı, iletişim, veri saklama ve silme koşulları kesinleştirilecek. App Privacy / Data safety formları gerçek veri akışları ve SDK envanterine göre doldurulacak.
+8. Apple minimum işlevsellik, ödeme kuralları, Google Play sağlık/fitness ve veri güvenliği kuralları incelemesi; mağaza onayı garanti edilemez. Proje APK, iOS simülatör ve cihaz testi kapılarından geçmeden yayın adayı değildir.
+
+## Veri sınıfları — doğrulama listesi
+Hesap kimliği/iletişim, antrenman/beslenme, ölçümler ve form fotoğrafları, mesajlar, cihaz/diagnostik, bildirim izinleri. Gerçekte işlenen ve paylaşılan sınıfları kod ve ağ akışına göre teyit et; bu liste mağaza formunda otomatik olarak işaretlenmez.
+
+## Ortam ayrımı
+Mobil bundle ID: com.undefinedathletics.coaching.staging. Staging origin dışında gezinme yasak. Canlı sunucu ve veri tabanı kapsam dışı. Üretim bundle ID, endpoint ve yayın anahtarı ileride ayrı kontrollü sürümde tanımlanır; staging APK mağazaya gönderilmez.
