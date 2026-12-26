@@ -1,0 +1,17 @@
+name: Store candidate rejection gates
+on:
+  push:
+    branches: [release/mobile-bilingual-phase3-staging-20261226]
+    paths: ['qa/store-candidate-preflight.py','qa/test-store-candidate-preflight.py','.github/workflows/store-preflight-tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fail-closed-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa
+      - run: python3 qa/test-store-candidate-preflight.py
