@@ -1,0 +1,63 @@
+name: Bilingual module and exercise library QA
+on:
+  push:
+    branches: [release/mobile-bilingual-phase3-staging-20261226]
+    paths: ['app/**','lib/coaching/web-language.tsx','lib/coaching/ui-*.ts','qa/web-bilingual-modules-smoke.py','qa/web-bilingual-local-smoke.py','qa/web-bilingual-library-smoke.py','.github/workflows/web-bilingual-phase3.yml']
+permissions:
+  contents: read
+jobs:
+  local-web-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_SUPABASE_URL: https://jashoktbjmrfjxgpuooz.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: test-only-non-secret-placeholder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium --only-shell
+      - name: Run disposable local web app, no member accounts
+        run: |
+          set -euo pipefail
+          mkdir -p smoke-output
+          mkdir -p app/qa-bilingual-library
+          cat > app/qa-bilingual-library/page.tsx <<'EOF'
+          import {Exercise3DLibrary} from "@/app/dashboard/v2/exercise-3d";
+          import {WebLanguageSwitch} from "@/lib/coaching/web-language";
+          export default function Page(){return <main style={{padding:12,maxWidth:"100vw"}}><WebLanguageSwitch/><Exercise3DLibrary/></main>}
+          EOF
+          mkdir -p app/qa-bilingual-modules
+          cat > app/qa-bilingual-modules/page.tsx <<'EOF'
+          "use client";
+          import {ProfilePanel} from "@/app/dashboard/v2/profile";
+          import {CoachPrograms} from "@/app/dashboard/v2/programs";
+          import {MessagesPanel} from "@/app/dashboard/v2/messages";
+          import {WebLanguageSwitch} from "@/lib/coaching/web-language";
+          import type {Profile} from "@/lib/coaching/types";
+          const profile={id:"00000000-0000-4000-8000-000000000001",full_name:"Synthetic Athlete",role:"athlete",email:"fixture@example.invalid"} as Profile;
+          export default function Page(){return <main style={{padding:12}}><WebLanguageSwitch/><ProfilePanel profile={profile} viewerId={profile.id}/><CoachPrograms coachId={profile.id} athletes={[]} onChange={()=>{}}/><MessagesPanel userId={profile.id} contacts={[]} active={false}/></main>}
+          EOF
+          npx next dev --hostname 127.0.0.1 --port 3000 > smoke-output/local-web.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" || true' EXIT
+          timeout 240 bash -c 'until curl -fsS http://127.0.0.1:3000/login >/dev/null; do sleep 3; done'
+          python qa/web-bilingual-local-smoke.py | tee smoke-output/bilingual.log
+          python qa/web-bilingual-library-smoke.py | tee smoke-output/bilingual-library.log
+          python qa/web-bilingual-modules-smoke.py | tee smoke-output/bilingual-modules.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bilingual-web-candidate-evidence
+          path: smoke-output/
+          if-no-files-found: warn
+          retention-days: 14

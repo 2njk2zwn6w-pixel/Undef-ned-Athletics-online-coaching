@@ -1,4 +1,5 @@
 "use client";
+import {useUiLanguage} from "@/lib/coaching/ui-language";
 import {useCallback,useEffect,useState} from "react";
 import {createClient} from "@/utils/supabase/client";
 
@@ -12,6 +13,8 @@ const terms:{code:Plan;label:string}[]=[
 const money=(amount:number)=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0}).format(amount);
 
 export default function CoachPackagePrices(){
+ const ui=useUiLanguage();
+
  const [catalog,setCatalog]=useState<Catalog|null>(null);
  const [inputs,setInputs]=useState<Record<string,string>>({});
  const [saving,setSaving]=useState<string|null>(null);
@@ -41,10 +44,10 @@ export default function CoachPackagePrices(){
   }catch(e){setError(e instanceof Error?e.message:"Fiyat kaydedilemedi.");}
   finally{setSaving(null);}
  }
- return <section className="v2-card" aria-label="Koç eğitim paketleri ve fiyatları">
-  <div className="v2-section-heading"><h2>Paketlerim ve Fiyatlarım</h2><span style={{color:"#d4b77c",fontSize:12}}>SADECE BENİM KOÇLUK FİYATLARIM</span></div>
-  <p className="v2-muted">Normal ve İleri Seviye paketlerini ayrı ayrı belirle. Fiyatların yalnızca senin öğrencilerine gösterilir. Başka koçların fiyatları etkilenmez.</p>
-  {!catalog?<p className="v2-muted">Fiyatlar yükleniyor…</p>:<div style={{display:"grid",gap:14}}>
+ return <section className="v2-card" aria-label={ui("Koç eğitim paketleri ve fiyatları")}>
+  <div className="v2-section-heading"><h2>{""+ui("Paketlerim ve Fiyatlarım")+""}</h2><span style={{color:"#d4b77c",fontSize:12}}>{""+ui("SADECE BENİM KOÇLUK FİYATLARIM")+""}</span></div>
+  <p className="v2-muted">{""+ui("Normal ve İleri Seviye paketlerini ayrı ayrı belirle. Fiyatların yalnızca senin öğrencilerine gösterilir. Başka koçların fiyatları etkilenmez.")+""}</p>
+  {!catalog?<p className="v2-muted">{""+ui("Fiyatlar yükleniyor…")+""}</p>:<div style={{display:"grid",gap:14}}>
    {terms.map(({code,label})=><article key={code} style={{border:"1px solid #d4b77c35",borderRadius:15,padding:15,display:"grid",gap:12}}>
     <strong style={{color:"#e2c58d"}}>{label.toLocaleUpperCase("tr-TR")}</strong>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))",gap:12}}>
@@ -53,18 +56,19 @@ export default function CoachPackagePrices(){
       if(!item)return null;
       const key=code+":"+level;
       return <div key={key} style={{display:"grid",gap:7}}>
-       <label className="v2-field" htmlFor={"price-"+key}>{level==="standard"?"Normal":"İleri Seviye"} (TL)</label>
+       <label className="v2-field" htmlFor={"price-"+key}>{level==="standard"?ui("Normal"):ui("İleri Seviye")} (TL)</label>
        <input id={"price-"+key} type="number" min={500} max={1000000} step={1} className="v2-input"
         value={inputs[key]??""} disabled={saving!==null} onChange={e=>setInputs(old=>({...old,[key]:e.target.value}))}/>
        <button type="button" className="v2-button secondary" disabled={saving!==null||Number(inputs[key])===item.amount_try}
-        onClick={()=>void save(item)}>{saving===key?"Kaydediliyor…": "Fiyatı Kaydet"}</button>
-       <small className="v2-muted">Güncel: {money(item.amount_try)}</small>
+        onClick={()=>void save(item)}>{saving===key?ui("Kaydediliyor…"): ui("Fiyatı Kaydet")}</button>
+       <small className="v2-muted">{""+ui("Güncel:")+" "}{money(item.amount_try)}</small>
       </div>;
      })}
     </div>
    </article>)}
   </div>}
-  {notice&&<p role="status" style={{color:"#d4b77c"}}>{notice}</p>}
-  {error&&<p role="alert" className="v2-error">{error}</p>}
+  {notice&&<p role="status" style={{color:"#d4b77c"}}>{ui(notice)}</p>}
+  {error&&<p role="alert" className="v2-error">{ui(error)}</p>}
  </section>;
 }
+

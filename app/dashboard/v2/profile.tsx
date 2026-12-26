@@ -1,10 +1,13 @@
 "use client";
+import {useUiLanguage} from "@/lib/coaching/ui-language";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { localDate, displayName, type Profile } from "@/lib/coaching/types";
 import styles from "./workspace.module.css";
 
 export function ProfilePanel({ profile, viewerId, canManage = false, onChange }: { profile: Profile; viewerId: string; canManage?: boolean; onChange?: (profile: Profile) => void }) {
+ const ui=useUiLanguage();
+
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -36,21 +39,23 @@ export function ProfilePanel({ profile, viewerId, canManage = false, onChange }:
     } catch (e) { setError(e instanceof Error ? e.message : "Profil kaydedilemedi."); }
     finally { pending.current = false; setBusy(false); }
   }
-  return <section className="v2-card"><div className="v2-section-heading"><div><p className={styles.eyebrow}>{canManage ? "SPORCU PROFİLİ" : "KİŞİSEL BİLGİLER"}</p><h2>{displayName(profile)}</h2></div><span className={styles.pill}>{profile.role === "coach" ? "Koç" : "Sporcu"}</span></div><form ref={form} onSubmit={save} className={styles.profileForm}>
-    <label className="v2-field">Ad soyad<input className="v2-input" name="full_name" defaultValue={profile.full_name ?? ""} autoComplete="name" required maxLength={120}/></label>
-    <label className="v2-field">E-posta<input className="v2-input" value={profile.email ?? ""} readOnly/><small className="v2-muted">Hesabına bağlı e-posta adresin.</small></label>
-    <label className="v2-field">Boy (cm)<input className="v2-input" type="number" name="height_cm" min="80" max="250" step="0.1" defaultValue={profile.height_cm ?? ""}/></label>
-    <label className="v2-field">Başlangıç kilosu (kg)<input className="v2-input" type="number" name="weight_kg" min="20" max="500" step="0.1" defaultValue={profile.weight_kg ?? ""}/></label>
-    <label className="v2-field">Yaş<input className="v2-input" type="number" name="age" min="13" max="120" step="1" defaultValue={profile.age ?? ""}/></label>
-    <label className="v2-field">Hedef<input className="v2-input" name="goal" maxLength={240} placeholder="Hedefini birkaç kelimeyle anlat" defaultValue={profile.goal ?? ""}/></label>
-    {canManage && <><label className="v2-field">Başlangıç tarihi<input className="v2-input" type="date" name="start_date" required defaultValue={profile.start_date ?? ""}/></label><label className="v2-field">Günlük adım hedefi<input className="v2-input" type="number" name="daily_step_target" required min="0" max="100000" step="1" defaultValue={profile.daily_step_target ?? ""}/></label><label className="v2-field">Kardiyo hedefi (dk)<input className="v2-input" type="number" name="daily_cardio_target_min" required min="0" max="600" step="1" defaultValue={profile.daily_cardio_target_min ?? ""}/></label><label className="v2-field">Su hedefi (litre)<input className="v2-input" type="number" name="daily_water_target_l" required min="0" max="15" step="0.1" defaultValue={profile.daily_water_target_l ?? ""}/></label></>}
-    <div className={styles.formFooter}><button className="v2-button" disabled={busy}>{busy ? "Kaydediliyor…" : "Bilgileri kaydet"}</button>{error && <p className="v2-error" role="alert">{error}</p>}{message && <p className="v2-success" role="status">{message}</p>}</div>
+  return <section className="v2-card"><div className="v2-section-heading"><div><p className={styles.eyebrow}>{canManage ? ui("SPORCU PROFİLİ") : ui("KİŞİSEL BİLGİLER")}</p><h2>{displayName(profile)}</h2></div><span className={styles.pill}>{profile.role === "coach" ? ui("Koç") : ui("Sporcu")}</span></div><form ref={form} onSubmit={save} className={styles.profileForm}>
+    <label className="v2-field">{""+ui("Ad soyad")+""}<input className="v2-input" name="full_name" defaultValue={profile.full_name ?? ""} autoComplete="name" required maxLength={120}/></label>
+    <label className="v2-field">{""+ui("E-posta")+""}<input className="v2-input" value={profile.email ?? ""} readOnly/><small className="v2-muted">{""+ui("Hesabına bağlı e-posta adresin.")+""}</small></label>
+    <label className="v2-field">{""+ui("Boy (cm)")+""}<input className="v2-input" type="number" name="height_cm" min="80" max="250" step="0.1" defaultValue={profile.height_cm ?? ""}/></label>
+    <label className="v2-field">{""+ui("Başlangıç kilosu (kg)")+""}<input className="v2-input" type="number" name="weight_kg" min="20" max="500" step="0.1" defaultValue={profile.weight_kg ?? ""}/></label>
+    <label className="v2-field">{""+ui("Yaş")+""}<input className="v2-input" type="number" name="age" min="13" max="120" step="1" defaultValue={profile.age ?? ""}/></label>
+    <label className="v2-field">{""+ui("Hedef")+""}<input className="v2-input" name="goal" maxLength={240} placeholder={ui("Hedefini birkaç kelimeyle anlat")} defaultValue={profile.goal ?? ""}/></label>
+    {canManage && <><label className="v2-field">{""+ui("Başlangıç tarihi")+""}<input className="v2-input" type="date" name="start_date" required defaultValue={profile.start_date ?? ""}/></label><label className="v2-field">{""+ui("Günlük adım hedefi")+""}<input className="v2-input" type="number" name="daily_step_target" required min="0" max="100000" step="1" defaultValue={profile.daily_step_target ?? ""}/></label><label className="v2-field">{""+ui("Kardiyo hedefi (dk)")+""}<input className="v2-input" type="number" name="daily_cardio_target_min" required min="0" max="600" step="1" defaultValue={profile.daily_cardio_target_min ?? ""}/></label><label className="v2-field">{""+ui("Su hedefi (litre)")+""}<input className="v2-input" type="number" name="daily_water_target_l" required min="0" max="15" step="0.1" defaultValue={profile.daily_water_target_l ?? ""}/></label></>}
+    <div className={styles.formFooter}><button className="v2-button" disabled={busy}>{busy ? ui("Kaydediliyor…") : ui("Bilgileri kaydet")}</button>{error && <p className="v2-error" role="alert">{ui(error)}</p>}{message && <p className="v2-success" role="status">{message}</p>}</div>
   </form></section>;
 }
 
 type Daily = { water_liters: string; steps: string; cardio_minutes: string; sleep_hours: string; notes: string };
 const blankDaily: Daily = { water_liters: "", steps: "", cardio_minutes: "", sleep_hours: "", notes: "" };
 export function DailyPanel({ athleteId, profile }: { athleteId: string; profile: Profile }) {
+ const ui=useUiLanguage();
+
   const [date, setDate] = useState(localDate);
   const [draft, setDraft] = useState<Daily>(blankDaily);
   const [busy, setBusy] = useState(false);
@@ -89,13 +94,14 @@ export function DailyPanel({ athleteId, profile }: { athleteId: string; profile:
     finally { pending.current = false; setBusy(false); }
   }
   const update = (key: keyof Daily, value: string) => { setDraft(old => ({ ...old, [key]: value })); setMessage(""); };
-  return <section className="v2-card"><div className="v2-section-heading"><div><p className={styles.eyebrow}>KÜÇÜK ADIMLAR. BÜYÜK GELİŞİM.</p><h2>Günlük takibin</h2></div><label className="v2-field">Kayıt tarihi<input className="v2-input" type="date" max={localDate()} value={date} disabled={busy} onChange={e => { if (e.target.value) setDate(e.target.value); }}/></label></div>
+  return <section className="v2-card"><div className="v2-section-heading"><div><p className={styles.eyebrow}>{""+ui("KÜÇÜK ADIMLAR. BÜYÜK GELİŞİM.")+""}</p><h2>{""+ui("Günlük takibin")+""}</h2></div><label className="v2-field">{""+ui("Kayıt tarihi")+""}<input className="v2-input" type="date" max={localDate()} value={date} disabled={busy} onChange={e => { if (e.target.value) setDate(e.target.value); }}/></label></div>
     <form onSubmit={save} className={styles.dailyGrid}>
-      <label className="v2-field">Su (litre)<input className="v2-input" type="number" min="0" max="15" step="0.1" disabled={busy || loading || !loaded} value={draft.water_liters} onChange={e => update("water_liters", e.target.value)} placeholder="0"/><small>Hedef: {profile.daily_water_target_l ?? "—"} L</small></label>
-      <label className="v2-field">Adım<input className="v2-input" type="number" min="0" max="100000" step="1" disabled={busy || loading || !loaded} value={draft.steps} onChange={e => update("steps", e.target.value)} placeholder="0"/><small>Hedef: {profile.daily_step_target ?? "—"}</small></label>
-      <label className="v2-field">Kardiyo (dk)<input className="v2-input" type="number" min="0" max="1440" step="1" disabled={busy || loading || !loaded} value={draft.cardio_minutes} onChange={e => update("cardio_minutes", e.target.value)} placeholder="0"/><small>Hedef: {profile.daily_cardio_target_min ?? "—"} dk</small></label>
-      <label className="v2-field">Uyku (saat)<input className="v2-input" type="number" min="0" max="24" step="0.1" disabled={busy || loading || !loaded} value={draft.sleep_hours} onChange={e => update("sleep_hours", e.target.value)} placeholder="0"/></label>
-      <label className={`v2-field ${styles.formFooter}`}>Günün notu<textarea className="v2-input" rows={2} maxLength={2000} disabled={busy || loading || !loaded} value={draft.notes} onChange={e => update("notes", e.target.value)} placeholder="Bugün nasıl hissettin?"/></label>
-      <div className={styles.formFooter}><button className="v2-button" disabled={busy || loading || !loaded}>{loading ? "Yükleniyor…" : busy ? "Kaydediliyor…" : "Günü kaydet"}</button>{error && <p className="v2-error" role="alert">{error} <button className="v2-button secondary" type="button" onClick={() => setRetry(v => v + 1)}>Tekrar yükle</button></p>}{message && <p role="status" className="v2-success">{message}</p>}</div>
+      <label className="v2-field">{""+ui("Su (litre)")+""}<input className="v2-input" type="number" min="0" max="15" step="0.1" disabled={busy || loading || !loaded} value={draft.water_liters} onChange={e => update("water_liters", e.target.value)} placeholder="0"/><small>{""+ui("Hedef:")+" "}{profile.daily_water_target_l ?? "—"} L</small></label>
+      <label className="v2-field">{""+ui("Adım")+""}<input className="v2-input" type="number" min="0" max="100000" step="1" disabled={busy || loading || !loaded} value={draft.steps} onChange={e => update("steps", e.target.value)} placeholder="0"/><small>{""+ui("Hedef:")+" "}{profile.daily_step_target ?? "—"}</small></label>
+      <label className="v2-field">{""+ui("Kardiyo (dk)")+""}<input className="v2-input" type="number" min="0" max="1440" step="1" disabled={busy || loading || !loaded} value={draft.cardio_minutes} onChange={e => update("cardio_minutes", e.target.value)} placeholder="0"/><small>{""+ui("Hedef:")+" "}{profile.daily_cardio_target_min ?? "—"}{" "+ui("dk")+""}</small></label>
+      <label className="v2-field">{""+ui("Uyku (saat)")+""}<input className="v2-input" type="number" min="0" max="24" step="0.1" disabled={busy || loading || !loaded} value={draft.sleep_hours} onChange={e => update("sleep_hours", e.target.value)} placeholder="0"/></label>
+      <label className={`v2-field ${styles.formFooter}`}>{""+ui("Günün notu")+""}<textarea className="v2-input" rows={2} maxLength={2000} disabled={busy || loading || !loaded} value={draft.notes} onChange={e => update("notes", e.target.value)} placeholder={ui("Bugün nasıl hissettin?")}/></label>
+      <div className={styles.formFooter}><button className="v2-button" disabled={busy || loading || !loaded}>{loading ? ui("Yükleniyor…") : busy ? ui("Kaydediliyor…") : ui("Günü kaydet")}</button>{error && <p className="v2-error" role="alert">{ui(error)} <button className="v2-button secondary" type="button" onClick={() => setRetry(v => v + 1)}>{""+ui("Tekrar yükle")+""}</button></p>}{message && <p role="status" className="v2-success">{message}</p>}</div>
     </form></section>;
 }
+

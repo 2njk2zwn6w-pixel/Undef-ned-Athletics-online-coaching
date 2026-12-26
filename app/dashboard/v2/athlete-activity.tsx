@@ -1,4 +1,5 @@
 "use client";
+import {useUiLanguage} from "@/lib/coaching/ui-language";
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -12,6 +13,8 @@ type DailyRecord = { log_date: string; water_liters: number | null; sleep_hours:
 type AthleteActivity = { sets: SetRecord[]; meals: MealRecord[]; sessions: SessionRecord[]; daily: DailyRecord[]; note: string };
 
 export default function AthleteActivity({ athletes, plans }: { athletes: Profile[]; plans: CoachingPlan[] }) {
+ const ui=useUiLanguage();
+
   const [selected, setSelected] = useState("");
   const [activity, setActivity] = useState<AthleteActivity | null>(null);
   const [loading, setLoading] = useState(false);
@@ -36,37 +39,37 @@ export default function AthleteActivity({ athletes, plans }: { athletes: Profile
   }, [athleteId, start, today]);
   useEffect(() => { void load(); }, [load]);
 
-  if (!athleteId) return <section className="v2-card"><h2>Sporcu aktivite takibi</h2><p className="v2-muted">Takip için önce bir sporcu ekle.</p></section>;
+  if (!athleteId) return <section className="v2-card"><h2>{""+ui("Sporcu aktivite takibi")+""}</h2><p className="v2-muted">{""+ui("Takip için önce bir sporcu ekle.")+""}</p></section>;
   const activePlans = plans.filter(p => p.athlete_id === athleteId && p.is_active);
   const plannedMeals = activePlans.flatMap(plan => normalizeNutrition(plan.plan_data, plan.id).map(meal => `${plan.id}:${meal.id}`));
   const completedMeals = new Set((activity?.meals ?? []).filter(row => Boolean((row.payload as { done?: boolean } | null)?.done)).map(row => row.entry_key));
   const mealsDone = plannedMeals.filter(key => completedMeals.has(key)).length;
   const workoutsDone = activity?.sessions.filter(s => s.completed_at).length ?? 0;
-  return <section className="v2-card" aria-label="Sporcu antrenman ve beslenme takibi">
-    <div className="v2-section-heading"><div><h2>Sporcu aktivite takibi</h2><p className="v2-muted">Son 7 günün antrenmanı ve bugün işaretlenen öğünler.</p></div><button type="button" className="v2-button secondary" onClick={() => void load()} disabled={loading}>Yenile</button></div>
-    <label className="v2-field">Sporcu seç
-      <select className="v2-input" value={athleteId} onChange={e => setSelected(e.target.value)}>{athletes.map(p => <option key={p.id} value={p.id}>{displayName(p)}</option>)}</select>
+  return <section className="v2-card" aria-label={ui("Sporcu antrenman ve beslenme takibi")}>
+    <div className="v2-section-heading"><div><h2>{""+ui("Sporcu aktivite takibi")+""}</h2><p className="v2-muted">{""+ui("Son 7 günün antrenmanı ve bugün işaretlenen öğünler.")+""}</p></div><button type="button" className="v2-button secondary" onClick={() => void load()} disabled={loading}>{""+ui("Yenile")+""}</button></div>
+    <label className="v2-field">{""+ui("Sporcu seç")+""}<select className="v2-input" value={athleteId} onChange={e => setSelected(e.target.value)}>{athletes.map(p => <option key={p.id} value={p.id}>{displayName(p)}</option>)}</select>
     </label>
-    {loading && <p className="v2-muted">Kayıtlar yükleniyor…</p>}
-    {error && <p className="v2-error" role="alert">{error}</p>}
+    {loading && <p className="v2-muted">{""+ui("Kayıtlar yükleniyor…")+""}</p>}
+    {error && <p className="v2-error" role="alert">{ui(error)}</p>}
     {activity && !loading && !error && <>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, margin: "16px 0" }}>
-        <div className="v2-card"><span className="v2-muted">Bugünkü öğünler</span><h3>{mealsDone} / {plannedMeals.length}</h3></div>
-        <div className="v2-card"><span className="v2-muted">7 günde antrenman</span><h3>{workoutsDone}</h3></div>
-        <div className="v2-card"><span className="v2-muted">Kaydedilen set (son 30)</span><h3>{activity.sets.length}{activity.sets.length === 30 ? "+" : ""}</h3></div>
+        <div className="v2-card"><span className="v2-muted">{""+ui("Bugünkü öğünler")+""}</span><h3>{mealsDone} / {plannedMeals.length}</h3></div>
+        <div className="v2-card"><span className="v2-muted">{""+ui("7 günde antrenman")+""}</span><h3>{workoutsDone}</h3></div>
+        <div className="v2-card"><span className="v2-muted">{""+ui("Kaydedilen set (son 30)")+""}</span><h3>{activity.sets.length}{activity.sets.length === 30 ? "+" : ""}</h3></div>
       </div>
-      <h3>Gün sonu & sağlık alışkanlıkları</h3>
-      <p className="v2-muted">Öğrencinin su, enerji ve uyku kayıtları · Türkiye saatiyle son 7 gün. Öğün durumu yukarıdaki kartta görünür.</p>
-      {activity.daily.length ? <div style={{overflowX:"auto"}}><table><thead><tr><th>Gün</th><th>Su</th><th>Uyku</th><th>Enerji</th><th>Adım</th><th>Kapanış</th></tr></thead><tbody>
-        {activity.daily.map(entry=><tr key={entry.log_date}><td>{entry.log_date}</td><td>{entry.water_liters ?? "—"} L</td><td>{entry.sleep_hours ?? "—"} sa</td><td>{entry.energy_level ? entry.energy_level + " / 5" : "—"}</td><td>{entry.steps ?? "—"}</td><td>{entry.closed_at ? "✓ Tamamlandı" : "Ara kayıt"}</td></tr>)}
-      </tbody></table></div> : <p className="v2-muted">Henüz günlük takip kaydı bulunmuyor.</p>}
-      <h3>Son set kayıtları</h3>
-      {activity.sets.length ? <div style={{ overflowX: "auto" }}><table><thead><tr><th>Hareket</th><th>Kg</th><th>Tekrar</th><th>Tarih</th></tr></thead><tbody>
+      <h3>{""+ui("Gün sonu & sağlık alışkanlıkları")+""}</h3>
+      <p className="v2-muted">{""+ui("Öğrencinin su, enerji ve uyku kayıtları · Türkiye saatiyle son 7 gün. Öğün durumu yukarıdaki kartta görünür.")+""}</p>
+      {activity.daily.length ? <div style={{overflowX:"auto"}}><table><thead><tr><th>{""+ui("Gün")+""}</th><th>{""+ui("Su")+""}</th><th>{""+ui("Uyku")+""}</th><th>{""+ui("Enerji")+""}</th><th>{""+ui("Adım")+""}</th><th>{""+ui("Kapanış")+""}</th></tr></thead><tbody>
+        {activity.daily.map(entry=><tr key={entry.log_date}><td>{entry.log_date}</td><td>{entry.water_liters ?? "—"} L</td><td>{entry.sleep_hours ?? "—"}{" "+ui("sa")+""}</td><td>{entry.energy_level ? entry.energy_level + " / 5" : "—"}</td><td>{entry.steps ?? "—"}</td><td>{entry.closed_at ? ui("✓ Tamamlandı") : ui("Ara kayıt")}</td></tr>)}
+      </tbody></table></div> : <p className="v2-muted">{""+ui("Henüz günlük takip kaydı bulunmuyor.")+""}</p>}
+      <h3>{""+ui("Son set kayıtları")+""}</h3>
+      {activity.sets.length ? <div style={{ overflowX: "auto" }}><table><thead><tr><th>{""+ui("Hareket")+""}</th><th>Kg</th><th>{""+ui("Tekrar")+""}</th><th>{""+ui("Tarih")+""}</th></tr></thead><tbody>
         {activity.sets.slice(0, 12).map((set, index) => <tr key={`${set.updated_at}:${index}`}><td>{set.exercise_name}</td><td>{Number(set.weight_kg).toLocaleString("tr-TR")}</td><td>{set.reps}</td><td>{new Date(set.updated_at).toLocaleDateString("tr-TR")}</td></tr>)}
-      </tbody></table></div> : <p className="v2-muted">Bu hafta henüz tamamlanan set kaydı yok.</p>}
-      <h3 style={{ marginTop: 20 }}>Tamamlanan antrenmanlar</h3>
-      {activity.sessions.filter(s => s.completed_at).slice(0, 5).map((session, i) => <p key={i} className="v2-muted">{session.log_date} · {session.day_name} · {session.completed_sets} set · {Number(session.total_volume).toLocaleString("tr-TR")} kg hacim</p>)}
-      {!activity.sessions.some(s => s.completed_at) && <p className="v2-muted">Bu hafta tamamlanmış seans yok.</p>}
+      </tbody></table></div> : <p className="v2-muted">{""+ui("Bu hafta henüz tamamlanan set kaydı yok.")+""}</p>}
+      <h3 style={{ marginTop: 20 }}>{""+ui("Tamamlanan antrenmanlar")+""}</h3>
+      {activity.sessions.filter(s => s.completed_at).slice(0, 5).map((session, i) => <p key={i} className="v2-muted">{session.log_date} · {session.day_name} · {session.completed_sets}{" "+ui("set ·")+" "}{Number(session.total_volume).toLocaleString("tr-TR")}{" "+ui("kg hacim")+""}</p>)}
+      {!activity.sessions.some(s => s.completed_at) && <p className="v2-muted">{""+ui("Bu hafta tamamlanmış seans yok.")+""}</p>}
     </>}
   </section>;
 }
+

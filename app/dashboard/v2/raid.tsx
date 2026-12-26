@@ -1,4 +1,5 @@
 "use client";
+import {useUiLanguage} from "@/lib/coaching/ui-language";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -26,6 +27,8 @@ const phase=(pct:number)=>pct<=0?"YIKILDI":pct<=25?"SON DİRENİŞ":pct<=50?"GOL
 const upcomingBosses=["OBSIDIAN GUARD","IRON REIGN","VOID HUNTER","TITAN OF DISCIPLINE","THE UNDEFINED KING"];
 const awardLabel=(state:string|null)=>state==="approved"?"Ödül onaylandı":state==="rejected"?"Ödül reddedildi":state==="pending_review"?"Ödül incelemede":"";
 export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?:boolean;active?:boolean}){
+ const ui=useUiLanguage();
+
  const [data,setData]=useState<Raid|null>(null);
  const [busy,setBusy]=useState(true);
  const [error,setError]=useState("");
@@ -93,7 +96,7 @@ export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?
   window.addEventListener("focus",focus);
   return ()=>{window.clearInterval(clock);window.clearInterval(refresh);window.removeEventListener("focus",focus);};
  },[active,load,refreshAwards]);
- if(!data)return <div className={styles.shell}><div className={styles.top}><span className={styles.eyebrow}>UNDEFINED · BOSS RAID</span><button className="v2-button secondary" onClick={()=>void load()} disabled={busy}>Yenile</button></div><p role={error?"alert":"status"}>{error||"Raid arenası yükleniyor…"}</p></div>;
+ if(!data)return <div className={styles.shell}><div className={styles.top}><span className={styles.eyebrow}>UNDEFINED · BOSS RAID</span><button className="v2-button secondary" onClick={()=>void load()} disabled={busy}>{""+ui("Yenile")+""}</button></div><p role={error?"alert":"status"}>{error||"Raid arenası yükleniyor…"}</p></div>;
  const hp=Math.max(1,Number(data.hp)||1);
  const done=Math.min(hp,Math.max(0,Number(data.total_damage)||0));
  const left=Math.max(0,hp-done);
@@ -115,69 +118,71 @@ export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?
  const nextRaidWait=Math.max(0,nextRaidAt-now);
  const shouldShowNextRaid=!scheduled&&(data.state!=="active"||nextRaidWait<=24*60*60*1000);
  const safeColor=/^#[0-9a-f]{6}$/i.test(data.color)?data.color:"#d4b77c";
- return <section className={styles.shell} aria-label="Undefined Arena ortak boss savaşı" style={{"--raid-accent":safeColor} as CSSProperties}>
-  <div className={styles.top}><span className={styles.eyebrow}>UNDEFINED ARENA / RAID {String(Number(data.round_no)+1).padStart(2,"0")}</span><span className={styles.state}>{scheduled?"7 ARALIK · 08.00":data.state==="defeated"?"BOSS YIKILDI":finished?"RAID BİTTİ":"72 SAATLİK RAID"}</span></div>
+ return <section className={styles.shell} aria-label={ui("Undefined Arena ortak boss savaşı")} style={{"--raid-accent":safeColor} as CSSProperties}>
+  <div className={styles.top}><span className={styles.eyebrow}>UNDEFINED ARENA / RAID {String(Number(data.round_no)+1).padStart(2,"0")}</span><span className={styles.state}>{scheduled?"7 ARALIK · 08.00":data.state==="defeated"?"BOSS YIKILDI":finished?ui("RAID BİTTİ"):ui("72 SAATLİK RAID")}</span></div>
   <div className={styles.hero}>
    <div className={`${styles.art} ${impact?styles.hitFlash:""} ${data.state==="defeated"?styles.defeated:""}`}>
       <BossVisual code={data.code} health={pct}/>
-      {impact&&<div key={impact.key} className={styles.damageFloat} role="status" aria-live="polite">−{fmt(impact.amount)} DMG <small>{impact.personal?"SENİN VURUŞUN":"TAKIM VURUŞU"}</small></div>}
+      {impact&&<div key={impact.key} className={styles.damageFloat} role="status" aria-live="polite">−{fmt(impact.amount)} DMG <small>{impact.personal?ui("SENİN VURUŞUN"):ui("TAKIM VURUŞU")}</small></div>}
       <span className={styles.phase}>{phase(pct)}</span>
     </div>
    <div className={styles.detail}>
     <span className={styles.eyebrow}>{data.title}</span><h2>{data.name}</h2>
-    <p>Koçunun takımındaki sporcular aynı boss'a saldırıyor. Kaydettiğin gerçek antrenman setleri otomatik hasar verir ve katkın sıralamaya işlenir.</p>
-    <div className={styles.clock}><small>{scheduled?"BOSS BAŞLAMASINA KALAN":"KALAN SÜRE"}</small><strong>{scheduled?countdown(millis(data.starts_at)-now):finished?"00:00:00":countdown(millis(data.ends_at)-now)}</strong></div>
+    <p>{""+ui("Koçunun takımındaki sporcular aynı boss'a saldırıyor. Kaydettiğin gerçek antrenman setleri otomatik hasar verir ve katkın sıralamaya işlenir.")+""}</p>
+    <div className={styles.clock}><small>{scheduled?ui("BOSS BAŞLAMASINA KALAN"):ui("KALAN SÜRE")}</small><strong>{scheduled?countdown(millis(data.starts_at)-now):finished?"00:00:00":countdown(millis(data.ends_at)-now)}</strong></div>
     <div className={styles.health}><strong>BOSS HP</strong><span>{fmt(left)} / {fmt(hp)}</span></div>
-    <progress className={styles.bar} value={left} max={hp} aria-label="Boss kalan canı"/>
-    <small className={styles.hint}>Takım toplamı: {fmt(teamDamage)} DMG · Boss canının %{bossProgress.toLocaleString("tr-TR",{maximumFractionDigits:1})} kadarı eritildi.</small>
-    <div className={styles.milestones} aria-label="Boss hasar aşamaları">
-      {[25,50,75,100].map(mark=><span key={mark} className={bossProgress>=mark?styles.milestoneWon:styles.milestonePending} aria-label={`Boss canının yüzde ${mark} kadarı: ${bossProgress>=mark?"tamamlandı":"bekleniyor"}`}>{bossProgress>=mark?"✦":"◆"} %{mark}</span>)}
+    <progress className={styles.bar} value={left} max={hp} aria-label={ui("Boss kalan canı")}/>
+    <small className={styles.hint}>{""+ui("Takım toplamı:")+" "}{fmt(teamDamage)}{" "+ui("DMG · Boss canının %")+""}{bossProgress.toLocaleString("tr-TR",{maximumFractionDigits:1})}{" "+ui("kadarı eritildi.")+""}</small>
+    <div className={styles.milestones} aria-label={ui("Boss hasar aşamaları")}>
+      {[25,50,75,100].map(mark=><span key={mark} className={bossProgress>=mark?styles.milestoneWon:styles.milestonePending} aria-label={`Boss canının yüzde ${mark} kadarı: ${bossProgress>=mark?ui("tamamlandı"):"bekleniyor"}`}>{bossProgress>=mark?"✦":"◆"} %{mark}</span>)}
     </div>
-    <small className={styles.milestoneText}>{milestoneLabel} · Savaş ilerlemesi gerçek, kaydedilmiş setlerden hesaplanır.</small>
-    <div className={styles.metrics}><div><small>SENİN HASARIN</small><strong>{fmt(data.my_damage)} DMG</strong></div><div><small>TAKIMDAKİ PAYIN</small><strong>%{myShare.toLocaleString("tr-TR",{maximumFractionDigits:1})}</strong></div><div><small>BİRİNCİLİK ÖDÜLÜ</small><strong>{data.prize}</strong></div></div>
+    <small className={styles.milestoneText}>{milestoneLabel}{" "+ui("· Savaş ilerlemesi gerçek, kaydedilmiş setlerden hesaplanır.")+""}</small>
+    <div className={styles.metrics}><div><small>{""+ui("SENİN HASARIN")+""}</small><strong>{fmt(data.my_damage)} DMG</strong></div><div><small>{""+ui("TAKIMDAKİ PAYIN")+""}</small><strong>%{myShare.toLocaleString("tr-TR",{maximumFractionDigits:1})}</strong></div><div><small>{""+ui("BİRİNCİLİK ÖDÜLÜ")+""}</small><strong>{data.prize}</strong></div></div>
    </div>
   </div>
   {data.state==="defeated"&&<section className={styles.victory} aria-live="polite">
-    <span className={styles.victoryGlyph}>✦</span><div><strong>ZAFER! BOSS YENİLDİ</strong>
-    <p>{data.name} mağlup edildi. En yüksek hasar: {data.winner??"Hesaplanıyor"}. Ödül koç incelemesinden sonra kesinleşir.</p></div>
+    <span className={styles.victoryGlyph}>✦</span><div><strong>{""+ui("ZAFER! BOSS YENİLDİ")+""}</strong>
+    <p>{data.name}{" "+ui("mağlup edildi. En yüksek hasar:")+" "}{data.winner??"Hesaplanıyor"}{""+ui(". Ödül koç incelemesinden sonra kesinleşir.")+""}</p></div>
   </section>}
-  {data.state==="escaped"&&<section className={styles.raidExpired} role="status"><strong>RAID SÜRESİ DOLDU</strong><p>Boss yenilemedi. Bir sonraki boss savaşında yeniden deneyebilirsin.</p></section>}
-  {shouldShowNextRaid&&<section className={styles.nextRaid} aria-label="Sıradaki boss">
-    <div><span className={styles.eyebrow}>SIRADAKİ MÜCADELE · RAID {String(Number(data.round_no)+2).padStart(2,"0")}</span>
+  {data.state==="escaped"&&<section className={styles.raidExpired} role="status"><strong>{""+ui("RAID SÜRESİ DOLDU")+""}</strong><p>{""+ui("Boss yenilemedi. Bir sonraki boss savaşında yeniden deneyebilirsin.")+""}</p></section>}
+  {shouldShowNextRaid&&<section className={styles.nextRaid} aria-label={ui("Sıradaki boss")}>
+    <div><span className={styles.eyebrow}>{""+ui("SIRADAKİ MÜCADELE · RAID")+" "}{String(Number(data.round_no)+2).padStart(2,"0")}</span>
       <strong>{upcomingBosses[nextRaidIndex]}</strong>
-      <p>Yeni boss mevcut 72 saatlik turun bitişinde açılır. Sonuçlar ve ödül incelemeleri raid geçmişinde saklanır.</p>
+      <p>{""+ui("Yeni boss mevcut 72 saatlik turun bitişinde açılır. Sonuçlar ve ödül incelemeleri raid geçmişinde saklanır.")+""}</p>
     </div>
-    <div className={styles.nextCountdown}><small>BAŞLAMASINA KALAN</small><strong>{countdown(nextRaidWait)}</strong></div>
+    <div className={styles.nextCountdown}><small>{""+ui("BAŞLAMASINA KALAN")+""}</small><strong>{countdown(nextRaidWait)}</strong></div>
   </section>}
-  <section className={styles.rewardTrack} aria-label="Raid ödülü durumu">
+  <section className={styles.rewardTrack} aria-label={ui("Raid ödülü durumu")}>
     <div className={styles.rewardGlyph} aria-hidden="true">✦</div>
-    <div><span className={styles.eyebrow}>RAID ÖDÜLÜ</span><strong>{data.prize}</strong><p>{raidRewardStatus}. Kazanımlar yalnızca koç incelemesi sonrası kesinleşir.</p></div>
+    <div><span className={styles.eyebrow}>{""+ui("RAID ÖDÜLÜ")+""}</span><strong>{data.prize}</strong><p>{raidRewardStatus}{""+ui(". Kazanımlar yalnızca koç incelemesi sonrası kesinleşir.")+""}</p></div>
   </section>
   <div className={styles.cols}>
-   <section className={styles.board}><div className={styles.boardTop}><h3>Raid sıralaması</h3><button className="v2-button secondary" disabled={busy} onClick={()=>void load()}><Icon name="refresh" width={16}/>{busy?"Yükleniyor":"Yenile"}</button></div>
-    {data.leaders.length?<ol>{data.leaders.map((p,i)=><li key={p.athlete_id} className={p.is_me?styles.me:""}><span>{String(i+1).padStart(2,"0")}</span><div className={styles.raider}><b>{p.alias}</b><progress value={Math.max(0,Number(p.damage)||0)} max={topDamage} aria-label={`${p.alias} raid hasarı`}/></div><strong>{fmt(p.damage)} DMG</strong></li>)}</ol>:<p>Henüz hasar kaydı yok. İlk seti tamamlayan sen ol!</p>}
+   <section className={styles.board}><div className={styles.boardTop}><h3>{""+ui("Raid sıralaması")+""}</h3><button className="v2-button secondary" disabled={busy} onClick={()=>void load()}><Icon name="refresh" width={16}/>{busy?ui("Yükleniyor"):ui("Yenile")}</button></div>
+    {data.leaders.length?<ol>{data.leaders.map((p,i)=><li key={p.athlete_id} className={p.is_me?styles.me:""}><span>{String(i+1).padStart(2,"0")}</span><div className={styles.raider}><b>{p.alias}</b><progress value={Math.max(0,Number(p.damage)||0)} max={topDamage} aria-label={`${p.alias} raid hasarı`}/></div><strong>{fmt(p.damage)} DMG</strong></li>)}</ol>:<p>{""+ui("Henüz hasar kaydı yok. İlk seti tamamlayan sen ol!")+""}</p>}
    </section>
-   <section className={styles.rules}><h3>Kurallar ve ödüller</h3><p>Her boss 72 saat aktif. Tamamlanan gerçek setler, tekrar ve vücut ağırlığına göre hesaplanır. Aynı set iki defa sayılmaz.</p><p>Set başına en fazla 2.000 DMG, sporcu başına günlük 15.000 DMG sınırı. Geçerli set tekrar aralığı 1–30. Kilon kayıtlıysa hesaplamada kullanılır; kayıtlı değilse standart 100 kg tabanı uygulanır.</p><p>Normal programını takip et. Hasar için ekstra ağır çalışmana gerek yok.</p><div className={styles.prize}><Icon name="trophy" width={20}/>{data.state==="defeated"?"Lider: "+(data.winner||"Belirlenecek")+" · Ödül koç kontrolünde":data.state==="escaped"?"Süre sona erdi. Yeni boss açıldı.":"Ödül: "+data.prize+" · Sonuç koç tarafından doğrulanır"}</div></section>
+   <section className={styles.rules}><h3>{""+ui("Kurallar ve ödüller")+""}</h3><p>{""+ui("Her boss 72 saat aktif. Tamamlanan gerçek setler, tekrar ve vücut ağırlığına göre hesaplanır. Aynı set iki defa sayılmaz.")+""}</p><p>{""+ui("Set başına en fazla 2.000 DMG, sporcu başına günlük 15.000 DMG sınırı. Geçerli set tekrar aralığı 1–30. Kilon kayıtlıysa hesaplamada kullanılır; kayıtlı değilse standart 100 kg tabanı uygulanır.")+""}</p><p>{""+ui("Normal programını takip et. Hasar için ekstra ağır çalışmana gerek yok.")+""}</p><div className={styles.prize}><Icon name="trophy" width={20}/>{data.state==="defeated"?"Lider: "+(data.winner||"Belirlenecek")+ui(" · Ödül koç kontrolünde"):data.state==="escaped"?ui("Süre sona erdi. Yeni boss açıldı."):ui("Ödül: ")+data.prize+ui(" · Sonuç koç tarafından doğrulanır")}</div></section>
   </div>
   {coach&&<CoachRaidRewards onSaved={load}/>}
-  {coach&&<section className={styles.reviews} aria-label="Koç ödül onayları">
-    <div className={styles.boardTop}><h3>Koç ödül onayı</h3><button className="v2-button secondary" onClick={()=>void refreshAwards()}>Yenile</button></div>
-    <p>Yalnızca sana bağlı kazanan sporcuların bekleyen ödülleri. Onay, fiziksel ödülün teslim edildiği anlamına gelmez.</p>
-    {awards.length===0?<p>İnceleme bekleyen ödül bulunmuyor.</p>:awards.map(a=><article className={styles.reviewItem} key={a.round_no}>
+  {coach&&<section className={styles.reviews} aria-label={ui("Koç ödül onayları")}>
+    <div className={styles.boardTop}><h3>{""+ui("Koç ödül onayı")+""}</h3><button className="v2-button secondary" onClick={()=>void refreshAwards()}>{""+ui("Yenile")+""}</button></div>
+    <p>{""+ui("Yalnızca sana bağlı kazanan sporcuların bekleyen ödülleri. Onay, fiziksel ödülün teslim edildiği anlamına gelmez.")+""}</p>
+    {awards.length===0?<p>{""+ui("İnceleme bekleyen ödül bulunmuyor.")+""}</p>:awards.map(a=><article className={styles.reviewItem} key={a.round_no}>
       <div><strong>{a.boss} · Raid {a.round_no+1}</strong><small>{a.winner_alias} · {a.prize}</small></div>
       <div className={styles.reviewActions}>
-        <button className="v2-button" disabled={reviewing!==null} onClick={()=>void reviewAward(a.round_no,"approved")}>{reviewing===a.round_no?"İşleniyor…":"Onayla"}</button>
-        <button className="v2-button secondary" disabled={reviewing!==null} onClick={()=>void reviewAward(a.round_no,"rejected")}>Reddet</button>
+        <button className="v2-button" disabled={reviewing!==null} onClick={()=>void reviewAward(a.round_no,"approved")}>{reviewing===a.round_no?ui("İşleniyor…"):ui("Onayla")}</button>
+        <button className="v2-button secondary" disabled={reviewing!==null} onClick={()=>void reviewAward(a.round_no,"rejected")}>{""+ui("Reddet")+""}</button>
       </div>
     </article>)}
     {reviewMessage&&<p role="status">{reviewMessage}</p>}
   </section>}
-  {!!data.past?.length&&<details className={styles.history}><summary>Önceki boss savaşları</summary>{data.past.map(p=><p key={p.round_no}><strong>{p.boss}</strong><span>{p.state==="defeated"?"Yıkıldı":"Süre doldu"} · {p.winner||"Kazanan yok"}{awardLabel(p.award_state)? " · "+awardLabel(p.award_state):""}</span></p>)}</details>}
-  {error&&<p role="alert" className="v2-error">{error}</p>}
+  {!!data.past?.length&&<details className={styles.history}><summary>{""+ui("Önceki boss savaşları")+""}</summary>{data.past.map(p=><p key={p.round_no}><strong>{p.boss}</strong><span>{p.state==="defeated"?ui("Yıkıldı"):ui("Süre doldu")} · {p.winner||"Kazanan yok"}{awardLabel(p.award_state)? " · "+awardLabel(p.award_state):""}</span></p>)}</details>}
+  {error&&<p role="alert" className="v2-error">{ui(error)}</p>}
  </section>;
 }
 
 function CoachRaidRewards({onSaved}:{onSaved:()=>Promise<void>}){
+ const ui=useUiLanguage();
+
  const [rewards,setRewards]=useState<CoachReward[]>([]);
  const [drafts,setDrafts]=useState<Record<number,string>>({});
  const [saving,setSaving]=useState<number|null>(null);
@@ -208,17 +213,18 @@ function CoachRaidRewards({onSaved}:{onSaved:()=>Promise<void>}){
    }catch(error){setMessage(error instanceof Error?error.message:"Ödül kaydedilemedi.");}
    finally{setSaving(null);}
  }
- return <section className={styles.reviews} aria-label="Koç raid ödül yönetimi">
-   <div className={styles.boardTop}><h3>Raid ödüllerim</h3><button type="button" className="v2-button secondary" onClick={()=>void refresh()} disabled={loading||saving!==null}>Yenile</button></div>
-   <p>Bu ödüller yalnızca senin koçluk takımın içindir. Diğer koçlar kendi ödüllerini belirler. Tur başladıktan sonra ödülü sabit kalır.</p>
-   {loading?<p role="status">Ödüller yükleniyor…</p>:<div className={styles.rewardEditorGrid}>{rewards.map(item=>
+ return <section className={styles.reviews} aria-label={ui("Koç raid ödül yönetimi")}>
+   <div className={styles.boardTop}><h3>{""+ui("Raid ödüllerim")+""}</h3><button type="button" className="v2-button secondary" onClick={()=>void refresh()} disabled={loading||saving!==null}>{""+ui("Yenile")+""}</button></div>
+   <p>{""+ui("Bu ödüller yalnızca senin koçluk takımın içindir. Diğer koçlar kendi ödüllerini belirler. Tur başladıktan sonra ödülü sabit kalır.")+""}</p>
+   {loading?<p role="status">{""+ui("Ödüller yükleniyor…")+""}</p>:<div className={styles.rewardEditorGrid}>{rewards.map(item=>
      <form key={item.boss_id} className={styles.rewardEditor} onSubmit={e=>{e.preventDefault();void saveReward(item.boss_id);}}>
        <label htmlFor={`raid-reward-${item.boss_id}`}><strong>{item.boss}</strong></label>
        <input id={`raid-reward-${item.boss_id}`} className="v2-input" type="text" maxLength={140}
          value={drafts[item.boss_id]??""} onChange={e=>setDrafts(old=>({...old,[item.boss_id]:e.target.value}))}
-         placeholder="Örn. 1 aylık koçluk hediyesi" required minLength={2}/>
-       <button type="submit" className="v2-button" disabled={saving!==null||!(drafts[item.boss_id]??"").trim()}>{saving===item.boss_id?"Kaydediliyor…":"Ödülü kaydet"}</button>
+         placeholder={ui("Örn. 1 aylık koçluk hediyesi")} required minLength={2}/>
+       <button type="submit" className="v2-button" disabled={saving!==null||!(drafts[item.boss_id]??"").trim()}>{saving===item.boss_id?ui("Kaydediliyor…"):ui("Ödülü kaydet")}</button>
      </form>)}</div>}
-   {message&&<p role="status">{message}</p>}
+   {message&&<p role="status">{ui(message)}</p>}
  </section>;
 }
+

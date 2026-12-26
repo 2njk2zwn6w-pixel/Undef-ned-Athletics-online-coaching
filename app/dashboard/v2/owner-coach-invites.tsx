@@ -1,10 +1,13 @@
 "use client";
+import {useUiLanguage} from "@/lib/coaching/ui-language";
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 
 type Invite = { id: string; created_at: string; expires_at: string; redeemed_at: string | null; revoked_at: string | null };
 export default function OwnerCoachInvites(){
+ const ui=useUiLanguage();
+
  const [owner,setOwner]=useState(false);
  const [items,setItems]=useState<Invite[]>([]);
  const [link,setLink]=useState("");
@@ -46,26 +49,27 @@ export default function OwnerCoachInvites(){
   finally{setBusy(false);}
  }
  if(!owner)return null;
- return <section className="v2-card" aria-label="Platform sahibine özel koç yönetimi">
-  <div className="v2-section-heading"><h2>Koç Yönetimi</h2><span className="v2-muted">Yalnızca yönetici</span></div>
-  <p className="v2-muted">Yeni antrenörü tek kullanımlık, 7 gün geçerli davetle ekle. Üç aktif koç sınırı vardır. Davet edilen koç öğrenci ekleyebilir ama yeni koç davet edemez.</p>
-  <button type="button" className="v2-button" onClick={()=>void create()} disabled={busy}>{busy?"İşleniyor…":"Koç Davet Et"}</button>
+ return <section className="v2-card" aria-label={ui("Platform sahibine özel koç yönetimi")}>
+  <div className="v2-section-heading"><h2>{""+ui("Koç Yönetimi")+""}</h2><span className="v2-muted">{""+ui("Yalnızca yönetici")+""}</span></div>
+  <p className="v2-muted">{""+ui("Yeni antrenörü tek kullanımlık, 7 gün geçerli davetle ekle. Üç aktif koç sınırı vardır. Davet edilen koç öğrenci ekleyebilir ama yeni koç davet edemez.")+""}</p>
+  <button type="button" className="v2-button" onClick={()=>void create()} disabled={busy}>{busy?ui("İşleniyor…"):ui("Koç Davet Et")}</button>
   {link&&<div style={{display:"grid",gap:10,marginTop:16}}>
-   <label className="v2-field">Paylaşılacak koç davet bağlantısı<input className="v2-input" value={link} readOnly onFocus={e=>e.currentTarget.select()}/></label>
+   <label className="v2-field">{""+ui("Paylaşılacak koç davet bağlantısı")+""}<input className="v2-input" value={link} readOnly onFocus={e=>e.currentTarget.select()}/></label>
    <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
-    <button type="button" className="v2-button secondary" onClick={()=>void navigator.clipboard.writeText(link).then(()=>setMessage("Bağlantı kopyalandı.")).catch(()=>setError("Bağlantıyı elle kopyala."))}>Bağlantıyı kopyala</button>
-    <a className="v2-button secondary" href={"https://wa.me/?text="+encodeURIComponent("Undefined Athletics koç davetin: "+link)} target="_blank" rel="noopener noreferrer">WhatsApp'tan gönder</a>
+    <button type="button" className="v2-button secondary" onClick={()=>void navigator.clipboard.writeText(link).then(()=>setMessage("Bağlantı kopyalandı.")).catch(()=>setError("Bağlantıyı elle kopyala."))}>{""+ui("Bağlantıyı kopyala")+""}</button>
+    <a className="v2-button secondary" href={"https://wa.me/?text="+encodeURIComponent("Undefined Athletics koç davetin: "+link)} target="_blank" rel="noopener noreferrer">{""+ui("WhatsApp'tan gönder")+""}</a>
    </div>
   </div>}
   {items.length>0&&<div style={{display:"grid",gap:10,marginTop:18}}>
-   <strong>Koç davetleri</strong>
+   <strong>{""+ui("Koç davetleri")+""}</strong>
    {items.map(item=>{const expired=Date.parse(item.expires_at)<Date.now();const status=item.redeemed_at?"Kullanıldı":item.revoked_at?"İptal edildi":expired?"Süresi doldu":"Bekliyor";
      return <div key={item.id} style={{display:"flex",gap:12,alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",padding:"12px",border:"1px solid #d4b77c30",borderRadius:12}}>
       <span>{new Date(item.created_at).toLocaleDateString("tr-TR")} · {status}</span>
-      {!item.redeemed_at&&!item.revoked_at&&!expired&&<button type="button" className="v2-button secondary" disabled={busy} onClick={()=>void revoke(item.id)}>Davet iptal</button>}
+      {!item.redeemed_at&&!item.revoked_at&&!expired&&<button type="button" className="v2-button secondary" disabled={busy} onClick={()=>void revoke(item.id)}>{""+ui("Davet iptal")+""}</button>}
      </div>})}
   </div>}
   {message&&<p role="status" className="v2-muted">{message}</p>}
-  {error&&<p role="alert" className="v2-error">{error}</p>}
+  {error&&<p role="alert" className="v2-error">{ui(error)}</p>}
  </section>;
 }
+

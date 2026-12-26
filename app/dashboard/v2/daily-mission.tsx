@@ -1,4 +1,5 @@
 "use client";
+import {useUiLanguage} from "@/lib/coaching/ui-language";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -25,6 +26,8 @@ const counters:CounterSpec[]=[
 const fail = (e:unknown) => e instanceof Error ? e.message : (e as {message?:string})?.message || "Bir hata oluştu.";
 
 export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;profile:Profile;onNavigate?:(tab:"training"|"nutrition")=>void}){
+ const ui=useUiLanguage();
+
   const [today,setToday]=useState(trDate);
   const [date,setDate]=useState(trDate);
   const [draft,setDraft]=useState<Draft>(empty);
@@ -146,33 +149,33 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
   };
   const water=num(draft.water_liters),target=Number(profile.daily_water_target_l||0);
   const mission=dailyCompletion({water,waterTarget:target,meals:summary.meals,eaten:summary.eaten,sleepHours:num(draft.sleep_hours),energy:draft.energy_level?Number(draft.energy_level):null});
-  return <section className={"v2-card "+styles.root} aria-label="Günlük görevler ve gün sonu">
+  return <section className={"v2-card "+styles.root} aria-label={ui("Günlük görevler ve gün sonu")}>
     <header className={styles.heading}>
       <div className={styles.headingCopy}>
         <p className={styles.kicker}>UNDEFINED DAILY</p>
-        <h2>Günlük Görevler</h2>
+        <h2>{""+ui("Günlük Görevler")+""}</h2>
       </div>
       <label className={styles.datePicker}>
         <span className={styles.dateFrame}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>
           <span className={styles.dateText} aria-hidden="true">{new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"short",year:"numeric"}).format(new Date(date+"T12:00:00"))}</span>
-          <input className={styles.dateNative} type="date" aria-label="Takip günü seç" max={today} value={date} disabled={busy} onChange={e=>setDate(e.target.value)}/>
+          <input className={styles.dateNative} type="date" aria-label={ui("Takip günü seç")} max={today} value={date} disabled={busy} onChange={e=>setDate(e.target.value)}/>
         </span>
       </label>
     </header>
     <div className={styles.summaryBar}>
-      <div className={styles.summaryTop}><strong>Bugünkü ilerlemen</strong><span>{loading?"Yükleniyor…":mission.done+"/"+mission.total+" · %"+mission.percent}</span></div>
-      <progress value={mission.done} max={mission.total} aria-label="Günlük görev ilerlemesi"/>
+      <div className={styles.summaryTop}><strong>{""+ui("Bugünkü ilerlemen")+""}</strong><span>{loading?ui("Yükleniyor…"):mission.done+"/"+mission.total+" · %"+mission.percent}</span></div>
+      <progress value={mission.done} max={mission.total} aria-label={ui("Günlük görev ilerlemesi")}/>
       <button type="button" className={styles.toggle} aria-expanded={expanded} aria-controls="daily-mission-details" onClick={()=>setExpanded(value=>!value)}>
-        <span>{expanded?"Görevleri gizle":"Görevleri göster"}</span>
+        <span>{expanded?ui("Görevleri gizle"):ui("Görevleri göster")}</span>
         <span className={styles.toggleChevron} aria-hidden="true">{expanded?"⌃":"⌄"}</span>
       </button>
     </div>
-    {error&&<p className="v2-error" role="alert">{error}</p>}
-    {notice&&<p className="v2-success" role="status">{notice}</p>}
+    {error&&<p className="v2-error" role="alert">{ui(error)}</p>}
+    {notice&&<p className="v2-success" role="status">{ui(notice)}</p>}
     <div id="daily-mission-details" className={styles.missionDetails} hidden={!expanded}>
-      <p className={styles.detailsHint}>Su, öğün, antrenman, enerji ve uyku takibini gece 00.00'dan önce tamamla.</p>
-    <div className={styles.metrics} aria-label="Günlük takip kısa kontrolleri">
+      <p className={styles.detailsHint}>{""+ui("Su, öğün, antrenman, enerji ve uyku takibini gece 00.00'dan önce tamamla.")+""}</p>
+    <div className={styles.metrics} aria-label={ui("Günlük takip kısa kontrolleri")}>
       {counters.map(spec=>{
         const value=num(draft[spec.key]);
         const display=spec.key==="energy_level"&&!draft.energy_level?"—"
@@ -187,50 +190,51 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
         return <div className={styles.metricCompact} key={spec.key}>
           <div className={styles.metricHeader}>
             <span className={styles.metricIcon} aria-hidden="true">{spec.icon}</span>
-            <span>{spec.label}</span>
+            <span>{ui(spec.label)}</span>
           </div>
-          <div className={styles.metricStepper} role="group" aria-label={spec.label+" miktarını ayarla"}>
+          <div className={styles.metricStepper} role="group" aria-label={spec.label+ui(" miktarını ayarla")}>
             <button type="button" className={styles.metricAdjust}
-              aria-label={spec.label+" azalt ("+spec.step+" "+spec.unit+")"}
+              aria-label={spec.label+ui(" azalt (")+spec.step+" "+spec.unit+")"}
               disabled={!editable||busy||loading||value<=0}
               onClick={()=>adjustCounter(spec,-spec.step)}>−</button>
-            <output className={styles.metricValue} aria-label={spec.label+" değeri"}>
-              <strong>{loading?"…":display}</strong>{spec.unit&&<small>{spec.unit}</small>}
+            <output className={styles.metricValue} aria-label={spec.label+ui(" değeri")}>
+              <strong>{loading?"…":display}</strong>{spec.unit&&<small>{ui(spec.unit)}</small>}
             </output>
             <button type="button" className={styles.metricAdjust}
-              aria-label={spec.label+" artır ("+spec.step+" "+spec.unit+")"}
+              aria-label={spec.label+ui(" artır (")+spec.step+" "+spec.unit+")"}
               disabled={!editable||busy||loading||value>=spec.max}
               onClick={()=>adjustCounter(spec,spec.step)}>+</button>
           </div>
-          <small className={styles.metricHint}>{hint}</small>
+          <small className={styles.metricHint}>{ui(hint)}</small>
         </div>;
       })}
       <div className={styles.missionShortcut}>
-        <span aria-hidden="true">ÖĞ</span>
-        <div><strong>Öğünler</strong><small>{loading?"…":summary.eaten+" / "+summary.meals+" tamamlandı"}</small></div>
-        <button type="button" onClick={()=>onNavigate?.("nutrition")} disabled={!onNavigate}>Aç ↗</button>
-        <button type="button" onClick={()=>setRevision(v=>v+1)} disabled={busy||loading} aria-label="Öğün tamamlanma durumunu yenile" title="Öğünleri yenile">↻</button>
+        <span aria-hidden="true">{""+ui("ÖĞ")+""}</span>
+        <div><strong>{""+ui("Öğünler")+""}</strong><small>{loading?"…":summary.eaten+" / "+summary.meals+ui(" tamamlandı")}</small></div>
+        <button type="button" onClick={()=>onNavigate?.("nutrition")} disabled={!onNavigate}>{""+ui("Aç ↗")+""}</button>
+        <button type="button" onClick={()=>setRevision(v=>v+1)} disabled={busy||loading} aria-label={ui("Öğün tamamlanma durumunu yenile")} title={ui("Öğünleri yenile")}>↻</button>
       </div>
     </div>
     <div className={styles.trainingShortcut}>
-      <button type="button" disabled={!onNavigate} onClick={()=>onNavigate?.("training")}>Antrenmana git</button>
-      <span>{summary.workouts ? "✓ "+summary.workouts+" antrenman tamamlandı" : "Antrenmanı programından kaydet"}</span>
+      <button type="button" disabled={!onNavigate} onClick={()=>onNavigate?.("training")}>{""+ui("Antrenmana git")+""}</button>
+      <span>{summary.workouts ? "✓ "+summary.workouts+ui(" antrenman tamamlandı") : ui("Antrenmanı programından kaydet")}</span>
     </div>
-    {!editable&&<p className={styles.archived} role="status">Bu gün arşivlendi. Geçmiş kayıtları görüntüleyebilirsin, ancak değiştiremezsin.</p>}
-    {closedAt&&<p className={styles.success} role="status">✓ Gün sonu tamamlandı · {new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"short",timeStyle:"short"}).format(new Date(closedAt))}</p>}
+    {!editable&&<p className={styles.archived} role="status">{""+ui("Bu gün arşivlendi. Geçmiş kayıtları görüntüleyebilirsin, ancak değiştiremezsin.")+""}</p>}
+    {closedAt&&<p className={styles.success} role="status">{""+ui("✓ Gün sonu tamamlandı ·")+" "}{new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"short",timeStyle:"short"}).format(new Date(closedAt))}</p>}
     <form className={styles.form} onSubmit={(e:FormEvent)=>{e.preventDefault();void save(false);}}>
       <details className={styles.optionalNote}>
-        <summary>Günlük not ekle <span>(isteğe bağlı)</span></summary>
-        <label className="v2-field">Günün notu<textarea className="v2-input" rows={2} maxLength={2000}
+        <summary>{""+ui("Günlük not ekle")+" "}<span>{""+ui("(isteğe bağlı)")+""}</span></summary>
+        <label className="v2-field">{""+ui("Günün notu")+""}<textarea className="v2-input" rows={2} maxLength={2000}
           value={draft.notes} disabled={!editable||busy||loading}
-          onChange={e=>change("notes",e.target.value)} placeholder="Bugün nasıl hissettin?"/></label>
+          onChange={e=>change("notes",e.target.value)} placeholder={ui("Bugün nasıl hissettin?")}/></label>
       </details>
       {editable&&<div className={styles.actions}>
-        <button className="v2-button secondary" type="submit" disabled={busy||loading}>{loading?"Yükleniyor…":busy?"Kaydediliyor…":"Diğer bilgileri kaydet"}</button>
-        <button className="v2-button" type="button" onClick={()=>void save(true)} disabled={busy||loading||mission.done!==mission.total}>{busy?"Kaydediliyor…":"✓ Günü tamamla"}</button>
+        <button className="v2-button secondary" type="submit" disabled={busy||loading}>{loading?ui("Yükleniyor…"):busy?ui("Kaydediliyor…"):ui("Diğer bilgileri kaydet")}</button>
+        <button className="v2-button" type="button" onClick={()=>void save(true)} disabled={busy||loading||mission.done!==mission.total}>{busy?ui("Kaydediliyor…"):ui("✓ Günü tamamla")}</button>
       </div>}
-      <p className={styles.hint}>Günlük veriler Türkiye saatiyle 00.00'da yeni güne geçer; geçmiş kayıtların korunur.</p>
+      <p className={styles.hint}>{""+ui("Günlük veriler Türkiye saatiyle 00.00'da yeni güne geçer; geçmiş kayıtların korunur.")+""}</p>
     </form>
     </div>
   </section>;
 }
+

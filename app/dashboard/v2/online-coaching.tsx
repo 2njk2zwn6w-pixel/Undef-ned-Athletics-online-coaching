@@ -1,4 +1,5 @@
 "use client";
+import {useUiLanguage} from "@/lib/coaching/ui-language";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -38,6 +39,8 @@ const day = (input: string) => new Intl.DateTimeFormat("tr-TR", { dateStyle: "me
 const err = (x: unknown) => (x as { message?: string })?.message || (x instanceof Error ? x.message : "Bir hata oluştu.");
 
 export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: string; isLinked: boolean }) {
+ const ui=useUiLanguage();
+
   const [selected, setSelected] = useState<Tier>("month3");
   const [level, setLevel] = useState<Level>("standard");
   const [name, setName] = useState("");
@@ -102,47 +105,47 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
   return <div style={{ display: "grid", gap: 20 }}>
     <section className="v2-card">
       <p style={{ color: "#d4b77c", letterSpacing: ".15em", fontWeight: 700, fontSize: 12 }}>UNDEFINED · ONLINE COACHING</p>
-      <h2>Gerçek değişim, doğru planla başlar.</h2>
-      <p className="v2-muted">Koçun: <strong>{catalog?.coach_name ?? "Koç bilgisi yükleniyor…"}</strong>. Hedefine özel antrenman, beslenme ve birebir takip. Paketini seç, başvurunu bırak. Ödeme WhatsApp üzerinden IBAN ile gerçekleşir.</p>
-      {indefinite && <p role="status"><strong>AKTİF {indefinite === "advanced" ? "İLERİ SEVİYE" : "NORMAL"} KOÇLUK · SÜRESİZ</strong><br/>Koçun ücretsiz tanımladı. Bitiş tarihi yok.</p>}
+      <h2>{""+ui("Gerçek değişim, doğru planla başlar.")+""}</h2>
+      <p className="v2-muted">{""+ui("Koçun:")+" "}<strong>{catalog?.coach_name ?? "Koç bilgisi yükleniyor…"}</strong>{""+ui(". Hedefine özel antrenman, beslenme ve birebir takip. Paketini seç, başvurunu bırak. Ödeme WhatsApp üzerinden IBAN ile gerçekleşir.")+""}</p>
+      {indefinite && <p role="status"><strong>{""+ui("AKTİF")+" "}{indefinite === "advanced" ? ui("İLERİ SEVİYE") : ui("NORMAL")}{" "+ui("KOÇLUK · SÜRESİZ")+""}</strong><br/>{""+ui("Koçun ücretsiz tanımladı. Bitiş tarihi yok.")+""}</p>}
       {!indefinite && active && <div style={{ padding: 16, borderRadius: 14, background: "#d4b77c13", border: "1px solid #d4b77c40" }}>
-        <strong style={{ color: "#e6d0a0" }}>AKTİF {enrollment.coaching_level === "advanced" ? "İLERİ SEVİYE" : "NORMAL"} KOÇLUK · {plan?.title}</strong><p className="v2-muted" style={{ marginBottom: 0 }}>Paket bitişi: {day(enrollment.ends_at)}. Dilersen yeni paket alarak süreni uzatabilirsin.</p>
+        <strong style={{ color: "#e6d0a0" }}>{""+ui("AKTİF")+" "}{enrollment.coaching_level === "advanced" ? ui("İLERİ SEVİYE") : ui("NORMAL")}{" "+ui("KOÇLUK ·")+" "}{plan?.title}</strong><p className="v2-muted" style={{ marginBottom: 0 }}>{""+ui("Paket bitişi:")+" "}{day(enrollment.ends_at)}{""+ui(". Dilersen yeni paket alarak süreni uzatabilirsin.")+""}</p>
       </div>}
-      {!indefinite && !active && enrollment && <p className="v2-muted">Eski koçluk paketin sona erdi. Kayıtların korunuyor; yeni paket talebi gönderebilirsin.</p>}
-      {renewalReminder && <p role="status" className="v2-muted" style={{borderLeft:"3px solid #d4b77c",padding:"10px 12px",marginTop:12}}>{renewalReminder} Ödeme yalnız koç onayından sonra geçerli olur.</p>}
-      {pending && <p role="status" style={{ color: "#e6d0a0" }}>Ödeme bekleyen {pending.coaching_level === "advanced" ? "İleri Seviye" : "Normal"} · {packages.find(p => p.code === pending.plan_code)?.title} başvurun bulunuyor. Talebini aşağıdan güncelleyebilirsin.</p>}
-      {!indefinite && isLinked && !enrollment && <p className="v2-muted">Mevcut öğrenci hesabın etkilenmez; bu bölüm yalnızca yeni uzaktan eğitim paketi başvuruları içindir.</p>}
+      {!indefinite && !active && enrollment && <p className="v2-muted">{""+ui("Eski koçluk paketin sona erdi. Kayıtların korunuyor; yeni paket talebi gönderebilirsin.")+""}</p>}
+      {renewalReminder && <p role="status" className="v2-muted" style={{borderLeft:"3px solid #d4b77c",padding:"10px 12px",marginTop:12}}>{renewalReminder}{" "+ui("Ödeme yalnız koç onayından sonra geçerli olur.")+""}</p>}
+      {pending && <p role="status" style={{ color: "#e6d0a0" }}>{""+ui("Ödeme bekleyen")+" "}{pending.coaching_level === "advanced" ? ui("İleri Seviye") : ui("Normal")} · {packages.find(p => p.code === pending.plan_code)?.title}{" "+ui("başvurun bulunuyor. Talebini aşağıdan güncelleyebilirsin.")+""}</p>}
+      {!indefinite && isLinked && !enrollment && <p className="v2-muted">{""+ui("Mevcut öğrenci hesabın etkilenmez; bu bölüm yalnızca yeni uzaktan eğitim paketi başvuruları içindir.")+""}</p>}
     </section>
-    <section className="v2-card" aria-label="Uzaktan eğitim paketleri">
+    <section className="v2-card" aria-label={ui("Uzaktan eğitim paketleri")}>
       <p style={{ color: "#d4b77c", fontSize: 12, fontWeight: 700, letterSpacing: ".12em" }}>UNDEFINED ATHLETICS · CHOOSE YOUR PATH</p>
-      <h2>Koçluk seviyeni seç</h2>
-      <p className="v2-muted">Her seviyede birebir planlama var. İleri Seviye, daha yoğun takip ve öncelikli iletişim isteyenler için.</p>
-      <div role="group" aria-label="Koçluk seviyesi" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(205px,1fr))", gap: 12, marginTop: 16 }}>
+      <h2>{""+ui("Koçluk seviyeni seç")+""}</h2>
+      <p className="v2-muted">{""+ui("Her seviyede birebir planlama var. İleri Seviye, daha yoğun takip ve öncelikli iletişim isteyenler için.")+""}</p>
+      <div role="group" aria-label={ui("Koçluk seviyesi")} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(205px,1fr))", gap: 12, marginTop: 16 }}>
         {(["standard", "advanced"] as Level[]).map(value => <button
           key={value} type="button" onClick={() => setLevel(value)} aria-pressed={level === value}
           style={{ display: "grid", textAlign: "left", gap: 8, padding: 18, borderRadius: 16, color: "#f4f1e9",
             background: level === value ? "linear-gradient(130deg,#30271c,#1a1b20)" : "#15171b",
             border: level === value ? "2px solid #d4b77c" : "1px solid #ffffff2a" }}>
-          <strong style={{ color: "#e3c48b", fontSize: 17 }}>{value === "advanced" ? "İLERİ SEVİYE" : "NORMAL"}</strong>
-          <small style={{ color: "#b6bbc4", lineHeight: 1.5 }}>{value === "advanced" ? "Öncelikli iletişim, haftalık revizyon ve kapsamlı analiz." : "Kişisel program, haftalık kontrol ve düzenli gelişim takibi."}</small>
-          <small style={{ color: "#e3c48b", fontWeight: 700 }}>{catalog ? `${money(priceFor(catalog,"month1",value))} başlangıç` : "Fiyatlar yükleniyor…"}</small>
+          <strong style={{ color: "#e3c48b", fontSize: 17 }}>{value === "advanced" ? ui("İLERİ SEVİYE") : ui("NORMAL")}</strong>
+          <small style={{ color: "#b6bbc4", lineHeight: 1.5 }}>{value === "advanced" ? ui("Öncelikli iletişim, haftalık revizyon ve kapsamlı analiz.") : ui("Kişisel program, haftalık kontrol ve düzenli gelişim takibi.")}</small>
+          <small style={{ color: "#e3c48b", fontWeight: 700 }}>{catalog ? `${money(priceFor(catalog,"month1",value))} başlangıç` : ui("Fiyatlar yükleniyor…")}</small>
         </button>)}
       </div>
-      <h2 style={{ marginTop: 24 }}>Süreni seç</h2>
+      <h2 style={{ marginTop: 24 }}>{""+ui("Süreni seç")+""}</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(205px,1fr))", gap: 12 }}>
         {packages.map(p => <button key={p.code} type="button" onClick={() => setSelected(p.code)} aria-pressed={selected === p.code}
           style={{ display: "flex", flexDirection: "column", textAlign: "left", borderRadius: 17,
             border: selected === p.code ? "2px solid #d4b77c" : "1px solid #ffffff22",
             background: selected === p.code ? "#d4b77c17" : "#15171b",
             padding: 18, color: "#f4f1e9", gap: 9 }}>
-          <span style={{ color: "#d4b77c", fontSize: 12, fontWeight: 700, letterSpacing: ".08em" }}>{p.title}</span>
+          <span style={{ color: "#d4b77c", fontSize: 12, fontWeight: 700, letterSpacing: ".08em" }}>{ui(p.title)}</span>
           <strong style={{ fontSize: 25 }}>{money(priceFor(catalog,p.code, level))}</strong>
-          <small style={{ opacity: .75 }}>{money(Math.round(priceFor(catalog,p.code, level) / p.months))} / ay</small>
-          <span style={{ fontSize: 13, opacity: .8 }}>{p.note}</span>
-          {p.code === "month3" && <span style={{ color: "#d4b77c", fontSize: 12, fontWeight: 700 }}>EN ÇOK ÖNERİLEN</span>}
+          <small style={{ opacity: .75 }}>{money(Math.round(priceFor(catalog,p.code, level) / p.months))}{" "+ui("/ ay")+""}</small>
+          <span style={{ fontSize: 13, opacity: .8 }}>{ui(p.note)}</span>
+          {p.code === "month3" && <span style={{ color: "#d4b77c", fontSize: 12, fontWeight: 700 }}>{""+ui("EN ÇOK ÖNERİLEN")+""}</span>}
         </button>)}
       </div>
-      <h3 style={{ marginTop: 24 }}>{level === "advanced" ? "İleri Seviye koçluğa dahil" : "Normal koçluğa dahil"}</h3>
+      <h3 style={{ marginTop: 24 }}>{level === "advanced" ? ui("İleri Seviye koçluğa dahil") : ui("Normal koçluğa dahil")}</h3>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: 9 }}>
         {(level === "advanced" ? advancedFeatures : normalFeatures).map(item => <div key={item}
           style={{ display: "flex", gap: 9, fontSize: 14, color: "#c9ccd3" }}>
@@ -150,26 +153,28 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
         </div>)}
       </div>
     </section>
-    <section className="v2-card" aria-label="Online koçluk başvurusu">
-      <h2>Başvurunu tamamla</h2>
-      <p className="v2-muted">Seçtiğin paket: <strong>{level === "advanced" ? "İleri Seviye" : "Normal"} · {packages.find(p => p.code === selected)?.title} · {money(priceFor(catalog,selected, level))}</strong></p>
+    <section className="v2-card" aria-label={ui("Online koçluk başvurusu")}>
+      <h2>{""+ui("Başvurunu tamamla")+""}</h2>
+      <p className="v2-muted">{""+ui("Seçtiğin paket:")+" "}<strong>{level === "advanced" ? ui("İleri Seviye") : ui("Normal")} · {packages.find(p => p.code === selected)?.title} · {money(priceFor(catalog,selected, level))}</strong></p>
       <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
-        <label className="v2-field">Ad soyad<input className="v2-input" required minLength={2} maxLength={100} value={name} onChange={e => setName(e.target.value)} autoComplete="name" /></label>
-        <label className="v2-field">WhatsApp numaran (ülke koduyla)<input className="v2-input" type="tel" required placeholder="905xxxxxxxxx" autoComplete="tel" maxLength={22} value={phone} onChange={e => setPhone(e.target.value)} /></label>
-        <label className="v2-field">Antrenman deneyimin<select className="v2-input" value={experience} onChange={e => setExperience(e.target.value)}>
-          <option value="beginner">Yeni başlıyorum</option><option value="intermediate">Orta seviye</option><option value="advanced">İleri seviye</option>
+        <label className="v2-field">{""+ui("Ad soyad")+""}<input className="v2-input" required minLength={2} maxLength={100} value={name} onChange={e => setName(e.target.value)} autoComplete="name" /></label>
+        <label className="v2-field">{""+ui("WhatsApp numaran (ülke koduyla)")+""}<input className="v2-input" type="tel" required placeholder="905xxxxxxxxx" autoComplete="tel" maxLength={22} value={phone} onChange={e => setPhone(e.target.value)} /></label>
+        <label className="v2-field">{""+ui("Antrenman deneyimin")+""}<select className="v2-input" value={experience} onChange={e => setExperience(e.target.value)}>
+          <option value="beginner">{""+ui("Yeni başlıyorum")+""}</option><option value="intermediate">{""+ui("Orta seviye")+""}</option><option value="advanced">{""+ui("İleri seviye")+""}</option>
         </select></label>
-        <label className="v2-field">Hedefin<textarea className="v2-input" rows={3} required minLength={5} maxLength={500} placeholder="Örn. kas kazanımı, yağ kaybı, yarışma hazırlığı…" value={goal} onChange={e => setGoal(e.target.value)}/></label>
-        <p className="v2-muted" style={{ fontSize: 13 }}>Başvuru bilgilerin, paket ve ödeme görüşmesi amacıyla koçun tarafından incelenir. Bu form ödeme almaz; üyelik ancak banka transferi koçun tarafından doğrulandıktan sonra açılır.</p>
-        <button className="v2-button" type="submit" disabled={loading || sending || !catalog}>{sending ? "Gönderiliyor…" : pending ? "Başvurumu güncelle" : "Koçluk başvurusu gönder"}</button>
+        <label className="v2-field">{""+ui("Hedefin")+""}<textarea className="v2-input" rows={3} required minLength={5} maxLength={500} placeholder={ui("Örn. kas kazanımı, yağ kaybı, yarışma hazırlığı…")} value={goal} onChange={e => setGoal(e.target.value)}/></label>
+        <p className="v2-muted" style={{ fontSize: 13 }}>{""+ui("Başvuru bilgilerin, paket ve ödeme görüşmesi amacıyla koçun tarafından incelenir. Bu form ödeme almaz; üyelik ancak banka transferi koçun tarafından doğrulandıktan sonra açılır.")+""}</p>
+        <button className="v2-button" type="submit" disabled={loading || sending || !catalog}>{sending ? ui("Gönderiliyor…") : pending ? ui("Başvurumu güncelle") : ui("Koçluk başvurusu gönder")}</button>
       </form>
-      {message && <p role="status" style={{ marginTop: 12, color: "#e6d0a0" }}>{message}</p>}
+      {message && <p role="status" style={{ marginTop: 12, color: "#e6d0a0" }}>{ui(message)}</p>}
     </section>
-    {!!requests.length && <section className="v2-card"><h2>Başvuru geçmişim</h2>{requests.slice(0, 5).map(r => <div key={r.id} style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", borderTop: "1px solid #ffffff18", padding: "12px 0", gap: 8 }}><span>{r.coaching_level === "advanced" ? "İleri Seviye" : "Normal"} · {packages.find(p => p.code === r.plan_code)?.title} · {money(r.amount_try)}</span><span className="v2-muted">{r.status === "pending" ? "Ödeme bekleniyor" : r.status === "approved" ? "Onaylandı" : "Reddedildi"} · {day(r.created_at)}</span></div>)}</section>}
+    {!!requests.length && <section className="v2-card"><h2>{""+ui("Başvuru geçmişim")+""}</h2>{requests.slice(0, 5).map(r => <div key={r.id} style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", borderTop: "1px solid #ffffff18", padding: "12px 0", gap: 8 }}><span>{r.coaching_level === "advanced" ? ui("İleri Seviye") : ui("Normal")} · {packages.find(p => p.code === r.plan_code)?.title} · {money(r.amount_try)}</span><span className="v2-muted">{r.status === "pending" ? ui("Ödeme bekleniyor") : r.status === "approved" ? ui("Onaylandı") : ui("Reddedildi")} · {day(r.created_at)}</span></div>)}</section>}
   </div>;
 }
 
 export function StudentCoachingAdmin() {
+ const ui=useUiLanguage();
+
   const [coachAccess, setCoachAccess] = useState<boolean | null>(null);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -212,22 +217,23 @@ export function StudentCoachingAdmin() {
     finally { setBusy(null); }
   }
   if (coachAccess === false) return null;
-  return <section className="v2-card" aria-label="Uzaktan eğitim başvuru yönetimi">
+  return <section className="v2-card" aria-label={ui("Uzaktan eğitim başvuru yönetimi")}>
     <p style={{ color: "#d4b77c", fontWeight: 700, letterSpacing: ".12em", fontSize: 12 }}>UNDEFINED · PERSONAL COACHING</p>
-    <h2>Uzaktan eğitim başvuruları</h2>
-    <p className="v2-muted">Yalnızca kendi koçluk paketlerine yapılan başvurular burada görünür. Ödeme banka hesabında doğrulandıktan sonra üyeliği onaylayabilirsin.</p>
-    {loading ? <p className="v2-muted">Başvurular yükleniyor…</p> : !queue.some(x => x.status === "pending") && <p className="v2-muted">Şu anda bekleyen başvuru yok.</p>}
+    <h2>{""+ui("Uzaktan eğitim başvuruları")+""}</h2>
+    <p className="v2-muted">{""+ui("Yalnızca kendi koçluk paketlerine yapılan başvurular burada görünür. Ödeme banka hesabında doğrulandıktan sonra üyeliği onaylayabilirsin.")+""}</p>
+    {loading ? <p className="v2-muted">{""+ui("Başvurular yükleniyor…")+""}</p> : !queue.some(x => x.status === "pending") && <p className="v2-muted">{""+ui("Şu anda bekleyen başvuru yok.")+""}</p>}
     {queue.filter(x => x.status === "pending").map(item => <article key={item.id} style={{ borderTop: "1px solid #ffffff22", padding: "18px 0", display: "grid", gap: 8 }}>
       <strong style={{ fontSize: 19 }}>{item.applicant_name}</strong>
-      <p className="v2-muted">{item.email} · {item.coaching_level === "advanced" ? "İLERİ SEVİYE" : "NORMAL"} · {item.duration_months} AY · {money(item.amount_try)}</p>
-      <p className="v2-muted">{item.goal} · Seviye: {item.training_experience === "beginner" ? "Başlangıç" : item.training_experience === "intermediate" ? "Orta" : "İleri"}</p>
-      <p className="v2-muted">Başvuru: {day(item.created_at)} · WhatsApp: {item.whatsapp_phone}</p>
+      <p className="v2-muted">{item.email} · {item.coaching_level === "advanced" ? ui("İLERİ SEVİYE") : ui("NORMAL")} · {item.duration_months}{" "+ui("AY ·")+" "}{money(item.amount_try)}</p>
+      <p className="v2-muted">{item.goal}{" "+ui("· Seviye:")+" "}{item.training_experience === "beginner" ? ui("Başlangıç") : item.training_experience === "intermediate" ? ui("Orta") : ui("İleri")}</p>
+      <p className="v2-muted">{""+ui("Başvuru:")+" "}{day(item.created_at)} · WhatsApp: {item.whatsapp_phone}</p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-        <a className="v2-button secondary" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${item.whatsapp_phone}?text=${encodeURIComponent(`Merhaba ${item.applicant_name}, Undefined Athletics ${item.coaching_level === "advanced" ? "İleri Seviye" : "Normal"} ${item.duration_months} aylık online koçluk başvurun için ödeme bilgilerini paylaşmak istiyorum.`)}`}>WhatsApp'tan yaz</a>
-        <button className="v2-button" type="button" disabled={!!busy} onClick={() => review(item,true)}>{busy === item.id ? "İşleniyor…" : "Ödemeyi onayla"}</button>
-        <button className="v2-button secondary" type="button" disabled={!!busy} onClick={() => review(item,false)}>Reddet</button>
+        <a className="v2-button secondary" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${item.whatsapp_phone}?text=${encodeURIComponent(`Merhaba ${item.applicant_name}, Undefined Athletics ${item.coaching_level === "advanced" ? "İleri Seviye" : "Normal"} ${item.duration_months} aylık online koçluk başvurun için ödeme bilgilerini paylaşmak istiyorum.`)}`}>{""+ui("WhatsApp'tan yaz")+""}</a>
+        <button className="v2-button" type="button" disabled={!!busy} onClick={() => review(item,true)}>{busy === item.id ? ui("İşleniyor…") : ui("Ödemeyi onayla")}</button>
+        <button className="v2-button secondary" type="button" disabled={!!busy} onClick={() => review(item,false)}>{""+ui("Reddet")+""}</button>
       </div>
     </article>)}
-    {message && <p role="status" style={{ color: "#e6d0a0" }}>{message}</p>}
+    {message && <p role="status" style={{ color: "#e6d0a0" }}>{ui(message)}</p>}
   </section>;
 }
+

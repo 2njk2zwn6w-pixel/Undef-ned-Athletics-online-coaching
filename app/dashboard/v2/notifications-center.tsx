@@ -1,4 +1,5 @@
 "use client";
+import {useUiLanguage} from "@/lib/coaching/ui-language";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -42,6 +43,8 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
   onNavigate: (tab: "messages" | "training" | "nutrition" | "progress" | "game" | "athletes") => void;
   onUnreadChange?: (value: number) => void;
 }) {
+ const ui=useUiLanguage();
+
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [prefs, setPrefs] = useState<Prefs>(() => defaultPrefs(userId));
   const [prefsLoaded, setPrefsLoaded] = useState(false);
@@ -163,41 +166,42 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
     }
   }
   const unread = alerts.filter(item => !item.read_at).length;
-  return <section className="v2-card" aria-label="Bildirimler ve hatırlatıcılar">
-    <div className="v2-section-heading"><div><h2>Bildirim merkezi</h2><p className="v2-muted">{unread ? `${unread} okunmamış bildirim` : "Yeni bildirimin yok."}</p></div><div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{unread > 0 && <button className="v2-button secondary" type="button" disabled={loading} onClick={() => void markAllRead()}>Tümünü okundu işaretle</button>}<button className="v2-button secondary" type="button" onClick={() => setShowSettings(value => !value)}>{showSettings ? "Ayarları kapat" : "Hatırlatıcı ayarları"}</button></div></div>
-    {error && <p className="v2-error" role="alert">{error}</p>}
-    {notice && <p className="v2-muted" role="status">{notice}</p>}
+  return <section className="v2-card" aria-label={ui("Bildirimler ve hatırlatıcılar")}>
+    <div className="v2-section-heading"><div><h2>{""+ui("Bildirim merkezi")+""}</h2><p className="v2-muted">{unread ? `${unread} okunmamış bildirim` : ui("Yeni bildirimin yok.")}</p></div><div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{unread > 0 && <button className="v2-button secondary" type="button" disabled={loading} onClick={() => void markAllRead()}>{""+ui("Tümünü okundu işaretle")+""}</button>}<button className="v2-button secondary" type="button" onClick={() => setShowSettings(value => !value)}>{showSettings ? ui("Ayarları kapat") : ui("Hatırlatıcı ayarları")}</button></div></div>
+    {error && <p className="v2-error" role="alert">{ui(error)}</p>}
+    {notice && <p className="v2-muted" role="status">{ui(notice)}</p>}
     {showSettings && <div className="v2-card" style={{ marginTop: 14 }}>
-      <h3>Bildirim tercihleri</h3>
+      <h3>{""+ui("Bildirim tercihleri")+""}</h3>
       <PushOptIn userId={userId}/>
-      <label className="v2-field"><span><input type="checkbox" checked={prefs.message_alerts} onChange={e => setPrefs(old => ({ ...old, message_alerts: e.target.checked }))}/> Yeni mesaj bildirimleri</span></label>
-      <label className="v2-field"><span><input type="checkbox" checked={prefs.plan_alerts} onChange={e => setPrefs(old => ({ ...old, plan_alerts: e.target.checked }))}/> Yeni antrenman ve beslenme programları</span></label>
-      <label className="v2-field"><span><input type="checkbox" checked={prefs.feedback_alerts} onChange={e => setPrefs(old => ({ ...old, feedback_alerts: e.target.checked }))}/> Koçun check-in geri bildirimi</span></label>
-      <label className="v2-field"><span><input type="checkbox" checked={prefs.arena_alerts} onChange={e => setPrefs(old => ({ ...old, arena_alerts: e.target.checked }))}/> Arena boss zaferleri</span></label>
-      {permission === "default" && <button type="button" className="v2-button secondary" onClick={() => void enableBrowserNotifications()}>Tarayıcı bildirimlerine izin ver</button>}
-      {permission === "denied" && <p className="v2-muted">Tarayıcı bildirimleri engelli. İstersen tarayıcı ayarlarından izin verebilirsin.</p>}
-      {permission === "unsupported" && <p className="v2-muted">Bu tarayıcı sistem bildirimlerini desteklemiyor. Uygulama içi bildirimler kullanılabilir.</p>}
+      <label className="v2-field"><span><input type="checkbox" checked={prefs.message_alerts} onChange={e => setPrefs(old => ({ ...old, message_alerts: e.target.checked }))}/>{" "+ui("Yeni mesaj bildirimleri")+""}</span></label>
+      <label className="v2-field"><span><input type="checkbox" checked={prefs.plan_alerts} onChange={e => setPrefs(old => ({ ...old, plan_alerts: e.target.checked }))}/>{" "+ui("Yeni antrenman ve beslenme programları")+""}</span></label>
+      <label className="v2-field"><span><input type="checkbox" checked={prefs.feedback_alerts} onChange={e => setPrefs(old => ({ ...old, feedback_alerts: e.target.checked }))}/>{" "+ui("Koçun check-in geri bildirimi")+""}</span></label>
+      <label className="v2-field"><span><input type="checkbox" checked={prefs.arena_alerts} onChange={e => setPrefs(old => ({ ...old, arena_alerts: e.target.checked }))}/>{" "+ui("Arena boss zaferleri")+""}</span></label>
+      {permission === "default" && <button type="button" className="v2-button secondary" onClick={() => void enableBrowserNotifications()}>{""+ui("Tarayıcı bildirimlerine izin ver")+""}</button>}
+      {permission === "denied" && <p className="v2-muted">{""+ui("Tarayıcı bildirimleri engelli. İstersen tarayıcı ayarlarından izin verebilirsin.")+""}</p>}
+      {permission === "unsupported" && <p className="v2-muted">{""+ui("Bu tarayıcı sistem bildirimlerini desteklemiyor. Uygulama içi bildirimler kullanılabilir.")+""}</p>}
       {!isCoach && <>
-        <label className="v2-field"><span><input type="checkbox" checked={prefs.training_enabled} onChange={e => setPrefs(old => ({ ...old, training_enabled: e.target.checked }))}/> Otomatik antrenman hatırlatmaları</span></label>
-        <p className="v2-muted">13.00 ve 20.00 · Günlük antrenmana başladıysan o gün yeniden hatırlatılmaz.</p>
-        <label className="v2-field"><span><input type="checkbox" checked={prefs.meals_enabled} onChange={e => setPrefs(old => ({ ...old, meals_enabled: e.target.checked }))}/> Su ve öğün hatırlatmaları (günde en fazla ikişer kez)</span></label>
-        <p className="v2-muted">Su: 10.00 ve 17.00 · Öğün: 11.00 ve 19.00 · Hatırlatmalar ayrı saatlerde gönderilir.</p>
-        <p className="v2-muted">Günlük görev hatırlatması her sabah 08.00'de bir kez gönderilir.</p>
-        <label className="v2-field"><span><input type="checkbox" checked={prefs.checkin_enabled} onChange={e => setPrefs(old => ({ ...old, checkin_enabled: e.target.checked }))}/> Haftalık check-in hatırlatıcısı</span></label>
+        <label className="v2-field"><span><input type="checkbox" checked={prefs.training_enabled} onChange={e => setPrefs(old => ({ ...old, training_enabled: e.target.checked }))}/>{" "+ui("Otomatik antrenman hatırlatmaları")+""}</span></label>
+        <p className="v2-muted">{""+ui("13.00 ve 20.00 · Günlük antrenmana başladıysan o gün yeniden hatırlatılmaz.")+""}</p>
+        <label className="v2-field"><span><input type="checkbox" checked={prefs.meals_enabled} onChange={e => setPrefs(old => ({ ...old, meals_enabled: e.target.checked }))}/>{" "+ui("Su ve öğün hatırlatmaları (günde en fazla ikişer kez)")+""}</span></label>
+        <p className="v2-muted">{""+ui("Su: 10.00 ve 17.00 · Öğün: 11.00 ve 19.00 · Hatırlatmalar ayrı saatlerde gönderilir.")+""}</p>
+        <p className="v2-muted">{""+ui("Günlük görev hatırlatması her sabah 08.00'de bir kez gönderilir.")+""}</p>
+        <label className="v2-field"><span><input type="checkbox" checked={prefs.checkin_enabled} onChange={e => setPrefs(old => ({ ...old, checkin_enabled: e.target.checked }))}/>{" "+ui("Haftalık check-in hatırlatıcısı")+""}</span></label>
         {prefs.checkin_enabled && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 12 }}>
-          <p className="v2-muted">Form Check günü: Pazar (sabit)</p>
-          <label className="v2-field">Saat<input type="time" className="v2-input" value={prefs.checkin_time} onChange={e => setPrefs(old => ({ ...old, checkin_time: e.target.value }))}/></label>
+          <p className="v2-muted">{""+ui("Form Check günü: Pazar (sabit)")+""}</p>
+          <label className="v2-field">{""+ui("Saat")+""}<input type="time" className="v2-input" value={prefs.checkin_time} onChange={e => setPrefs(old => ({ ...old, checkin_time: e.target.value }))}/></label>
         </div>}
       </>}
-      <p className="v2-muted">Saatler Türkiye saatine göredir. Hatırlatma ayarlarını buradan kapatabilirsin; günlük görev bildirimi sabah 08.00'de bir kez gönderilir. Bildirimlerin telefon ekranına ulaşması için cihazda push izni açık olmalıdır.</p>
-      <button type="button" className="v2-button" onClick={() => void savePrefs()} disabled={loading || !prefsLoaded}>{loading ? "Kaydediliyor…" : "Tercihlerimi kaydet"}</button>
+      <p className="v2-muted">{""+ui("Saatler Türkiye saatine göredir. Hatırlatma ayarlarını buradan kapatabilirsin; günlük görev bildirimi sabah 08.00'de bir kez gönderilir. Bildirimlerin telefon ekranına ulaşması için cihazda push izni açık olmalıdır.")+""}</p>
+      <button type="button" className="v2-button" onClick={() => void savePrefs()} disabled={loading || !prefsLoaded}>{loading ? ui("Kaydediliyor…") : ui("Tercihlerimi kaydet")}</button>
     </div>}
     <div style={{ display: "grid", gap: 10, marginTop: 18 }}>
       {alerts.slice(0, 20).map(alert => <button key={alert.id} type="button" onClick={() => void openAlert(alert)} style={{ textAlign: "left", padding: 14, borderRadius: 12, border: "1px solid #ffffff18", background: alert.read_at ? "#ffffff04" : "#d4b77c12", color: "inherit" }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}><strong>{alert.title}</strong><small className="v2-muted">{new Date(alert.created_at).toLocaleString("tr-TR")}</small></div>
         <span className="v2-muted">{alert.body}</span>
       </button>)}
-      {!alerts.length && <p className="v2-muted">Mesajlar ve plan hatırlatıcıları burada görünecek.</p>}
+      {!alerts.length && <p className="v2-muted">{""+ui("Mesajlar ve plan hatırlatıcıları burada görünecek.")+""}</p>}
     </div>
   </section>;
 }
+

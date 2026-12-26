@@ -1,4 +1,5 @@
 "use client";
+import {useUiLanguage} from "@/lib/coaching/ui-language";
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -16,6 +17,8 @@ function isIosBrowser() {
 }
 
 export default function PushOptIn({userId}: {userId: string}) {
+ const ui=useUiLanguage();
+
   const [state, setState] = useState<"loading"|"ready"|"active"|"unsupported">("loading");
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -108,12 +111,13 @@ export default function PushOptIn({userId}: {userId: string}) {
     finally {setPending(false);}
   }
   return <div style={{border:"1px solid #d4b77c33",borderRadius:14,padding:16,margin:"14px 0"}}>
-    <h3>Telefon bildirimleri</h3>
-    <p className="v2-muted">Mesajlar ve hatırlatıcılar, uygulama kapalıyken de telefonuna düşsün.</p>
-    {state==="unsupported" ? <p className="v2-muted">Bu cihazda Web Push desteklenmiyor. iPhone için uygulamayı Safari'den Ana Ekrana Ekle ile aç.</p>
-      : state==="active" ? <button type="button" className="v2-button secondary" onClick={()=>void disable()} disabled={pending}>Bu cihazda bildirimleri kapat</button>
-      : <button type="button" className="v2-button" onClick={()=>void enable()} disabled={pending||state==="loading"}>{pending?"İşleniyor…":state==="loading"?"Kontrol ediliyor…":"Telefon bildirimlerini etkinleştir"}</button>}
-    {message && <p className="v2-muted" role="status">{message}</p>}
-    <p className="v2-muted">iPhone/iPad: Ana ekrana eklenen uygulamada bildirim izni gerekir. Android ve masaüstünde desteklenen tarayıcıları kullan.</p>
+    <h3>{""+ui("Telefon bildirimleri")+""}</h3>
+    <p className="v2-muted">{""+ui("Mesajlar ve hatırlatıcılar, uygulama kapalıyken de telefonuna düşsün.")+""}</p>
+    {state==="unsupported" ? <p className="v2-muted">{""+ui("Bu cihazda Web Push desteklenmiyor. iPhone için uygulamayı Safari'den Ana Ekrana Ekle ile aç.")+""}</p>
+      : state==="active" ? <button type="button" className="v2-button secondary" onClick={()=>void disable()} disabled={pending}>{""+ui("Bu cihazda bildirimleri kapat")+""}</button>
+      : <button type="button" className="v2-button" onClick={()=>void enable()} disabled={pending||state==="loading"}>{pending?ui("İşleniyor…"):state==="loading"?"Kontrol ediliyor…":ui("Telefon bildirimlerini etkinleştir")}</button>}
+    {message && <p className="v2-muted" role="status">{ui(message)}</p>}
+    <p className="v2-muted">{""+ui("iPhone/iPad: Ana ekrana eklenen uygulamada bildirim izni gerekir. Android ve masaüstünde desteklenen tarayıcıları kullan.")+""}</p>
   </div>;
 }
+

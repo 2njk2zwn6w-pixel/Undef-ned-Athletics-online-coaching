@@ -1,4 +1,5 @@
 "use client";
+import {useUiLanguage} from "@/lib/coaching/ui-language";
 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
@@ -24,10 +25,14 @@ function PositionLabels({ labels }: { labels: readonly [string, string] }) {
 }
 
 function MissingImage({ failed = false, invalid = false, hasCues = false, custom = false }: { failed?: boolean; invalid?: boolean; hasCues?: boolean; custom?: boolean }) {
-  return <div className={styles.emptyImage} role={failed || invalid ? "status" : undefined}><span className={styles.emptyIcon}><PictureIcon /></span><div><span>{invalid ? "Görsel bağlantısı geçersiz" : failed ? "Görsel yüklenemedi" : "Görsel eklenmedi"}</span><p>{invalid || custom && failed ? "Koçundan görsel bağlantısını kontrol etmesini iste." : hasCues ? "Teknik ipuçlarını aşağıdan inceleyebilirsin." : "Koçun geçerli bir görsel eklediğinde burada açabilirsin."}</p></div></div>;
+ const ui=useUiLanguage();
+
+  return <div className={styles.emptyImage} role={failed || invalid ? "status" : undefined}><span className={styles.emptyIcon}><PictureIcon /></span><div><span>{invalid ? ui("Görsel bağlantısı geçersiz") : failed ? ui("Görsel yüklenemedi") : ui("Görsel eklenmedi")}</span><p>{invalid || custom && failed ? ui("Koçundan görsel bağlantısını kontrol etmesini iste.") : hasCues ? ui("Teknik ipuçlarını aşağıdan inceleyebilirsin.") : ui("Koçun geçerli bir görsel eklediğinde burada açabilirsin.")}</p></div></div>;
 }
 
 function VisualGuide({ image, name, variant, labels, id, custom = false, hasCues = false }: { image: GuideImage; name: string; variant?: string; labels?: readonly [string, string]; id: string; custom?: boolean; hasCues?: boolean }) {
+ const ui=useUiLanguage();
+
   const [failed, setFailed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const splitPositions = !custom && labels?.length === 2;
@@ -37,12 +42,12 @@ function VisualGuide({ image, name, variant, labels, id, custom = false, hasCues
     <figure className={styles.visual}>
       <div className={styles.imageWrap}>
         <Image className={styles.image} src={image.src} width={image.width} height={image.height} alt={image.alt} loading="lazy" unoptimized referrerPolicy="no-referrer" sizes="(max-width: 700px) 100vw, 720px" onError={() => setFailed(true)} />
-        <button type="button" className={styles.expand} aria-label={`${name} görselini büyüt`} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}><ExpandIcon /><span>Büyüt</span></button>
+        <button type="button" className={styles.expand} aria-label={`${name} görselini büyüt`} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}><ExpandIcon /><span>{""+ui("Büyüt")+""}</span></button>
       </div>
       {labels && <PositionLabels labels={labels} />}
     </figure>
     <dialog ref={dialog} className={styles.dialog} aria-labelledby={`${id}-image-title`} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
-      <div className={styles.dialogHeader}><div><span>{custom ? "KOÇUN EKLEDİĞİ GÖRSEL" : image.src.startsWith("/exercises/diagrams/") ? "ŞEMATİK HAREKET REHBERİ" : "3D POZİSYON REHBERİ"}</span><h3 id={`${id}-image-title`}>{name}</h3>{variant && <p>{variant}</p>}</div><button type="button" className={styles.close} aria-label="Görseli kapat" onClick={() => dialog.current?.close()} autoFocus><svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg></button></div>
+      <div className={styles.dialogHeader}><div><span>{custom ? ui("KOÇUN EKLEDİĞİ GÖRSEL") : image.src.startsWith("/exercises/diagrams/") ? ui("ŞEMATİK HAREKET REHBERİ") : ui("3D POZİSYON REHBERİ")}</span><h3 id={`${id}-image-title`}>{name}</h3>{variant && <p>{variant}</p>}</div><button type="button" className={styles.close} aria-label={ui("Görseli kapat")} onClick={() => dialog.current?.close()} autoFocus><svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg></button></div>
       <figure className={`${styles.dialogFigure} ${splitPositions ? styles.desktopDiptych : ""}`}>
         <Image className={styles.dialogImage} src={image.src} width={image.width} height={image.height} alt={image.alt} loading="lazy" unoptimized referrerPolicy="no-referrer" sizes="96vw" onError={() => { dialog.current?.close(); setFailed(true); }} />
         {labels && <PositionLabels labels={labels} />}
@@ -61,6 +66,8 @@ function VisualGuide({ image, name, variant, labels, id, custom = false, hasCues
 
 /** The staging catalog is exclusively Talktofit; coach-provided links remain attached to their plans. */
 export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseName: string; videoUrl?: string; imageUrl?: string }) {
+ const ui=useUiLanguage();
+
   const exercise3D = findExercise3D(exerciseName);
   const video = safeVideoUrl(videoUrl), customImageUrl = safeExerciseImageUrl(imageUrl);
   const hasCustomImage = !!imageUrl?.trim();
@@ -78,12 +85,12 @@ export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseNa
     window.dispatchEvent(new CustomEvent(GUIDE_OPENED, { detail: id }));
     setOpen(true);
   };
-  const coachVideo = video && <a className={styles.coachVideo} href={video} target="_blank" rel="noopener noreferrer"><span className={styles.videoCopy}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg><span>Koçun videosunu izle</span></span></a>;
+  const coachVideo = video && <a className={styles.coachVideo} href={video} target="_blank" rel="noopener noreferrer"><span className={styles.videoCopy}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg><span>{""+ui("Koçun videosunu izle")+""}</span></span></a>;
   if (!exercise3D && !hasCustomImage) return coachVideo || null;
   const image: GuideImage | undefined = customImageUrl ? { src: customImageUrl, alt: `${exerciseName} için koçun eklediği görsel`, width: 1600, height: 900 } : undefined;
-  return <section className={`${styles.guide} ${open ? styles.open : ""}`} aria-label={`${exerciseName} hareket rehberi`}>
+  return <section className={`${styles.guide} ${open ? styles.open : ""}`} aria-label={`${exerciseName} ${ui("hareket rehberi")}`}>
     <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={id} onClick={toggle}>
-      <span className={styles.guideBadge}><PictureIcon /></span><span className={styles.toggleCopy}><strong>{exercise3D ? "3D hareket animasyonu" : "Koçun eklediği görsel"}</strong><small>{exercise3D?.name ?? exerciseName}</small></span><svg className={styles.chevron} viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d={open ? "m5 12 5-5 5 5" : "m5 8 5 5 5-5"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <span className={styles.guideBadge}><PictureIcon /></span><span className={styles.toggleCopy}><strong>{exercise3D ? ui("3D hareket animasyonu") : ui("Koçun eklediği görsel")}</strong><small>{exercise3D?.name ?? exerciseName}</small></span><svg className={styles.chevron} viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d={open ? "m5 12 5-5 5 5" : "m5 8 5 5 5-5"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
     {open && <div id={id} className={styles.content}>
       {exercise3D && <Exercise3DPlayer key={exercise3D.id} exercise={exercise3D}/>}
@@ -92,3 +99,4 @@ export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseNa
     {coachVideo}
   </section>;
 }
+

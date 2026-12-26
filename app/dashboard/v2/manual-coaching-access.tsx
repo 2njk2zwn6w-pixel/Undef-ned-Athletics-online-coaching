@@ -1,4 +1,5 @@
 "use client";
+import {useUiLanguage} from "@/lib/coaching/ui-language";
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -9,6 +10,8 @@ type Grant = { athlete_id: string; coaching_level: Level; is_active: boolean };
 const athleteLabel = (athlete: Athlete) => athlete.full_name?.trim() || athlete.email?.trim() || "";
 
 export default function ManualCoachingAccess({ coachId, athletes }: { coachId: string; athletes: Athlete[] }) {
+ const ui=useUiLanguage();
+
   const [allowed, setAllowed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [selected, setSelected] = useState("");
@@ -62,35 +65,34 @@ export default function ManualCoachingAccess({ coachId, athletes }: { coachId: s
   }
 
   if (!allowed) return null;
-  return <section className="v2-card" aria-label="Süresiz öğrenci üyeliği">
-    <h2>Süresiz Öğrenci Üyeliği</h2>
-    <p className="v2-muted">Yalnızca sana bağlı aktif öğrencilere verilir. Ücretli paket, ödeme ve program kayıtlarını değiştirmez.</p>
-    <label className="v2-field">Öğrenci
-      <select className="v2-input" value={selected} disabled={!loaded || busy} onChange={event => {
+  return <section className="v2-card" aria-label={ui("Süresiz öğrenci üyeliği")}>
+    <h2>{""+ui("Süresiz Öğrenci Üyeliği")+""}</h2>
+    <p className="v2-muted">{""+ui("Yalnızca sana bağlı aktif öğrencilere verilir. Ücretli paket, ödeme ve program kayıtlarını değiştirmez.")+""}</p>
+    <label className="v2-field">{""+ui("Öğrenci")+""}<select className="v2-input" value={selected} disabled={!loaded || busy} onChange={event => {
         const id = event.target.value;
         setSelected(id); setLevel(grants.find(x => x.athlete_id === id)?.coaching_level ?? "standard"); setMessage(""); setError("");
       }}>
-        <option value="">Öğrenci seç</option>
+        <option value="">{""+ui("Öğrenci seç")+""}</option>
         {athletes.filter(a => a.status === "active" && athleteLabel(a)).map(a => <option key={a.id} value={a.id}>{athleteLabel(a)}</option>)}
       </select>
     </label>
-    {!athletes.some(a => a.status === "active" && athleteLabel(a)) && <p className="v2-muted">Seçilebilir öğrenci yok. Öğrencinin aktif bağlantısını ve profilini kontrol et.</p>}
-    {person && !person.full_name?.trim() && <p className="v2-muted">Bu öğrenci profilinde ad henüz kayıtlı değil. Şimdilik e-posta ile gösteriliyor.</p>}
+    {!athletes.some(a => a.status === "active" && athleteLabel(a)) && <p className="v2-muted">{""+ui("Seçilebilir öğrenci yok. Öğrencinin aktif bağlantısını ve profilini kontrol et.")+""}</p>}
+    {person && !person.full_name?.trim() && <p className="v2-muted">{""+ui("Bu öğrenci profilinde ad henüz kayıtlı değil. Şimdilik e-posta ile gösteriliyor.")+""}</p>}
     {person && <div style={{ display: "grid", gap: 8 }}>
-      {current?.is_active && <p>Süresiz üyelik aktif.</p>}
-      <label className="v2-field">Koçluk seviyesi
-        <select className="v2-input" value={level} disabled={!loaded || busy}
+      {current?.is_active && <p>{""+ui("Süresiz üyelik aktif.")+""}</p>}
+      <label className="v2-field">{""+ui("Koçluk seviyesi")+""}<select className="v2-input" value={level} disabled={!loaded || busy}
           onChange={event => setLevel(event.target.value === "advanced" ? "advanced" : "standard")}>
-          <option value="standard">Normal</option><option value="advanced">İleri seviye</option>
+          <option value="standard">{""+ui("Normal")+""}</option><option value="advanced">{""+ui("İleri seviye")+""}</option>
         </select>
       </label>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button type="button" className="v2-button" disabled={!loaded || busy || (current?.is_active === true && current.coaching_level === level)}
-          onClick={() => void save(true)}>{current?.is_active ? "Seviyeyi güncelle" : "Süresiz üyelik tanımla"}</button>
-        {current?.is_active && <button type="button" className="v2-button secondary" disabled={!loaded || busy} onClick={() => void save(false)}>Süresiz üyeliği kaldır</button>}
+          onClick={() => void save(true)}>{current?.is_active ? ui("Seviyeyi güncelle") : ui("Süresiz üyelik tanımla")}</button>
+        {current?.is_active && <button type="button" className="v2-button secondary" disabled={!loaded || busy} onClick={() => void save(false)}>{""+ui("Süresiz üyeliği kaldır")+""}</button>}
       </div>
     </div>}
     {message && <p role="status">{message}</p>}
-    {error && <p role="alert">{error}</p>}
+    {error && <p role="alert">{ui(error)}</p>}
   </section>;
 }
+

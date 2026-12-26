@@ -1,4 +1,5 @@
 "use client";
+import {useUiLanguage} from "@/lib/coaching/ui-language";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -26,6 +27,8 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
   nutritionPlans: Plan[];
   onSelect: (athleteId: string) => void;
 }) {
+ const ui=useUiLanguage();
+
   const [day, setDay] = useState(() => coachFollowUpWindow().today);
   const [daily, setDaily] = useState<Daily[]>([]);
   const [meals, setMeals] = useState<MealLog[]>([]);
@@ -116,38 +119,39 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
   });
 
   return <details className={styles.root} onToggle={event => setExpanded(event.currentTarget.open)}>
-    <summary className={styles.summary}><span>Bugünkü öğrenci takibi</span><small>{day} · {closedCount}/{active.length} tamamladı</small></summary>
+    <summary className={styles.summary}><span>{""+ui("Bugünkü öğrenci takibi")+""}</span><small>{day} · {closedCount}/{active.length}{" "+ui("tamamladı")+""}</small></summary>
     {expanded && <div className={styles.content}>
       <div className={styles.overview}>
-        <div><strong>{closedCount} / {active.length}</strong><span>Günlük görev tamamlandı</span></div>
-        <div><strong>{trainedCount} / {active.length}</strong><span>Antrenman tamamlandı</span></div>
+        <div><strong>{closedCount} / {active.length}</strong><span>{""+ui("Günlük görev tamamlandı")+""}</span></div>
+        <div><strong>{trainedCount} / {active.length}</strong><span>{""+ui("Antrenman tamamlandı")+""}</span></div>
       </div>
       <div className={styles.toolbar}>
-        <label className={styles.search}><span className={styles.srOnly}>Öğrenci ara</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Öğrenci ara..." /></label>
-        <div className={styles.filters} role="group" aria-label="Günlük görev filtresi">
-          {(["all","pending","done"] as const).map(option => <button key={option} type="button" aria-pressed={filter === option} onClick={() => setFilter(option)}>{option === "all" ? "Tümü" : option === "pending" ? "Eksikler" : "Tamamlanan"}</button>)}
+        <label className={styles.search}><span className={styles.srOnly}>{""+ui("Öğrenci ara")+""}</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={ui("Öğrenci ara...")} /></label>
+        <div className={styles.filters} role="group" aria-label={ui("Günlük görev filtresi")}>
+          {(["all","pending","done"] as const).map(option => <button key={option} type="button" aria-pressed={filter === option} onClick={() => setFilter(option)}>{option === "all" ? ui("Tümü") : option === "pending" ? ui("Eksikler") : ui("Tamamlanan")}</button>)}
         </div>
-        <button type="button" className={styles.refresh} disabled={loading} onClick={() => void reload(day, idsKey ? idsKey.split(",") : [])}>Yenile</button>
+        <button type="button" className={styles.refresh} disabled={loading} onClick={() => void reload(day, idsKey ? idsKey.split(",") : [])}>{""+ui("Yenile")+""}</button>
       </div>
-      <p className={styles.hint}>Türkiye saatine göre yalnızca sana bağlı aktif öğrenciler gösterilir. Kayıt yok, görev yapılmadığı anlamına gelmeyebilir.</p>
-      {error && <p className="v2-error" role="alert">{error}</p>}
-      {loading && <p className="v2-muted" role="status">Günlük kayıtlar yükleniyor…</p>}
+      <p className={styles.hint}>{""+ui("Türkiye saatine göre yalnızca sana bağlı aktif öğrenciler gösterilir. Kayıt yok, görev yapılmadığı anlamına gelmeyebilir.")+""}</p>
+      {error && <p className="v2-error" role="alert">{ui(error)}</p>}
+      {loading && <p className="v2-muted" role="status">{""+ui("Günlük kayıtlar yükleniyor…")+""}</p>}
       {!loading && !error && <div className={styles.cards}>
         {visible.map(({athlete,row,eaten,expected,trained,finished}) => <article key={athlete.id} className={styles.card}>
           <div className={styles.cardTop}>
-            <div className={styles.identity}><span className={styles.avatar} aria-hidden="true">{displayName(athlete).slice(0,1).toLocaleUpperCase("tr-TR")}</span><div><strong>{displayName(athlete)}</strong><small>{finished ? "Günlük görev tamamlandı" : "Günlük görev bekliyor"}</small></div></div>
-            <span className={finished ? styles.done : styles.pending}>{finished ? "Tamamlandı" : "Bekliyor"}</span>
+            <div className={styles.identity}><span className={styles.avatar} aria-hidden="true">{displayName(athlete).slice(0,1).toLocaleUpperCase("tr-TR")}</span><div><strong>{displayName(athlete)}</strong><small>{finished ? ui("Günlük görev tamamlandı") : ui("Günlük görev bekliyor")}</small></div></div>
+            <span className={finished ? styles.done : styles.pending}>{finished ? ui("Tamamlandı") : ui("Bekliyor")}</span>
           </div>
           <div className={styles.metrics}>
-            <div><span>Öğünler</span><strong>{expected ? eaten + " / " + expected : "Plan yok"}</strong></div>
-            <div><span>Su</span><strong>{row?.water_liters == null ? "Kayıt yok" : Number(row.water_liters).toLocaleString("tr-TR") + " L"}</strong></div>
-            <div><span>Adım</span><strong>{row?.steps == null ? "Kayıt yok" : Number(row.steps).toLocaleString("tr-TR")}</strong></div>
-            <div><span>Antrenman</span><strong>{trained ? "Tamamlandı" : "Kayıt yok"}</strong></div>
+            <div><span>{""+ui("Öğünler")+""}</span><strong>{expected ? eaten + " / " + expected : ui("Plan yok")}</strong></div>
+            <div><span>{""+ui("Su")+""}</span><strong>{row?.water_liters == null ? ui("Kayıt yok") : Number(row.water_liters).toLocaleString("tr-TR") + " L"}</strong></div>
+            <div><span>{""+ui("Adım")+""}</span><strong>{row?.steps == null ? ui("Kayıt yok") : Number(row.steps).toLocaleString("tr-TR")}</strong></div>
+            <div><span>{""+ui("Antrenman")+""}</span><strong>{trained ? ui("Tamamlandı") : ui("Kayıt yok")}</strong></div>
           </div>
-          <button type="button" className={styles.openProfile} onClick={() => onSelect(athlete.id)}>Öğrenci gelişimini aç <span aria-hidden="true">→</span></button>
+          <button type="button" className={styles.openProfile} onClick={() => onSelect(athlete.id)}>{""+ui("Öğrenci gelişimini aç")+" "}<span aria-hidden="true">→</span></button>
         </article>)}
-        {!visible.length && <div className={styles.empty}>{!active.length ? "Henüz aktif öğrencin yok." : "Bu filtreye uygun öğrenci bulunamadı."}</div>}
+        {!visible.length && <div className={styles.empty}>{!active.length ? ui("Henüz aktif öğrencin yok.") : ui("Bu filtreye uygun öğrenci bulunamadı.")}</div>}
       </div>}
     </div>}
   </details>;
 }
+

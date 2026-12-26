@@ -14,6 +14,7 @@ export function WebLanguageProvider({children}:{children:ReactNode}){
   sync(true);window.addEventListener("storage",refresh);window.addEventListener("ua-language",refresh);
   return()=>{window.removeEventListener("storage",refresh);window.removeEventListener("ua-language",refresh)};
  },[]);
+ useEffect(()=>{if(ready)document.documentElement.lang=language},[ready,language]);
  const choose=(lang:WebLanguage)=>{const value=valid(lang);setLanguage(value);try{window.localStorage.setItem(WEB_LANGUAGE_KEY,value);(window as Window&{ReactNativeWebView?:{postMessage:(message:string)=>void}}).ReactNativeWebView?.postMessage(JSON.stringify({type:"ua-language",language:value}))}catch{}};
  return <Context.Provider value={{ready,language,choose,t:(tr,en)=>language==="en"?en:tr}}>{children}</Context.Provider>;
 }

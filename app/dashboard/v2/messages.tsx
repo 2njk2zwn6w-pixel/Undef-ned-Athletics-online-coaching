@@ -1,4 +1,5 @@
 "use client";
+import {useUiLanguage} from "@/lib/coaching/ui-language";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -26,6 +27,8 @@ export function MessagesPanel(props: MessagesProps) {
 }
 
 function MessagesContent({ userId, contacts, onUnreadChange, active = true }: MessagesProps) {
+ const ui=useUiLanguage();
+
   const [selectedId, setSelectedId] = useState("");
   const [search, setSearch] = useState("");
   const [unread, setUnread] = useState<Record<string, number>>({});
@@ -70,25 +73,27 @@ function MessagesContent({ userId, contacts, onUnreadChange, active = true }: Me
 
   const filtered = contacts.filter(contact => contact.id !== userId && `${contact.full_name ?? ""} ${contact.email ?? ""}`.toLocaleLowerCase("tr-TR").includes(search.trim().toLocaleLowerCase("tr-TR")));
 
-  if (!contacts.some(contact => contact.id !== userId)) return <section className="v2-card"><h3>Mesajlar</h3><div className="v2-empty">Koç ve sporcu bağlantın kurulduğunda konuşmaların burada olacak.</div></section>;
+  if (!contacts.some(contact => contact.id !== userId)) return <section className="v2-card"><h3>{""+ui("Mesajlar")+""}</h3><div className="v2-empty">{""+ui("Koç ve sporcu bağlantın kurulduğunda konuşmaların burada olacak.")+""}</div></section>;
 
-  return <section className={`${styles.messenger} v2-card`} aria-label="Koç ve sporcu mesajlaşması">
+  return <section className={`${styles.messenger} v2-card`} aria-label={ui("Koç ve sporcu mesajlaşması")}>
     <aside className={styles.contactPanel}>
-      <div className={styles.contactHeading}><h3>Mesajlar</h3>{totalUnread > 0 && <span className={styles.unreadBadge} aria-label={`${totalUnread} okunmamış mesaj`}>{totalUnread > 99 ? "99+" : totalUnread}</span>}</div>
-      {contacts.length > 1 && <label className={styles.contactSearch}><span className={styles.srOnly}>Konuşmalarda ara</span><input className="v2-input" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="İsim veya e-posta ara" /></label>}
-      <div className={styles.contactList} role="group" aria-label="Konuşma seç">
+      <div className={styles.contactHeading}><h3>{""+ui("Mesajlar")+""}</h3>{totalUnread > 0 && <span className={styles.unreadBadge} aria-label={`${totalUnread} okunmamış mesaj`}>{totalUnread > 99 ? "99+" : totalUnread}</span>}</div>
+      {contacts.length > 1 && <label className={styles.contactSearch}><span className={styles.srOnly}>{""+ui("Konuşmalarda ara")+""}</span><input className="v2-input" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={ui("İsim veya e-posta ara")} /></label>}
+      <div className={styles.contactList} role="group" aria-label={ui("Konuşma seç")}>
         {filtered.map(contact => <button className={`${styles.contact} ${selected?.id === contact.id ? styles.selectedContact : ""}`} key={contact.id} onClick={() => setSelectedId(contact.id)} aria-pressed={selected?.id === contact.id} type="button">
-          <span className={styles.avatar} aria-hidden="true">{displayName(contact).slice(0, 2).toLocaleUpperCase("tr-TR")}</span><span className={styles.contactName}><strong>{displayName(contact)}</strong><small>{contact.role === "coach" ? "Koçun" : "Sporcu"}</small></span>{unread[contact.id] > 0 && <span className={styles.unreadBadge} aria-label={`${unreadLimited ? "En az " : ""}${unread[contact.id]} okunmamış mesaj`}>{unread[contact.id] > 99 ? "99+" : `${unread[contact.id]}${unreadLimited ? "+" : ""}`}</span>}
+          <span className={styles.avatar} aria-hidden="true">{displayName(contact).slice(0, 2).toLocaleUpperCase("tr-TR")}</span><span className={styles.contactName}><strong>{displayName(contact)}</strong><small>{contact.role === "coach" ? ui("Koçun") : ui("Sporcu")}</small></span>{unread[contact.id] > 0 && <span className={styles.unreadBadge} aria-label={`${unreadLimited ? ui("En az ") : ""}${unread[contact.id]} okunmamış mesaj`}>{unread[contact.id] > 99 ? "99+" : `${unread[contact.id]}${unreadLimited ? "+" : ""}`}</span>}
         </button>)}
-        {!filtered.length && <p className="v2-muted">Aramana uygun konuşma bulunamadı.</p>}
+        {!filtered.length && <p className="v2-muted">{""+ui("Aramana uygun konuşma bulunamadı.")+""}</p>}
       </div>
-      {unreadError && <p className="v2-muted" role="status">{unreadError}</p>}
+      {unreadError && <p className="v2-muted" role="status">{ui(unreadError)}</p>}
     </aside>
     {selected && <Conversation key={`${userId}:${selected.id}`} userId={userId} contact={selected} onRead={refreshUnread} enabled={active} />}
   </section>;
 }
 
 function Conversation({ userId, contact, onRead, enabled }: { userId: string; contact: Profile; onRead: () => Promise<void>; enabled: boolean }) {
+ const ui=useUiLanguage();
+
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
@@ -261,24 +266,25 @@ function Conversation({ userId, contact, onRead, enabled }: { userId: string; co
   }
 
   return <div className={styles.conversation}>
-    <header className={styles.conversationHeader}><span className={styles.avatar} aria-hidden="true">{displayName(contact).slice(0, 2).toLocaleUpperCase("tr-TR")}</span><div><h3>{displayName(contact)}</h3><p className="v2-muted">{contact.role === "coach" ? "Koçunla iletişimde kal" : "Sporcunla iletişimde kal"}</p></div><button className={styles.textButton} type="button" disabled={loading} onClick={() => void load()} aria-label="Konuşmayı yenile">Yenile</button></header>
-    {loadError && <div className={styles.chatError}><p className="v2-error" role="alert">{loadError}</p><button type="button" className="v2-button" onClick={() => void load()}>Tekrar dene</button></div>}
+    <header className={styles.conversationHeader}><span className={styles.avatar} aria-hidden="true">{displayName(contact).slice(0, 2).toLocaleUpperCase("tr-TR")}</span><div><h3>{displayName(contact)}</h3><p className="v2-muted">{contact.role === "coach" ? ui("Koçunla iletişimde kal") : ui("Sporcunla iletişimde kal")}</p></div><button className={styles.textButton} type="button" disabled={loading} onClick={() => void load()} aria-label={ui("Konuşmayı yenile")}>{""+ui("Yenile")+""}</button></header>
+    {loadError && <div className={styles.chatError}><p className="v2-error" role="alert">{ui(loadError)}</p><button type="button" className="v2-button" onClick={() => void load()}>{""+ui("Tekrar dene")+""}</button></div>}
     <div className={styles.messageHistory} ref={scroll} onScroll={() => { const area = scroll.current; if (area) stickToBottom.current = area.scrollHeight - area.scrollTop - area.clientHeight < 100; }} role="log" aria-label={`${displayName(contact)} ile mesaj geçmişi`} aria-live="polite" aria-relevant="additions">
-      {hasOlder && <button className={styles.olderMessages} type="button" disabled={loadingOlder} onClick={() => void loadOlder()}>{loadingOlder ? "Yükleniyor…" : "Önceki mesajları göster"}</button>}
-      {loading && <p className="v2-muted" role="status">Mesajlar yükleniyor…</p>}
-      {!loading && !messages.length && !loadError && <div className={styles.chatEmpty}><span className={styles.emptyMessageIcon} aria-hidden="true">✦</span><h3>Konuşmayı başlat.</h3><p className="v2-muted">Sorularını, gelişimini ve programla ilgili notlarını burada paylaşabilirsin.</p></div>}
+      {hasOlder && <button className={styles.olderMessages} type="button" disabled={loadingOlder} onClick={() => void loadOlder()}>{loadingOlder ? ui("Yükleniyor…") : ui("Önceki mesajları göster")}</button>}
+      {loading && <p className="v2-muted" role="status">{""+ui("Mesajlar yükleniyor…")+""}</p>}
+      {!loading && !messages.length && !loadError && <div className={styles.chatEmpty}><span className={styles.emptyMessageIcon} aria-hidden="true">✦</span><h3>{""+ui("Konuşmayı başlat.")+""}</h3><p className="v2-muted">{""+ui("Sorularını, gelişimini ve programla ilgili notlarını burada paylaşabilirsin.")+""}</p></div>}
       {messages.map((message, index) => {
         const date = new Date(message.created_at).toLocaleDateString("tr-TR");
         const previousDate = index ? new Date(messages[index - 1].created_at).toLocaleDateString("tr-TR") : "";
         const mine = message.sender_id === userId;
-        return <div className={styles.messageGroup} key={message.id}>{date !== previousDate && <div className={styles.messageDate}>{formatDate(message.created_at)}</div>}<article className={`${styles.messageBubble} ${mine ? styles.ownMessage : styles.receivedMessage}`}><p>{message.body}</p><footer><time dateTime={message.created_at}>{new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" }).format(new Date(message.created_at))}</time>{mine && <span>{message.read_at ? "Okundu" : "Gönderildi"}</span>}</footer></article></div>;
+        return <div className={styles.messageGroup} key={message.id}>{date !== previousDate && <div className={styles.messageDate}>{formatDate(message.created_at)}</div>}<article className={`${styles.messageBubble} ${mine ? styles.ownMessage : styles.receivedMessage}`}><p>{message.body}</p><footer><time dateTime={message.created_at}>{new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" }).format(new Date(message.created_at))}</time>{mine && <span>{message.read_at ? ui("Okundu") : ui("Gönderildi")}</span>}</footer></article></div>;
       })}
     </div>
     {readError && <p className={`v2-muted ${styles.readStatus}`} role="status">{readError}</p>}
     <form className={styles.composer} onSubmit={send}>
-      <label className="v2-field"><span className={styles.srOnly}>{displayName(contact)} için mesajın</span><textarea className="v2-input" value={draft} onChange={event => { setDraft(event.target.value); setSendError(""); setNotice(""); sendId.current = null; }} placeholder="Mesajını yaz…" maxLength={4000} rows={3} required disabled={busy} /></label>
-      <div className={styles.composerFooter}><span className="v2-muted">{draft.length}/4000</span><button className="v2-button" type="submit" disabled={busy || !draft.trim()}>{busy ? "Gönderiliyor…" : "Gönder"}</button></div>
-      {sendError && <p className="v2-error" role="alert">{sendError}</p>}<p className={styles.srOnly} role="status">{notice}</p>
+      <label className="v2-field"><span className={styles.srOnly}>{displayName(contact)}{" "+ui("için mesajın")+""}</span><textarea className="v2-input" value={draft} onChange={event => { setDraft(event.target.value); setSendError(""); setNotice(""); sendId.current = null; }} placeholder={ui("Mesajını yaz…")} maxLength={4000} rows={3} required disabled={busy} /></label>
+      <div className={styles.composerFooter}><span className="v2-muted">{draft.length}/4000</span><button className="v2-button" type="submit" disabled={busy || !draft.trim()}>{busy ? ui("Gönderiliyor…") : ui("Gönder")}</button></div>
+      {sendError && <p className="v2-error" role="alert">{ui(sendError)}</p>}<p className={styles.srOnly} role="status">{ui(notice)}</p>
     </form>
   </div>;
 }
+

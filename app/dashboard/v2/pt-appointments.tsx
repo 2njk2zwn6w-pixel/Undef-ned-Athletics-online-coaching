@@ -1,4 +1,5 @@
 "use client";
+import {useUiLanguage} from "@/lib/coaching/ui-language";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -27,6 +28,8 @@ const messageOf = (err: unknown) => (err as {message?: string})?.message || "İ�
 export default function PTAppointments({userId, coach, contacts, active}: {
  userId: string; coach: boolean; contacts: Person[]; active: boolean
 }) {
+ const ui=useUiLanguage();
+
  const [appointments, setAppointments] = useState<Appointment[]>([]);
  const [busy, setBusy] = useState(false);
  const [loading, setLoading] = useState(true);
@@ -95,62 +98,61 @@ export default function PTAppointments({userId, coach, contacts, active}: {
  return <div style={{display:"grid",gap:18}}>
    <section className="v2-card">
      <p style={{color:"#d4b77c",fontWeight:700,letterSpacing:".13em",fontSize:12}}>UNDEFINED · PERSONAL TRAINING</p>
-     <h2>Yüz yüze PT randevuları</h2>
-     <p className="v2-muted">{coach ? "Sporcuna doğrudan seans oluştur; gelen talepleri onayla veya reddet." : "Koçundan yüz yüze çalışma için randevu talep et; koçun onayladığında takvimine eklenir."}</p>
-     {!contacts.length ? <p className="v2-muted">Henüz bağlı {coach ? "öğrencin" : "koçun"} yok. Randevu oluşturabilmek için önce bağlantı kurulmalı.</p> :
+     <h2>{""+ui("Yüz yüze PT randevuları")+""}</h2>
+     <p className="v2-muted">{coach ? ui("Sporcuna doğrudan seans oluştur; gelen talepleri onayla veya reddet.") : ui("Koçundan yüz yüze çalışma için randevu talep et; koçun onayladığında takvimine eklenir.")}</p>
+     {!contacts.length ? <p className="v2-muted">{""+ui("Henüz bağlı")+" "}{coach ? ui("öğrencin") : ui("koçun")}{" "+ui("yok. Randevu oluşturabilmek için önce bağlantı kurulmalı.")+""}</p> :
      <form onSubmit={create} style={{display:"grid",gap:14,maxWidth:650}}>
-       <label className="v2-field">{coach ? "Öğrenci" : "Koç"}
+       <label className="v2-field">{coach ? ui("Öğrenci") : ui("Koç")}
          <select className="v2-input" value={personId} onChange={e=>setPersonId(e.target.value)} required>
            {contacts.map(p=><option key={p.id} value={p.id}>{p.full_name || p.email || "Üye"}</option>)}
          </select>
        </label>
        <div className="v2-field" style={{display:"grid",gap:8}}>
-         <span>Randevu günü (Türkiye saati)</span>
+         <span>{""+ui("Randevu günü (Türkiye saati)")+""}</span>
          <div style={{position:"relative",width:"100%",maxWidth:"100%",height:46,border:"1px solid #454955",borderRadius:12,background:"#101217",display:"flex",alignItems:"center",gap:10,padding:"0 14px",boxSizing:"border-box",overflow:"hidden"}}>
            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d6b778" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>
            <span aria-hidden="true" style={{color:"#eee9df",fontSize:15,fontWeight:600}}>{new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(`${selectedDay}T12:00:00Z`))}</span>
            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b9ac93" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{marginLeft:"auto",flexShrink:0}}><path d="m6 9 6 6 6-6"/></svg>
-           <input type="date" min={dateInput(0).slice(0,10)} value={selectedDay} onChange={e=>setStarts(`${e.target.value}T${selectedTime}`)} aria-label="Randevu gününü seç" required style={{position:"absolute",inset:0,width:"100%",height:"100%",opacity:0,cursor:"pointer",fontSize:16,zIndex:1}}/>
+           <input type="date" min={dateInput(0).slice(0,10)} value={selectedDay} onChange={e=>setStarts(`${e.target.value}T${selectedTime}`)} aria-label={ui("Randevu gününü seç")} required style={{position:"absolute",inset:0,width:"100%",height:"100%",opacity:0,cursor:"pointer",fontSize:16,zIndex:1}}/>
          </div>
        </div>
        <div className="v2-field" style={{display:"grid",gap:8}}>
-         <span>Seans saati (Türkiye saati)</span>
+         <span>{""+ui("Seans saati (Türkiye saati)")+""}</span>
          <div style={{position:"relative",width:"100%",height:46,border:"1px solid #454955",borderRadius:12,background:"#101217",display:"flex",alignItems:"center",gap:10,padding:"0 14px",boxSizing:"border-box",overflow:"hidden"}}>
            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d6b778" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
            <span aria-hidden="true" style={{color:"#eee9df",fontSize:15,fontWeight:600}}>{selectedTime}</span>
            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b9ac93" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{marginLeft:"auto",flexShrink:0}}><path d="m6 9 6 6 6-6"/></svg>
-           <input type="time" value={selectedTime} onChange={e=>setStarts(`${selectedDay}T${e.target.value}`)} aria-label="Seans saatini seç" required style={{position:"absolute",inset:0,width:"100%",height:"100%",opacity:0,cursor:"pointer",fontSize:16,zIndex:1}}/>
+           <input type="time" value={selectedTime} onChange={e=>setStarts(`${selectedDay}T${e.target.value}`)} aria-label={ui("Seans saatini seç")} required style={{position:"absolute",inset:0,width:"100%",height:"100%",opacity:0,cursor:"pointer",fontSize:16,zIndex:1}}/>
          </div>
        </div>
-       <label className="v2-field">Seans süresi
-         <select className="v2-input" value={duration} onChange={e=>setDuration(Number(e.target.value))}>
-           <option value={30}>30 dakika</option><option value={45}>45 dakika</option>
-           <option value={60}>60 dakika</option><option value={90}>90 dakika</option>
-           <option value={120}>120 dakika</option>
+       <label className="v2-field">{""+ui("Seans süresi")+""}<select className="v2-input" value={duration} onChange={e=>setDuration(Number(e.target.value))}>
+           <option value={30}>{""+ui("30 dakika")+""}</option><option value={45}>{""+ui("45 dakika")+""}</option>
+           <option value={60}>{""+ui("60 dakika")+""}</option><option value={90}>{""+ui("90 dakika")+""}</option>
+           <option value={120}>{""+ui("120 dakika")+""}</option>
          </select>
        </label>
-       <label className="v2-field">Not (isteğe bağlı)
-         <textarea className="v2-input" maxLength={500} rows={2} value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Seans hedefi, çalışma alanı veya açıklama"/>
+       <label className="v2-field">{""+ui("Not (isteğe bağlı)")+""}<textarea className="v2-input" maxLength={500} rows={2} value={notes} onChange={e=>setNotes(e.target.value)} placeholder={ui("Seans hedefi, çalışma alanı veya açıklama")}/>
        </label>
-       <button type="submit" className="v2-button" disabled={busy||!personId}>{busy?"Kaydediliyor…":coach?"Seans oluştur":"Randevu talebi gönder"}</button>
+       <button type="submit" className="v2-button" disabled={busy||!personId}>{busy?ui("Kaydediliyor…"):coach?ui("Seans oluştur"):ui("Randevu talebi gönder")}</button>
      </form>}
      {message&&<p role="status" style={{color:"#e6d0a0"}}>{message}</p>}
    </section>
    <section className="v2-card">
-     <h2>{coach?"Randevu ve onay yönetimi":"Randevularım"}</h2>
-     {loading?<p className="v2-muted">Randevular yükleniyor…</p>:!current.length?<p className="v2-muted">Aktif veya bekleyen randevu bulunmuyor.</p>:null}
+     <h2>{coach?ui("Randevu ve onay yönetimi"):ui("Randevularım")}</h2>
+     {loading?<p className="v2-muted">{""+ui("Randevular yükleniyor…")+""}</p>:!current.length?<p className="v2-muted">{""+ui("Aktif veya bekleyen randevu bulunmuyor.")+""}</p>:null}
      {current.map(a=><article key={a.id} style={{borderTop:"1px solid #ffffff22",padding:"16px 0",display:"grid",gap:8}}>
-       <strong>{fmt(a.starts_at)} · {Math.round((new Date(a.ends_at).getTime()-new Date(a.starts_at).getTime())/60000)} dk</strong>
-       <span className="v2-muted">{coach?personName(a.athlete_id):personName(a.coach_id)} · {a.status==="pending"?"Koç onayı bekliyor":"Onaylandı"}</span>
+       <strong>{fmt(a.starts_at)} · {Math.round((new Date(a.ends_at).getTime()-new Date(a.starts_at).getTime())/60000)}{" "+ui("dk")+""}</strong>
+       <span className="v2-muted">{coach?personName(a.athlete_id):personName(a.coach_id)} · {a.status==="pending"?ui("Koç onayı bekliyor"):ui("Onaylandı")}</span>
        {a.notes&&<p className="v2-muted">{a.notes}</p>}
        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-         {coach&&a.status==="pending"&&<><button type="button" className="v2-button" disabled={busy} onClick={()=>action(a.id,"approve")}>Onayla</button><button type="button" className="v2-button secondary" disabled={busy} onClick={()=>action(a.id,"reject")}>Reddet</button></>}
-         {new Date(a.starts_at).getTime()>Date.now()&&<button type="button" className="v2-button secondary" disabled={busy} onClick={()=>action(a.id,"cancel")}>İptal et</button>}
+         {coach&&a.status==="pending"&&<><button type="button" className="v2-button" disabled={busy} onClick={()=>action(a.id,"approve")}>{""+ui("Onayla")+""}</button><button type="button" className="v2-button secondary" disabled={busy} onClick={()=>action(a.id,"reject")}>{""+ui("Reddet")+""}</button></>}
+         {new Date(a.starts_at).getTime()>Date.now()&&<button type="button" className="v2-button secondary" disabled={busy} onClick={()=>action(a.id,"cancel")}>{""+ui("İptal et")+""}</button>}
        </div>
      </article>)}
    </section>
-   {!!history.length&&<section className="v2-card"><h2>Geçmiş işlemler</h2>{history.slice(-20).reverse().map(a=>
-     <p key={a.id} className="v2-muted">{fmt(a.starts_at)} · {coach?personName(a.athlete_id):personName(a.coach_id)} · {a.status==="rejected"?"Reddedildi":a.status==="cancelled"?"İptal edildi":"Tamamlandı"}</p>
+   {!!history.length&&<section className="v2-card"><h2>{""+ui("Geçmiş işlemler")+""}</h2>{history.slice(-20).reverse().map(a=>
+     <p key={a.id} className="v2-muted">{fmt(a.starts_at)} · {coach?personName(a.athlete_id):personName(a.coach_id)} · {a.status==="rejected"?ui("Reddedildi"):a.status==="cancelled"?ui("İptal edildi"):ui("Tamamlandı")}</p>
    )}</section>}
  </div>;
 }
+

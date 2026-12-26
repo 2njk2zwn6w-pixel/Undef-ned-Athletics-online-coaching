@@ -1,4 +1,5 @@
 "use client";
+import {useUiLanguage} from "@/lib/coaching/ui-language";
 import {useCallback,useEffect,useMemo,useState} from "react";
 import {createClient} from "@/utils/supabase/client";
 type SetRow={session_id:string;exercise_id:string;exercise_name:string;weight_kg:number;reps:number;updated_at:string};
@@ -8,6 +9,8 @@ type RecordRow={name:string;best:Point;history:Point[];maxWeight:number;maxReps:
 const oneRm=(w:number,r:number)=>r<=12?w*(1+r/30):0;
 const number=(n:number)=>new Intl.NumberFormat("tr-TR",{maximumFractionDigits:1}).format(n);
 export function PersonalRecords({athleteId,coachId}:{athleteId:string;coachId?:string}){
+ const ui=useUiLanguage();
+
  const [rows,setRows]=useState<SetRow[]>([]);
  const [sessions,setSessions]=useState<SessionRow[]>([]);
  const [loading,setLoading]=useState(true);
@@ -40,16 +43,17 @@ export function PersonalRecords({athleteId,coachId}:{athleteId:string;coachId?:s
   return [...byName.entries()].map(([key,v])=>({key,...v,history:v.history.sort((a,b)=>a.date.localeCompare(b.date))})).sort((a,b)=>a.name.localeCompare(b.name,"tr"));
  },[rows,sessions]);
  const current=records.find(r=>r.key===selected)||records[0];
- return <section className="v2-card" aria-label="Kişisel rekorlar">
-  <div className="v2-section-heading"><div><p style={{letterSpacing:".12em",color:"#d4b77c",fontSize:12}}>UNDEFINED · PERFORMANCE</p><h2>Kişisel Rekorlar</h2></div><button type="button" className="v2-button secondary" onClick={()=>{setError("");void load().catch(e=>setError(e.message));}}>Yenile</button></div>
-  <p className="v2-muted">{coachId?"Sporcunun":"Senin"} yalnızca tamamlanan antrenmanlardan alınan gerçek setlerin. Tahmini 1RM, 1–12 tekrar aralığında Epley formülüyle hesaplanır.</p>
-  {loading?<p className="v2-muted">Rekorlar hesaplanıyor…</p>:records.length===0?<p className="v2-muted">Tamamlanmış ağırlıklı set bulunmadı. İlk antrenmanından sonra rekorların burada görünecek.</p>:<>
-   <label className="v2-field">Hareket seç<select className="v2-input" value={current?.key||""} onChange={e=>setSelected(e.target.value)}>{records.map(r=><option key={r.key} value={r.key}>{r.name}</option>)}</select></label>
+ return <section className="v2-card" aria-label={ui("Kişisel rekorlar")}>
+  <div className="v2-section-heading"><div><p style={{letterSpacing:".12em",color:"#d4b77c",fontSize:12}}>UNDEFINED · PERFORMANCE</p><h2>{""+ui("Kişisel Rekorlar")+""}</h2></div><button type="button" className="v2-button secondary" onClick={()=>{setError("");void load().catch(e=>setError(e.message));}}>{""+ui("Yenile")+""}</button></div>
+  <p className="v2-muted">{coachId?ui("Sporcunun"):ui("Senin")}{" "+ui("yalnızca tamamlanan antrenmanlardan alınan gerçek setlerin. Tahmini 1RM, 1–12 tekrar aralığında Epley formülüyle hesaplanır.")+""}</p>
+  {loading?<p className="v2-muted">{""+ui("Rekorlar hesaplanıyor…")+""}</p>:records.length===0?<p className="v2-muted">{""+ui("Tamamlanmış ağırlıklı set bulunmadı. İlk antrenmanından sonra rekorların burada görünecek.")+""}</p>:<>
+   <label className="v2-field">{""+ui("Hareket seç")+""}<select className="v2-input" value={current?.key||""} onChange={e=>setSelected(e.target.value)}>{records.map(r=><option key={r.key} value={r.key}>{r.name}</option>)}</select></label>
    {current&&<><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))",gap:12,marginTop:15}}>
     {[["En yüksek ağırlık",number(current.maxWeight)+" kg"],["En çok tekrar",String(current.maxReps)],["Tahmini 1RM",current.best.estimated>0?number(current.best.estimated)+" kg":"—"]].map(([label,value])=><div key={label} style={{background:"#d4b77c12",border:"1px solid #d4b77c35",borderRadius:14,padding:15}}><p className="v2-muted" style={{margin:0}}>{label}</p><strong style={{fontSize:24,color:"#e6d0a0"}}>{value}</strong></div>)}
-   </div><h3 style={{marginTop:20}}>Son performanslar</h3>
-   <div style={{display:"grid",gap:7}}>{current.history.slice(-8).reverse().map((p,i)=><div key={p.date+i} style={{display:"flex",justifyContent:"space-between",borderBottom:"1px solid #ffffff18",padding:"8px 0",gap:12}}><span className="v2-muted">{new Date(p.date).toLocaleDateString("tr-TR")}</span><strong>{number(p.weight)} kg × {p.reps} tekrar</strong></div>)}</div></>}
+   </div><h3 style={{marginTop:20}}>{""+ui("Son performanslar")+""}</h3>
+   <div style={{display:"grid",gap:7}}>{current.history.slice(-8).reverse().map((p,i)=><div key={p.date+i} style={{display:"flex",justifyContent:"space-between",borderBottom:"1px solid #ffffff18",padding:"8px 0",gap:12}}><span className="v2-muted">{new Date(p.date).toLocaleDateString("tr-TR")}</span><strong>{number(p.weight)} kg × {p.reps}{" "+ui("tekrar")+""}</strong></div>)}</div></>}
   </>}
-  {error&&<p role="alert" className="v2-error">{error}</p>}
+  {error&&<p role="alert" className="v2-error">{ui(error)}</p>}
  </section>;
 }
+

@@ -14,14 +14,36 @@ def open_voice():
     tap("Voice command");check("Start microphone")
 def command(example):
     open_voice()
-    tap(example)
+    # Example chips have the same text as the input placeholder; choose a clickable button.
+    deadline=time.monotonic()+20
+    while time.monotonic()<deadline:
+        for node in smoke.dump().iter("node"):
+            if node.get("clickable")=="true" and (node.get("text")==example or node.get("content-desc")==example):
+                b=list(map(int,re.findall(r"\d+",node.get("bounds",""))));
+                if len(b)==4 and b[2]>b[0] and b[3]>b[1]:
+                    adb("shell","input","tap",str((b[0]+b[2])//2),str((b[1]+b[3])//2));break
+        else:
+            time.sleep(.5);continue
+        break
+    else:raise RuntimeError("Missing example button: "+example)
     tap("Run command")
+def switch_language(current, expected):
+    # Wait for AsyncStorage hydration; a disabled switch must not count as a tap.
+    deadline=time.monotonic()+35
+    while time.monotonic()<deadline:
+        node=smoke.find(current,timeout=5)
+        if node.get("enabled")=="true":
+            tap(current)
+            smoke.find(expected,timeout=25)
+            return
+        time.sleep(.5)
+    raise RuntimeError("Language switch never became enabled")
 def main():
     assert adb("shell","getprop","ro.kernel.qemu").strip()=="1"
     start()
-    tap("Dil: Türkçe. English seç")
-    check("Coaching");check("Exercises")
-    tap("Exercises");check("Exercise library");check("680 exercises")
+    switch_language("Dil: Türkçe. English seç","Language: English. Select Turkish")
+    check("Coaching",exact=False);check("Exercises",exact=False)
+    tap("Exercises",exact=False);check("Exercise library");check("680 exercises")
     smoke.snapshot("en-catalog")
     print("PASS English native catalog",flush=True)
     command("Search for Barbell Squat")
@@ -49,7 +71,7 @@ def main():
     print("PASS mic denial/unavailable fallback, no speech sample recorded",flush=True)
     adb("shell","am","force-stop",PKG);start()
     check("Exercises")
-    tap("Language: English. Select Turkish")
+    switch_language("Language: English. Select Turkish","Dil: Türkçe. English seç")
     check("Hareketler");tap("Hareketler");check("680 hareket")
     print("PASS language survives restart and changes back to Turkish",flush=True)
     smoke.snapshot("tr-catalog")
@@ -57,4 +79,8 @@ if __name__=="__main__":
     try:main()
     except Exception:
         smoke.snapshot("bilingual-failure")
+        try:
+            (smoke.out/"failure-ui.xml").write_text(smoke.ET.tostring(smoke.dump(),encoding="unicode"))
+        except Exception:pass
         raise
+
