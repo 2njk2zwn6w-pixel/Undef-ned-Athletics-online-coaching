@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EXERCISES_3D, TALKT0FIT_DATA, findExercise3DById, type TalktofitExercise } from "@/lib/coaching/talktofit-catalog";
 import { muscleNames, GROUPS, EQUIPMENT, searchExercises, moveSelection } from "@/lib/coaching/talktofit-search";
+import {useWebLanguage} from "@/lib/coaching/web-language";
 import { Icon } from "./icons";
 import { DEFAULT_BATCH_TARGETS, validBatchTargets, type BatchTargets } from "@/lib/coaching/exercise-draft";
 import type { ExercisePlayer } from "@/vendor/talktofit-v2/web/src/player";
@@ -10,6 +11,7 @@ import styles from "./exercise-3d.module.css";
 
 type Sex = "male" | "female";
 const PAGE_SIZE = 40;
+const englishFilterNames:Record<string,string>={"Göğüs":"Chest","Sırt":"Back","Omuz":"Shoulders","Kol":"Arms","Bacak / Kalça":"Legs / Glutes","Karın":"Core","Boyun":"Neck","Halter":"Barbell","Dambıl":"Dumbbell","Kablo":"Cable","Makine":"Machine","Bant":"Band","Vücut ağırlığı":"Bodyweight","Kettlebell":"Kettlebell"};
 const recentKey="undefined:exercise-recent-v1";
 const favoritesKey="undefined:exercise-favorites-v1";
 function readFavorites():string[]{
@@ -40,6 +42,8 @@ function warmPreview(id:string) {
   warmExercisePlayer();
 }
 export function Exercise3DPlayer({exercise}: {exercise: TalktofitExercise}) {
+  const {language,t}=useWebLanguage();
+  const muscleLabel=(name:string)=>language==="en"?name:(muscleNames[name]||name);
   const [sex,setSex] = useState<Sex>("male");
   const [speed,setSpeed] = useState(1);
   const [playing,setPlaying] = useState(true);
@@ -90,20 +94,20 @@ export function Exercise3DPlayer({exercise}: {exercise: TalktofitExercise}) {
     return ()=>document.removeEventListener("visibilitychange",visibility);
   },[]);
   const toggle=()=>{const p=player.current;if(!p)return;const next=!playingRef.current;playingRef.current=next;setPlaying(next);if(next)p.play();else p.pause();};
-  return <section className={styles.player} aria-label={exercise.name+" 3D hareket animasyonu"}>
-    <div className={styles.playerHeader}><strong>{exercise.name}</strong><div className={styles.switches} aria-label="Karakter"><button type="button" aria-pressed={sex==="male"} onClick={()=>setSex("male")}>Erkek</button><button type="button" aria-pressed={sex==="female"} onClick={()=>setSex("female")}>Kadın</button></div></div>
+  return <section className={styles.player} aria-label={exercise.name+t(" 3D hareket animasyonu"," 3D exercise animation")}>
+    <div className={styles.playerHeader}><strong>{exercise.name}</strong><div className={styles.switches} aria-label={t("Karakter","Model")}><button type="button" aria-pressed={sex==="male"} onClick={()=>setSex("male")}>{t("Erkek","Male")}</button><button type="button" aria-pressed={sex==="female"} onClick={()=>setSex("female")}>{t("Kadın","Female")}</button></div></div>
     <div className={styles.viewport}>
-      <canvas ref={canvas} aria-label={exercise.name+" animasyonunu döndürmek için sürükle"}/>
-      {status==="loading"&&<div className={styles.overlay} role="status">3D animasyon yükleniyor…</div>}
-      {status==="error"&&<div className={styles.overlay} role="alert"><p>Animasyon açılamadı. WebGL veya bağlantını kontrol et.</p><button type="button" onClick={()=>setRetry(v=>v+1)}>Tekrar dene</button></div>}
+      <canvas ref={canvas} aria-label={exercise.name+t(" animasyonunu döndürmek için sürükle"," animation: drag to rotate")}/>
+      {status==="loading"&&<div className={styles.overlay} role="status">{t("3D animasyon yükleniyor…","Loading 3D animation…")}</div>}
+      {status==="error"&&<div className={styles.overlay} role="alert"><p>{t("Animasyon açılamadı. WebGL veya bağlantını kontrol et.","Could not load animation. Check WebGL or your internet connection.")}</p><button type="button" onClick={()=>setRetry(v=>v+1)}>{t("Tekrar dene","Try again")}</button></div>}
     </div>
     <div className={styles.controls}>
-      <button type="button" disabled={status!=="ready"} onClick={toggle}>{playing?"Duraklat":"Oynat"}</button>
-      <label>Hız <select value={speed} onChange={e=>{const v=Number(e.target.value);speedRef.current=v;setSpeed(v);if(player.current)player.current.speed=v;}}><option value={0.5}>0,5×</option><option value={1}>1×</option><option value={1.5}>1,5×</option></select></label>
-      <label>Form <select value={mistakeId} disabled={status!=="ready"} onChange={e=>{setMistakeId(e.target.value);player.current?.compare(exercise.mistakes.find(m=>m.id===e.target.value)??null);}}><option value="">Doğru form</option>{exercise.mistakes.map(m=><option key={m.id} value={m.id}>{m.label}</option>)}</select></label>
+      <button type="button" disabled={status!=="ready"} onClick={toggle}>{playing?t("Duraklat","Pause"):t("Oynat","Play")}</button>
+      <label>{t("Hız ","Speed ")}<select value={speed} onChange={e=>{const v=Number(e.target.value);speedRef.current=v;setSpeed(v);if(player.current)player.current.speed=v;}}><option value={0.5}>0,5×</option><option value={1}>1×</option><option value={1.5}>1,5×</option></select></label>
+      <label>{t("Form ","Form ")}<select value={mistakeId} disabled={status!=="ready"} onChange={e=>{setMistakeId(e.target.value);player.current?.compare(exercise.mistakes.find(m=>m.id===e.target.value)??null);}}><option value="">{t("Doğru form","Correct form")}</option>{exercise.mistakes.map(m=><option key={m.id} value={m.id}>{m.label}</option>)}</select></label>
     </div>
-    <div className={styles.muscles} aria-label="Çalışan kaslar"><button type="button" aria-pressed={!muscle} disabled={status!=="ready"} onClick={()=>{setMuscle(0);player.current?.select(0);}}>Tümü</button>{exercise.muscles.map((m,i)=><button type="button" key={m.name} aria-pressed={muscle===i+1} disabled={status!=="ready"} onClick={()=>{setMuscle(i+1);player.current?.select(i+1);}}>{muscleNames[m.name]||m.name}</button>)}</div>
-    <small className={styles.attribution}>3D modeli döndürmek için sürükle. <a href={TALKT0FIT_DATA+"/LICENSE"} target="_blank" rel="noreferrer">MIT lisansı</a> · <a href={TALKT0FIT_DATA+"/equipment/gym3d-LICENSE.txt"} target="_blank" rel="noreferrer">Ekipman lisansı</a></small>
+    <div className={styles.muscles} aria-label={t("Çalışan kaslar","Working muscles")}><button type="button" aria-pressed={!muscle} disabled={status!=="ready"} onClick={()=>{setMuscle(0);player.current?.select(0);}}>{t("Tümü","All")}</button>{exercise.muscles.map((m,i)=><button type="button" key={m.name} aria-pressed={muscle===i+1} disabled={status!=="ready"} onClick={()=>{setMuscle(i+1);player.current?.select(i+1);}}>{muscleLabel(m.name)}</button>)}</div>
+    <small className={styles.attribution}>{t("3D modeli döndürmek için sürükle. ","Drag to rotate the 3D model. ")}<a href={TALKT0FIT_DATA+"/LICENSE"} target="_blank" rel="noreferrer">{t("MIT lisansı","MIT license")}</a> · <a href={TALKT0FIT_DATA+"/equipment/gym3d-LICENSE.txt"} target="_blank" rel="noreferrer">{t("Ekipman lisansı","Equipment license")}</a></small>
   </section>;
 }
 
@@ -115,6 +119,8 @@ type LibraryProps = {
 };
 type Scope="all"|"favorites"|"recent";
 export function Exercise3DLibrary({onSelect,onAddMany,maxSelection=30,currentId}: LibraryProps) {
+  const {language,t}=useWebLanguage();
+  const muscleLabel=(name:string)=>language==="en"?name:(muscleNames[name]||name);
   const [query,setQuery]=useState("");
   const [group,setGroup]=useState("");
   const [equipment,setEquipment]=useState("");
@@ -202,49 +208,49 @@ export function Exercise3DLibrary({onSelect,onAddMany,maxSelection=30,currentId}
   const num=(value:number|null)=>value!==null&&Number.isFinite(value)?value:"";
   const fromInput=(value:string)=>value.trim()===""?Number.NaN:Number(value);
   const queuePanel=()=> <div className={styles.queuePanel}>
-    <div className={styles.queueTitle}><div><strong>Programa eklenecekler</strong><small>{chosen.length} / {maxSelection} hareket</small></div><button type="button" aria-expanded={targetsOpen} onClick={()=>setTargetsOpen(v=>!v)}>Hedefler {targetsOpen?"−":"+"}</button></div>
-    <div className={styles.targetSummary}><span>{num(targets.sets)||"–"} set</span><span>{targets.reps||"–"} tekrar</span><span>{targets.rir===null?"RIR –":"RIR "+(num(targets.rir)|| (targets.rir===0?"0":"–"))}</span><span>{Number.isFinite(targets.rest_seconds)?targets.rest_seconds:"–"} sn</span></div>
+    <div className={styles.queueTitle}><div><strong>{t("Programa eklenecekler","Add to program")}</strong><small>{chosen.length} / {maxSelection}{t(" hareket"," exercises")}</small></div><button type="button" aria-expanded={targetsOpen} onClick={()=>setTargetsOpen(v=>!v)}>{t("Hedefler ","Targets ")}{targetsOpen?"−":"+"}</button></div>
+    <div className={styles.targetSummary}><span>{num(targets.sets)||"–"}{t(" set"," sets")}</span><span>{targets.reps||"–"}{t(" tekrar"," reps")}</span><span>{targets.rir===null?"RIR –":"RIR "+(num(targets.rir)|| (targets.rir===0?"0":"–"))}</span><span>{Number.isFinite(targets.rest_seconds)?targets.rest_seconds:"–"}{t(" sn"," sec")}</span></div>
     {targetsOpen&&<div className={styles.batchTargets}>
-      <p>Yalnızca bu seçimdeki yeni hareketlere uygulanır.</p>
+      <p>{t("Yalnızca bu seçimdeki yeni hareketlere uygulanır.","Applies only to new exercises in this selection.")}</p>
       <div className={styles.targetFields}>
-        <label>Set<input aria-label="Toplu set hedefi" type="number" inputMode="numeric" min="1" max="30" value={num(targets.sets)} onChange={e=>changeTargets({sets:fromInput(e.target.value)})}/></label>
-        <label>Tekrar<input aria-label="Toplu tekrar hedefi" maxLength={40} value={targets.reps} onChange={e=>changeTargets({reps:e.target.value})}/></label>
-        <label>RIR<input aria-label="Toplu RIR" type="number" inputMode="numeric" min="0" max="10" placeholder="–" value={num(targets.rir)} onChange={e=>changeTargets({rir:e.target.value===""?null:fromInput(e.target.value)})}/></label>
-        <label>Dinlenme (sn)<input aria-label="Toplu dinlenme süresi" type="number" inputMode="numeric" min="0" max="900" value={num(targets.rest_seconds)} onChange={e=>changeTargets({rest_seconds:fromInput(e.target.value)})}/></label>
+        <label>{t("Set","Sets")}<input aria-label={t("Toplu set hedefi","Batch set target")} type="number" inputMode="numeric" min="1" max="30" value={num(targets.sets)} onChange={e=>changeTargets({sets:fromInput(e.target.value)})}/></label>
+        <label>{t("Tekrar","Reps")}<input aria-label={t("Toplu tekrar hedefi","Batch rep target")} maxLength={40} value={targets.reps} onChange={e=>changeTargets({reps:e.target.value})}/></label>
+        <label>RIR<input aria-label={t("Toplu RIR","Batch RIR")} type="number" inputMode="numeric" min="0" max="10" placeholder="–" value={num(targets.rir)} onChange={e=>changeTargets({rir:e.target.value===""?null:fromInput(e.target.value)})}/></label>
+        <label>{t("Dinlenme (sn)","Rest (sec)")}<input aria-label={t("Toplu dinlenme süresi","Batch rest duration")} type="number" inputMode="numeric" min="0" max="900" value={num(targets.rest_seconds)} onChange={e=>changeTargets({rest_seconds:fromInput(e.target.value)})}/></label>
       </div>
-      <button type="button" onClick={()=>setTargets({...DEFAULT_BATCH_TARGETS})}>Varsayılana dön</button>
+      <button type="button" onClick={()=>setTargets({...DEFAULT_BATCH_TARGETS})}>{t("Varsayılana dön","Reset defaults")}</button>
     </div>}
-    {!targetsValid&&<p role="alert" className={styles.targetError}>Set, tekrar, RIR veya dinlenme hedefini kontrol et.</p>}
-    {chosen.length===0?<div className={styles.emptyState}><Icon name="training" width={32} height={32}/><strong>Henüz hareket seçmedin.</strong><button type="button" onClick={()=>{if(desktopQueue)searchRef.current?.focus();else returnToBrowse();}}>Hareket seç</button></div>:<>
-            <div className={styles.queueHead}><span>Program sırası</span><button type="button" onClick={()=>{setChosen([]);closePreview();}}>Tümünü kaldır</button></div>
+    {!targetsValid&&<p role="alert" className={styles.targetError}>{t("Set, tekrar, RIR veya dinlenme hedefini kontrol et.","Check sets, reps, RIR or rest targets.")}</p>}
+    {chosen.length===0?<div className={styles.emptyState}><Icon name="training" width={32} height={32}/><strong>{t("Henüz hareket seçmedin.","No exercises selected yet.")}</strong><button type="button" onClick={()=>{if(desktopQueue)searchRef.current?.focus();else returnToBrowse();}}>{t("Hareket seç","Select exercises")}</button></div>:<>
+            <div className={styles.queueHead}><span>{t("Program sırası","Program order")}</span><button type="button" onClick={()=>{setChosen([]);closePreview();}}>{t("Tümünü kaldır","Remove all")}</button></div>
             {chosen.map((e,i)=><div className={styles.queueRow} key={e.id}>
-              <span className={styles.queueIndex}>{i+1}</span><button type="button" className={styles.queueName} onClick={()=>openPreview(e)}><strong>{e.name}</strong><small>{e.muscles.slice(0,2).map(m=>muscleNames[m.name]||m.name).join(" · ")}</small></button>
-              <div className={styles.queueActions}><button type="button" disabled={i===0} aria-label={e.name+" yukarı taşı"} onClick={()=>setChosen(list=>moveSelection(list,i,-1))}>↑</button><button type="button" disabled={i===chosen.length-1} aria-label={e.name+" aşağı taşı"} onClick={()=>setChosen(list=>moveSelection(list,i,1))}>↓</button><button type="button" aria-label={e.name+" çıkar"} onClick={()=>{select(e);if(preview?.id===e.id)closePreview();}}>×</button></div>
+              <span className={styles.queueIndex}>{i+1}</span><button type="button" className={styles.queueName} onClick={()=>openPreview(e)}><strong>{e.name}</strong><small>{e.muscles.slice(0,2).map(m=>muscleLabel(m.name)).join(" · ")}</small></button>
+              <div className={styles.queueActions}><button type="button" disabled={i===0} aria-label={e.name+t(" yukarı taşı"," move up")} onClick={()=>setChosen(list=>moveSelection(list,i,-1))}>↑</button><button type="button" disabled={i===chosen.length-1} aria-label={e.name+t(" aşağı taşı"," move down")} onClick={()=>setChosen(list=>moveSelection(list,i,1))}>↓</button><button type="button" aria-label={e.name+t(" çıkar"," remove")} onClick={()=>{select(e);if(preview?.id===e.id)closePreview();}}>×</button></div>
             </div>)}
           </>}
   </div>;
   return <div onKeyDown={e=>{if(multi&&(e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();finish();}if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!(e.target instanceof HTMLInputElement)&&!(e.target instanceof HTMLTextAreaElement)&&!(e.target instanceof HTMLSelectElement)){e.preventDefault();setReview(false);closePreview();requestAnimationFrame(()=>searchRef.current?.focus());}}} className={styles.library+" "+(picker?styles.pickerLibrary:styles.fullLibrary)+(previewOnly?" "+styles.previewActive:"")}>
     <div className={styles.workspaceHead}>
-      <div className={styles.scopeTabs} aria-label="Hareket koleksiyonları">
-        <button type="button" aria-pressed={scope==="all"&&!reviewing} onClick={()=>{setReview(false);setPreview(null);updateFilter(()=>setScope("all"));}}>Tümü <span>{EXERCISES_3D.length}</span></button>
-        <button type="button" aria-pressed={scope==="favorites"&&!reviewing} onClick={()=>{setReview(false);closePreview();updateFilter(()=>setScope("favorites"));}}>Favoriler <span>{favorites.length}</span></button>
-        <button type="button" aria-pressed={scope==="recent"&&!reviewing} onClick={()=>{setReview(false);closePreview();updateFilter(()=>setScope("recent"));}}>Son kullanılanlar</button>
+      <div className={styles.scopeTabs} aria-label={t("Hareket koleksiyonları","Exercise collections")}>
+        <button type="button" aria-pressed={scope==="all"&&!reviewing} onClick={()=>{setReview(false);setPreview(null);updateFilter(()=>setScope("all"));}}>{t("Tümü ","All ")}<span>{EXERCISES_3D.length}</span></button>
+        <button type="button" aria-pressed={scope==="favorites"&&!reviewing} onClick={()=>{setReview(false);closePreview();updateFilter(()=>setScope("favorites"));}}>{t("Favoriler ","Favorites ")}<span>{favorites.length}</span></button>
+        <button type="button" aria-pressed={scope==="recent"&&!reviewing} onClick={()=>{setReview(false);closePreview();updateFilter(()=>setScope("recent"));}}>{t("Son kullanılanlar","Recently used")}</button>
       </div>
       {!reviewing&&<div className={styles.searchArea}>
-        <div className={styles.searchBox}><Icon name="search" width={19} height={19}/><input ref={searchRef} aria-label="Hareket ara" type="search" value={query} onChange={e=>updateFilter(()=>setQuery(e.target.value))} onKeyDown={e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();focusResult(e.key==="ArrowDown"?1:-1);}else if(e.key==="Enter"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(matches.length&&(query.trim()||activeIndex>=0))select(matches[Math.max(0,activeIndex)]??matches[0]);}}} placeholder="Hareket, kas grubu veya ekipman"/>{query&&<button type="button" onClick={()=>updateFilter(()=>setQuery(""))} aria-label="Aramayı temizle">×</button>}</div>
-        <button type="button" className={styles.filterToggle} aria-expanded={showFilters} onClick={()=>setShowFilters(v=>!v)}><Icon name="settings" width={18} height={18}/>Filtre{filterCount>0?" · "+filterCount:""}</button>
+        <div className={styles.searchBox}><Icon name="search" width={19} height={19}/><input ref={searchRef} aria-label={t("Hareket ara","Search exercises")} type="search" value={query} onChange={e=>updateFilter(()=>setQuery(e.target.value))} onKeyDown={e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();focusResult(e.key==="ArrowDown"?1:-1);}else if(e.key==="Enter"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(matches.length&&(query.trim()||activeIndex>=0))select(matches[Math.max(0,activeIndex)]??matches[0]);}}} placeholder={t("Hareket, kas grubu veya ekipman","Exercise, muscle group or equipment")}/>{query&&<button type="button" onClick={()=>updateFilter(()=>setQuery(""))} aria-label={t("Aramayı temizle","Clear search")}>×</button>}</div>
+        <button type="button" className={styles.filterToggle} aria-expanded={showFilters} onClick={()=>setShowFilters(v=>!v)}><Icon name="settings" width={18} height={18}/>{t("Filtre","Filters")}{filterCount>0?" · "+filterCount:""}</button>
       </div>}
-      {!reviewing&&<div className={styles.quickGroups} aria-label="Kas grubuna göre filtrele">
-        <button type="button" aria-pressed={!group} onClick={()=>updateFilter(()=>setGroup(""))}>Tümü</button>
-        {GROUPS.map(([name])=><button type="button" key={name} aria-pressed={group===name} onClick={()=>updateFilter(()=>setGroup(name===group?"":name))}>{name}</button>)}
+      {!reviewing&&<div className={styles.quickGroups} aria-label={t("Kas grubuna göre filtrele","Filter by muscle group")}>
+        <button type="button" aria-pressed={!group} onClick={()=>updateFilter(()=>setGroup(""))}>{t("Tümü","All")}</button>
+        {GROUPS.map(([name])=><button type="button" key={name} aria-pressed={group===name} onClick={()=>updateFilter(()=>setGroup(name===group?"":name))}>{language==="en"?englishFilterNames[name]??name:name}</button>)}
       </div>}
       {!reviewing&&showFilters&&<div className={styles.advancedFilters}>
-        <label>Ekipman<select value={equipment} onChange={e=>updateFilter(()=>setEquipment(e.target.value))}><option value="">Tüm ekipmanlar</option>{EQUIPMENT.map(([name])=><option key={name} value={name}>{name}</option>)}</select><small>Hareketin orijinal adından belirlenir.</small></label>
-        <label className={styles.secondaryFilter}><input type="checkbox" checked={includeSecondary} onChange={e=>updateFilter(()=>setIncludeSecondary(e.target.checked))}/>İkincil kasları da dahil et</label>
-        <button type="button" onClick={reset}>Filtreleri sıfırla</button>
+        <label>{t("Ekipman","Equipment")}<select value={equipment} onChange={e=>updateFilter(()=>setEquipment(e.target.value))}><option value="">{t("Tüm ekipmanlar","All equipment")}</option>{EQUIPMENT.map(([name])=><option key={name} value={name}>{language==="en"?englishFilterNames[name]??name:name}</option>)}</select><small>{t("Hareketin orijinal adından belirlenir.","Inferred from the original exercise name.")}</small></label>
+        <label className={styles.secondaryFilter}><input type="checkbox" checked={includeSecondary} onChange={e=>updateFilter(()=>setIncludeSecondary(e.target.checked))}/>{t("İkincil kasları da dahil et","Include secondary muscles")}</label>
+        <button type="button" onClick={reset}>{t("Filtreleri sıfırla","Reset filters")}</button>
       </div>}
-      <div className={styles.resultBar}><span role="status">{reviewing?chosen.length+" seçili hareket":matches.length+" hareket"}{activeIndex>=0&&!reviewing&&matches[activeIndex]&&<span className={styles.srOnly}> · {matches[activeIndex].name}</span>}</span>
-        {reviewing?<button type="button" className={styles.backButton} onClick={returnToBrowse}>← Kütüphaneye dön</button>:<div>{(query||group||equipment||scope!=="all"||includeSecondary)&&<button type="button" onClick={reset}>Temizle</button>}{multi&&!desktopQueue&&<button type="button" className={styles.reviewLink} onClick={showQueue}>Seçimler ({chosen.length})</button>}{wide&&<span className={styles.shortcutHint}>↑↓ · Enter</span>}</div>}
+      <div className={styles.resultBar}><span role="status">{reviewing?chosen.length+t(" seçili hareket"," selected exercises"):matches.length+t(" hareket"," exercises")}{activeIndex>=0&&!reviewing&&matches[activeIndex]&&<span className={styles.srOnly}> · {matches[activeIndex].name}</span>}</span>
+        {reviewing?<button type="button" className={styles.backButton} onClick={returnToBrowse}>{t("← Kütüphaneye dön","← Back to library")}</button>:<div>{(query||group||equipment||scope!=="all"||includeSecondary)&&<button type="button" onClick={reset}>{t("Temizle","Clear")}</button>}{multi&&!desktopQueue&&<button type="button" className={styles.reviewLink} onClick={showQueue}>{t("Seçimler (","Selections (")}{chosen.length})</button>}{wide&&<span className={styles.shortcutHint}>↑↓ · Enter</span>}</div>}
       </div>
     </div>
     <div className={(previewOnly||desktopQueue?styles.proLayout:styles.proListLayout)+" "+(previewOnly?styles.previewOpen:"")+(desktopQueue?(" "+styles.desktopQueueLayout):"")}>
@@ -255,25 +261,26 @@ export function Exercise3DLibrary({onSelect,onAddMany,maxSelection=30,currentId}
           {matches.slice(0,limit).map((e,index)=>{
             const isChosen=chosenIds.has(e.id),isCurrent=currentId===e.id,isFavorite=favoriteIds.has(e.id);
             return <div className={styles.proRow} key={e.id} data-selected={isChosen||isCurrent} data-keyboard-active={index===activeIndex}>
-              <button type="button" className={styles.favoriteButton} aria-label={e.name+(isFavorite?" favorilerden çıkar":" favorilere ekle")} aria-pressed={isFavorite} onClick={()=>toggleFavorite(e)}>{isFavorite?"★":"☆"}</button>
-              <button type="button" className={styles.proName} aria-pressed={multi?isChosen:picker?isCurrent:preview?.id===e.id} disabled={multi&&!isChosen&&chosen.length>=maxSelection} onClick={()=>select(e)}><strong>{e.name}</strong><small>{e.muscles.slice(0,3).map(m=>muscleNames[m.name]||m.name).join(" · ")}{isCurrent?" · Seçili":""}</small></button>
-              {picker?<><button type="button" className={styles.proPreviewButton} aria-label={e.name+" 3D önizleme"} aria-pressed={preview?.id===e.id} onPointerEnter={ev=>{if(ev.pointerType==="mouse")focusPreview(e);}} onPointerLeave={clearHover} onFocus={()=>focusPreview(e)} onBlur={clearHover} onClick={()=>openPreview(e)}>3D</button><button type="button" className={styles.proSelectButton} aria-label={e.name+(isChosen?" seçimini kaldır":" seç")} aria-pressed={multi?isChosen:undefined} disabled={multi&&!isChosen&&chosen.length>=maxSelection} onClick={()=>select(e)}><Icon name={isChosen?"check":"plus"} width={20} height={20}/></button></>:<button type="button" className={styles.proPreviewButton} aria-label={e.name+" 3D önizleme"} onPointerEnter={ev=>{if(ev.pointerType==="mouse")focusPreview(e);}} onPointerLeave={clearHover} onClick={()=>openPreview(e)}>3D</button>}
+              <button type="button" className={styles.favoriteButton} aria-label={e.name+(isFavorite?t(" favorilerden çıkar"," remove from favorites"):t(" favorilere ekle"," add to favorites"))} aria-pressed={isFavorite} onClick={()=>toggleFavorite(e)}>{isFavorite?"★":"☆"}</button>
+              <button type="button" className={styles.proName} aria-pressed={multi?isChosen:picker?isCurrent:preview?.id===e.id} disabled={multi&&!isChosen&&chosen.length>=maxSelection} onClick={()=>select(e)}><strong>{e.name}</strong><small>{e.muscles.slice(0,3).map(m=>muscleLabel(m.name)).join(" · ")}{isCurrent?t(" · Seçili"," · Selected"):""}</small></button>
+              {picker?<><button type="button" className={styles.proPreviewButton} aria-label={e.name+t(" 3D önizleme"," 3D preview")} aria-pressed={preview?.id===e.id} onPointerEnter={ev=>{if(ev.pointerType==="mouse")focusPreview(e);}} onPointerLeave={clearHover} onFocus={()=>focusPreview(e)} onBlur={clearHover} onClick={()=>openPreview(e)}>3D</button><button type="button" className={styles.proSelectButton} aria-label={e.name+(isChosen?t(" seçimini kaldır"," deselect"):t(" seç"," select"))} aria-pressed={multi?isChosen:undefined} disabled={multi&&!isChosen&&chosen.length>=maxSelection} onClick={()=>select(e)}><Icon name={isChosen?"check":"plus"} width={20} height={20}/></button></>:<button type="button" className={styles.proPreviewButton} aria-label={e.name+t(" 3D önizleme"," 3D preview")} onPointerEnter={ev=>{if(ev.pointerType==="mouse")focusPreview(e);}} onPointerLeave={clearHover} onClick={()=>openPreview(e)}>3D</button>}
             </div>;
           })}
-          {!matches.length&&<div className={styles.emptyState}><Icon name={scope==="favorites"?"training":"search"} width={32} height={32}/><strong>{scope==="favorites"&&!query&&!group&&!equipment?"Favori hareketin yok.":scope==="recent"&&!query&&!group&&!equipment?"Henüz hareket seçmedin.":"Hareket bulunamadı."}</strong><button type="button" onClick={reset}>Tüm hareketlere dön</button></div>}
-          {matches.length>limit&&<button type="button" className={styles.more} onClick={()=>setLimit(n=>n+PAGE_SIZE)}>Daha fazla göster · {matches.length-limit} kaldı</button>}
+          {!matches.length&&<div className={styles.emptyState}><Icon name={scope==="favorites"?"training":"search"} width={32} height={32}/><strong>{scope==="favorites"&&!query&&!group&&!equipment?t("Favori hareketin yok.","No favorite exercises yet."):scope==="recent"&&!query&&!group&&!equipment?t("Henüz hareket seçmedin.","No exercises selected yet."):t("Hareket bulunamadı.","No exercises found.")}</strong><button type="button" onClick={reset}>{t("Tüm hareketlere dön","Back to all exercises")}</button></div>}
+          {matches.length>limit&&<button type="button" className={styles.more} onClick={()=>setLimit(n=>n+PAGE_SIZE)}>{t("Daha fazla göster · ","Show more · ")}{matches.length-limit}{t(" kaldı"," remaining")}</button>}
         </>}
       </div>
       {desktopQueue&&!preview&&<aside className={styles.desktopQueue}>{queuePanel()}</aside>}
       {preview&&<div className={styles.preview+" "+styles.proPreview} ref={previewRef}>
-        <div className={styles.previewTop}><button type="button" onClick={closePreview}>← Listeye dön</button><button type="button" aria-pressed={favoriteIds.has(preview.id)} onClick={()=>toggleFavorite(preview)}>{favoriteIds.has(preview.id)?"★ Favori":"☆ Favorile"}</button></div>
+        <div className={styles.previewTop}><button type="button" onClick={closePreview}>{t("← Listeye dön","← Back to list")}</button><button type="button" aria-pressed={favoriteIds.has(preview.id)} onClick={()=>toggleFavorite(preview)}>{favoriteIds.has(preview.id)?t("★ Favori","★ Favorite"):t("☆ Favorile","☆ Add favorite")}</button></div>
         <Exercise3DPlayer exercise={preview}/>
-        {picker&&<button type="button" className={styles.selectExercise} disabled={multi&&!chosenIds.has(preview.id)&&chosen.length>=maxSelection} onClick={()=>{select(preview);if(multi)closePreview();}}>{multi&&chosenIds.has(preview.id)?"Seçimi kaldır":multi?"Seç ve listeye dön":"Bu hareketi seç"}</button>}
+        {picker&&<button type="button" className={styles.selectExercise} disabled={multi&&!chosenIds.has(preview.id)&&chosen.length>=maxSelection} onClick={()=>{select(preview);if(multi)closePreview();}}>{multi&&chosenIds.has(preview.id)?t("Seçimi kaldır","Deselect"):multi?t("Seç ve listeye dön","Select and return to list"):t("Bu hareketi seç","Select this exercise")}</button>}
       </div>}
     </div>
     {multi&&<div className={styles.proBatchFooter}>
-      <button type="button" className={styles.queueSummary} aria-pressed={desktopQueue?targetsOpen:reviewing} onClick={()=>{if(desktopQueue){if(preview){closePreview();setTargetsOpen(true);}else setTargetsOpen(v=>!v);}else {setReview(v=>!v);closePreview();}}}><strong>{chosen.length} seçildi</strong><small>{!targetsValid?"Hedefleri kontrol et":reviewing?"Kütüphaneye dön":desktopQueue?"Hedefleri düzenle":"Sıra ve hedefleri düzenle"}</small></button>
-      <button type="button" disabled={!chosen.length||!targetsValid} className={styles.selectExercise} onClick={finish}>{chosen.length} hareketi ekle</button>
+      <button type="button" className={styles.queueSummary} aria-pressed={desktopQueue?targetsOpen:reviewing} onClick={()=>{if(desktopQueue){if(preview){closePreview();setTargetsOpen(true);}else setTargetsOpen(v=>!v);}else {setReview(v=>!v);closePreview();}}}><strong>{chosen.length}{t(" seçildi"," selected")}</strong><small>{!targetsValid?t("Hedefleri kontrol et","Check targets"):reviewing?t("Kütüphaneye dön","Return to library"):desktopQueue?t("Hedefleri düzenle","Edit targets"):t("Sıra ve hedefleri düzenle","Edit order and targets")}</small></button>
+      <button type="button" disabled={!chosen.length||!targetsValid} className={styles.selectExercise} onClick={finish}>{chosen.length}{t(" hareketi ekle"," add exercises")}</button>
     </div>}
   </div>;
 }
+
