@@ -1,0 +1,18 @@
+name: Validate physical-device QA report rules
+on:
+  push:
+    branches: [release/mobile-bilingual-phase3-staging-20261226]
+    paths: ['qa/physical-device-*','qa/test-physical-device-evidence.py','.github/workflows/physical-device-evidence-tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  manual-report-validator-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa
+      - name: Test completeness and negative cases with synthetic reports only
+        run: python3 qa/test-physical-device-evidence.py

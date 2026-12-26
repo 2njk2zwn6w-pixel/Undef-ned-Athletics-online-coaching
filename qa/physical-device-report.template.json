@@ -1,0 +1,64 @@
+{
+  "platform": "",
+  "physical_device": false,
+  "model": "",
+  "os_version": "",
+  "artifact_sha256": "",
+  "source_commit": "",
+  "test_date": "",
+  "delivery_reference": "",
+  "results": {
+    "language_tr_en_persistence": {
+      "status": "blocked",
+      "evidence_reference": ""
+    },
+    "catalog_offline_search_favorites": {
+      "status": "blocked",
+      "evidence_reference": ""
+    },
+    "speech_tr_live": {
+      "status": "blocked",
+      "evidence_reference": ""
+    },
+    "speech_en_live": {
+      "status": "blocked",
+      "evidence_reference": ""
+    },
+    "speech_permission_denied": {
+      "status": "blocked",
+      "evidence_reference": ""
+    },
+    "speech_cancel_background": {
+      "status": "blocked",
+      "evidence_reference": ""
+    },
+    "speech_review_before_execute": {
+      "status": "blocked",
+      "evidence_reference": ""
+    },
+    "speech_unsupported_fallback": {
+      "status": "blocked",
+      "evidence_reference": ""
+    },
+    "rest_notification_locked": {
+      "status": "blocked",
+      "evidence_reference": ""
+    },
+    "rest_timer_background_reset": {
+      "status": "blocked",
+      "evidence_reference": ""
+    },
+    "network_recovery": {
+      "status": "blocked",
+      "evidence_reference": ""
+    },
+    "synthetic_coach_member_access": {
+      "status": "blocked",
+      "evidence_reference": ""
+    },
+    "photo_permissions": {
+      "status": "blocked",
+      "evidence_reference": ""
+    }
+  }
+}

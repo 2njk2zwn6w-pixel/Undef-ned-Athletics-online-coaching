@@ -26,4 +26,4 @@ Run rejection-gate tests without accounts or signing secrets:
 
 `python3 qa/test-store-candidate-preflight.py`
 
-A successful preflight is not App Store or Google Play approval. It does not establish real microphone recognition or final privacy/legal compliance.
+See [physical-device QA](physical-device-qa.md) for the manual real-device checklist and report-completeness gate. A successful preflight is not App Store or Google Play approval. It does not establish real microphone recognition or final privacy/legal compliance.
