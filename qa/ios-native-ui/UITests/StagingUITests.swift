@@ -84,4 +84,27 @@ final class StagingUITests: XCTestCase {
         tapID("voice-run")
         label("catalog-heading","Exercise library")
     }
+    func testVoiceInputReviewAndManualOverride() throws {
+        english()
+        tapID("tab-catalog")
+        tapID("voice-open")
+        tapID("voice-example-3")
+        value("voice-command-input","Start 60 seconds")
+        XCTAssertTrue(e("voice-run").exists,"Example command requires explicit review")
+        // Replacing the pending command must not execute the earlier selection.
+        tapID("voice-example-0")
+        value("voice-command-input","Open exercises")
+        XCTAssertTrue(e("voice-run").exists)
+        tapID("voice-run")
+        label("catalog-heading","Exercise library")
+        // A reopened panel must not retain a command from a finished session.
+        tapID("voice-open")
+        XCTAssertTrue(e("voice-command-input").exists)
+        XCTAssertNotEqual(e("voice-command-input").value as? String,"Open exercises")
+        tapID("voice-example-2")
+        value("voice-command-input","Open favorites")
+        tapID("voice-run")
+        labelContains("catalog-favorites","Favorites")
+        print("PASS explicit command review, example override and reopened panel reset (no live microphone)")
+    }
 }
