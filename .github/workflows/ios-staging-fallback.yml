@@ -1,0 +1,76 @@
+name: iOS staging interaction fallback
+on:
+  push:
+    branches: [qa/mobile-16k-staging-20261226]
+    paths: ['.github/workflows/ios-staging-fallback.yml']
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Existing staging mobile build run ID
+        required: true
+        default: '51855128055'
+permissions:
+  contents: read
+  actions: read
+env:
+  SOURCE_RUN: ${{ inputs.source_run || '51855128055' }}
+jobs:
+  ios-interactions:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: undefined-coaching-ios-simulator
+          path: artifact
+          github-token: ${{ github.token }}
+          run-id: ${{ env.SOURCE_RUN }}
+      - name: Select available Xcode 26 and report simulator runtimes
+        run: |
+          set -euo pipefail
+          XCODE=$(python3 -c 'import glob,re; p=glob.glob("/Applications/Xcode_26*.app"); print(max(p,key=lambda s:tuple(map(int,re.findall(r"[0-9]+",s)))) if p else "")')
+          if [ -n "$XCODE" ]; then
+            echo "DEVELOPER_DIR=$XCODE/Contents/Developer" >> "$GITHUB_ENV"
+            export DEVELOPER_DIR="$XCODE/Contents/Developer"
+          fi
+          xcodebuild -version
+          xcrun simctl list runtimes
+      - name: Install Maestro from official Homebrew tap
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$(/usr/libexec/java_home -v 17+)"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          java -version
+          brew tap mobile-dev-inc/tap
+          if brew help trust >/dev/null 2>&1; then brew trust --formula mobile-dev-inc/tap/maestro; fi
+          brew install mobile-dev-inc/tap/maestro
+          maestro --version
+      - name: Run authored interaction test on staging iPhone simulator
+        run: |
+          set -euo pipefail
+          mkdir -p smoke-output extracted
+          tar -xzf artifact/undefined-coaching-staging-simulator.tar.gz -C extracted
+          APP=$(find extracted -maxdepth 1 -name '*.app' | head -1)
+          test -n "$APP"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist" | grep -Fx com.undefinedathletics.coaching.staging
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d,reverse=True) for x in d[k] if x["name"].startswith("iPhone") and x.get("isAvailable")))')
+          xcrun simctl list devices available -j > smoke-output/simulator-devices.json
+          echo "$UDID" > smoke-output/simulator-id.txt
+          xcrun simctl boot "$UDID"
+          trap 'xcrun simctl io "$UDID" screenshot smoke-output/final.png || true; xcrun simctl shutdown "$UDID" || true' EXIT
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
+          xcrun simctl install "$UDID" "$APP"
+          maestro --device "$UDID" test --format JUNIT --output smoke-output/ios-results.xml --test-output-dir smoke-output/maestro qa/ios-interactions.yml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-staging-interaction-fallback-evidence
+          path: smoke-output
+          if-no-files-found: warn
