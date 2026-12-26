@@ -17,7 +17,7 @@ jobs:
           fetch-depth: 1
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 17875558070
+          name: undefined-coaching-ios-simulator
           run-id: 51855128055
           github-token: ${{ github.token }}
           path: staging-artifact
@@ -39,13 +39,10 @@ jobs:
           trap 'xcrun simctl io "$UDID" screenshot smoke-output/final.png || true; xcrun simctl shutdown "$UDID" || true' EXIT
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
-          APP=$(find staging-artifact -type d -name "*.app" -print -quit)
-          if [[ -z "$APP" ]]; then
-            ZIP=$(find staging-artifact -name "*.zip" -print -quit)
-            test -n "$ZIP"
-            ditto -x -k "$ZIP" staging-artifact/unpacked
-            APP=$(find staging-artifact/unpacked -type d -name "*.app" -print -quit)
-          fi
+          mkdir -p staging-artifact/unpacked
+          test -s staging-artifact/undefined-coaching-staging-simulator.tar.gz
+          tar -xzf staging-artifact/undefined-coaching-staging-simulator.tar.gz -C staging-artifact/unpacked
+          APP=$(find staging-artifact/unpacked -maxdepth 1 -type d -name "*.app" -print -quit)
           test -n "$APP"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")" = com.undefinedathletics.coaching.staging
           xcrun simctl install "$UDID" "$APP"
