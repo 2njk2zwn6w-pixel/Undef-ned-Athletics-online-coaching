@@ -43,3 +43,20 @@ test('web/native locale bridge validates the origin, schema and only allows Turk
  const injected=webLanguageScript('tr',STAGING_ORIGIN);
  assert.ok(injected.includes(WEB_LANGUAGE_KEY));assert.ok(injected.includes(STAGING_ORIGIN));assert.ok(injected.includes('window.location.origin'));
 });
+
+test('locale bridge skips duplicate storage writes and events after the page has synchronized',()=>{
+ const vm=require('node:vm');
+ const {webLanguageScript,WEB_LANGUAGE_KEY}=require('../src/language.ts');
+ const {STAGING_ORIGIN}=require('../src/security.ts');
+ const state=new Map([[WEB_LANGUAGE_KEY,'tr']]);
+ let writes=0,events=0;
+ const document={documentElement:{lang:'tr'}};
+ const window={location:{origin:STAGING_ORIGIN},localStorage:{getItem:key=>state.get(key)??null,setItem:(key,value)=>{writes++;state.set(key,value)}},dispatchEvent:event=>{assert.equal(event.type,'ua-language');events++}};
+ const context={window,document,Event:class{constructor(type){this.type=type}}};
+ const inject=lang=>vm.runInNewContext(webLanguageScript(lang,STAGING_ORIGIN),context);
+ inject('tr');assert.equal(writes,0);assert.equal(events,0);
+ inject('en');assert.equal(writes,1);assert.equal(events,1);assert.equal(state.get(WEB_LANGUAGE_KEY),'en');
+ inject('en');assert.equal(writes,1);assert.equal(events,2); // notify until document confirms language
+ document.documentElement.lang='en';inject('en');assert.equal(writes,1);assert.equal(events,2);
+ window.location.origin='https://untrusted.example';inject('tr');assert.equal(writes,1);assert.equal(events,2);
+});

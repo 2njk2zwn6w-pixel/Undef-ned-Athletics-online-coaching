@@ -13,7 +13,7 @@ export function speechLocale(language: Language): 'tr-TR' | 'en-US' {
 export const WEB_LANGUAGE_KEY = 'undefined-coaching.staging.web-language.v1';
 export function webLanguageScript(language:Language,origin:string):string {
  const value=readLanguage(language);
- return `(function(){try{if(window.location.origin===${JSON.stringify(origin)}){window.localStorage.setItem(${JSON.stringify(WEB_LANGUAGE_KEY)},${JSON.stringify(value)});window.dispatchEvent(new Event("ua-language"));}}catch(e){}})();true;`;
+ return `(function(){try{if(window.location.origin===${JSON.stringify(origin)}){var key=${JSON.stringify(WEB_LANGUAGE_KEY)},value=${JSON.stringify(value)},changed=window.localStorage.getItem(key)!==value;if(changed)window.localStorage.setItem(key,value);if(changed||document.documentElement.lang!==value)window.dispatchEvent(new Event("ua-language"));}}catch(e){}})();true;`;
 }
 export function readWebLanguageMessage(raw:unknown,url:unknown,origin:string):Language|null{
  if(typeof raw!=='string'||raw.length>100||typeof url!=='string')return null;
