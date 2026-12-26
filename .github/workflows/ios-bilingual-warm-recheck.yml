@@ -1,0 +1,72 @@
+name: iOS bilingual commands and persistence focused recheck (exact staging archive)
+on:
+  push:
+    branches: [release/mobile-bilingual-phase3-staging-20261226]
+    paths: ['qa/ios-bilingual-warm-tests.swift','.github/workflows/ios-bilingual-warm-recheck.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ios-native-ui:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: undefined-coaching-ios-simulator
+          path: staging-artifact
+          run-id: 51915780386
+          github-token: ${{ github.token }}
+      - name: Prepare native UI test project
+        shell: bash
+        run: |
+          set -euo pipefail
+          XCODE=$(python3 -c 'import glob,re; p=[(tuple(map(int,re.findall(r"\d+",x.split("Xcode_")[-1]))),x) for x in glob.glob("/Applications/Xcode_*.app")]; print(max((v,x) for v,x in p if v >= (26,4))[1])')
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          brew install xcodegen
+          cp qa/ios-bilingual-warm-tests.swift qa/ios-native-ui/UITests/StagingUITests.swift
+          (cd qa/ios-native-ui && xcodegen generate)
+      - name: Execute iOS staging app UI tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p smoke-output
+          xcrun simctl list devices available -j > smoke-output/devices.json
+          UDID=$(python3 -c 'import json; d=json.load(open("smoke-output/devices.json"))["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone") and x["isAvailable"]))')
+          cleanup() {
+            xcrun simctl io "$UDID" screenshot smoke-output/final.png || true
+            xcrun simctl spawn "$UDID" launchctl list > smoke-output/final-processes.txt || true
+            xcrun simctl shutdown "$UDID" || true
+          }
+          trap cleanup EXIT
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          mkdir -p staging-artifact/unpacked
+          test -s staging-artifact/undefined-coaching-staging-simulator.tar.gz
+          tar -xzf staging-artifact/undefined-coaching-staging-simulator.tar.gz -C staging-artifact/unpacked
+          APP=$(find staging-artifact/unpacked -maxdepth 1 -type d -name "*.app" -print -quit)
+          test -n "$APP"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")" = com.undefinedathletics.coaching.staging
+          echo '8f8afe746ebf447a692911a3091ac427a30bfc0c1a86b779a605c3eb37f0767d  staging-artifact/undefined-coaching-staging-simulator.tar.gz' | shasum -a 256 -c -
+          # Compile the harness first, then cold-launch the tested binary just before the UI session.
+          xcodebuild -project qa/ios-native-ui/StagingUITestHarness.xcodeproj -scheme StagingUITestHarness -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/ua-native-ui" -parallel-testing-enabled NO build-for-testing 2>&1 | tee smoke-output/build-for-testing.log
+          xcrun simctl install "$UDID" "$APP"
+          # Keep the real app running; XCTest attaches instead of immediately terminating it.
+          xcrun simctl launch "$UDID" com.undefinedathletics.coaching.staging | tee smoke-output/prewarm.log
+          sleep 20
+          xcrun simctl io "$UDID" screenshot smoke-output/prewarm.png
+          xcrun simctl spawn "$UDID" launchctl list > smoke-output/prewarm-processes.txt
+          grep -F com.undefinedathletics.coaching.staging smoke-output/prewarm-processes.txt
+          xcodebuild -project qa/ios-native-ui/StagingUITestHarness.xcodeproj -scheme StagingUITestHarness -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/ua-native-ui" -resultBundlePath "$PWD/smoke-output/NativeUITest.xcresult" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 -only-testing:StagingUITests/StagingUITests/testBilingualCommandsAndPersistence test-without-building 2>&1 | tee smoke-output/xcodebuild.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-native-bilingual-warm-recheck
+          path: smoke-output/
+          retention-days: 14
