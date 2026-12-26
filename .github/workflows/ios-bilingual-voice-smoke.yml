@@ -1,0 +1,71 @@
+name: iOS bilingual voice command QA
+on:
+  push:
+    branches: [release/mobile-bilingual-voice-staging-20261226]
+    paths: ['.github/workflows/ios-bilingual-voice-smoke.yml', 'qa/ios-native-ui/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  wait-for-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - name: Wait for enhanced iOS artifact without reserving macOS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 180); do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/51913361399/artifacts" --jq '.artifacts[].name' | grep -Fx undefined-coaching-ios-simulator; then exit 0; fi
+            test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/51913361399" --jq '.status')" != completed || exit 1
+            sleep 10
+          done
+          exit 1
+  ios-native-ui:
+    needs: wait-for-candidate
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: undefined-coaching-ios-simulator
+          run-id: 51913361399
+          github-token: ${{ github.token }}
+          path: staging-artifact
+      - name: Prepare native UI test project
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -d /Applications/Xcode_26.3.app ]]; then sudo xcode-select -s /Applications/Xcode_26.3.app; fi
+          xcodebuild -version
+          brew install xcodegen
+          (cd qa/ios-native-ui && xcodegen generate)
+      - name: Execute iOS staging app UI tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p smoke-output
+          xcrun simctl list devices available -j > smoke-output/devices.json
+          UDID=$(python3 -c 'import json; d=json.load(open("smoke-output/devices.json"))["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone") and x["isAvailable"]))')
+          trap 'xcrun simctl io "$UDID" screenshot smoke-output/final.png || true; xcrun simctl shutdown "$UDID" || true' EXIT
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          mkdir -p staging-artifact/unpacked
+          test -s staging-artifact/undefined-coaching-staging-simulator.tar.gz
+          tar -xzf staging-artifact/undefined-coaching-staging-simulator.tar.gz -C staging-artifact/unpacked
+          APP=$(find staging-artifact/unpacked -maxdepth 1 -type d -name "*.app" -print -quit)
+          test -n "$APP"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")" = com.undefinedathletics.coaching.staging
+          xcrun simctl install "$UDID" "$APP"
+          xcodebuild -project qa/ios-native-ui/StagingUITestHarness.xcodeproj -scheme StagingUITestHarness -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/ua-native-ui" -resultBundlePath "$PWD/smoke-output/NativeUITest.xcresult" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 test 2>&1 | tee smoke-output/xcodebuild.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-native-bilingual-voice-evidence
+          path: smoke-output/
+          retention-days: 14
