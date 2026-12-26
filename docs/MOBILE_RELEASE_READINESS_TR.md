@@ -52,7 +52,7 @@ Bu bölüm yukarıdaki ilk test tarihlerindeki durumları günceller. Testler i�
 | iOS simülatör açılışı | Başarılı: [51855161296](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51855161296). |
 | iOS katalog etkileşimi | Katalog sekmesi ve 680 hareket görünümü doğrulandı; HID arama alanına girdi veremedi ve tam otomasyon başarısız: [51907990653](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51907990653). Arama/favori/sayaç/izin/hesap denemeleri başarılı sayılmaz. |
 | iOS yerel XCUITest | Bağımsız arama/favoriler, sayaç/izin reddi, hesap kontrolleri için test kodu eklendi: [51911862692](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51911862692). Sonuç bekleniyor. İzin verilmesi ve teslimat ayrı doğrulanacak. |
-| WebKit mobil/tablet/masaüstü etkileşimleri | QA dalına 6 ekran × 10 kontrol eklendi. Form gönderimi/gerçek veri yok, yazma istekleri engellenir. CI sonucu bekleniyor; fiziksel Safari testi değildir. |
+| WebKit mobil/tablet/masaüstü etkileşimleri | 60/60 başarılı: 6 ekran × 10 kontrol, 320–1440 px, girişte şifre görünürlüğü, sporcu/koç/kayıt geçişi, şifre kurtarma ve geçersiz reset, gizlilik/hesap silme bağlantıları, taşma ve JS hatası kontrolü. [51912051609](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51912051609). Form gönderimi veya gerçek veri yok, yazma istekleri engellenir. Fiziksel Safari/WKWebView testi değildir. |
 | Web staging kalite kapısı | Güncellenmiş 158/158 test; halka açık test sayfaları ve sentetik Auth/RLS kontrolleri production'a erişmeden yürütüldü. |
 | Fotoğraf depolama | 18/18 sentetik storage testleri başarılı; anlık CDN invalidasyonu garantilenmez. |
 
