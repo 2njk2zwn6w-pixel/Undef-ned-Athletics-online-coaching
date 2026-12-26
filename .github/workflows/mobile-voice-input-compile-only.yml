@@ -1,0 +1,230 @@
+name: Staging compile and on-runner iOS UI QA (no binary uploads)
+on:
+  push:
+    branches: [qa/mobile-voice-input-staging-20261226]
+    paths: ['.github/workflows/mobile-voice-input-compile-only.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=moderate
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx expo install --check
+      - run: node -e 'require("@expo/fingerprint").createFingerprintAsync(process.cwd()).then(x=>console.log(x.hash)).catch(e=>{console.error(e);process.exit(1)})'
+      - run: npm run bundle
+  android-test-apk:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+      - run: sdkmanager --version
+      - run: ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon
+        working-directory: mobile/android
+      - name: Verify package identity and signing
+        run: |
+          set -eu
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          "$TOOLS/aapt" dump badging "$APK" > apk-badging.txt
+          grep -F "package: name='com.undefinedathletics.coaching.staging'" apk-badging.txt
+          grep -F "targetSdkVersion:'36'" apk-badging.txt
+          "$TOOLS/aapt" dump permissions "$APK" > apk-permissions.txt
+          grep -F 'android.permission.POST_NOTIFICATIONS' apk-permissions.txt
+          grep -F 'android.permission.RECORD_AUDIO' apk-permissions.txt
+          grep -F 'UA_NATIVE_VOICE_ONLY' node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebChromeClient.java
+          if grep -E 'android.permission.(ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|SCHEDULE_EXACT_ALARM|USE_EXACT_ALARM)|com.google.android.c2dm.permission.RECEIVE' apk-permissions.txt; then exit 1; fi
+          "$TOOLS/apksigner" verify --print-certs "$APK"
+          unzip -l android/app/build/outputs/bundle/release/app-release.aab | grep -F 'base/manifest/AndroidManifest.xml'
+          python3 -c 'import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); assert any(b"UndefinedVoiceModule" in z.read(n) for n in z.namelist() if n.endswith(".dex")), "native speech module not linked"' "$APK"
+      - name: Verify alignment of temporary outputs (not retained)
+        run: |
+          set -euo pipefail
+          python3 ../qa/android-page-alignment.py android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/bundle/release/app-release.aab
+          sha256sum android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/bundle/release/app-release.aab
+  ios-simulator:
+    needs: validate
+    runs-on: macos-26
+    timeout-minutes: 70
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: Select compatible Xcode (26.4 or newer)
+        run: |
+          set -eu
+          XCODE=$(python3 -c 'import glob,re; p=[(tuple(map(int,re.findall(r"\d+",x.split("Xcode_")[-1]))),x) for x in glob.glob("/Applications/Xcode_*.app")]; print(max((v,x) for v,x in p if v >= (26,4))[1])')
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+      - run: npx expo prebuild --platform ios --no-install
+      - name: Verify local-only iOS notification entitlements
+        run: |
+          set -eu
+          test -f ios/UndefinedCoachingTEST/UndefinedCoachingTEST.entitlements
+          if grep -q 'aps-environment' ios/UndefinedCoachingTEST/UndefinedCoachingTEST.entitlements; then exit 1; fi
+      - run: pod install
+        working-directory: mobile/ios
+      - run: |
+          set -eu
+          WS=$(find . -maxdepth 1 -name '*.xcworkspace' | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+        working-directory: mobile/ios
+      - name: Package simulator app preserving file modes
+        run: |
+          set -eu
+          APP=$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
+          test -n "$APP"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist" | grep -Fx 'com.undefinedathletics.coaching.staging'
+          python3 -c 'import plistlib,sys; from pathlib import Path; p=Path(sys.argv[1]); d=plistlib.loads((p/"PrivacyInfo.xcprivacy").read_bytes()); expected={"NSPrivacyCollectedDataType"+x for x in ("Name","EmailAddress","UserID","Health","Fitness","PhotosorVideos","EmailsOrTextMessages","OtherUserContent","GameplayContent")}; rows=d["NSPrivacyCollectedDataTypes"]; assert expected.issubset({r["NSPrivacyCollectedDataType"] for r in rows}); assert not d["NSPrivacyTracking"]; assert all(r["NSPrivacyCollectedDataTypeLinked"] and not r["NSPrivacyCollectedDataTypeTracking"] and "NSPrivacyCollectedDataTypePurposeAppFunctionality" in r["NSPrivacyCollectedDataTypePurposes"] for r in rows if r["NSPrivacyCollectedDataType"] in expected); print("PASS bundled iOS privacy declaration draft")' "$APP"
+          /usr/libexec/PlistBuddy -c 'Print NSMicrophoneUsageDescription' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print NSSpeechRecognitionUsageDescription' "$APP/Info.plist"
+          EXEC=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")
+          python3 -c 'import sys; assert b"UndefinedVoiceModule" in open(sys.argv[1],"rb").read(), "native speech module not linked"' "$APP/$EXEC"
+          tar -czf undefined-coaching-staging-simulator.tar.gz -C "$(dirname "$APP")" "$(basename "$APP")"
+        working-directory: mobile/ios
+
+      - name: Prepare native UI test project
+        shell: bash
+        working-directory: .
+        run: |
+          set -euo pipefail
+          XCODE=$(python3 -c 'import glob,re; p=[(tuple(map(int,re.findall(r"\d+",x.split("Xcode_")[-1]))),x) for x in glob.glob("/Applications/Xcode_*.app")]; print(max((v,x) for v,x in p if v >= (26,4))[1])')
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          brew install xcodegen
+          (cd qa/ios-native-ui && xcodegen generate)
+      - name: Execute iOS staging app UI tests
+        shell: bash
+        working-directory: .
+        run: |
+          set -euo pipefail
+          mkdir -p smoke-output
+          xcrun simctl list devices available -j > smoke-output/devices.json
+          UDID=$(python3 -c 'import json; d=json.load(open("smoke-output/devices.json"))["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone") and x["isAvailable"]))')
+          trap 'xcrun simctl io "$UDID" screenshot smoke-output/final.png || true; xcrun simctl shutdown "$UDID" || true' EXIT
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          mkdir -p staging-artifact/unpacked
+          test -s mobile/ios/undefined-coaching-staging-simulator.tar.gz
+          tar -xzf mobile/ios/undefined-coaching-staging-simulator.tar.gz -C staging-artifact/unpacked
+          APP=$(find staging-artifact/unpacked -maxdepth 1 -type d -name "*.app" -print -quit)
+          test -n "$APP"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")" = com.undefinedathletics.coaching.staging
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" com.undefinedathletics.coaching.staging
+          sleep 8
+          xcrun simctl terminate "$UDID" com.undefinedathletics.coaching.staging
+          xcodebuild -project qa/ios-native-ui/StagingUITestHarness.xcodeproj -scheme StagingUITestHarness -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/ua-native-ui" -resultBundlePath "$PWD/smoke-output/NativeUITest.xcresult" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 test 2>&1 | tee smoke-output/xcodebuild.log
+  ios-device-target:
+    needs: validate
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: mobile
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install exact candidate dependencies
+        run: npm ci
+      - name: Configure Xcode and native project
+        run: |
+          set -euo pipefail
+          XCODE=$(python3 -c 'import glob,re; p=[(tuple(map(int,re.findall(r"\d+",x.split("Xcode_")[-1]))),x) for x in glob.glob("/Applications/Xcode_*.app")]; print(max((v,x) for v,x in p if v >= (26,4))[1])')
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          npx expo prebuild --platform ios --no-install
+          test -f ios/UndefinedCoachingTEST/UndefinedCoachingTEST.entitlements
+          if grep -q 'aps-environment' ios/UndefinedCoachingTEST/UndefinedCoachingTEST.entitlements; then exit 1; fi
+          cd ios
+          pod install
+      - name: Compile a real iphoneos arm64 target without signing credentials
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/device-evidence"
+          git rev-parse HEAD | tee "$GITHUB_WORKSPACE/device-evidence/source-commit.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd ios
+          WS=$(find . -maxdepth 1 -name '*.xcworkspace' | head -1)
+          test -n "$WS"
+          SCHEME=$(basename "$WS" .xcworkspace)
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee "$GITHUB_WORKSPACE/device-evidence/device-build.log"
+      - name: Verify real-device platform, native speech and staging isolation
+        run: |
+          set -euo pipefail
+          cd ios
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          test -n "$APP"
+          EXEC=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")
+          xcrun lipo -archs "$APP/$EXEC" | tee "$GITHUB_WORKSPACE/device-evidence/architectures.txt"
+          test "$(xcrun lipo -archs "$APP/$EXEC")" = arm64
+          xcrun vtool -show-build "$APP/$EXEC" | tee "$GITHUB_WORKSPACE/device-evidence/macho-platform.txt"
+          grep -Eq 'platform[[:space:]]+IOS$' "$GITHUB_WORKSPACE/device-evidence/macho-platform.txt"
+          python3 - "$APP" "$EXEC" <<'PY' | tee "$GITHUB_WORKSPACE/device-evidence/device-policy.log"
+          import plistlib,sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          info=plistlib.loads((p/"Info.plist").read_bytes())
+          assert info["CFBundleIdentifier"]=="com.undefinedathletics.coaching.staging"
+          assert info["CFBundleSupportedPlatforms"]==["iPhoneOS"]
+          assert all(info.get(x) for x in ("NSMicrophoneUsageDescription","NSSpeechRecognitionUsageDescription","NSCameraUsageDescription","NSPhotoLibraryUsageDescription"))
+          assert b"UndefinedVoiceModule" in (p/sys.argv[2]).read_bytes()
+          bundle=(p/"main.jsbundle").read_bytes()
+          assert b"https://undef-ned-athletics-online-coaching-staging.up.railway.app" in bundle
+          assert (p/"PrivacyInfo.xcprivacy").is_file()
+          assert not plistlib.loads((p/"PrivacyInfo.xcprivacy").read_bytes())["NSPrivacyTracking"]
+          assert not (p/"embedded.mobileprovision").exists()
+          print("PASS iPhoneOS device target, arm64 native voice linkage, staging origin, permissions and no embedded provisioning")
+          print("Not installable or store-ready: requires separately authorized device signing and physical tests.")
+          PY
+          tar -czf "$GITHUB_WORKSPACE/device-evidence/undefined-coaching-staging-iphoneos-UNSIGNED-NOT-INSTALLABLE.tar.gz" -C "$(dirname "$APP")" "$(basename "$APP")"
+          cd "$GITHUB_WORKSPACE/device-evidence"
+          shasum -a 256 undefined-coaching-staging-iphoneos-UNSIGNED-NOT-INSTALLABLE.tar.gz > sha256.txt
