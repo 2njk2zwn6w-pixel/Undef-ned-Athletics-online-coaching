@@ -108,6 +108,55 @@ def verify_review_and_override():
     expect_id("catalog-count","680 exercises")
     print("PASS explicit review, example replacement, cancel and fresh panel; timer unchanged",flush=True)
 
+def wait_default_network(connected,timeout=50):
+    """Require actual Android default-network state, not just a successful svc call."""
+    end=time.monotonic()+timeout
+    last="unreadable"
+    while time.monotonic()<end:
+        try:
+            report=adb("shell","dumpsys","connectivity",timeout=12)
+            match=re.search(r"(?m)^\s*Active default network:\s*(\S+)\s*$",report)
+            if match:
+                last=match.group(1).lower()
+                if connected and last.isdecimal() and int(last)>0:
+                    return
+                if not connected and last in ("none","null"):
+                    return
+        except subprocess.SubprocessError:
+            pass
+        time.sleep(1)
+    raise RuntimeError(f"Default network did not become {'connected' if connected else 'disconnected'} (last: {last})")
+
+def verify_offline_catalog():
+    """Disposable emulator only; always restore both radios even after failed assertions."""
+    assert adb("shell","getprop","ro.kernel.qemu").strip()=="1"
+    try:
+        adb("shell","svc","wifi","disable")
+        adb("shell","svc","data","disable")
+        wait_default_network(False)
+        smoke.snapshot("en-catalog")
+        command(1,"Search for Barbell Squat")
+        # The app normalizes search text to lowercase; exercise identity and visible title are unchanged.
+        expect_id("catalog-search","barbell squat");expect_id("catalog-favorite-barbell-squat","Barbell Squat add to favorites")
+        tap_id("catalog-favorite-barbell-squat");expect_id("catalog-favorite-barbell-squat","Barbell Squat remove from favorites")
+        command(2,"Open favorites")
+        expect_id("catalog-count","1 exercise");expect_id("catalog-favorite-barbell-squat","Barbell Squat remove from favorites")
+        tap_id("catalog-all");expect_id("catalog-count","680 exercises")
+        print("PASS command search, exact favorite identity and favorites collection",flush=True)
+        print("PASS offline catalog, search, favorite and selection",flush=True)
+    finally:
+        errors=[]
+        for radio in ("wifi","data"):
+            try:
+                adb("shell","svc",radio,"enable",timeout=20)
+            except subprocess.SubprocessError as exc:
+                errors.append(f"{radio}: {type(exc).__name__}")
+        if errors:
+            raise RuntimeError("Failed to restore emulator network: "+", ".join(errors))
+        wait_default_network(True)
+    expect_id("catalog-count","680 exercises")
+    print("PASS default network restored; native catalog remains accessible",flush=True)
+
 def main():
     global language
     assert adb("shell","getprop","ro.kernel.qemu").strip()=="1"
@@ -116,15 +165,7 @@ def main():
     switch_language("Dil: Türkçe. English seç","Language: English. Select Turkish")
     expect_id("tab-coach","Coaching");expect_id("tab-catalog","Exercises")
     tap_id("tab-catalog");expect_id("catalog-heading","Exercise library");expect_id("catalog-count","680 exercises")
-    smoke.snapshot("en-catalog")
-    command(1,"Search for Barbell Squat")
-    # The app normalizes search text to lowercase; exercise identity and visible title are unchanged.
-    expect_id("catalog-search","barbell squat");expect_id("catalog-favorite-barbell-squat","Barbell Squat add to favorites")
-    tap_id("catalog-favorite-barbell-squat");expect_id("catalog-favorite-barbell-squat","Barbell Squat remove from favorites")
-    command(2,"Open favorites")
-    expect_id("catalog-count","1 exercise");expect_id("catalog-favorite-barbell-squat","Barbell Squat remove from favorites")
-    tap_id("catalog-all");expect_id("catalog-count","680 exercises")
-    print("PASS command search, exact favorite identity and favorites collection",flush=True)
+    verify_offline_catalog()
     verify_review_and_override()
     command(3,"Start 60 seconds")
     expect_id("timer-heading","Rest timer");expect_id("timer-status","Timer running")
