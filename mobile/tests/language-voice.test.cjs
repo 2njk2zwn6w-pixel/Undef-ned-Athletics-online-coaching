@@ -34,3 +34,12 @@ test('voice build declares explicit microphone permission only and rejects WebVi
  assert.equal(denyWebViewMicrophone(output),output);
  assert.throws(()=>denyWebViewMicrophone('unknown handler'),/review microphone isolation/);
 });
+test('web/native locale bridge validates the origin, schema and only allows Turkish/English',()=>{
+ const {readWebLanguageMessage,webLanguageScript,WEB_LANGUAGE_KEY}=require('../src/language.ts');
+ const {STAGING_ORIGIN}=require('../src/security.ts');
+ const msg=JSON.stringify({type:'ua-language',language:'en'});
+ assert.equal(readWebLanguageMessage(msg,STAGING_ORIGIN+'/login',STAGING_ORIGIN),'en');
+ for(const [raw,url] of [[msg,'https://evil.example'],[msg,STAGING_ORIGIN+'.evil.example'],['{"type":"ua-language","language":"es"}',STAGING_ORIGIN],['{"type":"voice","language":"en"}',STAGING_ORIGIN],['{"type":"ua-language","language":"en","command":"delete"}',STAGING_ORIGIN]])assert.equal(readWebLanguageMessage(raw,url,STAGING_ORIGIN),null);
+ const injected=webLanguageScript('tr',STAGING_ORIGIN);
+ assert.ok(injected.includes(WEB_LANGUAGE_KEY));assert.ok(injected.includes(STAGING_ORIGIN));assert.ok(injected.includes('window.location.origin'));
+});
