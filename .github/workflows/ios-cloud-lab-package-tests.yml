@@ -1,0 +1,17 @@
+name: Validate unsigned iPhoneOS lab packaging rules
+on:
+  push:
+    branches: [release/mobile-bilingual-phase3-staging-20261226]
+    paths: ['qa/ios-cloud-lab-package.py','qa/test-ios-cloud-lab-package.py','.github/workflows/ios-cloud-lab-package-tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lab-package-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa
+      - run: python3 qa/test-ios-cloud-lab-package.py
