@@ -58,3 +58,13 @@ Bu bölüm yukarıdaki ilk test tarihlerindeki durumları günceller. Testler i�
 | Fotoğraf depolama | 18/18 sentetik storage testleri başarılı; anlık CDN invalidasyonu garantilenmez. |
 
 **Yayın kararı: BEKLE.** Tam iOS etkileşimleri, fiziksel cihazlar ve gerçek WebView oturum/e-posta/kamera akışları; nihai hesap silme operatör süreci ve koç devri; onaylı gerçek gizlilik/destek bilgileri; üretim konfigürasyonu ve imzalı sürümler henüz yok. Mağaza hesabı açılmadan ve kullanıcı üretim geçişini onaylamadan yayın yapılmaz.
+
+
+## Yeni staging mobil UX adayı — 26.12.2026
+`a62ec7a8f0cd5fb8c480e3ff6ba45835d0172540` (release/mobile-staging-build-20261226) yalnızca mobil test kabuğunda değişiklik içerir.
+- Native sekmeler ve katalog/sayaç/hesap kontrolleri için kararlı testID, açık erişilebilirlik etiketleri ve görünmeyen sekmelerin ekran okuyucudan gizlenmesi.
+- Aramayı tek dokunuşla temizleme, klavyeden arama tamamlayınca kapatma, 44+ dp filtreler, hesap panelinde kaydırma ve büyük yazı desteği için düzen.
+- Görsel sayaç arka planda ve sıfıra ulaştığında durdurulur; geri dönüldüğünde mutlak deadline ile hesaplanır. iOS bildirim açıklaması Android pil ayarı metninden ayrıldı.
+- Aynı native hesap kısayoluna tekrar dokunulduğunda WebView hedefe yeniden yüklenir.
+- [51912620157](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51912620157) TypeScript, test, JS bundle ve Android/iOS derlemeleri başlatıldı. Önceki cihaz/geçerlilik kanıtları eski SHA'ya aittir; yeni binary doğrudan geçti işaretlenmeyecek. Yeni cihaz smoke, bildirim ve erişilebilirlik testleri gereklidir.
+- Canlı sürüm, gerçek kullanıcı kayıtları, veritabanı ve katalog eşlemesi değiştirilmedi.
