@@ -64,6 +64,50 @@ def command(index,example):
     tap_id("voice-run")
     gone("voice-run")
 
+def verify_review_and_override():
+    """Example selection is a draft, cancellation and reopening must discard it."""
+    open_voice()
+    tap_id("voice-example-3")
+    expect_id("voice-command-input","Start 60 seconds")
+    expect_id("voice-run","Run command")
+    # Replace the pending timer command before execution.
+    tap_id("voice-example-2")
+    expect_id("voice-command-input","Open favorites")
+    expect_id("voice-run","Run command")
+    tap_id("voice-run")
+    gone("voice-run")
+    expect_id("catalog-count","1 exercise")
+
+    open_voice()
+    # Android can expose the placeholder instead of an empty value. Reject the
+    # previous draft explicitly without depending on placeholder presentation.
+    find_id("voice-command-input",predicate=lambda n: all(
+        v not in ("Open favorites","Start 60 seconds")
+        for v in (n.get("text",""),n.get("content-desc",""))))
+    tap_id("voice-example-3")
+    expect_id("voice-command-input","Start 60 seconds")
+    expect_id("voice-run","Run command")
+    adb("shell","input","keyevent","4")
+    gone("voice-run")
+    expect_id("catalog-count","1 exercise")
+    tap_id("tab-timer")
+    expect_id("timer-status","Rest between sets")
+    tap_id("tab-catalog")
+
+    open_voice()
+    find_id("voice-command-input",predicate=lambda n: all(
+        v not in ("Open favorites","Start 60 seconds")
+        for v in (n.get("text",""),n.get("content-desc",""))))
+    tap_id("voice-example-0")
+    expect_id("voice-command-input","Open exercises")
+    expect_id("voice-run","Run command")
+    tap_id("voice-run")
+    gone("voice-run")
+    expect_id("catalog-heading","Exercise library")
+    tap_id("catalog-all")
+    expect_id("catalog-count","680 exercises")
+    print("PASS explicit review, example replacement, cancel and fresh panel; timer unchanged",flush=True)
+
 def main():
     global language
     assert adb("shell","getprop","ro.kernel.qemu").strip()=="1"
@@ -81,6 +125,7 @@ def main():
     expect_id("catalog-count","1 exercise");expect_id("catalog-favorite-barbell-squat","Barbell Squat remove from favorites")
     tap_id("catalog-all");expect_id("catalog-count","680 exercises")
     print("PASS command search, exact favorite identity and favorites collection",flush=True)
+    verify_review_and_override()
     command(3,"Start 60 seconds")
     expect_id("timer-heading","Rest timer");expect_id("timer-status","Timer running")
     command(4,"Reset timer")
@@ -121,7 +166,8 @@ def main():
 if __name__=="__main__":
     try:main()
     except Exception:
-        smoke.snapshot("bilingual-failure")
+        try:smoke.snapshot("bilingual-failure")
+        except Exception:pass
         try:(smoke.out/"failure-ui.xml").write_text(smoke.ET.tostring(smoke.dump(),encoding="unicode"))
         except Exception:pass
         raise
