@@ -37,3 +37,32 @@ test('catalog chips, filter reset and dismissable notices have 48 dp minimum tou
   assert.ok(attr(control,'style'),id);
  }
 });
+
+test('interactive control outlines and text have sufficient contrast against native dark surfaces',()=>{
+ let palette;
+ for(const statement of source.statements){
+  if(!ts.isVariableStatement(statement))continue;
+  for(const decl of statement.declarationList.declarations){
+   if(decl.name.getText(source)==='colors')palette=decl.initializer;
+  }
+ }
+ assert.ok(palette&&ts.isObjectLiteralExpression(palette));
+ const colors=Object.fromEntries(palette.properties.map(p=>[p.name.getText(source),p.initializer.text]));
+ function luminance(hex){
+  const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
+  return 0.2126*r+0.7152*g+0.0722*b;
+ }
+ function contrast(a,b){
+  const [low,high]=[luminance(colors[a]),luminance(colors[b])].sort((x,y)=>x-y);
+  return (high+0.05)/(low+0.05);
+ }
+ for(const key of ['voiceInput','clearSearch','alertToggle','input','chip']){
+  const style=prop(styleObject,key).initializer;
+  assert.equal(prop(style,'borderColor').initializer.getText(source),'colors.controlLine',key);
+ }
+ for(const bg of ['bg','surface']){
+  assert.ok(contrast('controlLine',bg)>=3,bg);
+  for(const fg of ['gold','text','muted'])assert.ok(contrast(fg,bg)>=4.5,fg+' on '+bg);
+ }
+ assert.ok(contrast('bg','gold')>=4.5);
+});
