@@ -16,7 +16,7 @@ test('bilingual commands navigate only defined native actions',()=>{
  ['Sayacı sıfırla',{kind:'timer-reset'}],['Reset timer',{kind:'timer-reset'}],
  ['60 saniye başlat',{kind:'timer-start',seconds:60}],['otuz saniye başlat',{kind:'timer-start',seconds:30}],
  ['Start two minutes',{kind:'timer-start',seconds:120}],['Start 90 seconds timer',{kind:'timer-start',seconds:90}],
- ['start timer',{kind:'timer-start'}]])assert.deepEqual(parseVoiceCommand(s),expected,s);
+ ['start timer',{kind:'timer-start'}],['Bench press hareketini bul',{kind:'search',query:'bench press'}],['90 saniyelik dinlenme başlat',{kind:'timer-start',seconds:90}],['iki dakikalık dinlenme başlat',{kind:'timer-start',seconds:120}],['Start a two-minute rest timer',{kind:'timer-start',seconds:120}],['Open my favorites',{kind:'favorites'}]])assert.deepEqual(parseVoiceCommand(s),expected,s);
 });
 test('commands fail closed for account or workout changes, external destinations, and unsupported timers',()=>{
  for(const s of ['delete account','hesabımı sil','delete my exercises','ödeme yap','open https://example.com','search for https://example.com','30 saniye başlat ve hesabımı sil','start 9999 minutes','start -30 seconds','start 17 seconds','constructor','__proto__','a'.repeat(121),null])assert.equal(parseVoiceCommand(s),null,String(s));
