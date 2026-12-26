@@ -1,0 +1,38 @@
+name: StagingUITestHarness
+options:
+  deploymentTarget:
+    iOS: "16.4"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+    CODE_SIGN_IDENTITY: "-"
+targets:
+  Harness:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.undefinedathletics.qa.harness
+        TARGETED_DEVICE_FAMILY: "1"
+  StagingUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Harness
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.undefinedathletics.qa.harness.uitests
+        TEST_TARGET_NAME: Harness
+schemes:
+  StagingUITestHarness:
+    build:
+      targets:
+        Harness: all
+        StagingUITests: [test]
+    test:
+      targets:
+        - StagingUITests
+      gatherCoverageData: false
