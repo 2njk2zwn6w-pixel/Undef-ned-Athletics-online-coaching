@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import {WebLanguageProvider} from "@/lib/coaching/web-language";
 
 export const metadata: Metadata = {
   title: "Undefined Online Coaching",
@@ -16,5 +17,5 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="tr"><body>{children}</body></html>;
+  return <html lang="tr"><body><WebLanguageProvider>{children}</WebLanguageProvider></body></html>;
 }
