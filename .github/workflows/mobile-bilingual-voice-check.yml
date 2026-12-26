@@ -1,0 +1,139 @@
+name: Mobile bilingual and voice staging validation
+on:
+  push:
+    branches: [release/mobile-bilingual-voice-staging-20261226]
+    paths: ['mobile/**', '.github/workflows/mobile-bilingual-voice-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=moderate
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx expo install --check
+      - run: node -e 'require("@expo/fingerprint").createFingerprintAsync(process.cwd()).then(x=>console.log(x.hash)).catch(e=>{console.error(e);process.exit(1)})'
+      - run: npm run bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staging-ios-android-js-bundles
+          path: mobile/dist/
+  android-test-apk:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+      - run: sdkmanager --version
+      - run: ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon
+        working-directory: mobile/android
+      - name: Verify package identity and signing
+        run: |
+          set -eu
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          "$TOOLS/aapt" dump badging "$APK" > apk-badging.txt
+          grep -F "package: name='com.undefinedathletics.coaching.staging'" apk-badging.txt
+          grep -F "targetSdkVersion:'36'" apk-badging.txt
+          "$TOOLS/aapt" dump permissions "$APK" > apk-permissions.txt
+          grep -F 'android.permission.POST_NOTIFICATIONS' apk-permissions.txt
+          grep -F 'android.permission.RECORD_AUDIO' apk-permissions.txt
+          grep -F 'UA_NATIVE_VOICE_ONLY' node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebChromeClient.java
+          if grep -E 'android.permission.(ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|SCHEDULE_EXACT_ALARM|USE_EXACT_ALARM)|com.google.android.c2dm.permission.RECEIVE' apk-permissions.txt; then exit 1; fi
+          "$TOOLS/apksigner" verify --print-certs "$APK"
+          unzip -l android/app/build/outputs/bundle/release/app-release.aab | grep -F 'base/manifest/AndroidManifest.xml'
+          python3 -c 'import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); assert any(b"UndefinedVoiceModule" in z.read(n) for n in z.namelist() if n.endswith(".dex")), "native speech module not linked"' "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: undefined-coaching-staging-test-aab-not-for-store
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: undefined-coaching-staging-test-apk
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+  ios-simulator:
+    needs: validate
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: Select compatible Xcode (26.4 or newer)
+        run: |
+          set -eu
+          XCODE=$(python3 -c 'import glob,re; p=[(tuple(map(int,re.findall(r"\d+",x.split("Xcode_")[-1]))),x) for x in glob.glob("/Applications/Xcode_*.app")]; print(max((v,x) for v,x in p if v >= (26,4))[1])')
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+      - run: npx expo prebuild --platform ios --no-install
+      - name: Verify local-only iOS notification entitlements
+        run: |
+          set -eu
+          test -f ios/UndefinedCoachingTEST/UndefinedCoachingTEST.entitlements
+          if grep -q 'aps-environment' ios/UndefinedCoachingTEST/UndefinedCoachingTEST.entitlements; then exit 1; fi
+      - run: pod install
+        working-directory: mobile/ios
+      - run: |
+          set -eu
+          WS=$(find . -maxdepth 1 -name '*.xcworkspace' | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+        working-directory: mobile/ios
+      - name: Package simulator app preserving file modes
+        run: |
+          set -eu
+          APP=$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
+          test -n "$APP"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist" | grep -Fx 'com.undefinedathletics.coaching.staging'
+          python3 -c 'import plistlib,sys; from pathlib import Path; p=Path(sys.argv[1]); d=plistlib.loads((p/"PrivacyInfo.xcprivacy").read_bytes()); expected={"NSPrivacyCollectedDataType"+x for x in ("Name","EmailAddress","UserID","Health","Fitness","PhotosorVideos","EmailsOrTextMessages","OtherUserContent","GameplayContent")}; rows=d["NSPrivacyCollectedDataTypes"]; assert expected.issubset({r["NSPrivacyCollectedDataType"] for r in rows}); assert not d["NSPrivacyTracking"]; assert all(r["NSPrivacyCollectedDataTypeLinked"] and not r["NSPrivacyCollectedDataTypeTracking"] and "NSPrivacyCollectedDataTypePurposeAppFunctionality" in r["NSPrivacyCollectedDataTypePurposes"] for r in rows if r["NSPrivacyCollectedDataType"] in expected); print("PASS bundled iOS privacy declaration draft")' "$APP"
+          /usr/libexec/PlistBuddy -c 'Print NSMicrophoneUsageDescription' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print NSSpeechRecognitionUsageDescription' "$APP/Info.plist"
+          EXEC=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")
+          python3 -c 'import sys; assert b"UndefinedVoiceModule" in open(sys.argv[1],"rb").read(), "native speech module not linked"' "$APP/$EXEC"
+          tar -czf undefined-coaching-staging-simulator.tar.gz -C "$(dirname "$APP")" "$(basename "$APP")"
+        working-directory: mobile/ios
+      - uses: actions/upload-artifact@v4
+        with:
+          name: undefined-coaching-ios-simulator
+          path: mobile/ios/undefined-coaching-staging-simulator.tar.gz
+          if-no-files-found: error
