@@ -157,6 +157,44 @@ def verify_offline_catalog():
     expect_id("catalog-count","680 exercises")
     print("PASS default network restored; native catalog remains accessible",flush=True)
 
+def verify_timer_command():
+    """Use screen evidence during countdown; UIAutomator requires an idle window."""
+    open_voice()
+    expect_id("voice-example-3","Start 60 seconds")
+    tap_id("voice-example-3")
+    expect_id("voice-command-input","Start 60 seconds")
+    tap_id("voice-run")
+    started=time.monotonic()
+    # A live countdown changes accessibility nodes too frequently for UIAutomator.
+    # Prove that a real timer was shown and decreased using fresh screenshots.
+    def read_clock(name):
+        for attempt in range(3):
+            try:
+                value=smoke.clock_seconds(f"{name}-{attempt}")
+                if 0<value<60:
+                    return value
+            except (AssertionError,subprocess.SubprocessError):
+                pass
+            time.sleep(1)
+        raise RuntimeError("Could not read active countdown: "+name)
+    time.sleep(3)
+    first=read_clock("voice-timer-first")
+    time.sleep(4)
+    second=read_clock("voice-timer-second")
+    assert 0<second<first<60,(first,second)
+    print("PASS voice timer countdown from fresh screenshots",first,second,flush=True)
+    # Wait until the dynamic view stops changing, then resume ID-based assertions.
+    # Reset must change the completed clock from 00:00 back to 01:00.
+    time.sleep(max(0,65-(time.monotonic()-started)))
+    gone("voice-run")
+    expect_id("timer-heading","Rest timer")
+    expect_id("timer-clock","00:00")
+    expect_id("timer-status","Rest complete")
+    command(4,"Reset timer")
+    expect_id("timer-clock","01:00")
+    expect_id("timer-status","Rest between sets")
+    print("PASS voice timer completion and reset",flush=True)
+
 def main():
     global language
     assert adb("shell","getprop","ro.kernel.qemu").strip()=="1"
@@ -167,11 +205,7 @@ def main():
     tap_id("tab-catalog");expect_id("catalog-heading","Exercise library");expect_id("catalog-count","680 exercises")
     verify_offline_catalog()
     verify_review_and_override()
-    command(3,"Start 60 seconds")
-    expect_id("timer-heading","Rest timer");expect_id("timer-status","Timer running")
-    command(4,"Reset timer")
-    expect_id("timer-clock","01:00");expect_id("timer-status","Rest between sets")
-    print("PASS command timer start and reset",flush=True)
+    verify_timer_command()
     # This is a disposable emulator; deny permission rather than recording audio.
     open_voice()
     tap_id("voice-listen")
