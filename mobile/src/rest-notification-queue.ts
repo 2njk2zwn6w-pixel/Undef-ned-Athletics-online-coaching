@@ -10,7 +10,14 @@ export function createRestAlertQueue(driver:RestAlertDriver, now=Date.now){
     if(version!==revision)return false;
     await driver.cancel();
     if(version!==revision||deadline===null||!Number.isFinite(deadline)||deadline<=now())return false;
-    await driver.schedule(deadline);
+    try{
+     await driver.schedule(deadline);
+    }catch(error){
+     // The OS may have registered the notification before reporting failure.
+     // Best-effort cleanup runs in the same serial queue, before any new timer.
+     try{await driver.cancel()}catch{}
+     throw error;
+    }
     return version===revision;
    });
    tail=task.catch(()=>false);
