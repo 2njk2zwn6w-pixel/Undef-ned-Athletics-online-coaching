@@ -1,4 +1,5 @@
-import {Language,speechLocale} from './language';
+import {speechLocale} from './language';
+import type {Language} from './language';
 
 export type LocalRecognizer={
  available(locale:string):Promise<boolean>;
@@ -10,15 +11,25 @@ export type LocalRecognizer={
 export function createVoiceSession(native:LocalRecognizer|null,requestPermission?:()=>Promise<boolean>){
  let generation=0;
  let active:number|null=null;
- let cancellation=Promise.resolve();
+ let cancellation=Promise.resolve(true);
+ const enqueueCancellation=()=>{
+  cancellation=cancellation.then(async()=>{try{await native?.cancel();return true}catch{return false}});
+  return cancellation;
+ };
  const ensure=(token:number)=>{if(token!==generation||active!==token)throw Error('cancelled')};
  async function listen(language:Language):Promise<string>{
   if(active!==null)throw Error('busy');
   const token=++generation;
   active=token;
   try{
-   await cancellation;
+   const cancelled=await cancellation;
    ensure(token);
+   // A rejected native cancellation may leave the microphone active. Retry once; never recognize until cancellation is confirmed.
+   if(!cancelled){
+    const retried=await enqueueCancellation();
+    ensure(token);
+    if(!retried)throw Error('unavailable');
+   }
    const locale=speechLocale(language);
    if(!native)throw Error('unavailable');
    const available=await native.available(locale);
@@ -41,7 +52,7 @@ export function createVoiceSession(native:LocalRecognizer|null,requestPermission
   generation++;
   active=null;
   // Chain cancellations so restarting cannot race an unfinished native cancellation.
-  cancellation=cancellation.then(async()=>{try{await native?.cancel()}catch{}}).catch(()=>{});
+  void enqueueCancellation();
  }
  return {listen,cancel};
 }
