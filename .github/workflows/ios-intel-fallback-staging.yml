@@ -1,0 +1,196 @@
+name: iOS standard Intel runner fallback (staging only)
+on:
+  push:
+    branches: [release/mobile-bilingual-phase3-staging-20261226]
+    paths: ['.github/workflows/ios-intel-fallback-staging.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check-original-jobs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ui: ${{ steps.check.outputs.ui }}
+      device: ${{ steps.check.outputs.device }}
+    steps:
+      - name: Avoid launching a duplicate if original job has started or passed
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          check() {
+            local key="$1" original="$2" data status result
+            data=$(gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$original")
+            status=$(jq -r .status <<< "$data")
+            result=$(jq -r .conclusion <<< "$data")
+            echo "$key original status: $status / $result"
+            if [ "$status" = queued ] || { [ "$status" = completed ] && [ "$result" != success ]; }; then
+              echo "$key=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$key=false" >> "$GITHUB_OUTPUT"
+            fi
+          }
+          check ui 160541310469
+          check device 160542354916
+  ios-native-ui:
+    needs: check-original-jobs
+    if: needs.check-original-jobs.outputs.ui == 'true'
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: undefined-coaching-ios-simulator
+          path: staging-artifact
+          run-id: 51915780386
+          github-token: ${{ github.token }}
+      - name: Prepare native UI test project
+        shell: bash
+        run: |
+          set -euo pipefail
+          XCODE=$(python3 -c 'import glob,re; p=[(tuple(map(int,re.findall(r"\d+",x.split("Xcode_")[-1]))),x) for x in glob.glob("/Applications/Xcode_*.app")]; print(max((v,x) for v,x in p if v >= (26,4))[1])')
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          brew install xcodegen
+          cp qa/ios-bilingual-warm-tests.swift qa/ios-native-ui/UITests/StagingUITests.swift
+          (cd qa/ios-native-ui && xcodegen generate)
+      - name: Execute iOS staging app UI tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p smoke-output
+          xcrun simctl list devices available -j > smoke-output/devices.json
+          UDID=$(python3 -c 'import json; d=json.load(open("smoke-output/devices.json"))["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone") and x["isAvailable"]))')
+          cleanup() {
+            xcrun simctl io "$UDID" screenshot smoke-output/final.png || true
+            xcrun simctl spawn "$UDID" launchctl list > smoke-output/final-processes.txt || true
+            xcrun simctl shutdown "$UDID" || true
+          }
+          trap cleanup EXIT
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          mkdir -p staging-artifact/unpacked
+          test -s staging-artifact/undefined-coaching-staging-simulator.tar.gz
+          tar -xzf staging-artifact/undefined-coaching-staging-simulator.tar.gz -C staging-artifact/unpacked
+          APP=$(find staging-artifact/unpacked -maxdepth 1 -type d -name "*.app" -print -quit)
+          test -n "$APP"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")" = com.undefinedathletics.coaching.staging
+          echo '8f8afe746ebf447a692911a3091ac427a30bfc0c1a86b779a605c3eb37f0767d  staging-artifact/undefined-coaching-staging-simulator.tar.gz' | shasum -a 256 -c -
+          # Compile the harness first, then cold-launch the tested binary just before the UI session.
+          xcodebuild -project qa/ios-native-ui/StagingUITestHarness.xcodeproj -scheme StagingUITestHarness -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/ua-native-ui" -parallel-testing-enabled NO build-for-testing 2>&1 | tee smoke-output/build-for-testing.log
+          xcrun simctl install "$UDID" "$APP"
+          # Keep the real app running; XCTest attaches instead of immediately terminating it.
+          xcrun simctl launch "$UDID" com.undefinedathletics.coaching.staging | tee smoke-output/prewarm.log
+          sleep 20
+          xcrun simctl io "$UDID" screenshot smoke-output/prewarm.png
+          xcrun simctl spawn "$UDID" launchctl list > smoke-output/prewarm-processes.txt
+          grep -F com.undefinedathletics.coaching.staging smoke-output/prewarm-processes.txt
+          xcodebuild -project qa/ios-native-ui/StagingUITestHarness.xcodeproj -scheme StagingUITestHarness -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/ua-native-ui" -resultBundlePath "$PWD/smoke-output/NativeUITest.xcresult" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 -only-testing:StagingUITests/StagingUITests/testBilingualCommandsAndPersistence test-without-building 2>&1 | tee smoke-output/xcodebuild.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-native-bilingual-intel-fallback
+          path: smoke-output/
+          retention-days: 14
+
+  ios-device-target:
+    needs: check-original-jobs
+    if: needs.check-original-jobs.outputs.device == 'true'
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 173ca41bc588e7af231d1af5c4f9bb972e7069b9
+          persist-credentials: false
+          sparse-checkout: mobile
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install exact candidate dependencies
+        run: npm ci
+      - name: Configure Xcode and native project
+        run: |
+          set -euo pipefail
+          XCODE=$(python3 -c 'import glob,re; p=[(tuple(map(int,re.findall(r"\d+",x.split("Xcode_")[-1]))),x) for x in glob.glob("/Applications/Xcode_*.app")]; print(max((v,x) for v,x in p if v >= (26,4))[1])')
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          npx expo prebuild --platform ios --no-install
+          test -f ios/UndefinedCoachingTEST/UndefinedCoachingTEST.entitlements
+          if grep -q 'aps-environment' ios/UndefinedCoachingTEST/UndefinedCoachingTEST.entitlements; then exit 1; fi
+          cd ios
+          pod install
+      - name: Compile a real iphoneos arm64 target without signing credentials
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/device-evidence"
+          git rev-parse HEAD | tee "$GITHUB_WORKSPACE/device-evidence/source-commit.txt"
+          test "$(git rev-parse HEAD)" = 173ca41bc588e7af231d1af5c4f9bb972e7069b9
+          cd ios
+          WS=$(find . -maxdepth 1 -name '*.xcworkspace' | head -1)
+          test -n "$WS"
+          SCHEME=$(basename "$WS" .xcworkspace)
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee "$GITHUB_WORKSPACE/device-evidence/device-build.log"
+      - name: Verify real-device platform, native speech and staging isolation
+        run: |
+          set -euo pipefail
+          cd ios
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          test -n "$APP"
+          EXEC=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")
+          xcrun lipo -archs "$APP/$EXEC" | tee "$GITHUB_WORKSPACE/device-evidence/architectures.txt"
+          test "$(xcrun lipo -archs "$APP/$EXEC")" = arm64
+          xcrun vtool -show-build "$APP/$EXEC" | tee "$GITHUB_WORKSPACE/device-evidence/macho-platform.txt"
+          grep -Eq 'platform[[:space:]]+IOS$' "$GITHUB_WORKSPACE/device-evidence/macho-platform.txt"
+          python3 - "$APP" "$EXEC" <<'PY' | tee "$GITHUB_WORKSPACE/device-evidence/device-policy.log"
+          import plistlib,sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          info=plistlib.loads((p/"Info.plist").read_bytes())
+          assert info["CFBundleIdentifier"]=="com.undefinedathletics.coaching.staging"
+          assert info["CFBundleSupportedPlatforms"]==["iPhoneOS"]
+          assert all(info.get(x) for x in ("NSMicrophoneUsageDescription","NSSpeechRecognitionUsageDescription","NSCameraUsageDescription","NSPhotoLibraryUsageDescription"))
+          assert b"UndefinedVoiceModule" in (p/sys.argv[2]).read_bytes()
+          bundle=(p/"main.jsbundle").read_bytes()
+          assert b"https://undef-ned-athletics-online-coaching-staging.up.railway.app" in bundle
+          assert (p/"PrivacyInfo.xcprivacy").is_file()
+          assert not plistlib.loads((p/"PrivacyInfo.xcprivacy").read_bytes())["NSPrivacyTracking"]
+          assert not (p/"embedded.mobileprovision").exists()
+          print("PASS iPhoneOS device target, arm64 native voice linkage, staging origin, permissions and no embedded provisioning")
+          print("Not installable or store-ready: requires separately authorized device signing and physical tests.")
+          PY
+          tar -czf "$GITHUB_WORKSPACE/device-evidence/undefined-coaching-staging-iphoneos-UNSIGNED-NOT-INSTALLABLE.tar.gz" -C "$(dirname "$APP")" "$(basename "$APP")"
+          cd "$GITHUB_WORKSPACE/device-evidence"
+          shasum -a 256 undefined-coaching-staging-iphoneos-UNSIGNED-NOT-INSTALLABLE.tar.gz > sha256.txt
+      - name: Check out validated lab packager at staging QA revision
+        uses: actions/checkout@v4
+        with:
+          ref: 8ffbe31590486fa986b438606316121b24ed5031
+          path: lab-helper
+          sparse-checkout: qa
+          persist-credentials: false
+      - name: Create unsigned lab-only IPA (no network delivery)
+        working-directory: .
+        run: |
+          set -euo pipefail
+          python3 lab-helper/qa/test-ios-cloud-lab-package.py
+          SHA=$(awk '{print $1}' device-evidence/sha256.txt)
+          python3 lab-helper/qa/ios-cloud-lab-package.py device-evidence/undefined-coaching-staging-iphoneos-UNSIGNED-NOT-INSTALLABLE.tar.gz --sha256 "$SHA" --output device-evidence/undefined-coaching-staging-UNSIGNED-LAB-ONLY.ipa | tee device-evidence/lab-packaging.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-physical-target-intel-fallback-unsigned-lab-only
+          path: device-evidence/
+          retention-days: 14
