@@ -28,7 +28,7 @@ jobs:
       - run: npm run bundle
   android-test-apk:
     needs: validate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 55
     defaults:
       run:
@@ -79,6 +79,7 @@ jobs:
           packages: "platform-tools emulator system-images;android-36;google_apis;x86_64"
       - name: Test exact newly compiled APK in Android 16 emulator
         working-directory: .
+        timeout-minutes: 25
         run: |
           set -euo pipefail
           mkdir -p smoke-output
@@ -87,18 +88,35 @@ jobs:
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
           echo no | avdmanager create avd -n ua_resilience -k 'system-images;android-36;google_apis;x86_64' --force
-          "$ANDROID_HOME/emulator/emulator" -avd ua_resilience -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -accel on -memory 4096 -cores 2 > smoke-output/emulator.log 2>&1 &
+          timeout 30 adb start-server
+          export ANDROID_SERIAL=emulator-5554
+          "$ANDROID_HOME/emulator/emulator" -avd ua_resilience -port 5554 -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -accel on -memory 4096 -cores 2 > smoke-output/emulator.log 2>&1 &
           EMU_PID=$!
           cleanup() {
-            adb logcat -d -b crash > smoke-output/crash-buffer.txt 2>&1 || true
-            adb shell dumpsys activity exit-info com.undefinedathletics.coaching.staging > smoke-output/app-exit-info.txt 2>&1 || true
-            adb emu kill || true
+            rc=$?
+            trap - EXIT
+            set +e
+            if [ "$rc" -ne 0 ]; then
+              echo "::group::Android emulator diagnostics (no member data)"
+              tail -n 120 smoke-output/emulator.log
+              timeout -k 3s 10s adb devices -l
+              echo "::endgroup::"
+            fi
+            if [ "$(timeout -k 3s 8s adb get-state 2>/dev/null)" = device ]; then
+              timeout -k 3s 15s adb logcat -d -b crash > smoke-output/crash-buffer.txt 2>&1
+              timeout -k 3s 15s adb shell dumpsys activity exit-info com.undefinedathletics.coaching.staging > smoke-output/app-exit-info.txt 2>&1
+              timeout -k 3s 10s adb emu kill
+            fi
+            kill "$EMU_PID" 2>/dev/null
+            exit "$rc"
           }
           trap cleanup EXIT
-          sleep 5
-          kill -0 "$EMU_PID"
-          timeout 240 adb wait-for-device
-          timeout 360 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          deadline=$((SECONDS + 360))
+          until [ "$(timeout -k 3s 8s adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" = 1 ]; do
+            kill -0 "$EMU_PID" || { echo "::error::Android emulator exited during startup"; exit 1; }
+            if [ "$SECONDS" -ge "$deadline" ]; then echo "::error::Android emulator boot exceeded 360 seconds"; exit 1; fi
+            sleep 5
+          done
           adb shell input keyevent 82
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
@@ -107,8 +125,8 @@ jobs:
           test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 36
           adb shell getconf PAGE_SIZE | tee smoke-output/page-size.log
           test "$(adb shell getconf PAGE_SIZE | tr -d '\r')" = 4096
-          adb install mobile/android/app/build/outputs/apk/release/app-release.apk
-          python3 qa/android-bilingual-voice-smoke.py
+          timeout -k 5s 120s adb install mobile/android/app/build/outputs/apk/release/app-release.apk
+          timeout -k 5s 720s python3 -u qa/android-bilingual-voice-smoke.py
   ios-simulator:
     needs: validate
     runs-on: macos-26
@@ -171,14 +189,32 @@ jobs:
       - name: Execute iOS staging app UI tests
         shell: bash
         working-directory: .
+        timeout-minutes: 35
         run: |
           set -euo pipefail
           mkdir -p smoke-output
           xcrun simctl list devices available -j > smoke-output/devices.json
           UDID=$(python3 -c 'import json; d=json.load(open("smoke-output/devices.json"))["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone") and x["isAvailable"]))')
-          trap 'xcrun simctl io "$UDID" screenshot smoke-output/final.png || true; xcrun simctl shutdown "$UDID" || true' EXIT
+          cleanup() {
+            rc=$?
+            trap - EXIT
+            set +e
+            if [ "$rc" -ne 0 ]; then
+              echo "::group::iOS simulator state after test failure"
+              xcrun simctl list devices booted
+              xcrun simctl spawn "$UDID" launchctl list | grep -E 'undefinedathletics|StagingUITestHarness' || true
+              echo "::endgroup::"
+            fi
+            xcrun simctl io "$UDID" screenshot smoke-output/final.png || true
+            xcrun simctl shutdown "$UDID" || true
+            exit "$rc"
+          }
+          trap cleanup EXIT
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
+          # Compile the XCTest harness before app launch so simulator migration and
+          # harness compilation do not compete with the first automated launch.
+          xcodebuild -project qa/ios-native-ui/StagingUITestHarness.xcodeproj -scheme StagingUITestHarness -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/ua-native-ui" -parallel-testing-enabled NO build-for-testing
           mkdir -p staging-artifact/unpacked
           test -s mobile/ios/undefined-coaching-staging-simulator.tar.gz
           tar -xzf mobile/ios/undefined-coaching-staging-simulator.tar.gz -C staging-artifact/unpacked
@@ -187,9 +223,11 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")" = com.undefinedathletics.coaching.staging
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl launch "$UDID" com.undefinedathletics.coaching.staging
-          sleep 8
+          sleep 20
           xcrun simctl terminate "$UDID" com.undefinedathletics.coaching.staging
-          xcodebuild -project qa/ios-native-ui/StagingUITestHarness.xcodeproj -scheme StagingUITestHarness -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/ua-native-ui" -resultBundlePath "$PWD/smoke-output/NativeUITest.xcresult" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 test 2>&1 | tee smoke-output/xcodebuild.log
+          sleep 5
+          # No retries or skipped assertions: a failed launch still fails this job.
+          xcodebuild -project qa/ios-native-ui/StagingUITestHarness.xcodeproj -scheme StagingUITestHarness -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/ua-native-ui" -resultBundlePath "$PWD/smoke-output/NativeUITest.xcresult" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 test-without-building 2>&1 | tee smoke-output/xcodebuild.log
   ios-device-target:
     needs: validate
     runs-on: macos-26
