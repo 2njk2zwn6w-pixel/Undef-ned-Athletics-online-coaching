@@ -1,7 +1,7 @@
-name: Staging compile and on-runner iOS UI QA (no binary uploads)
+name: Staging candidate native compile and on-runner Android/iOS QA (no binary uploads)
 on:
   push:
-    branches: [qa/mobile-voice-input-staging-20261226]
+    branches: [qa/mobile-voice-cancel-failure-staging-20261226]
     paths: ['.github/workflows/mobile-voice-input-compile-only.yml']
 permissions:
   contents: read
@@ -29,7 +29,7 @@ jobs:
   android-test-apk:
     needs: validate
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     defaults:
       run:
         working-directory: mobile
@@ -74,6 +74,41 @@ jobs:
           set -euo pipefail
           python3 ../qa/android-page-alignment.py android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/bundle/release/app-release.aab
           sha256sum android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/bundle/release/app-release.aab
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          packages: "platform-tools emulator system-images;android-36;google_apis;x86_64"
+      - name: Test exact newly compiled APK in Android 16 emulator
+        working-directory: .
+        run: |
+          set -euo pipefail
+          mkdir -p smoke-output
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libpulse0 libgl1 libegl1 libnss3 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxrandr2 libxi6 libxtst6 libxkbcommon0 libdbus-1-3
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          echo no | avdmanager create avd -n ua_resilience -k 'system-images;android-36;google_apis;x86_64' --force
+          "$ANDROID_HOME/emulator/emulator" -avd ua_resilience -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -accel on -memory 4096 -cores 2 > smoke-output/emulator.log 2>&1 &
+          EMU_PID=$!
+          cleanup() {
+            adb logcat -d -b crash > smoke-output/crash-buffer.txt 2>&1 || true
+            adb shell dumpsys activity exit-info com.undefinedathletics.coaching.staging > smoke-output/app-exit-info.txt 2>&1 || true
+            adb emu kill || true
+          }
+          trap cleanup EXIT
+          sleep 5
+          kill -0 "$EMU_PID"
+          timeout 240 adb wait-for-device
+          timeout 360 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell getprop ro.build.version.sdk | tee smoke-output/api-level.log
+          test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 36
+          adb shell getconf PAGE_SIZE | tee smoke-output/page-size.log
+          test "$(adb shell getconf PAGE_SIZE | tr -d '\r')" = 4096
+          adb install mobile/android/app/build/outputs/apk/release/app-release.apk
+          python3 qa/android-bilingual-voice-smoke.py
   ios-simulator:
     needs: validate
     runs-on: macos-26
