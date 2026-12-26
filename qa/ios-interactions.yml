@@ -1,0 +1,65 @@
+appId: com.undefinedathletics.coaching.staging
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: deny
+- extendedWaitUntil:
+    visible: ".*Hareketler.*"
+    timeout: 30000
+- tapOn: ".*Hareketler.*"
+- assertVisible: "Hareket kütüphanesi"
+- assertVisible: "680 hareket"
+- tapOn: "Hareket veya kas grubu ara.*"
+- inputText: "Barbell Squat"
+- tapOn: ".*Hareketler.*"
+- assertVisible: "Barbell Squat"
+- tapOn: "Barbell Squat favorilere ekle"
+- assertVisible: "Barbell Squat favorilerden çıkar"
+- tapOn: ".*Favoriler \\(1\\).*"
+- assertVisible: "Barbell Squat"
+- takeScreenshot: ios-favorites
+- stopApp
+- launchApp:
+    clearState: false
+    permissions:
+      notifications: deny
+- tapOn: ".*Hareketler.*"
+- tapOn: ".*Favoriler \\(1\\).*"
+- assertVisible: "Barbell Squat"
+- tapOn: ".*Dinlenme.*"
+- assertVisible: "Dinlenme sayacı"
+- tapOn: "30 sn"
+- assertVisible: "00:30"
+- tapOn: "Başlat"
+- extendedWaitUntil:
+    visible: "00:00"
+    timeout: 45000
+- assertVisible: "Dinlenme tamamlandı"
+- tapOn: "Sıfırla"
+- assertVisible: "00:30"
+- tapOn: ".*Bitiş bildirimi.*"
+- assertVisible: ".*Bildirim izni verilmedi.*"
+- takeScreenshot: ios-timer-denied
+- stopApp
+- launchApp:
+    clearState: false
+    permissions:
+      notifications: allow
+- tapOn: ".*Dinlenme.*"
+- tapOn: ".*Bitiş bildirimi.*"
+- extendedWaitUntil:
+    visible: ".*Bitiş bildirimi açık.*"
+    timeout: 20000
+- tapOn: "30 sn"
+- tapOn: "Başlat"
+- extendedWaitUntil:
+    visible: "00:00"
+    timeout: 45000
+- assertVisible: "Dinlenme tamamlandı"
+- takeScreenshot: ios-timer-allowed
+- tapOn: ".*Hesap.*"
+- assertVisible: "Hesabım"
+- assertVisible: "Gizlilik ve veriler"
+- assertVisible: "Hesap silme talebi"
+- takeScreenshot: ios-account
