@@ -1,0 +1,67 @@
+name: iOS staging semantic interaction retry
+on:
+  push:
+    branches: [qa/mobile-16k-staging-20261226]
+    paths: ['.github/workflows/ios-semantic-staging.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ios-hid:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26]
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: undefined-coaching-ios-simulator
+          path: artifact
+          github-token: ${{ github.token }}
+          run-id: '51855128055'
+      - name: Prepare Xcode and AXe
+        run: |
+          set -euo pipefail
+          XCODE=$(python3 -c 'import glob,re; p=glob.glob("/Applications/Xcode_26*.app"); print(max(p,key=lambda s:tuple(map(int,re.findall(r"[0-9]+",s)))) if p else "")')
+          test -n "$XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          export DEVELOPER_DIR="$XCODE/Contents/Developer"
+          xcode-select -p
+          echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          xcodebuild -version
+          xcrun simctl list runtimes
+          brew tap cameroncooke/axe
+          if brew help trust >/dev/null 2>&1; then brew trust --formula cameroncooke/axe/axe; fi
+          brew install cameroncooke/axe/axe
+          axe --version
+      - name: Install and exercise the staging simulator app
+        run: |
+          set -euo pipefail
+          mkdir -p smoke-output extracted
+          tar -xzf artifact/undefined-coaching-staging-simulator.tar.gz -C extracted
+          APP=$(find extracted -maxdepth 1 -name '*.app' | head -1)
+          test -n "$APP"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist" | grep -Fx com.undefinedathletics.coaching.staging
+          xcrun simctl list devices available -j > smoke-output/simulators.json
+          UDID=$(python3 -c 'import json; d=json.load(open("smoke-output/simulators.json"))["devices"]; print(next(x["udid"] for k in sorted(d,reverse=True) if ".iOS-" in k for x in d[k] if x["name"].startswith("iPhone") and x.get("isAvailable")))')
+          echo "$UDID" > smoke-output/simulator-id.txt
+          xcrun simctl boot "$UDID"
+          trap 'xcrun simctl io "$UDID" screenshot smoke-output/final.png || true; xcrun simctl shutdown "$UDID" || true' EXIT
+          xcrun simctl bootstatus "$UDID" -b
+          open -a "$DEVELOPER_DIR/Applications/Simulator.app"
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
+          xcrun simctl install "$UDID" "$APP"
+          axe doctor --udid "$UDID" > smoke-output/axe-doctor.txt 2>&1 || true
+          python3 qa/ios-axe-smoke-v2.py "$UDID" "$APP" 2>&1 | tee smoke-output/interaction.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-semantic-staging-evidence-${{ matrix.runner }}
+          path: smoke-output
+          if-no-files-found: warn
