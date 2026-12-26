@@ -1,0 +1,58 @@
+name: iOS native staging XCTest
+on:
+  push:
+    branches: [qa/mobile-16k-staging-20261226]
+    paths: ['.github/workflows/ios-native-xcuitest-staging.yml', 'qa/ios-native-ui/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ios-native-ui:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa/ios-native-ui
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 17875558070
+          run-id: 51855128055
+          github-token: ${{ github.token }}
+          path: staging-artifact
+      - name: Prepare native UI test project
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -d /Applications/Xcode_26.3.app ]]; then sudo xcode-select -s /Applications/Xcode_26.3.app; fi
+          xcodebuild -version
+          brew install xcodegen
+          (cd qa/ios-native-ui && xcodegen generate)
+      - name: Execute iOS staging app UI tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p smoke-output
+          xcrun simctl list devices available -j > smoke-output/devices.json
+          UDID=$(python3 -c 'import json; d=json.load(open("smoke-output/devices.json"))["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone") and x["isAvailable"]))')
+          trap 'xcrun simctl io "$UDID" screenshot smoke-output/final.png || true; xcrun simctl shutdown "$UDID" || true' EXIT
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find staging-artifact -type d -name "*.app" -print -quit)
+          if [[ -z "$APP" ]]; then
+            ZIP=$(find staging-artifact -name "*.zip" -print -quit)
+            test -n "$ZIP"
+            ditto -x -k "$ZIP" staging-artifact/unpacked
+            APP=$(find staging-artifact/unpacked -type d -name "*.app" -print -quit)
+          fi
+          test -n "$APP"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")" = com.undefinedathletics.coaching.staging
+          xcrun simctl install "$UDID" "$APP"
+          xcodebuild -project qa/ios-native-ui/StagingUITestHarness.xcodeproj -scheme StagingUITestHarness -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/ua-native-ui" -resultBundlePath "$PWD/smoke-output/NativeUITest.xcresult" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 test 2>&1 | tee smoke-output/xcodebuild.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-native-ui-evidence
+          path: smoke-output/
+          retention-days: 14
