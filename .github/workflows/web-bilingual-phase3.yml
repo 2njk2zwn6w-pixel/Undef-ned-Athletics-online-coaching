@@ -2,7 +2,7 @@ name: Bilingual module and exercise library QA
 on:
   push:
     branches: [release/mobile-bilingual-phase3-staging-20261226]
-    paths: ['app/**','lib/coaching/web-language.tsx','lib/coaching/ui-*.ts','qa/web-bilingual-modules-smoke.py','qa/web-bilingual-local-smoke.py','qa/web-bilingual-library-smoke.py','.github/workflows/web-bilingual-phase3.yml']
+    paths: ['app/**','lib/coaching/web-language.tsx','lib/coaching/ui-*.ts','qa/web-bilingual-modules-smoke.py','qa/check-ui-only-localization.cjs','qa/web-bilingual-local-smoke.py','qa/web-bilingual-library-smoke.py','.github/workflows/web-bilingual-phase3.yml']
 permissions:
   contents: read
 jobs:
@@ -15,11 +15,14 @@ jobs:
       NEXT_PUBLIC_SUPABASE_ANON_KEY: test-only-non-secret-placeholder
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: node qa/check-ui-only-localization.cjs 7fba706d3a016cc24ac40fdf198d470b47adf37b
       - run: npm run typecheck
       - uses: actions/setup-python@v5
         with:

@@ -42,7 +42,7 @@ function VisualGuide({ image, name, variant, labels, id, custom = false, hasCues
     <figure className={styles.visual}>
       <div className={styles.imageWrap}>
         <Image className={styles.image} src={image.src} width={image.width} height={image.height} alt={image.alt} loading="lazy" unoptimized referrerPolicy="no-referrer" sizes="(max-width: 700px) 100vw, 720px" onError={() => setFailed(true)} />
-        <button type="button" className={styles.expand} aria-label={`${name} görselini büyüt`} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}><ExpandIcon /><span>{""+ui("Büyüt")+""}</span></button>
+        <button type="button" className={styles.expand} aria-label={`${name} · ${ui("görselini büyüt")}`} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}><ExpandIcon /><span>{""+ui("Büyüt")+""}</span></button>
       </div>
       {labels && <PositionLabels labels={labels} />}
     </figure>
@@ -55,7 +55,7 @@ function VisualGuide({ image, name, variant, labels, id, custom = false, hasCues
       {splitPositions && <div className={styles.mobilePositions}>
         {labels.map((label, index) => <figure key={index} className={styles.positionFigure}>
           <div className={styles.positionFrame}>
-            <Image className={`${styles.positionImage} ${index === 1 ? styles.secondPosition : ""}`} src={image.src} width={image.width} height={image.height} alt={`${name} · ${label}. Hareket pozisyonu görseli.`} loading="lazy" unoptimized referrerPolicy="no-referrer" sizes="200vw" onError={() => { dialog.current?.close(); setFailed(true); }} />
+            <Image className={`${styles.positionImage} ${index === 1 ? styles.secondPosition : ""}`} src={image.src} width={image.width} height={image.height} alt={`${name} · ${label}. ${ui("Hareket pozisyonu görseli.")}`} loading="lazy" unoptimized referrerPolicy="no-referrer" sizes="200vw" onError={() => { dialog.current?.close(); setFailed(true); }} />
           </div>
           <figcaption className={styles.positionCaption}><span aria-hidden="true">0{index + 1}</span><strong>{label}</strong></figcaption>
         </figure>)}

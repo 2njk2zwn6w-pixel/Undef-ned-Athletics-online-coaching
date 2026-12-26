@@ -167,7 +167,7 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
   }
   const unread = alerts.filter(item => !item.read_at).length;
   return <section className="v2-card" aria-label={ui("Bildirimler ve hatırlatıcılar")}>
-    <div className="v2-section-heading"><div><h2>{""+ui("Bildirim merkezi")+""}</h2><p className="v2-muted">{unread ? `${unread} okunmamış bildirim` : ui("Yeni bildirimin yok.")}</p></div><div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{unread > 0 && <button className="v2-button secondary" type="button" disabled={loading} onClick={() => void markAllRead()}>{""+ui("Tümünü okundu işaretle")+""}</button>}<button className="v2-button secondary" type="button" onClick={() => setShowSettings(value => !value)}>{showSettings ? ui("Ayarları kapat") : ui("Hatırlatıcı ayarları")}</button></div></div>
+    <div className="v2-section-heading"><div><h2>{""+ui("Bildirim merkezi")+""}</h2><p className="v2-muted">{unread ? `${unread} ${ui("okunmamış bildirim")}` : ui("Yeni bildirimin yok.")}</p></div><div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{unread > 0 && <button className="v2-button secondary" type="button" disabled={loading} onClick={() => void markAllRead()}>{""+ui("Tümünü okundu işaretle")+""}</button>}<button className="v2-button secondary" type="button" onClick={() => setShowSettings(value => !value)}>{showSettings ? ui("Ayarları kapat") : ui("Hatırlatıcı ayarları")}</button></div></div>
     {error && <p className="v2-error" role="alert">{ui(error)}</p>}
     {notice && <p className="v2-muted" role="status">{ui(notice)}</p>}
     {showSettings && <div className="v2-card" style={{ marginTop: 14 }}>

@@ -61,7 +61,7 @@ export function ExercisePicker({ exerciseName = "", imageUrl, onSelect3D, onAddM
       onClick={event => { if (event.target === event.currentTarget) closePicker(); }}>
       <div className={styles.dialogContent}>
         <header className={styles.header}>
-          <div><span className={styles.eyebrow}>{""+ui("UNDEFINED · HAREKET KÜTÜPHANESİ")+""}</span><h2 id={id+"-title"}>{batch ? "Hareket ekle" : ui("Hareket seç")}</h2><p>{batch ? (dayLabel?.trim() || "Antrenman günü")+" · "+maxSelection+" hareket eklenebilir" : current?.name || EXERCISES_3D.length+" 3D hareket"}</p></div>
+          <div><span className={styles.eyebrow}>{""+ui("UNDEFINED · HAREKET KÜTÜPHANESİ")+""}</span><h2 id={id+"-title"}>{batch ? "Hareket ekle" : ui("Hareket seç")}</h2><p>{batch ? (dayLabel?.trim() || "Antrenman günü")+" · "+maxSelection+ui(" hareket eklenebilir") : current?.name || EXERCISES_3D.length+" 3D hareket"}</p></div>
           <button type="button" className={styles.closeButton} onClick={closePicker} aria-label={ui("Hareket kütüphanesini kapat")}><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
         </header>
         <div className={styles.results}>

@@ -115,7 +115,7 @@ export default function PushOptIn({userId}: {userId: string}) {
     <p className="v2-muted">{""+ui("Mesajlar ve hatırlatıcılar, uygulama kapalıyken de telefonuna düşsün.")+""}</p>
     {state==="unsupported" ? <p className="v2-muted">{""+ui("Bu cihazda Web Push desteklenmiyor. iPhone için uygulamayı Safari'den Ana Ekrana Ekle ile aç.")+""}</p>
       : state==="active" ? <button type="button" className="v2-button secondary" onClick={()=>void disable()} disabled={pending}>{""+ui("Bu cihazda bildirimleri kapat")+""}</button>
-      : <button type="button" className="v2-button" onClick={()=>void enable()} disabled={pending||state==="loading"}>{pending?ui("İşleniyor…"):state==="loading"?"Kontrol ediliyor…":ui("Telefon bildirimlerini etkinleştir")}</button>}
+      : <button type="button" className="v2-button" onClick={()=>void enable()} disabled={pending||state==="loading"}>{pending?ui("İşleniyor…"):state==="loading"?ui("Kontrol ediliyor…"):ui("Telefon bildirimlerini etkinleştir")}</button>}
     {message && <p className="v2-muted" role="status">{ui(message)}</p>}
     <p className="v2-muted">{""+ui("iPhone/iPad: Ana ekrana eklenen uygulamada bildirim izni gerekir. Android ve masaüstünde desteklenen tarayıcıları kullan.")+""}</p>
   </div>;

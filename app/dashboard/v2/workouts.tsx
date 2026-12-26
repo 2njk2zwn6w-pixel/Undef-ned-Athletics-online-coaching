@@ -100,7 +100,7 @@ function SetEntry({ exercise, index, saved, previous, best, disabled, onSave, on
       </button>
     </form>
     <div className={styles.setMeta}>
-      <span>{previous ? `Önceki: ${number(previous.weight)} kg × ${previous.reps}` : ui("Önceki seans kaydı yok.")}</span>
+      <span>{previous ? `${ui("Önceki:")} ${number(previous.weight)} kg × ${previous.reps}` : ui("Önceki seans kaydı yok.")}</span>
       {saved?.completed && unchanged && <button type="button" className={styles.undo} disabled={disabled || pending} onClick={event => void save(event, false)}>{""+ui("Geri al")+""}</button>}
     </div>
     {saved?.completed && unchanged && best !== null && Number(saved.weight_kg) > best && <p className={styles.record}>{""+ui("Bu harekette yeni ağırlık rekorun.")+""}</p>}
@@ -298,7 +298,7 @@ export function WorkoutPanel({ athleteId, plan, onChange }: { athleteId: string;
     {error && <div className="v2-error" role="alert"><p>{ui(error)}</p><button type="button" className="v2-button" disabled={busy || saving > 0} onClick={() => void load()}>{""+ui("Yenile")+""}</button></div>}
     {completed && <div className={styles.completed} role="status"><span className={styles.eyebrow}>{""+ui("ANTRENMAN KAYDEDİLDİ")+""}</span><h3>{completed.day_name}{" "+ui("tamamlandı.")+""}</h3><p>{completed.completed_sets}{" "+ui("set ·")+" "}{number(Number(completed.total_volume))}{" "+ui("kg hacim ·")+" "}{durationLabel(elapsedSeconds(completed.started_at, completed.completed_at ?? completed.started_at))}</p></div>}
     <div className={`v2-card ${styles.planHeader}`}>
-      <div className={styles.planIdentity}><span className={styles.programMark} aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M14 16v16M20 12v24M28 12v24M34 16v16M20 24h8M8 24h6M34 24h6" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg></span><div><span className={styles.eyebrow}>{active ? ui("DEVAM EDEN ANTRENMAN") : ui("ANTRENMAN PROGRAMIN")}</span><h2>{active?.program_title ?? plan.title}</h2><p className="v2-muted">{active ? ui("Antrenmanın açık. Kaldığın yerden devam et.") : `${days.length} günlük plan · Her sette kendi performansını kaydet.`}</p></div></div>
+      <div className={styles.planIdentity}><span className={styles.programMark} aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M14 16v16M20 12v24M28 12v24M34 16v16M20 24h8M8 24h6M34 24h6" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg></span><div><span className={styles.eyebrow}>{active ? ui("DEVAM EDEN ANTRENMAN") : ui("ANTRENMAN PROGRAMIN")}</span><h2>{active?.program_title ?? plan.title}</h2><p className="v2-muted">{active ? ui("Antrenmanın açık. Kaldığın yerden devam et.") : `${days.length} ${ui("günlük plan · Her sette kendi performansını kaydet.")}`}</p></div></div>
       {active && <span className={styles.liveBadge}>{""+ui("Devam ediyor")+""}</span>}
       {!active && plan.description && <p className={styles.coachNote}>{plan.description}</p>}
       {!active && <div className={styles.dayTabs} aria-label={ui("Antrenman günü")}>{days.map((item, index) => <button type="button" key={item.id} aria-pressed={day?.id === item.id} className={day?.id === item.id ? styles.dayActive : ""} onClick={() => { setSelectedDay(item.id); setCompleted(null); }}><span>{""+ui("GÜN")+" "}{String(index + 1).padStart(2, "0")}</span><strong>{item.day}</strong></button>)}</div>}

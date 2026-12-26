@@ -109,11 +109,11 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
       <p className="v2-muted">{""+ui("Koçun:")+" "}<strong>{catalog?.coach_name ?? "Koç bilgisi yükleniyor…"}</strong>{""+ui(". Hedefine özel antrenman, beslenme ve birebir takip. Paketini seç, başvurunu bırak. Ödeme WhatsApp üzerinden IBAN ile gerçekleşir.")+""}</p>
       {indefinite && <p role="status"><strong>{""+ui("AKTİF")+" "}{indefinite === "advanced" ? ui("İLERİ SEVİYE") : ui("NORMAL")}{" "+ui("KOÇLUK · SÜRESİZ")+""}</strong><br/>{""+ui("Koçun ücretsiz tanımladı. Bitiş tarihi yok.")+""}</p>}
       {!indefinite && active && <div style={{ padding: 16, borderRadius: 14, background: "#d4b77c13", border: "1px solid #d4b77c40" }}>
-        <strong style={{ color: "#e6d0a0" }}>{""+ui("AKTİF")+" "}{enrollment.coaching_level === "advanced" ? ui("İLERİ SEVİYE") : ui("NORMAL")}{" "+ui("KOÇLUK ·")+" "}{plan?.title}</strong><p className="v2-muted" style={{ marginBottom: 0 }}>{""+ui("Paket bitişi:")+" "}{day(enrollment.ends_at)}{""+ui(". Dilersen yeni paket alarak süreni uzatabilirsin.")+""}</p>
+        <strong style={{ color: "#e6d0a0" }}>{""+ui("AKTİF")+" "}{enrollment.coaching_level === "advanced" ? ui("İLERİ SEVİYE") : ui("NORMAL")}{" "+ui("KOÇLUK ·")+" "}{ui(plan?.title??"")}</strong><p className="v2-muted" style={{ marginBottom: 0 }}>{""+ui("Paket bitişi:")+" "}{day(enrollment.ends_at)}{""+ui(". Dilersen yeni paket alarak süreni uzatabilirsin.")+""}</p>
       </div>}
       {!indefinite && !active && enrollment && <p className="v2-muted">{""+ui("Eski koçluk paketin sona erdi. Kayıtların korunuyor; yeni paket talebi gönderebilirsin.")+""}</p>}
       {renewalReminder && <p role="status" className="v2-muted" style={{borderLeft:"3px solid #d4b77c",padding:"10px 12px",marginTop:12}}>{renewalReminder}{" "+ui("Ödeme yalnız koç onayından sonra geçerli olur.")+""}</p>}
-      {pending && <p role="status" style={{ color: "#e6d0a0" }}>{""+ui("Ödeme bekleyen")+" "}{pending.coaching_level === "advanced" ? ui("İleri Seviye") : ui("Normal")} · {packages.find(p => p.code === pending.plan_code)?.title}{" "+ui("başvurun bulunuyor. Talebini aşağıdan güncelleyebilirsin.")+""}</p>}
+      {pending && <p role="status" style={{ color: "#e6d0a0" }}>{""+ui("Ödeme bekleyen")+" "}{pending.coaching_level === "advanced" ? ui("İleri Seviye") : ui("Normal")} · {ui(packages.find(p => p.code === pending.plan_code)?.title??"")}{" "+ui("başvurun bulunuyor. Talebini aşağıdan güncelleyebilirsin.")+""}</p>}
       {!indefinite && isLinked && !enrollment && <p className="v2-muted">{""+ui("Mevcut öğrenci hesabın etkilenmez; bu bölüm yalnızca yeni uzaktan eğitim paketi başvuruları içindir.")+""}</p>}
     </section>
     <section className="v2-card" aria-label={ui("Uzaktan eğitim paketleri")}>
@@ -128,7 +128,7 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
             border: level === value ? "2px solid #d4b77c" : "1px solid #ffffff2a" }}>
           <strong style={{ color: "#e3c48b", fontSize: 17 }}>{value === "advanced" ? ui("İLERİ SEVİYE") : ui("NORMAL")}</strong>
           <small style={{ color: "#b6bbc4", lineHeight: 1.5 }}>{value === "advanced" ? ui("Öncelikli iletişim, haftalık revizyon ve kapsamlı analiz.") : ui("Kişisel program, haftalık kontrol ve düzenli gelişim takibi.")}</small>
-          <small style={{ color: "#e3c48b", fontWeight: 700 }}>{catalog ? `${money(priceFor(catalog,"month1",value))} başlangıç` : ui("Fiyatlar yükleniyor…")}</small>
+          <small style={{ color: "#e3c48b", fontWeight: 700 }}>{catalog ? `${money(priceFor(catalog,"month1",value))}${ui(" başlangıç")}` : ui("Fiyatlar yükleniyor…")}</small>
         </button>)}
       </div>
       <h2 style={{ marginTop: 24 }}>{""+ui("Süreni seç")+""}</h2>
@@ -155,7 +155,7 @@ export function AthleteOnlineCoaching({ athleteId, isLinked }: { athleteId: stri
     </section>
     <section className="v2-card" aria-label={ui("Online koçluk başvurusu")}>
       <h2>{""+ui("Başvurunu tamamla")+""}</h2>
-      <p className="v2-muted">{""+ui("Seçtiğin paket:")+" "}<strong>{level === "advanced" ? ui("İleri Seviye") : ui("Normal")} · {packages.find(p => p.code === selected)?.title} · {money(priceFor(catalog,selected, level))}</strong></p>
+      <p className="v2-muted">{""+ui("Seçtiğin paket:")+" "}<strong>{level === "advanced" ? ui("İleri Seviye") : ui("Normal")} · {ui(packages.find(p => p.code === selected)?.title??"")} · {money(priceFor(catalog,selected, level))}</strong></p>
       <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
         <label className="v2-field">{""+ui("Ad soyad")+""}<input className="v2-input" required minLength={2} maxLength={100} value={name} onChange={e => setName(e.target.value)} autoComplete="name" /></label>
         <label className="v2-field">{""+ui("WhatsApp numaran (ülke koduyla)")+""}<input className="v2-input" type="tel" required placeholder="905xxxxxxxxx" autoComplete="tel" maxLength={22} value={phone} onChange={e => setPhone(e.target.value)} /></label>

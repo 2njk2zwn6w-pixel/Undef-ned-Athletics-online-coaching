@@ -186,22 +186,22 @@ export function DailyMission({athleteId,profile,onNavigate}:{athleteId:string;pr
             ?String(profile.daily_water_target_l)+" L hedef · ±250 ml"
             :"±250 ml")
           :spec.key==="energy_level"?(draft.energy_level?moods[value]:"Bugün nasıl hissediyorsun?")
-          :"±"+spec.step.toLocaleString("tr-TR")+" "+(spec.unit||"adım");
+          :"±"+spec.step.toLocaleString("tr-TR")+" "+ui(spec.unit||"adım");
         return <div className={styles.metricCompact} key={spec.key}>
           <div className={styles.metricHeader}>
             <span className={styles.metricIcon} aria-hidden="true">{spec.icon}</span>
             <span>{ui(spec.label)}</span>
           </div>
-          <div className={styles.metricStepper} role="group" aria-label={spec.label+ui(" miktarını ayarla")}>
+          <div className={styles.metricStepper} role="group" aria-label={ui(spec.label)+ui(" miktarını ayarla")}>
             <button type="button" className={styles.metricAdjust}
-              aria-label={spec.label+ui(" azalt (")+spec.step+" "+spec.unit+")"}
+              aria-label={ui(spec.label)+ui(" azalt (")+spec.step+" "+ui(spec.unit)+")"}
               disabled={!editable||busy||loading||value<=0}
               onClick={()=>adjustCounter(spec,-spec.step)}>−</button>
-            <output className={styles.metricValue} aria-label={spec.label+ui(" değeri")}>
+            <output className={styles.metricValue} aria-label={ui(spec.label)+ui(" değeri")}>
               <strong>{loading?"…":display}</strong>{spec.unit&&<small>{ui(spec.unit)}</small>}
             </output>
             <button type="button" className={styles.metricAdjust}
-              aria-label={spec.label+ui(" artır (")+spec.step+" "+spec.unit+")"}
+              aria-label={ui(spec.label)+ui(" artır (")+spec.step+" "+ui(spec.unit)+")"}
               disabled={!editable||busy||loading||value>=spec.max}
               onClick={()=>adjustCounter(spec,spec.step)}>+</button>
           </div>

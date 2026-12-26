@@ -108,7 +108,7 @@ export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?
  const myShare=teamDamage>0?personalDamage/teamDamage*100:0;
  const bossProgress=done/hp*100;
  const nextMilestone=[25,50,75,100].find(mark=>bossProgress<mark);
- const milestoneLabel=nextMilestone===undefined?"BOSS YIKILDI":`Sıradaki eşik: %${nextMilestone}`;
+ const milestoneLabel=nextMilestone===undefined?ui("BOSS YIKILDI"):`Sıradaki eşik: %${nextMilestone}`;
  const raidRewardStatus=data.state==="defeated"
    ?data.award_state==="approved"?"Ödül koç tarafından onaylandı":data.award_state==="rejected"?"Ödül onaylanmadı":"Kazanan için ödül incelemesi bekleniyor"
    :data.state==="escaped"?"Bu turda boss yenilemedi; ödül oluşmadı":scheduled?"İlk boss 7 Aralık Pazartesi 08.00’de başlayacak":"Birincilik ödülü boss yenilirse değerlendirilir";
@@ -119,7 +119,7 @@ export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?
  const shouldShowNextRaid=!scheduled&&(data.state!=="active"||nextRaidWait<=24*60*60*1000);
  const safeColor=/^#[0-9a-f]{6}$/i.test(data.color)?data.color:"#d4b77c";
  return <section className={styles.shell} aria-label={ui("Undefined Arena ortak boss savaşı")} style={{"--raid-accent":safeColor} as CSSProperties}>
-  <div className={styles.top}><span className={styles.eyebrow}>UNDEFINED ARENA / RAID {String(Number(data.round_no)+1).padStart(2,"0")}</span><span className={styles.state}>{scheduled?"7 ARALIK · 08.00":data.state==="defeated"?"BOSS YIKILDI":finished?ui("RAID BİTTİ"):ui("72 SAATLİK RAID")}</span></div>
+  <div className={styles.top}><span className={styles.eyebrow}>UNDEFINED ARENA / RAID {String(Number(data.round_no)+1).padStart(2,"0")}</span><span className={styles.state}>{scheduled?"7 ARALIK · 08.00":data.state==="defeated"?ui("BOSS YIKILDI"):finished?ui("RAID BİTTİ"):ui("72 SAATLİK RAID")}</span></div>
   <div className={styles.hero}>
    <div className={`${styles.art} ${impact?styles.hitFlash:""} ${data.state==="defeated"?styles.defeated:""}`}>
       <BossVisual code={data.code} health={pct}/>
@@ -134,7 +134,7 @@ export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?
     <progress className={styles.bar} value={left} max={hp} aria-label={ui("Boss kalan canı")}/>
     <small className={styles.hint}>{""+ui("Takım toplamı:")+" "}{fmt(teamDamage)}{" "+ui("DMG · Boss canının %")+""}{bossProgress.toLocaleString("tr-TR",{maximumFractionDigits:1})}{" "+ui("kadarı eritildi.")+""}</small>
     <div className={styles.milestones} aria-label={ui("Boss hasar aşamaları")}>
-      {[25,50,75,100].map(mark=><span key={mark} className={bossProgress>=mark?styles.milestoneWon:styles.milestonePending} aria-label={`Boss canının yüzde ${mark} kadarı: ${bossProgress>=mark?ui("tamamlandı"):"bekleniyor"}`}>{bossProgress>=mark?"✦":"◆"} %{mark}</span>)}
+      {[25,50,75,100].map(mark=><span key={mark} className={bossProgress>=mark?styles.milestoneWon:styles.milestonePending} aria-label={`${ui("Boss canının yüzde")} ${mark} ${ui("kadarı:")}: ${bossProgress>=mark?ui("tamamlandı"):ui("bekleniyor")}`}>{bossProgress>=mark?"✦":"◆"} %{mark}</span>)}
     </div>
     <small className={styles.milestoneText}>{milestoneLabel}{" "+ui("· Savaş ilerlemesi gerçek, kaydedilmiş setlerden hesaplanır.")+""}</small>
     <div className={styles.metrics}><div><small>{""+ui("SENİN HASARIN")+""}</small><strong>{fmt(data.my_damage)} DMG</strong></div><div><small>{""+ui("TAKIMDAKİ PAYIN")+""}</small><strong>%{myShare.toLocaleString("tr-TR",{maximumFractionDigits:1})}</strong></div><div><small>{""+ui("BİRİNCİLİK ÖDÜLÜ")+""}</small><strong>{data.prize}</strong></div></div>
@@ -158,7 +158,7 @@ export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?
   </section>
   <div className={styles.cols}>
    <section className={styles.board}><div className={styles.boardTop}><h3>{""+ui("Raid sıralaması")+""}</h3><button className="v2-button secondary" disabled={busy} onClick={()=>void load()}><Icon name="refresh" width={16}/>{busy?ui("Yükleniyor"):ui("Yenile")}</button></div>
-    {data.leaders.length?<ol>{data.leaders.map((p,i)=><li key={p.athlete_id} className={p.is_me?styles.me:""}><span>{String(i+1).padStart(2,"0")}</span><div className={styles.raider}><b>{p.alias}</b><progress value={Math.max(0,Number(p.damage)||0)} max={topDamage} aria-label={`${p.alias} raid hasarı`}/></div><strong>{fmt(p.damage)} DMG</strong></li>)}</ol>:<p>{""+ui("Henüz hasar kaydı yok. İlk seti tamamlayan sen ol!")+""}</p>}
+    {data.leaders.length?<ol>{data.leaders.map((p,i)=><li key={p.athlete_id} className={p.is_me?styles.me:""}><span>{String(i+1).padStart(2,"0")}</span><div className={styles.raider}><b>{p.alias}</b><progress value={Math.max(0,Number(p.damage)||0)} max={topDamage} aria-label={`${p.alias} ${ui("raid hasarı")}`}/></div><strong>{fmt(p.damage)} DMG</strong></li>)}</ol>:<p>{""+ui("Henüz hasar kaydı yok. İlk seti tamamlayan sen ol!")+""}</p>}
    </section>
    <section className={styles.rules}><h3>{""+ui("Kurallar ve ödüller")+""}</h3><p>{""+ui("Her boss 72 saat aktif. Tamamlanan gerçek setler, tekrar ve vücut ağırlığına göre hesaplanır. Aynı set iki defa sayılmaz.")+""}</p><p>{""+ui("Set başına en fazla 2.000 DMG, sporcu başına günlük 15.000 DMG sınırı. Geçerli set tekrar aralığı 1–30. Kilon kayıtlıysa hesaplamada kullanılır; kayıtlı değilse standart 100 kg tabanı uygulanır.")+""}</p><p>{""+ui("Normal programını takip et. Hasar için ekstra ağır çalışmana gerek yok.")+""}</p><div className={styles.prize}><Icon name="trophy" width={20}/>{data.state==="defeated"?"Lider: "+(data.winner||"Belirlenecek")+ui(" · Ödül koç kontrolünde"):data.state==="escaped"?ui("Süre sona erdi. Yeni boss açıldı."):ui("Ödül: ")+data.prize+ui(" · Sonuç koç tarafından doğrulanır")}</div></section>
   </div>
