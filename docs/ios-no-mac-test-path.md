@@ -1,5 +1,7 @@
 # No-Mac iPhone testing — staging only
 
+**Current candidate update (2026-12-26):** Source `0d5fb689f13da4d402a4f46ab5b9d199f089ec0a` is the active staging candidate. The archived iPhoneOS/IPA evidence below is for older source `173ca41bc588e7af231d1af5c4f9bb972e7069b9`, not the current build. The current unsigned iPhoneOS target and simulator are being rechecked; no current signed device IPA is available. Follow the current [physical phone handoff](physical-phone-handoff.md). Do not install or upload older evidence as the latest build.
+
 ## Decision
 The owner has no Mac and has not opened the company Apple Developer account. Continue with our existing GitHub macOS runners for simulator QA and the unsigned iPhoneOS ARM64 compile. Neither a simulator archive nor an unsigned IPA can be installed on the owner's iPhone.
 
@@ -40,7 +42,7 @@ Official documentation:
 - https://docs.expo.dev/tutorial/eas/ios-development-build-for-devices/
 - https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/
 
-## Verified physical-target build and lab package (2026-12-26)
+## Historical verified physical-target build and lab package (older source, 2026-12-26)
 
 - Native iPhoneOS arm64 compilation passed on both Apple Silicon and Intel macOS runners: [51925478630](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51925478630) and [51925992302](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51925992302/job/160544036571).
 - Private lab-only IPA and device archive: [artifact 17904265929](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51925992302/artifacts/17904265929). The CI retention deadline is 2027-01-09 09:18 UTC; regenerate from the exact pinned source/verified workflow if expired.
