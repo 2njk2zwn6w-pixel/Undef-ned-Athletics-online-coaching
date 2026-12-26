@@ -1,86 +1,127 @@
-"""Staging emulator: bilingual state, textual voice-intent dispatch and safe mic fallback.
-No actual voice sample, no account sign in, no data writes.
-"""
-import time, re
+"""Disposable Android QA: real UI controls, no member sign-in or real speech."""
+import re, time, subprocess
 from pathlib import Path
 from importlib.util import spec_from_file_location,module_from_spec
 spec=spec_from_file_location("device_smoke",Path(__file__).with_name("android-smoke.py"))
 smoke=module_from_spec(spec);spec.loader.exec_module(smoke)
-adb=smoke.adb;tap=smoke.tap;check=smoke.check
+adb=smoke.adb
 PKG=smoke.PKG
-def start():
-    adb("shell","am","start","-n",PKG+"/.MainActivity")
-def open_voice():
-    tap("Voice command");check("Start microphone")
-def command(example):
-    open_voice()
-    # Example chips have the same text as the input placeholder; choose a clickable button.
-    deadline=time.monotonic()+20
-    while time.monotonic()<deadline:
-        for node in smoke.dump().iter("node"):
-            if node.get("clickable")=="true" and (node.get("text")==example or node.get("content-desc")==example):
-                b=list(map(int,re.findall(r"\d+",node.get("bounds",""))));
-                if len(b)==4 and b[2]>b[0] and b[3]>b[1]:
-                    adb("shell","input","tap",str((b[0]+b[2])//2),str((b[1]+b[3])//2));break
-        else:
-            time.sleep(.5);continue
-        break
-    else:raise RuntimeError("Missing example button: "+example)
-    tap("Run command")
-def switch_language(current, expected):
-    # Wait for AsyncStorage hydration; a disabled switch must not count as a tap.
-    deadline=time.monotonic()+35
-    while time.monotonic()<deadline:
-        node=smoke.find(current,timeout=5)
-        if node.get("enabled")=="true":
-            tap(current)
-            smoke.find(expected,timeout=25)
-            return
+
+def bounds(node):
+    b=list(map(int,re.findall(r"\d+",node.get("bounds",""))))
+    return b if len(b)==4 and b[2]>b[0] and b[3]>b[1] else None
+
+def find_id(id,timeout=35,predicate=lambda n:True):
+    end=time.monotonic()+timeout
+    while time.monotonic()<end:
+        try:
+            for node in smoke.dump().iter("node"):
+                if node.get("resource-id") in (id,PKG+":id/"+id) and bounds(node) and predicate(node):
+                    return node
+        except (smoke.ET.ParseError,subprocess.SubprocessError):pass
         time.sleep(.5)
-    raise RuntimeError("Language switch never became enabled")
+    raise RuntimeError("Missing or not ready: "+id)
+
+def tap_id(id,timeout=35):
+    node=find_id(id,timeout,lambda n:n.get("enabled")=="true" and n.get("clickable")=="true")
+    b=bounds(node)
+    adb("shell","input","tap",str((b[0]+b[2])//2),str((b[1]+b[3])//2))
+
+def expect_id(id,text,timeout=35,contains=False):
+    def match(n):
+        values=(n.get("text",""),n.get("content-desc",""))
+        return any(text in v if contains else text==v for v in values)
+    find_id(id,timeout,match)
+    print("PASS",id,text,flush=True)
+
+def gone(id,timeout=20):
+    end=time.monotonic()+timeout
+    while time.monotonic()<end:
+        try:
+            if not any(n.get("resource-id") in (id,PKG+":id/"+id) and bounds(n) for n in smoke.dump().iter("node")):return
+        except (smoke.ET.ParseError,subprocess.SubprocessError):pass
+        time.sleep(.5)
+    raise RuntimeError("Still visible: "+id)
+
+def start():
+    adb("shell","am","start","-W","-n",PKG+"/.MainActivity")
+
+def switch_language(current,expected):
+    expect_id("language-switch",current)
+    tap_id("language-switch")
+    expect_id("language-switch",expected)
+
+def open_voice():
+    tap_id("voice-open")
+    expect_id("voice-listen","Start microphone" if language=="en" else "Mikrofonu aç")
+
+def command(index,example):
+    open_voice()
+    # Never match the text field placeholder. Click the explicit example button ID.
+    expect_id("voice-example-"+str(index),example)
+    tap_id("voice-example-"+str(index))
+    expect_id("voice-command-input",example)
+    tap_id("voice-run")
+    gone("voice-run")
+
 def main():
+    global language
     assert adb("shell","getprop","ro.kernel.qemu").strip()=="1"
     start()
+    language="en"
     switch_language("Dil: Türkçe. English seç","Language: English. Select Turkish")
-    check("Coaching",exact=False);check("Exercises",exact=False)
-    tap("Exercises",exact=False);check("Exercise library");check("680 exercises")
+    expect_id("tab-coach","Coaching");expect_id("tab-catalog","Exercises")
+    tap_id("tab-catalog");expect_id("catalog-heading","Exercise library");expect_id("catalog-count","680 exercises")
     smoke.snapshot("en-catalog")
-    print("PASS English native catalog",flush=True)
-    command("Search for Barbell Squat")
-    check("Barbell Squat")
-    tap("Clear search");check("680 exercises")
-    print("PASS command dispatch and clear search",flush=True)
-    command("Start 60 seconds")
-    check("Rest timer")
-    time.sleep(2)
-    command("Reset timer")
-    check("01:00");check("Rest between sets")
+    command(1,"Search for Barbell Squat")
+    # The app normalizes search text to lowercase; exercise identity and visible title are unchanged.
+    expect_id("catalog-search","barbell squat");expect_id("catalog-favorite-barbell-squat","Barbell Squat add to favorites")
+    tap_id("catalog-favorite-barbell-squat");expect_id("catalog-favorite-barbell-squat","Barbell Squat remove from favorites")
+    command(2,"Open favorites")
+    expect_id("catalog-count","1 exercise");expect_id("catalog-favorite-barbell-squat","Barbell Squat remove from favorites")
+    tap_id("catalog-all");expect_id("catalog-count","680 exercises")
+    print("PASS command search, exact favorite identity and favorites collection",flush=True)
+    command(3,"Start 60 seconds")
+    expect_id("timer-heading","Rest timer");expect_id("timer-status","Timer running")
+    command(4,"Reset timer")
+    expect_id("timer-clock","01:00");expect_id("timer-status","Rest between sets")
     print("PASS command timer start and reset",flush=True)
+    # This is a disposable emulator; deny permission rather than recording audio.
     open_voice()
-    tap("Start microphone")
-    # If the emulator supports on-device STT, exercise OS denial without recording.
+    tap_id("voice-listen")
     try:
-        node=smoke.find("Don't allow",timeout=5)
-        tap("Don't allow")
+        smoke.find("Don't allow",timeout=6);smoke.tap("Don't allow")
     except RuntimeError:
-        try:tap("Don’t allow")
+        try:smoke.find("Don’t allow",timeout=4);smoke.tap("Don’t allow")
         except RuntimeError:pass
     smoke.find("Speech recognition is unavailable or permission was denied.",timeout=45,exact=False)
+    find_id("voice-command-input")
     smoke.snapshot("voice-fallback")
-    tap("Close")
-    print("PASS mic denial/unavailable fallback, no speech sample recorded",flush=True)
+    adb("shell","input","keyevent","4");gone("voice-run")
+    print("PASS microphone denial/unavailable fallback, no speech sample recorded",flush=True)
     adb("shell","am","force-stop",PKG);start()
-    check("Exercises")
+    expect_id("tab-catalog","Exercises")
     switch_language("Language: English. Select Turkish","Dil: Türkçe. English seç")
-    check("Hareketler");tap("Hareketler");check("680 hareket")
-    print("PASS language survives restart and changes back to Turkish",flush=True)
+    language="tr"
+    expect_id("tab-catalog","Hareketler")
+    tap_id("tab-catalog");expect_id("catalog-count","680 hareket")
+    command(1,"Hareket ara Barbell Squat")
+    expect_id("catalog-search","barbell squat")
+    expect_id("catalog-favorite-barbell-squat","Barbell Squat favorilerden çıkar")
+    # Test a natural Turkish command via keyboard (ASCII transliteration supported).
+    open_voice()
+    tap_id("voice-command-input")
+    adb("shell","input","text","Bench%spress%shareketini%sbul")
+    adb("shell","input","keyevent","4")
+    expect_id("voice-command-input","Bench press hareketini bul")
+    tap_id("voice-run");gone("voice-run")
+    expect_id("catalog-search","bench press")
+    print("PASS Turkish command, natural phrasing and language/favorites survive restart",flush=True)
     smoke.snapshot("tr-catalog")
 if __name__=="__main__":
     try:main()
     except Exception:
         smoke.snapshot("bilingual-failure")
-        try:
-            (smoke.out/"failure-ui.xml").write_text(smoke.ET.tostring(smoke.dump(),encoding="unicode"))
+        try:(smoke.out/"failure-ui.xml").write_text(smoke.ET.tostring(smoke.dump(),encoding="unicode"))
         except Exception:pass
         raise
-

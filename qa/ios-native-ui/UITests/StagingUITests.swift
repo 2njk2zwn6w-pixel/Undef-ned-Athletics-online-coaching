@@ -2,7 +2,12 @@ import XCTest
 
 final class StagingUITests: XCTestCase {
     let app = XCUIApplication(bundleIdentifier: "com.undefinedathletics.coaching.staging")
-    override func setUpWithError() throws { continueAfterFailure = false; app.launch(); XCTAssertTrue(app.wait(for:.runningForeground, timeout:45)) }
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app.launch()
+        XCTAssertTrue(app.wait(for:.runningForeground, timeout:45))
+        XCTAssertTrue(e("tab-catalog").waitForExistence(timeout:45))
+    }
     private func e(_ id: String) -> XCUIElement { app.descendants(matching:.any).matching(identifier:id).firstMatch }
     private func tapID(_ id: String) {
         let target=e(id); XCTAssertTrue(target.waitForExistence(timeout:30),"Missing "+id)
@@ -14,18 +19,56 @@ final class StagingUITests: XCTestCase {
         let target=e(id);XCTAssertTrue(target.waitForExistence(timeout:30))
         XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:NSPredicate(format:"label == %@",text),object:target)],timeout:30),.completed)
     }
-    private func command(_ text:String) {
-        tapID("voice-open")
-        let map=["Open exercises":0,"Search for Barbell Squat":1,"Open favorites":2,"Start 60 seconds":3,"Reset timer":4,"Hareketleri aç":0,"Hareket ara Barbell Squat":1,"Favorilerimi aç":2]
-        let example=e("voice-example-\(map[text] ?? -1)")
-        XCTAssertTrue(example.waitForExistence(timeout:20))
-        if !example.isHittable { app.swipeUp() }
-        example.tap()
-        tapID("voice-run")
+    private func labelContains(_ id:String,_ text:String) {
+        let target=e(id); XCTAssertTrue(target.waitForExistence(timeout:30))
+        XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:NSPredicate(format:"label CONTAINS %@",text),object:target)],timeout:30),.completed)
     }
-    func testMicrophoneFallback() throws {
+    private func value(_ id:String,_ expected:String) {
+        let target=e(id); XCTAssertTrue(target.waitForExistence(timeout:30))
+        XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:NSPredicate(format:"value ==[c] %@",expected),object:target)],timeout:30),.completed)
+    }
+    private func english() {
         if e("tab-catalog").label == "Hareketler" { tapID("language-switch") }
         label("tab-catalog","Exercises")
+    }
+    private func command(_ index:Int,_ example:String) {
+        tapID("voice-open")
+        label("voice-example-\(index)",example)
+        tapID("voice-example-\(index)")
+        value("voice-command-input",example)
+        tapID("voice-run")
+        XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == false"),object:e("voice-run"))],timeout:20),.completed)
+    }
+    func testBilingualCommandsAndPersistence() throws {
+        english()
+        tapID("tab-catalog");label("catalog-count","680 exercises")
+        command(1,"Search for Barbell Squat")
+        // Search display is normalized; the original exercise name and ID must remain intact.
+        value("catalog-search","barbell squat")
+        let favorite=e("catalog-favorite-barbell-squat")
+        if !favorite.waitForExistence(timeout:8) { app.swipeUp() }
+        XCTAssertTrue(favorite.waitForExistence(timeout:25))
+        if favorite.label.contains("remove from favorites") { tapID("catalog-favorite-barbell-squat") }
+        labelContains("catalog-favorite-barbell-squat","Barbell Squat add to favorites")
+        tapID("catalog-favorite-barbell-squat")
+        labelContains("catalog-favorite-barbell-squat","remove from favorites")
+        command(2,"Open favorites")
+        label("catalog-count","1 exercise")
+        labelContains("catalog-favorite-barbell-squat","remove from favorites")
+        tapID("catalog-all");label("catalog-count","680 exercises")
+        command(3,"Start 60 seconds");label("timer-status","Timer running")
+        command(4,"Reset timer");label("timer-clock","01:00");label("timer-status","Rest between sets")
+        app.terminate();app.launch();label("tab-catalog","Exercises")
+        tapID("language-switch");label("tab-catalog","Hareketler")
+        command(1,"Hareket ara Barbell Squat")
+        value("catalog-search","barbell squat")
+        labelContains("catalog-favorite-barbell-squat","favorilerden çıkar")
+        // Natural English/Turkish phrases are tested by the parser unit suite as well.
+        let a=XCTAttachment(screenshot:XCUIScreen.main.screenshot());a.lifetime = .keepAlways;add(a)
+        print("PASS bilingual search, exact favorite identity, timer and persistence")
+    }
+    func testMicrophoneFallback() throws {
+        english()
         tapID("voice-open")
         tapID("voice-listen")
         let springboard=XCUIApplication(bundleIdentifier:"com.apple.springboard")
@@ -39,30 +82,6 @@ final class StagingUITests: XCTestCase {
         print("PASS microphone unavailable/denied fallback (no speech sample)")
         tapID("voice-example-0")
         tapID("voice-run")
-        tapID("language-switch")
-    }
-    func testBilingualCommandsAndPersistence() throws {
-        if e("tab-catalog").label == "Hareketler" { tapID("language-switch") };label("tab-catalog","Exercises")
-        tapID("tab-catalog");label("catalog-count","680 exercises")
-        command("Search for Barbell Squat")
-        let search=e("catalog-search")
-        XCTAssertTrue(search.waitForExistence(timeout:30))
-        XCTAssertEqual(search.value as? String,"Barbell Squat")
-        let favorite=e("catalog-favorite-barbell-squat")
-        if !favorite.waitForExistence(timeout:8) { app.swipeUp() }
-        XCTAssertTrue(favorite.waitForExistence(timeout:25),"Search result must expose its favorite action")
-        tapID("catalog-favorite-barbell-squat")
-        command("Open favorites")
-        XCTAssertTrue(favorite.waitForExistence(timeout:25))
-        tapID("catalog-all");label("catalog-count","680 exercises")
-        command("Start 60 seconds");label("timer-status","Timer running")
-        command("Reset timer");label("timer-clock","01:00")
-        app.terminate();app.launch();label("tab-catalog","Exercises")
-        tapID("language-switch");label("tab-catalog","Hareketler")
-        command("Hareket ara Barbell Squat")
-        XCTAssertEqual(e("catalog-search").value as? String,"Barbell Squat")
-        let a=XCTAttachment(screenshot:XCUIScreen.main.screenshot());a.lifetime = .keepAlways;add(a)
-        print("PASS bilingual state, typed command dispatch, timer reset and persistence")
+        label("catalog-heading","Exercise library")
     }
 }
-

@@ -1,0 +1,179 @@
+name: Verify exact bilingual staging artifacts and device recheck
+on:
+  push:
+    branches: [release/mobile-bilingual-phase3-staging-20261226]
+    paths: ['qa/android-bilingual-voice-smoke.py','qa/ios-native-ui/**','qa/android-page-alignment.py','qa/mobile-artifact-policy.py','.github/workflows/mobile-bilingual-runtime-recheck.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  artifact-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa
+      - uses: actions/download-artifact@v4
+        with:
+          name: undefined-coaching-staging-test-apk
+          path: artifact/apk
+          run-id: 51915780386
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: undefined-coaching-staging-test-aab-not-for-store
+          path: artifact/aab
+          run-id: 51915780386
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: undefined-coaching-ios-simulator
+          path: artifact/ios
+          run-id: 51915780386
+          github-token: ${{ github.token }}
+      - name: Validate exact staging binary checksums and 16 KiB alignment
+        run: |
+          set -euo pipefail
+          mkdir -p smoke-output
+          echo '56cbd2ae4f99511833caabc86762c783ef65c36398a2211e905cb60bbc04ae2a  artifact/apk/app-release.apk' | sha256sum -c -
+          echo 'db39e16ea1608129752891cf7a86f6bae883fb46a7c49602599340516b499b91  artifact/aab/app-release.aab' | sha256sum -c -
+          echo '8f8afe746ebf447a692911a3091ac427a30bfc0c1a86b779a605c3eb37f0767d  artifact/ios/undefined-coaching-staging-simulator.tar.gz' | sha256sum -c -
+          python3 qa/android-page-alignment.py artifact/apk/app-release.apk artifact/aab/app-release.aab | tee smoke-output/alignment.log
+          tar -xzf artifact/ios/undefined-coaching-staging-simulator.tar.gz -C artifact/ios
+          APP=$(find artifact/ios -maxdepth 1 -name '*.app' -type d -print -quit)
+          python3 qa/mobile-artifact-policy.py --apk artifact/apk/app-release.apk --ios-app "$APP" | tee smoke-output/artifact-policy.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: staging-artifact-policy-evidence
+          path: smoke-output/
+          retention-days: 14
+  android-resilience:
+    needs: artifact-policy
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 35
+            tag: google_apis
+            page: 4096
+            label: api35-4k
+          - api: 36
+            tag: google_apis
+            page: 4096
+            label: api36-4k
+          - api: 35
+            tag: google_apis_ps16k
+            page: 16384
+            label: api35-16k
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa
+      - uses: actions/download-artifact@v4
+        with:
+          name: undefined-coaching-staging-test-apk
+          path: artifact
+          run-id: 51915780386
+          github-token: ${{ github.token }}
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          packages: "platform-tools emulator system-images;android-${{ matrix.api }};${{ matrix.tag }};x86_64"
+      - name: Test fresh staging Android app on disposable emulator
+        run: |
+          set -euo pipefail
+          mkdir -p smoke-output
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libpulse0 libgl1 libegl1 libnss3 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxrandr2 libxi6 libxtst6 libxkbcommon0 libdbus-1-3
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          echo no | avdmanager create avd -n ua_resilience -k 'system-images;android-${{ matrix.api }};${{ matrix.tag }};x86_64' --force
+          "$ANDROID_HOME/emulator/emulator" -avd ua_resilience -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -accel on -memory 4096 -cores 2 > smoke-output/emulator.log 2>&1 &
+          EMU_PID=$!
+          cleanup() {
+            adb logcat -d -b crash > smoke-output/crash-buffer.txt 2>&1 || true
+            adb shell dumpsys activity exit-info com.undefinedathletics.coaching.staging > smoke-output/app-exit-info.txt 2>&1 || true
+            adb emu kill || true
+          }
+          trap cleanup EXIT
+          sleep 5
+          kill -0 "$EMU_PID"
+          timeout 240 adb wait-for-device
+          timeout 360 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell getprop ro.build.version.sdk | tee smoke-output/api-level.log
+          test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = ${{ matrix.api }}
+          adb shell getconf PAGE_SIZE | tee smoke-output/page-size.log
+          test "$(adb shell getconf PAGE_SIZE | tr -d '\r')" = ${{ matrix.page }}
+          echo '56cbd2ae4f99511833caabc86762c783ef65c36398a2211e905cb60bbc04ae2a  artifact/app-release.apk' | sha256sum -c -
+          adb install artifact/app-release.apk
+          python3 qa/android-bilingual-voice-smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-voice-recheck-${{ matrix.label }}
+          path: smoke-output/
+          if-no-files-found: warn
+          retention-days: 14
+
+  ios-native-ui:
+    needs: artifact-policy
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: undefined-coaching-ios-simulator
+          path: staging-artifact
+          run-id: 51915780386
+          github-token: ${{ github.token }}
+      - name: Prepare native UI test project
+        shell: bash
+        run: |
+          set -euo pipefail
+          XCODE=$(python3 -c 'import glob,re; p=[(tuple(map(int,re.findall(r"\d+",x.split("Xcode_")[-1]))),x) for x in glob.glob("/Applications/Xcode_*.app")]; print(max((v,x) for v,x in p if v >= (26,4))[1])')
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          brew install xcodegen
+          (cd qa/ios-native-ui && xcodegen generate)
+      - name: Execute iOS staging app UI tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p smoke-output
+          xcrun simctl list devices available -j > smoke-output/devices.json
+          UDID=$(python3 -c 'import json; d=json.load(open("smoke-output/devices.json"))["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone") and x["isAvailable"]))')
+          trap 'xcrun simctl io "$UDID" screenshot smoke-output/final.png || true; xcrun simctl shutdown "$UDID" || true' EXIT
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          mkdir -p staging-artifact/unpacked
+          test -s staging-artifact/undefined-coaching-staging-simulator.tar.gz
+          tar -xzf staging-artifact/undefined-coaching-staging-simulator.tar.gz -C staging-artifact/unpacked
+          APP=$(find staging-artifact/unpacked -maxdepth 1 -type d -name "*.app" -print -quit)
+          test -n "$APP"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")" = com.undefinedathletics.coaching.staging
+          echo '8f8afe746ebf447a692911a3091ac427a30bfc0c1a86b779a605c3eb37f0767d  staging-artifact/undefined-coaching-staging-simulator.tar.gz' | shasum -a 256 -c -
+          xcrun simctl install "$UDID" "$APP"
+          # Prewarm the newly booted simulator; keep cold-start evidence separate from UI checks.
+          xcrun simctl launch "$UDID" com.undefinedathletics.coaching.staging | tee smoke-output/prewarm.log
+          sleep 8
+          xcrun simctl io "$UDID" screenshot smoke-output/prewarm.png
+          xcrun simctl terminate "$UDID" com.undefinedathletics.coaching.staging
+          xcodebuild -project qa/ios-native-ui/StagingUITestHarness.xcodeproj -scheme StagingUITestHarness -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/ua-native-ui" -resultBundlePath "$PWD/smoke-output/NativeUITest.xcresult" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 test 2>&1 | tee smoke-output/xcodebuild.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-native-bilingual-voice-recheck
+          path: smoke-output/
+          retention-days: 14
