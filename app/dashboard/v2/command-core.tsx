@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {useWebLanguage} from "@/lib/coaching/web-language";
 import { Icon, type IconName } from "./icons";
 import styles from "./command-core.module.css";
 
@@ -34,6 +35,8 @@ export function CommandCore({
   coach: boolean;
   onSelect: (tab: CommandTab, destination?: GameDestination) => void;
 }) {
+  const {language,t}=useWebLanguage();
+  const englishLabels:Record<string,string>={"Karakter":"Character","Envanter":"Inventory","Başarımlar":"Achievements","Gelişim":"Progress","Ayarlar":"Settings","Sporcular":"Athletes","Beslenme":"Nutrition","Bildirimler":"Notifications"};
   const [open, setOpen] = useState(false);
   const core = useRef<HTMLButtonElement>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -77,15 +80,15 @@ export function CommandCore({
 
   return <div ref={host} className={[styles.host, open ? styles.expanded : ""].join(" ")}
     role={open ? "dialog" : undefined} aria-modal={open ? true : undefined}
-    aria-label={open ? "UA Command Core dairesel hızlı menü" : undefined}>
+    aria-label={open ? t("UA Command Core dairesel hızlı menü","UA Command Core quick menu") : undefined}>
     {open && <button className={styles.backdrop} type="button" tabIndex={-1}
-      onClick={() => { setOpen(false); core.current?.focus(); }} aria-label="UA menüsünü kapat" />}
+      onClick={() => { setOpen(false); core.current?.focus(); }} aria-label={t("UA menüsünü kapat","Close UA menu")} />}
     {open && <div className={styles.header}>
       <span className={styles.eyebrow}>UNDEFINED ATHLETICS</span>
       <strong>COMMAND CORE</strong>
-      <span className={styles.hint}>Rotanı seç. Kontrol sende.</span>
+      <span className={styles.hint}>{t("Rotanı seç. Kontrol sende.","Choose your route. You're in control.")}</span>
     </div>}
-    {open && <nav id="ua-command-wheel" className={styles.wheel} aria-label="Dairesel hızlı erişim">
+    {open && <nav id="ua-command-wheel" className={styles.wheel} aria-label={t("Dairesel hızlı erişim","Quick access wheel")}>
       <div aria-hidden="true" className={styles.outerRing} />
       <div aria-hidden="true" className={styles.innerRing} />
       {actions.map((action, index) =>
@@ -94,34 +97,35 @@ export function CommandCore({
           style={{ "--angle": String(index * 60) + "deg", "--order": index } as CSSProperties}
           onClick={() => choose(action.tab, action.destination)}>
           <span className={styles.actionIcon}><Icon name={action.icon} width={23} height={23}/></span>
-          <span className={styles.actionLabel}>{action.label}</span>
+          <span className={styles.actionLabel}>{language==="en"?englishLabels[action.label]??action.label:action.label}</span>
         </button>)}
     </nav>}
-    {open && <div className={styles.shortcuts} aria-label="Diğer hızlı bağlantılar">
+    {open && <div className={styles.shortcuts} aria-label={t("Diğer hızlı bağlantılar","Other shortcuts")}>
       <button type="button" className={styles.notifications} onClick={() => choose("shop")}>
         <Icon name="shopping-bag" width={17} height={17}/>
-        Alışveriş · Supplement Store
+        {t("Alışveriş · Supplement Store","Shopping · Supplement Store")}
       </button>
       <button type="button" className={styles.notifications} onClick={() => choose("appointments")}>
         <Icon name="calendar" width={17} height={17}/>
-        PT Randevuları
+        {t("PT Randevuları","PT appointments")}
       </button>
       <button type="button" className={styles.notifications}
         onClick={() => choose(coach ? "overview" : "coaching")}>
         <Icon name={coach ? "home" : "training"} width={17} height={17}/>
-        {coach ? "Koç ana ekranı" : "Uzaktan Eğitim"}
+        {coach ? t("Koç ana ekranı","Coach home") : t("Uzaktan Eğitim","Online coaching")}
       </button>
     </div>}
     <button ref={core} type="button"
       className={[styles.core, count > 0 ? styles.hasUnread : ""].join(" ")}
       aria-expanded={open} aria-controls="ua-command-wheel"
-      aria-label={open ? "UA dairesel menüyü kapat" : "Tüm sayfalar: UA dairesel menüyü aç" +
-        (count ? ", " + count + " okunmamış bildirim veya mesaj" : "")}
+      aria-label={open ? t("UA dairesel menüyü kapat","Close UA quick menu") : t("Tüm sayfalar: UA dairesel menüyü aç","All pages: open UA quick menu") +
+        (count ? ", " + count + t(" okunmamış bildirim veya mesaj"," unread notifications or messages") : "")}
       onClick={() => setOpen(v => !v)}>
       <span className={styles.coreGlow} aria-hidden="true"/>
       <span className={styles.monogram} aria-hidden="true">U<span>A</span></span>
-      <span className={styles.coreCaption} aria-hidden="true">{open ? "KAPAT" : "CORE"}</span>
+      <span className={styles.coreCaption} aria-hidden="true">{open ? t("KAPAT","CLOSE") : "CORE"}</span>
       {count > 0 && <span className={styles.unreadCount} aria-hidden="true">{count > 99 ? "99+" : count}</span>}
     </button>
   </div>;
 }
+
