@@ -54,3 +54,29 @@ test('new session waits for native cancellation and rejects malformed or empty t
  const pending=session.listen('tr');await next();assert.equal(starts,0);
  cancelled.resolve();await assert.rejects(pending,/recognition/);assert.equal(starts,1);
 });
+
+test('rejected native cancellation must be retried successfully before permission or recognition',async()=>{
+ const calls=[];let cancels=0;
+ const session=createVoiceSession({
+  available:async()=>{calls.push('available');return true},
+  recognize:async()=>{calls.push('recognize');return 'Open exercises'},
+  cancel:async()=>{calls.push('cancel');if(++cancels===1)throw Error('native busy')}
+ },async()=>{calls.push('permission');return true});
+ session.cancel();
+ assert.equal(await session.listen('en'),'Open exercises');
+ assert.deepEqual(calls,['cancel','cancel','available','permission','recognize']);
+});
+test('repeated cancellation failures block new microphone use until cancellation succeeds',async()=>{
+ let fail=true,cancels=0,starts=0,requests=0;
+ const session=createVoiceSession({
+  available:async()=>true,
+  recognize:async()=>{starts++;return 'Open exercises'},
+  cancel:async()=>{cancels++;if(fail)throw Error('native busy')}
+ },async()=>{requests++;return true});
+ session.cancel();
+ await assert.rejects(session.listen('tr'),/unavailable/);
+ assert.equal(cancels,2);assert.equal(starts,0);assert.equal(requests,0);
+ fail=false;
+ assert.equal(await session.listen('en'),'Open exercises');
+ assert.equal(cancels,3);assert.equal(starts,1);assert.equal(requests,1);
+});
