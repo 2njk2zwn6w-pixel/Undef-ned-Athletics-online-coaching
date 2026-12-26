@@ -10,6 +10,7 @@ import {enableRestAlerts,restAlerts,setRestAlertLanguage} from './src/rest-alert
 import {Language,LANGUAGE_KEY,copy,readLanguage,webLanguageScript,readWebLanguageMessage} from './src/language';
 import {parseVoiceCommand,VoiceCommand,REST_PRESETS} from './src/voice-commands';
 import {listenOnce,cancelVoice} from './src/voice-native';
+import {createVoiceInputGate} from './src/voice-input-gate';
 type IssuedCommand={id:number;command:VoiceCommand};
 
 const colors={bg:'#090b10',surface:'#13171f',line:'#292d37',controlLine:'#747b89',gold:'#d4b77c',text:'#f4f1e8',muted:'#a0a5b0'};
@@ -91,20 +92,21 @@ function NativeCatalog({language,issued,openWeb}:{language:Language;issued:Issue
 function VoicePanel({language,onClose,onRun}:{language:Language;onClose:()=>void;onRun:(command:VoiceCommand)=>void}){
  const t=(tr:string,en:string)=>copy(language,tr,en);
  const [input,setInput]=useState(''),[listening,setListening]=useState(false),[message,setMessage]=useState('');
- const generation=useRef(0);
- const cancel=()=>{generation.current++;cancelVoice();setListening(false)};
- useEffect(()=>{const sub=AppState.addEventListener('change',state=>{if(state==='background')cancel()});return()=>{sub.remove();generation.current++;cancelVoice()}},[]);
- const listen=async()=>{if(listening)return;Keyboard.dismiss();setMessage('');setListening(true);const token=++generation.current;try{const result=await listenOnce(language);if(token===generation.current)setInput(result)}catch{if(token===generation.current)setMessage(t('Ses tanıma kullanılamıyor veya izin verilmedi. Komutu yazabilir ya da klavyenin diktesini kullanabilirsin.','Speech recognition is unavailable or permission was denied. Type a command or use keyboard dictation.'))}finally{if(token===generation.current)setListening(false)}};
+ const gate=useRef(createVoiceInputGate()).current;
+ const cancel=()=>{gate.invalidate();cancelVoice();setListening(false)};
+ const edit=(value:string)=>{if(gate.invalidate()){cancelVoice();setListening(false)}setInput(value);setMessage('')};
+ useEffect(()=>{const sub=AppState.addEventListener('change',state=>{if(state==='background')cancel()});return()=>{sub.remove();gate.invalidate();cancelVoice()}},[gate]);
+ const listen=async()=>{const token=gate.begin();if(token===null)return;Keyboard.dismiss();setMessage('');setListening(true);try{const result=await listenOnce(language);if(gate.isCurrent(token))setInput(result)}catch{if(gate.isCurrent(token))setMessage(t('Ses tanıma kullanılamıyor veya izin verilmedi. Komutu yazabilir ya da klavyenin diktesini kullanabilirsin.','Speech recognition is unavailable or permission was denied. Type a command or use keyboard dictation.'))}finally{if(gate.finish(token))setListening(false)}};
  const run=()=>{const command=parseVoiceCommand(input);if(!command){setMessage(t('Komut anlaşılmadı. Aşağıdaki örneklerden birini dene.','Command not recognized. Try an example below.'));return}cancel();onRun(command)};
  return <Modal visible animationType="slide" transparent onRequestClose={()=>{cancel();onClose()}}><View style={styles.voiceBackdrop}><SafeAreaView style={styles.voiceSheet} edges={['bottom']}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.voiceContent}>
  <Text accessibilityRole="header" style={styles.heading}>{t('Sesli komut','Voice command')}</Text>
  <Text style={styles.muted}>{t('Mikrofon yalnızca sen başlattığında, en fazla 10 saniye açık kalır. Tanıma desteklenirse cihazda yapılır. Komutu çalıştırmadan önce kontrol et.','The microphone listens only when you start, for up to 10 seconds. Recognition runs on-device when supported. Review the command before running it.')}</Text>
  <Button testID="voice-listen" title={listening?t('Dinleniyor · Durdur','Listening · Stop'):t('Mikrofonu aç','Start microphone')} onPress={listening?cancel:()=>void listen()}/>
- <TextInput testID="voice-command-input" accessibilityLabel={t('Komut','Command')} placeholder={t('Hareket ara Barbell Squat','Search for Barbell Squat')} placeholderTextColor={colors.muted} style={styles.voiceInput} value={input} maxLength={120} onChangeText={setInput} autoCapitalize="none" autoCorrect={false} returnKeyType="done" onSubmitEditing={Keyboard.dismiss}/>
+ <TextInput testID="voice-command-input" accessibilityLabel={t('Komut','Command')} placeholder={t('Hareket ara Barbell Squat','Search for Barbell Squat')} placeholderTextColor={colors.muted} style={styles.voiceInput} value={input} maxLength={120} onChangeText={edit} autoCapitalize="none" autoCorrect={false} returnKeyType="done" onSubmitEditing={Keyboard.dismiss}/>
  {!!message&&<Text accessibilityLiveRegion="polite" style={styles.muted}>{message}</Text>}
  <Button testID="voice-run" title={t('Komutu çalıştır','Run command')} secondary onPress={run}/>
  <Text style={styles.muted}>{t('Örnek komutlar','Example commands')}</Text>
- <View style={styles.row}>{(language==='tr'?['Hareketleri aç','Hareket ara Barbell Squat','Favorilerimi aç','60 saniye başlat','Sayacı sıfırla','Antrenmanımı aç']:['Open exercises','Search for Barbell Squat','Open favorites','Start 60 seconds','Reset timer','Open workout']).map((example,index)=><Pressable key={example} testID={`voice-example-${index}`} accessibilityLabel={example} accessibilityRole="button" style={styles.chip} onPress={()=>setInput(example)}><Text style={styles.white}>{example}</Text></Pressable>)}</View>
+ <View style={styles.row}>{(language==='tr'?['Hareketleri aç','Hareket ara Barbell Squat','Favorilerimi aç','60 saniye başlat','Sayacı sıfırla','Antrenmanımı aç']:['Open exercises','Search for Barbell Squat','Open favorites','Start 60 seconds','Reset timer','Open workout']).map((example,index)=><Pressable key={example} testID={`voice-example-${index}`} accessibilityLabel={example} accessibilityRole="button" style={styles.chip} onPress={()=>edit(example)}><Text style={styles.white}>{example}</Text></Pressable>)}</View>
  <Button title={t('Kapat','Close')} secondary onPress={()=>{cancel();onClose()}}/>
  </ScrollView></SafeAreaView></View></Modal>
 }
