@@ -1,37 +1,28 @@
 # Physical phone handoff (staging only)
 
-## Android: verified exact APK
+## Android: current verified exact APK — 2026-12-26
 
-- Source: `173ca41bc588e7af231d1af5c4f9bb972e7069b9`; test binary build run 51915780386.
-- [Private GitHub Actions APK artifact](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51915780386/artifacts/17900220850) (requires repository access).
-- Extract `app-release.apk` and verify SHA-256 `56cbd2ae4f99511833caabc86762c783ef65c36398a2211e905cb60bbc04ae2a`.
-- Package `com.undefinedathletics.coaching.staging`; native libraries include arm64-v8a, armeabi-v7a, x86 and x86_64. Exact APK passed Android 15/16 and 16 KiB emulator tests. It is not a Play Store package.
-- Use a dedicated test Android phone. If using Android SDK platform tools, enable USB debugging temporarily, authorize only your own computer, verify the selected phone, and run `adb install app-release.apk` only if the staging app is absent. Do not use uninstall, force overwrite, clear-data, or downgrade commands on any existing production app. If staging is already installed, confirm its identity and data-handling plan first. Confirm the visible TEST label and use only synthetic test credentials; turn off USB debugging when finished.
-- Record model (no serial/IMEI), OS version, page size where available, exact tested artifact digest and [physical acceptance checklist](physical-device-qa.md).
+- Source: `0d5fb689f13da4d402a4f46ab5b9d199f089ec0a`; build run 51937889667.
+- [Private GitHub Actions APK artifact](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51937889667/artifacts/17908351864) (requires repository access; expires 2027-03-26).
+- Extract `app-release.apk` and verify SHA-256 `1f8bf61b0da1ebd734370a630666dd53ca519d17b6cd6d1b86927587bfe8ba64`. Verified APK size: 72,174,177 bytes.
+- Package `com.undefinedathletics.coaching.staging`; target SDK 36, Android Debug certificate (test only). Archive SHA-256, package permissions, signature, staging origin and ELF/ZIP 16 KiB alignment passed. This is not a Play Store package.
+- [Android 15/16 runtime recheck](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51940261462) and [isolated 16 KiB stability retry](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51940832207) are not yet fully passed. Initial Android 15/16 timer tests showed an active timer in screenshots but UIAutomator failed to get idle; the 16 KiB attempt installed the APK but logged LOW_MEMORY app exits and a separate Google Play Services crash. Do not count these as runtime passes.
+- On a dedicated Android test handset, download the current private ZIP, extract the APK and install only the staging app. If an older build is already installed and signature/upgrade errors occur, stop; do not uninstall or clear production data, bypass system anti-malware protections, or use overwrite/downgrade commands. Confirm the TEST label. Install permission should be limited to the trusted download source and disabled again afterward. Use only synthetic test data/accounts.
+- Record device model (no serial/IMEI), OS version, artifact digest and 13 physical [acceptance cases](physical-device-qa.md). Begin with language, offline catalog and the live TR/EN microphone; do not mark any case passed until observed. If network or microphone access is denied, verify typed fallback and do not enable remote recognition.
 
-## iPhone: device-signed build still required
+## iPhone: current candidate needs device signing
 
-The existing iOS simulator archive is not installable on a physical iPhone. The iPhoneOS arm64 compile passed on two runner architectures, and the lab-only IPA has been packaged and independently verified. Neither uses signing credentials or provisioning; the result is **not** an installable IPA for a personal iPhone. See the verified package evidence below. The focused simulator recheck is still in progress.
+- [Latest simulator run](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51937889667) and updated unsigned iphoneos ARM64 compile/lab packaging workflow use the same candidate source, `0d5fb689f13da4d402a4f46ab5b9d199f089ec0a`. Results are pending. No latest signed IPA or physical iPhone test exists.
+- An unsigned IPA or simulator archive is not installable on a personal iPhone. Use an approved developer signing path; with no Mac and no company account, see [no-Mac test path](ios-no-mac-test-path.md), but its existing archived artifact is historical only.
+- Do not transfer signing keys, personal identifiers, real member data or credentials to outside providers. Do not purchase a service or upload the app to a vendor without owner approval. Run the same 13 cases after the actual device-signed build is available; verify source/artifact identity first. No live recognition can be inferred from the simulator.
+- Separate signed production artifacts and owner-authorized accounts remain mandatory for actual store distribution.
 
-For a first private physical test, a Mac with suitable Xcode, the exact staging source, an Apple Account (Personal Team or authorized developer team), and a paired iPhone are required. Apple's official Personal Team option permits on-device testing without paid membership, subject to seven-day provisioning expiry and capability limits. If Xcode rejects the shared staging identifier or a capability, stop and use an approved unique **staging-only** identifier or the authorized team after documenting the new candidate; never modify the production ID.
-
-1. Check out the exact source commit above on the trusted Mac, install Node 22, run `npm ci` in `mobile`, and run `npx expo prebuild --platform ios --no-install`; run `pod install` in `mobile/ios`.
-2. Open `mobile/ios/UndefinedCoachingTEST.xcworkspace` in Xcode. Select the test app target, Release configuration, and a connected physical iPhone. Under Signing & Capabilities, choose an owner-authorized Personal Team or developer team. Do not export or send Apple credentials, signing keys or device IDs.
-3. Pair the iPhone, follow the operating-system Developer Mode confirmation only on the owner's test device, and build/run from Xcode. Keep the staging endpoint and TEST label. Rebuild/reinstall when provisioning expires; disable Developer Mode when testing is complete if no longer required.
-4. Record the signed installed candidate's source and actual build/artifact identity. Run the 13 physical cases. A fresh iOS device build is not the same binary as the simulator archive, so repeat relevant checks. No real member data or live requests.
-
-Official references:
-- https://developer.apple.com/help/account/basics/about-your-developer-account
-- https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device
-- https://developer.android.com/tools/adb
-
-Paid company developer accounts and separate signed distribution artifacts remain necessary for store submission.
-
-## Verified physical-target build and lab package (2026-12-26)
+## Historical physical-target build and lab package (older source, not current candidate)
 
 - Native iPhoneOS arm64 compilation passed on both Apple Silicon and Intel macOS runners: [51925478630](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51925478630) and [51925992302](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51925992302/job/160544036571).
 - Private lab-only IPA and device archive: [artifact 17904265929](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51925992302/artifacts/17904265929). The CI retention deadline is 2027-01-09 09:18 UTC; regenerate from the exact pinned source/verified workflow if expired.
 - Source commit: `173ca41bc588e7af231d1af5c4f9bb972e7069b9`; device platform iPhoneOS, arm64, SDK 26.5, minimum OS 16.4.
 - Device archive SHA-256: `ec57893c5d330953099ec47768280f2f6c7b9d4d1fb60dd3f0d60ebf2ab535b5`.
 - Lab-only IPA SHA-256: `a7e6f75cdbb1ac83f255db0e8f6883b3d10859e2f071be9d11bb38ec293fc968`. Independently downloaded, verified ZIP integrity, staging identity, native target and absence of provisioning, and regenerated byte-for-byte from the confirmed archive.
-- This is an unsigned staging IPA; it is not installable on the owner's iPhone and must not be sent to Apple for review. A vendor must confirm that it accepts this exact unsigned IPA and can perform authorized re-signing before any upload. No vendor account or payment, external app upload, or physical-device execution has been performed. The final iOS bilingual simulator test remains in progress in run 51925992302 at the time of this snapshot.
+- This is an unsigned staging IPA; it is not installable on the owner's iPhone and must not be sent to Apple for review. A vendor must confirm that it accepts this exact unsigned IPA and can perform authorized re-signing before any upload. No vendor account or payment, external app upload, or physical-device execution has been performed. These records apply only to the older candidate and must not be used as current installation/test evidence.
+
