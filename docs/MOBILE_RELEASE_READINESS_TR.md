@@ -38,3 +38,22 @@ https://support.google.com/googleplay/android-developer/answer/16679511
 
 ## Canlı ortam kontrolü
 26.12.2026: Railway production deployment 6b06b9f9-c929-48a3-820a-91d66d33922c SUCCESS; SHA 9a699b3c87618de392a21c83300cb4f1f450b721 değişmedi. Staging deployment 35b3be34-5fa5-4af2-b699-3f39fb0eb548 SUCCESS. Testler yalnızca staging veya geçici CI runner üzerinde; gerçek üyeler üzerinde işlem yapılmadı.
+
+
+## 26.12.2026 — QA dalı ile güncellenen kanıtlar
+Bu bölüm yukarıdaki ilk test tarihlerindeki durumları günceller. Testler için kullanılan kaynaklar: mobil staging `eeaacd8b3ab8b027212682709a5e183f7d02fb5b`, web staging `8d8c03e97451ffcf1ea3a0bad09196fd903bfbea`. Canlı dal `release/v1-3-integration-candidate` hâlâ `9a699b3c87618de392a21c83300cb4f1f450b721`; QA değişiklikleri production'a birleştirilmedi.
+
+| Kanıt | Sonuç |
+|---|---|
+| Mobil birim testleri + Android APK/AAB + iOS simülatör derlemesi | 9/9 test, iki native derleme başarılı: [51855128055](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51855128055). Android SDK 36, iOS SDK 26.5; yayın sertifikası yok. |
+| Android 15/API 35 ve Android 16/API 36 16 KB çalışma testi | İki emülatör işi başarılı, 16384 bayt sayfa boyutu, offline katalog/arama, favori kalıcılığı, sayaç ve beklenmeyen çıkış kontrolü: [51902072905](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51902072905). |
+| Standart Android API 36 çalışma testi | İzin reddi/verilmesi, arka planda yerel bildirim ve reset iptali başarılı: [51855161296](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51855161296). |
+| Artefakt ön kontrolü | 19/19, 5/5 dağıtım ret kuralları; 32 64-bit ELF kitaplığı, APK ZIP hizalaması ve AAB sayfa ayarları başarılı. Test APK/AAB ve simülatör uygulaması dağıtıma uygun değildir. |
+| iOS simülatör açılışı | Başarılı: [51855161296](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51855161296). |
+| iOS katalog etkileşimi | Katalog sekmesi ve 680 hareket görünümü doğrulandı; HID arama alanına girdi veremedi ve tam otomasyon başarısız: [51907990653](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51907990653). Arama/favori/sayaç/izin/hesap denemeleri başarılı sayılmaz. |
+| iOS yerel XCUITest | Bağımsız arama/favoriler, sayaç/izin reddi, hesap kontrolleri için test kodu eklendi: [51911862692](https://github.com/2njk2zwn6w-pixel/Undef-ned-Athletics-online-coaching/actions/runs/51911862692). Sonuç bekleniyor. İzin verilmesi ve teslimat ayrı doğrulanacak. |
+| WebKit mobil/tablet/masaüstü etkileşimleri | QA dalına 6 ekran × 10 kontrol eklendi. Form gönderimi/gerçek veri yok, yazma istekleri engellenir. CI sonucu bekleniyor; fiziksel Safari testi değildir. |
+| Web staging kalite kapısı | Güncellenmiş 158/158 test; halka açık test sayfaları ve sentetik Auth/RLS kontrolleri production'a erişmeden yürütüldü. |
+| Fotoğraf depolama | 18/18 sentetik storage testleri başarılı; anlık CDN invalidasyonu garantilenmez. |
+
+**Yayın kararı: BEKLE.** Tam iOS etkileşimleri, fiziksel cihazlar ve gerçek WebView oturum/e-posta/kamera akışları; nihai hesap silme operatör süreci ve koç devri; onaylı gerçek gizlilik/destek bilgileri; üretim konfigürasyonu ve imzalı sürümler henüz yok. Mağaza hesabı açılmadan ve kullanıcı üretim geçişini onaylamadan yayın yapılmaz.
