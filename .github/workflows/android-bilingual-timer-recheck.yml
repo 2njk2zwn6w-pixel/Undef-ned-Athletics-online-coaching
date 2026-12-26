@@ -35,7 +35,7 @@ jobs:
         with:
           name: undefined-coaching-staging-test-apk
           path: artifact
-          run-id: 51915780386
+          run-id: 51937889667
           github-token: ${{ github.token }}
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
         with:
@@ -69,7 +69,7 @@ jobs:
           test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = ${{ matrix.api }}
           adb shell getconf PAGE_SIZE | tee smoke-output/page-size.log
           test "$(adb shell getconf PAGE_SIZE | tr -d '\r')" = ${{ matrix.page }}
-          echo '56cbd2ae4f99511833caabc86762c783ef65c36398a2211e905cb60bbc04ae2a  artifact/app-release.apk' | sha256sum -c -
+          echo '1f8bf61b0da1ebd734370a630666dd53ca519d17b6cd6d1b86927587bfe8ba64  artifact/app-release.apk' | sha256sum -c -
           adb install artifact/app-release.apk
           python3 qa/android-bilingual-voice-timer-smoke.py
       - uses: actions/upload-artifact@v4
