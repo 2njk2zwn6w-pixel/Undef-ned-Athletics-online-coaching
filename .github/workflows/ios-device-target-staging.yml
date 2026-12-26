@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 173ca41bc588e7af231d1af5c4f9bb972e7069b9
+          ref: 0d5fb689f13da4d402a4f46ab5b9d199f089ec0a
           persist-credentials: false
           sparse-checkout: mobile
       - uses: actions/setup-node@v4
@@ -42,7 +42,7 @@ jobs:
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/device-evidence"
           git rev-parse HEAD | tee "$GITHUB_WORKSPACE/device-evidence/source-commit.txt"
-          test "$(git rev-parse HEAD)" = 173ca41bc588e7af231d1af5c4f9bb972e7069b9
+          test "$(git rev-parse HEAD)" = 0d5fb689f13da4d402a4f46ab5b9d199f089ec0a
           cd ios
           WS=$(find . -maxdepth 1 -name '*.xcworkspace' | head -1)
           test -n "$WS"
@@ -79,6 +79,20 @@ jobs:
           tar -czf "$GITHUB_WORKSPACE/device-evidence/undefined-coaching-staging-iphoneos-UNSIGNED-NOT-INSTALLABLE.tar.gz" -C "$(dirname "$APP")" "$(basename "$APP")"
           cd "$GITHUB_WORKSPACE/device-evidence"
           shasum -a 256 undefined-coaching-staging-iphoneos-UNSIGNED-NOT-INSTALLABLE.tar.gz > sha256.txt
+      - name: Check out exact candidate lab packaging helper
+        uses: actions/checkout@v4
+        with:
+          ref: 0d5fb689f13da4d402a4f46ab5b9d199f089ec0a
+          path: lab-helper
+          sparse-checkout: qa
+          persist-credentials: false
+      - name: Create unsigned lab-only IPA (no installation or external upload)
+        working-directory: .
+        run: |
+          set -euo pipefail
+          python3 lab-helper/qa/test-ios-cloud-lab-package.py
+          SHA=$(awk '{print $1}' device-evidence/sha256.txt)
+          python3 lab-helper/qa/ios-cloud-lab-package.py device-evidence/undefined-coaching-staging-iphoneos-UNSIGNED-NOT-INSTALLABLE.tar.gz --sha256 "$SHA" --output device-evidence/undefined-coaching-staging-UNSIGNED-LAB-ONLY.ipa | tee device-evidence/lab-packaging.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
