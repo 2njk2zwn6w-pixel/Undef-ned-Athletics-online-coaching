@@ -2,7 +2,7 @@ name: Staging Android native runtime regression (no binary uploads)
 on:
   push:
     branches: [qa/android-voice-review-regression-20261227]
-    paths: ['.github/workflows/mobile-voice-input-compile-only.yml']
+    paths: ['.github/workflows/mobile-voice-input-compile-only.yml', 'qa/android-bilingual-voice-smoke.py', 'qa/android-smoke.py']
 permissions:
   contents: read
 jobs:
