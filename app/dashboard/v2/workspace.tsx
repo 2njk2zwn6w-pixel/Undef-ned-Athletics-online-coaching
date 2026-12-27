@@ -82,6 +82,8 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [coach]);
 
+  const openCheckin = useCallback((athleteId: string, checkinId: string) => { setSelectedAthlete(athleteId); setFocusedCheckinId(checkinId); navigate("formcheck"); }, [navigate]);
+
   const commandNavigate = useCallback((next: CommandTab, destination?: GameDestination) => {
     if (next === "game" && destination) setGameDestination(old => ({ section: destination, sequence: (old?.sequence ?? 0) + 1 }));
     navigate(next);
@@ -248,7 +250,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
             <button type="button" onClick={() => navigate("progress")}><Icon name="progress" width={19} height={19}/><span>Gelişimim</span></button>
           </nav>}
           {!coach && <DailyMission athleteId={profile.id} profile={profile} onNavigate={navigate}/> }
-          {coach && <details className={styles.coachAccordion} open><summary><strong>Öğrenci takibi</strong><span>Günlük durum ve kontroller</span></summary><div className={styles.coachAccordionBody}><CoachCommandCenter coachId={profile.id} athletes={contacts} nutritionPlans={nutrition} onAthlete={setSelectedAthlete} onTab={navigate} onOpenCheckin={(athleteId, checkinId) => { setSelectedAthlete(athleteId); setFocusedCheckinId(checkinId); navigate("formcheck"); }}/><CoachTodayTracker athletes={contacts} nutritionPlans={nutrition} onSelect={(id) => { setSelectedAthlete(id); navigate("progress"); }}/></div></details>}
+          {coach && <details className={styles.coachAccordion} open><summary><strong>Öğrenci takibi</strong><span>Günlük durum ve kontroller</span></summary><div className={styles.coachAccordionBody}><CoachCommandCenter coachId={profile.id} athletes={contacts} nutritionPlans={nutrition} onAthlete={setSelectedAthlete} onTab={navigate} onOpenCheckin={openCheckin}/><CoachTodayTracker athletes={contacts} nutritionPlans={nutrition} onSelect={(id) => { setSelectedAthlete(id); navigate("progress"); }}/></div></details>}
           <details className={styles.coachAccordion} ><summary><strong>{coach ? "Takım istatistikleri" : "İlerleme ve istatistikler"}</strong><span>Detayları göster</span></summary><div className={styles.coachAccordionBody}>
           <div className={styles.stats}>
             <Stat icon={coach ? "people" : "training"} label={coach ? "Sporcuların" : "Antrenman planın"} value={coach ? contacts.length : activeTraining.length} detail={coach ? "Birlikte gelişiyoruz" : stats.activePlan ? "Antrenmanın devam ediyor" : "Sana özel planlar"}/>
@@ -282,7 +284,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
         {visited.includes("shop") && <section hidden={tab !== "shop"}><SupplementStore/></section>}
         {visited.includes("appointments") && <section hidden={tab !== "appointments"}><PTAppointments userId={profile.id} coach={coach} contacts={contacts} active={tab === "appointments"}/></section>}
         {visited.includes("messages") && <section hidden={tab !== "messages"}><MessagesPanel active={tab === "messages"} userId={profile.id} contacts={contacts} onUnreadChange={setUnread}/></section>}
-        <section hidden={tab !== "notifications"}><NotificationsCenter userId={profile.id} isCoach={coach} onNavigate={navigate} onUnreadChange={setUnreadAlerts}/></section>
+        <section hidden={tab !== "notifications"}><NotificationsCenter userId={profile.id} isCoach={coach} onNavigate={navigate} onUnreadChange={setUnreadAlerts} onOpenCheckin={openCheckin}/></section>
         {visited.includes("profile") && <section hidden={tab !== "profile"}><ProfilePanel profile={profile} viewerId={profile.id} onChange={changedProfile}/><button className="v2-button secondary" onClick={signOut} disabled={busy}><Icon name="logout"/>Çıkış yap</button></section>}
       </>}
       <footer className={styles.footer}>UNDEFINED ATHLETICS <span>ANTRENMAN · BESLENME · GELİŞİM</span></footer>

@@ -7,6 +7,8 @@ import PushOptIn from "./push-opt-in";
 type Alert = {
   id: string;
   type: string;
+  actor_id: string | null;
+  check_in_id: string | null;
   title: string;
   body: string;
   link_tab: string | null;
@@ -36,11 +38,12 @@ const defaultPrefs = (id: string): Prefs => ({
 });
 function humanTime(value: string) { return value.slice(0, 5); }
 
-export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnreadChange }: {
+export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnreadChange, onOpenCheckin }: {
   userId: string;
   isCoach: boolean;
   onNavigate: (tab: "messages" | "training" | "nutrition" | "progress" | "game" | "athletes") => void;
   onUnreadChange?: (value: number) => void;
+  onOpenCheckin?: (athleteId: string, checkinId: string) => void;
 }) {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [prefs, setPrefs] = useState<Prefs>(() => defaultPrefs(userId));
@@ -62,17 +65,22 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
   const refresh = useCallback(async (notify: boolean) => {
     lastRefreshStarted.current = Date.now();
     const seq = ++version.current;
-    const { data, error: fetchError } = await createClient().from("notifications")
-      .select("id,type,title,body,link_tab,created_at,read_at")
+    const db = createClient();
+    const result = await db.from("notifications")
+      .select("id,type,title,body,link_tab,created_at,read_at,actor_id,check_in_id")
       .eq("user_id", userId).order("created_at", { ascending: false }).limit(60);
+    // Older test environments can still show existing notifications before the migration.
+    const fallback = result.error?.code === "42703"
+      ? await db.from("notifications").select("id,type,title,body,link_tab,created_at,read_at,actor_id").eq("user_id", userId).order("created_at", { ascending: false }).limit(60)
+      : null;
     if (seq !== version.current) return;
-    if (fetchError) { setError("Bildirimler yüklenemedi. Bağlantını kontrol edip tekrar dene."); return; }
-    const next = (data ?? []) as Alert[];
+    if (fallback ? fallback.error : result.error) { setError("Bildirimler yüklenemedi. Bağlantını kontrol edip tekrar dene."); return; }
+    const next = (fallback ? (fallback.data ?? []).map(item => ({ ...item, check_in_id: null })) : (result.data ?? [])) as Alert[];
     // Never alert about historic messages on first load.
-    if (baseline.current && notify && currentPrefs.current.message_alerts && typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
+    if (baseline.current && notify && typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
       for (const item of [...next].reverse()) {
-        if (!seen.current.has(item.id) && item.read_at === null) {
-          try { const popup = new Notification(item.title, { body: item.body, tag: item.id }); popup.onclick = () => { window.focus(); if (item.link_tab === "messages") onNavigate("messages"); popup.close(); }; } catch { /* Browser may disable alerts */ }
+        if (!seen.current.has(item.id) && item.read_at === null && (item.type === "checkin_submitted" || currentPrefs.current.message_alerts)) {
+          try { const popup = new Notification(item.title, { body: item.body, tag: item.id }); popup.onclick = () => { window.focus(); if (item.type === "checkin_submitted" && item.actor_id && item.check_in_id) onOpenCheckin?.(item.actor_id, item.check_in_id); else if (item.link_tab === "messages") onNavigate("messages"); popup.close(); }; } catch { /* Browser may disable alerts */ }
         }
       }
     }
@@ -80,7 +88,7 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
     baseline.current = true;
     setAlerts(next);
     onUnreadRef.current?.(next.filter(item => !item.read_at).length);
-  }, [userId, onNavigate]);
+  }, [userId, onNavigate, onOpenCheckin]);
 
   useEffect(() => {
     baseline.current = false;
@@ -139,7 +147,8 @@ export default function NotificationsCenter({ userId, isCoach, onNavigate, onUnr
       if (updateError) setError("Bildirim okundu olarak işaretlenemedi.");
       else void refresh(false);
     }
-    if (alert.link_tab === "billing") onNavigate(isCoach ? "athletes" : "progress");
+    if (isCoach && alert.type === "checkin_submitted" && alert.actor_id && alert.check_in_id && onOpenCheckin) onOpenCheckin(alert.actor_id, alert.check_in_id);
+    else if (alert.link_tab === "billing") onNavigate(isCoach ? "athletes" : "progress");
     else if (alert.link_tab === "athletes" && isCoach) onNavigate("athletes");
     else if (alert.link_tab && ["messages", "training", "nutrition", "progress", "game"].includes(alert.link_tab)) onNavigate(alert.link_tab as "messages" | "training" | "nutrition" | "progress" | "game");
   }

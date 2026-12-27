@@ -15,7 +15,7 @@ type Checkin = {
   id: string; coach_id: string; athlete_id: string; check_in_date: string;
   body_weight: number | null; waist_cm: number | null; chest_cm: number | null; arm_cm: number | null; leg_cm: number | null;
   nutrition_adherence: number; training_adherence: number; adherence_scale: number; sleep_hours_avg: number;
-  notes: string | null; status: "pending" | "reviewed"; coach_feedback: string; reviewed_at: string | null; coach_viewed_at: string | null; created_at: string;
+  photo_ids: string[]; notes: string | null; status: "pending" | "reviewed"; coach_feedback: string; reviewed_at: string | null; coach_viewed_at: string | null; created_at: string;
 };
 type LegacyCheckin = { id: string; log_date: string; payload: { weight?: number; waist?: number; notes?: string } };
 type Photo = { id: string; taken_on: string; angle: PhotoAngle; storage_path: string; note: string | null; created_at: string };
@@ -23,7 +23,7 @@ type Notice = { text: string; error?: boolean } | null;
 type ProgressProps = { athleteId: string; viewerId: string; coachId?: string; initialTab?: "measurements" | "checkins" | "photos"; focusCheckinId?: string | null };
 const measurementKeys = Object.keys(measurementLabels) as MeasurementKey[];
 const numberFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
-const checkinColumns = "id,coach_id,athlete_id,check_in_date,body_weight,waist_cm,chest_cm,arm_cm,leg_cm,nutrition_adherence,training_adherence,adherence_scale,sleep_hours_avg,notes,status,coach_feedback,reviewed_at,coach_viewed_at,created_at";
+const checkinColumns = "id,coach_id,athlete_id,check_in_date,body_weight,waist_cm,chest_cm,arm_cm,leg_cm,nutrition_adherence,training_adherence,adherence_scale,sleep_hours_avg,photo_ids,notes,status,coach_feedback,reviewed_at,coach_viewed_at,created_at";
 
 function NoticeText({ notice }: { notice: Notice }) {
   return notice ? <div className={notice.error ? styles.noticeError : styles.success} role={notice.error ? "alert" : "status"}>{!notice.error && <Icon name="check" width={19} height={19} />}<span>{notice.text}</span></div> : null;
@@ -215,7 +215,7 @@ function ProgressContent({ athleteId, viewerId, coachId, initialTab = "measureme
       {self && <WeeklyForm athleteId={athleteId} coachId={coachId} checks={checks} photos={photos} loading={loading} onSaved={load} onOpenPhotos={() => setTab("photos")} />}
       <section className="v2-card"><div className="v2-section-heading"><div><span className={styles.eyebrow}>KONTROL GEÇMİŞİ</span><h3>{self ? "Gönderimlerin ve koç geri bildirimin" : "Kontroller ve geri bildirim"}</h3></div></div>
         {!loading && !checks.length && <div className="v2-empty">Henüz haftalık kontrol gönderilmedi.</div>}
-        <div className={styles.checkinList}>{checks.map(item => <CheckinCard key={item.id} item={item} focused={focusCheckinId === item.id} canReview={!self && item.coach_id === viewerId} viewerId={viewerId} onSaved={load} />)}</div>
+        <div className={styles.checkinList}>{checks.map(item => <CheckinCard key={item.id} item={item} photos={photos.filter(photo => (Array.isArray(item.photo_ids) && item.photo_ids.includes(photo.id)) || photo.taken_on === item.check_in_date)} visible={tab === "checkins"} focused={focusCheckinId === item.id} canReview={!self && item.coach_id === viewerId} viewerId={viewerId} onSaved={load} />)}</div>
         {legacy.length > 0 && <details className={styles.details}><summary>Önceki sürümden kayıtlar ({legacy.length})</summary><div className={styles.checkinList}>{legacy.map(item => <article className={styles.legacyCard} key={item.id}><strong>{formatDate(item.log_date)}</strong><p>{item.payload?.weight != null ? `${numberFormat.format(Number(item.payload.weight))} kg` : "Kilo girilmedi"}{item.payload?.waist != null ? ` · Bel ${numberFormat.format(Number(item.payload.waist))} cm` : ""}</p>{typeof item.payload?.notes === "string" && <p className={styles.notes}>{item.payload.notes}</p>}</article>)}</div></details>}
       </section>
     </div>
@@ -352,7 +352,7 @@ function WeeklyForm({ athleteId, coachId, checks, photos, loading, onSaved, onOp
   </section>;
 }
 
-function CheckinCard({ item, focused, canReview, viewerId, onSaved }: { item: Checkin; focused: boolean; canReview: boolean; viewerId: string; onSaved: () => Promise<void> }) {
+function CheckinCard({ item, photos, visible, focused, canReview, viewerId, onSaved }: { item: Checkin; photos: Photo[]; visible: boolean; focused: boolean; canReview: boolean; viewerId: string; onSaved: () => Promise<void> }) {
   const [feedback, setFeedback] = useState(item.coach_feedback ?? "");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
@@ -360,6 +360,7 @@ function CheckinCard({ item, focused, canReview, viewerId, onSaved }: { item: Ch
   const [viewedAt, setViewedAt] = useState<string | null>(item.coach_viewed_at);
   const marking = useRef(false);
   const detailRef = useRef<HTMLDetailsElement>(null);
+  const [expanded, setExpanded] = useState(focused || item.status === "pending");
   useEffect(() => { if (focused) { detailRef.current?.scrollIntoView({behavior:"smooth",block:"center"}); } }, [focused]);
   useEffect(() => { setFeedback(item.coach_feedback ?? ""); }, [item.coach_feedback]);
   useEffect(() => { setViewedAt(item.coach_viewed_at); }, [item.coach_viewed_at]);
@@ -384,7 +385,7 @@ function CheckinCard({ item, focused, canReview, viewerId, onSaved }: { item: Ch
     } catch (cause) { setNotice({ text: cause instanceof Error ? cause.message : "Geri bildirim kaydedilemedi.", error: true }); }
     finally { setBusy(false); pending.current = false; }
   }
-  return <details ref={detailRef} className={styles.checkinCard} open={focused || item.status === "pending"} onToggle={event => {if(event.currentTarget.open && canReview) void markViewed();}}>
+  return <details ref={detailRef} className={styles.checkinCard} open={focused || item.status === "pending"} onToggle={event => {setExpanded(event.currentTarget.open); if(event.currentTarget.open && canReview) void markViewed();}}>
     <summary><strong>{formatDate(item.check_in_date)}</strong><span className={item.status === "reviewed" ? styles.reviewed : styles.pending}>{item.status === "reviewed" ? "Değerlendirildi" : viewedAt ? "Koç formu görüntüledi" : "Koç değerlendirmesi bekliyor"}</span></summary>
     <div className={styles.checkinBody}>
       {viewedAt && <p className="v2-muted" role="status">✓ Koç formu görüntüledi · {new Date(viewedAt).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})}</p>}
@@ -393,10 +394,53 @@ function CheckinCard({ item, focused, canReview, viewerId, onSaved }: { item: Ch
       <div className={styles.checkinMetrics}><span><small>Kilo</small><strong>{item.body_weight == null ? "—" : `${numberFormat.format(Number(item.body_weight))} kg`}</strong></span><span><small>Antrenman</small><strong>{item.training_adherence}/{item.adherence_scale}</strong></span><span><small>Beslenme</small><strong>{item.nutrition_adherence}/{item.adherence_scale}</strong></span><span><small>Uyku</small><strong>{numberFormat.format(Number(item.sleep_hours_avg))} sa</strong></span></div>
       <p className="v2-muted">{(["waist_cm", "chest_cm", "arm_cm", "leg_cm"] as const).filter(key => item[key] != null).map(key => `${measurementLabels[key]} ${numberFormat.format(Number(item[key]))} cm`).join(" · ") || "Çevre ölçümü eklenmedi."}</p>
       {item.notes && <div className={styles.notes}><small className="v2-muted">Sporcu notu</small><p>{item.notes}</p></div>}
+      <CheckinPhotos photos={photos} visible={visible && (expanded || focused)} />
       {item.coach_feedback && <div className={styles.feedback}><span className={styles.eyebrow}>KOÇ GERİ BİLDİRİMİ</span><p>{item.coach_feedback}</p>{item.reviewed_at && <small className="v2-muted">{formatDate(item.reviewed_at)}</small>}</div>}
       {canReview && <form onSubmit={review}><label className="v2-field">{item.status === "reviewed" ? "Geri bildirimini düzenle" : "Geri bildirim yaz"}<textarea className="v2-input" value={feedback} onChange={event => setFeedback(event.target.value)} disabled={busy} required maxLength={3000} rows={3} placeholder="Bu haftanın değerlendirmesi ve gelecek haftanın odağı…" /></label><div className={styles.formFooter}><button className="v2-button" type="submit" disabled={busy || !feedback.trim()}>{busy ? "Kaydediliyor…" : "Değerlendirmeyi kaydet"}</button></div><NoticeText notice={notice} /></form>}
     </div>
   </details>;
+}
+
+function CheckinPhotos({ photos, visible }: { photos: Photo[]; visible: boolean }) {
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const [failed, setFailed] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const key = JSON.stringify(photos.map(photo => photo.storage_path));
+  useEffect(() => {
+    if (!visible) return;
+    const paths: string[] = JSON.parse(key);
+    if (!paths.length) return;
+    let active = true;
+    let generation = 0;
+    const refresh = async () => {
+      const seq = ++generation;
+      setLoading(true); setFailed(false);
+      const storage = createClient().storage.from("progress-photos");
+      const results = await Promise.allSettled(paths.map(async path => {
+        const { data, error } = await storage.createSignedUrl(path, 600);
+        if (error || !data?.signedUrl) throw new Error("Fotoğraf açılamadı");
+        return [path, data.signedUrl] as const;
+      }));
+      if (!active || seq !== generation) return;
+      const next: Record<string, string> = {};
+      for (const result of results) if (result.status === "fulfilled") next[result.value[0]] = result.value[1];
+      setUrls(next); setFailed(Object.keys(next).length !== paths.length); setLoading(false);
+    };
+    void refresh();
+    const timer = window.setInterval(() => { if (!document.hidden) void refresh(); }, 8 * 60 * 1000);
+    window.addEventListener("focus", refresh);
+    return () => { active = false; window.clearInterval(timer); window.removeEventListener("focus", refresh); };
+  }, [key, visible, retry]);
+  return <div>
+    <h4>Form kontrol fotoğrafları · {photos.length}</h4>
+    {!photos.length && <p className="v2-muted">Bu form için fotoğraf kaydı bulunamadı.</p>}
+    {failed && <div role="alert"><p className="v2-error">Bazı fotoğraflar açılamadı.</p><button type="button" className="v2-button secondary" onClick={() => setRetry(value => value + 1)}>Fotoğrafları yenile</button></div>}
+    <div className={styles.photoGrid}>{photos.map(photo => <figure key={photo.id} className={styles.photoFigure}>
+      {urls[photo.storage_path] ? <a href={urls[photo.storage_path]} target="_blank" rel="noopener noreferrer"><img src={urls[photo.storage_path]} loading="lazy" alt={`${photoAngles[photo.angle]} form fotoğrafı`} onError={() => setFailed(true)} /></a> : <div className={styles.photoPlaceholder}>{loading ? "Fotoğraf yükleniyor" : "Fotoğraf açılamadı"}</div>}
+      <figcaption><span>{photoAngles[photo.angle]} görünüm</span><strong>{formatDate(photo.taken_on)}</strong></figcaption>
+    </figure>)}</div>
+  </div>;
 }
 
 function PhotoPanel({ athleteId, coachId, self, photos, loading, visible, onSaved }: { athleteId: string; coachId?: string; self: boolean; photos: Photo[]; loading: boolean; visible: boolean; onSaved: () => Promise<void> }) {
