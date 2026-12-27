@@ -6,21 +6,24 @@ import { createClient } from "@/utils/supabase/client";
 type Invite = { id: string; created_at: string; expires_at: string; redeemed_at: string | null; revoked_at: string | null };
 export default function OwnerCoachInvites(){
  const [owner,setOwner]=useState(false);
+ const [accessState,setAccessState]=useState<"checking"|"denied"|"error"|"ready">("checking");
  const [items,setItems]=useState<Invite[]>([]);
  const [link,setLink]=useState("");
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
  const [error,setError]=useState("");
  const refresh=useCallback(async()=>{
+  setAccessState("checking");setError("");
   const db=createClient();
   const {data:allowed,error:checkError}=await db.rpc("ua_can_invite_coaches");
-  if(checkError||allowed!==true){setOwner(false);return;}
-  setOwner(true);
+  if(checkError){setOwner(false);setAccessState("error");return;}
+  if(allowed!==true){setOwner(false);setAccessState("denied");return;}
+  setOwner(true);setAccessState("ready");
   const {data,error:listError}=await db.rpc("ua_list_coach_access_invites");
   if(listError){setError(listError.message);return;}
   setItems(Array.isArray(data)?data as Invite[]:[]);
  },[]);
- useEffect(()=>{void refresh();},[refresh]);
+ useEffect(()=>{void refresh().catch(()=>setAccessState("error"));},[refresh]);
  async function create(){
   if(busy)return;
   setBusy(true);setError("");setMessage("");setLink("");
@@ -45,7 +48,7 @@ export default function OwnerCoachInvites(){
   }catch(e){setError(e instanceof Error?e.message:"Davet iptal edilemedi.");}
   finally{setBusy(false);}
  }
- if(!owner)return null;
+ if(!owner)return <section className="v2-card" aria-label="Koç davet yetkisi"><p role="status">{accessState==="checking"?"Yetki kontrol ediliyor…":accessState==="denied"?"Koç davetlerini yalnız platform sahibi yönetebilir.":"Yetki kontrolü yapılamadı."}</p>{accessState==="error"&&<button type="button" className="v2-button secondary" onClick={()=>void refresh().catch(()=>setAccessState("error"))}>Tekrar dene</button>}</section>;
  return <section className="v2-card" aria-label="Platform sahibine özel koç yönetimi">
   <div className="v2-section-heading"><h2>Koç Yönetimi</h2><span className="v2-muted">Yalnızca yönetici</span></div>
   <p className="v2-muted">Yeni antrenörü tek kullanımlık, 7 gün geçerli davetle ekle. Üç aktif koç sınırı vardır. Davet edilen koç öğrenci ekleyebilir ama yeni koç davet edemez.</p>
