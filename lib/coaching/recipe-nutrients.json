@@ -1,0 +1,371 @@
+{
+  "rolled oats": {
+    "fdcId": 173904,
+    "description": "Cereals, oats, regular and quick, not fortified, dry",
+    "gramsPerUnit": 1,
+    "fat": 6.52,
+    "carbs": 67.7,
+    "kcal": 379.0,
+    "protein": 13.15
+  },
+  "whole milk": {
+    "fdcId": 171265,
+    "description": "Milk, whole, 3.25% milkfat, with added vitamin D",
+    "gramsPerUnit": 1.016667,
+    "fat": 3.25,
+    "carbs": 4.8,
+    "kcal": 61.0,
+    "protein": 3.15
+  },
+  "banana": {
+    "fdcId": 173944,
+    "description": "Bananas, raw",
+    "gramsPerUnit": 118,
+    "carbs": 22.84,
+    "kcal": 89.0,
+    "protein": 1.09,
+    "fat": 0.33
+  },
+  "peanut butter": {
+    "fdcId": 172470,
+    "description": "Peanut butter, smooth style, without salt",
+    "gramsPerUnit": 1,
+    "protein": 22.21,
+    "fat": 51.36,
+    "carbs": 22.31,
+    "kcal": 598.0
+  },
+  "eggs": {
+    "fdcId": 171287,
+    "description": "Egg, whole, raw, fresh",
+    "gramsPerUnit": 50,
+    "kcal": 143.0,
+    "protein": 12.56,
+    "fat": 9.51,
+    "carbs": 0.72
+  },
+  "spinach": {
+    "fdcId": 168462,
+    "description": "Spinach, raw",
+    "gramsPerUnit": 1,
+    "protein": 2.86,
+    "fat": 0.39,
+    "carbs": 3.63,
+    "kcal": 23.0
+  },
+  "white cheese": {
+    "fdcId": 173420,
+    "description": "Cheese, feta",
+    "gramsPerUnit": 1,
+    "fat": 21.49,
+    "carbs": 3.88,
+    "kcal": 265.0,
+    "protein": 14.21
+  },
+  "olive oil": {
+    "fdcId": 171413,
+    "description": "Oil, olive, salad or cooking",
+    "gramsPerUnit": 4.5,
+    "fat": 100.0,
+    "carbs": 0.0,
+    "kcal": 884.0,
+    "protein": 0.0
+  },
+  "raw chicken breast": {
+    "fdcId": 171077,
+    "description": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "gramsPerUnit": 1,
+    "fat": 2.62,
+    "kcal": 120.0,
+    "protein": 22.5,
+    "carbs": 0.0
+  },
+  "dry rice": {
+    "fdcId": 169756,
+    "description": "Rice, white, long-grain, regular, raw, unenriched",
+    "gramsPerUnit": 1,
+    "protein": 7.13,
+    "fat": 0.66,
+    "carbs": 79.95,
+    "kcal": 365.0
+  },
+  "broccoli": {
+    "fdcId": 170379,
+    "description": "Broccoli, raw",
+    "gramsPerUnit": 1,
+    "carbs": 6.64,
+    "kcal": 34.0,
+    "fat": 0.37,
+    "protein": 2.82
+  },
+  "water": {
+    "fdcId": 173647,
+    "description": "Beverages, water, tap, drinking",
+    "gramsPerUnit": 1,
+    "fat": 0.0,
+    "carbs": 0.0,
+    "kcal": 0.0,
+    "protein": 0.0
+  },
+  "salmon fillets": {
+    "fdcId": 175167,
+    "description": "Fish, salmon, Atlantic, farmed, raw",
+    "gramsPerUnit": 1,
+    "kcal": 208.0,
+    "fat": 13.42,
+    "protein": 20.42,
+    "carbs": 0.0
+  },
+  "potatoes": {
+    "fdcId": 170026,
+    "description": "Potatoes, flesh and skin, raw",
+    "gramsPerUnit": 1,
+    "fat": 0.09,
+    "kcal": 77.0,
+    "protein": 2.05,
+    "carbs": 17.49
+  },
+  "zucchini": {
+    "fdcId": 169291,
+    "description": "Squash, summer, zucchini, includes skin, raw",
+    "gramsPerUnit": 1,
+    "fat": 0.32,
+    "carbs": 3.11,
+    "kcal": 17.0,
+    "protein": 1.21
+  },
+  "cooked drained chickpeas": {
+    "fdcId": 173757,
+    "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+    "gramsPerUnit": 1,
+    "carbs": 27.42,
+    "kcal": 164.0,
+    "fat": 2.59,
+    "protein": 8.86
+  },
+  "cucumber": {
+    "fdcId": 168409,
+    "description": "Cucumber, with peel, raw",
+    "gramsPerUnit": 1,
+    "carbs": 3.63,
+    "kcal": 15.0,
+    "fat": 0.11,
+    "protein": 0.65
+  },
+  "tomato": {
+    "fdcId": 170457,
+    "description": "Tomatoes, red, ripe, raw, year round average",
+    "gramsPerUnit": 1,
+    "carbs": 3.89,
+    "kcal": 18.0,
+    "fat": 0.2,
+    "protein": 0.88
+  },
+  "lemon juice": {
+    "fdcId": 167747,
+    "description": "Lemon juice, raw",
+    "gramsPerUnit": 48,
+    "protein": 0.35,
+    "fat": 0.24,
+    "carbs": 6.9,
+    "kcal": 22.0
+  },
+  "plain yogurt": {
+    "fdcId": 171284,
+    "description": "Yogurt, plain, whole milk",
+    "gramsPerUnit": 1,
+    "kcal": 61.0,
+    "protein": 3.47,
+    "fat": 3.25,
+    "carbs": 4.66
+  },
+  "strawberries": {
+    "fdcId": 167762,
+    "description": "Strawberries, raw",
+    "gramsPerUnit": 1,
+    "fat": 0.3,
+    "protein": 0.67,
+    "carbs": 7.68,
+    "kcal": 32.0
+  },
+  "walnuts": {
+    "fdcId": 170187,
+    "description": "Nuts, walnuts, english",
+    "gramsPerUnit": 1,
+    "carbs": 13.71,
+    "kcal": 654.0,
+    "protein": 15.23,
+    "fat": 65.21
+  },
+  "low-fat plain kefir": {
+    "fdcId": 170904,
+    "description": "Kefir, lowfat, plain, LIFEWAY",
+    "gramsPerUnit": 1.0125,
+    "protein": 3.79,
+    "fat": 1.02,
+    "carbs": 4.77,
+    "kcal": 43.0
+  },
+  "rice flour": {
+    "fdcId": 169714,
+    "description": "Rice flour, white, unenriched",
+    "gramsPerUnit": 1,
+    "fat": 1.42,
+    "carbs": 80.13,
+    "kcal": 366.0,
+    "protein": 5.95
+  },
+  "cocoa powder": {
+    "fdcId": 169593,
+    "description": "Cocoa, dry powder, unsweetened",
+    "gramsPerUnit": 1,
+    "carbs": 57.9,
+    "kcal": 228.0,
+    "protein": 19.6,
+    "fat": 13.7
+  },
+  "apple": {
+    "fdcId": 171688,
+    "description": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+    "gramsPerUnit": 182,
+    "carbs": 13.81,
+    "kcal": 52.0,
+    "fat": 0.17,
+    "protein": 0.26
+  },
+  "ground cinnamon": {
+    "fdcId": 171320,
+    "description": "Spices, cinnamon, ground",
+    "gramsPerUnit": 1,
+    "protein": 3.99,
+    "fat": 1.24,
+    "carbs": 80.59,
+    "kcal": 247.0
+  },
+  "cooked lentils": {
+    "fdcId": 172421,
+    "description": "Lentils, mature seeds, cooked, boiled, without salt",
+    "gramsPerUnit": 1,
+    "carbs": 20.13,
+    "kcal": 116.0,
+    "protein": 9.02,
+    "fat": 0.38
+  },
+  "cooked bulgur": {
+    "fdcId": 170287,
+    "description": "Bulgur, cooked",
+    "gramsPerUnit": 1,
+    "protein": 3.08,
+    "fat": 0.24,
+    "carbs": 18.58,
+    "kcal": 83.0
+  },
+  "carrots": {
+    "fdcId": 170393,
+    "description": "Carrots, raw",
+    "gramsPerUnit": 1,
+    "protein": 0.93,
+    "fat": 0.24,
+    "carbs": 9.58,
+    "kcal": 41.0
+  },
+  "parsley": {
+    "fdcId": 170416,
+    "description": "Parsley, fresh",
+    "gramsPerUnit": 1,
+    "carbs": 6.33,
+    "kcal": 36.0,
+    "fat": 0.79,
+    "protein": 2.97
+  },
+  "cooked turkey breast": {
+    "fdcId": 171496,
+    "description": "Turkey, whole, breast, meat only, cooked, roasted",
+    "gramsPerUnit": 1,
+    "protein": 30.13,
+    "fat": 2.08,
+    "kcal": 147.0,
+    "carbs": 0.0
+  },
+  "whole-wheat tortilla": {
+    "fdcId": 174081,
+    "description": "Tortillas, ready-to-bake or -fry, whole wheat",
+    "gramsPerUnit": 1,
+    "fat": 9.76,
+    "carbs": 45.89,
+    "kcal": 310.0,
+    "protein": 9.76
+  },
+  "lettuce": {
+    "fdcId": 169249,
+    "description": "Lettuce, green leaf, raw",
+    "gramsPerUnit": 1,
+    "carbs": 2.87,
+    "kcal": 15.0,
+    "protein": 1.36,
+    "fat": 0.15
+  },
+  "canned tuna in water, drained": {
+    "fdcId": 171986,
+    "description": "Fish, tuna, light, canned in water, without salt, drained solids",
+    "gramsPerUnit": 1,
+    "protein": 25.51,
+    "fat": 0.82,
+    "kcal": 116.0,
+    "carbs": 0.0
+  },
+  "boiled potatoes": {
+    "fdcId": 170440,
+    "description": "Potatoes, boiled, cooked without skin, flesh, without salt",
+    "gramsPerUnit": 1,
+    "carbs": 20.01,
+    "kcal": 86.0,
+    "fat": 0.1,
+    "protein": 1.71
+  },
+  "hummus": {
+    "fdcId": 174289,
+    "description": "Hummus, commercial",
+    "gramsPerUnit": 1,
+    "protein": 7.78,
+    "fat": 17.82,
+    "carbs": 15.0,
+    "kcal": 237.0
+  },
+  "whole-wheat bread": {
+    "fdcId": 172688,
+    "description": "Bread, whole-wheat, commercially prepared",
+    "gramsPerUnit": 1,
+    "fat": 3.5,
+    "carbs": 42.71,
+    "kcal": 252.0,
+    "protein": 12.45
+  },
+  "almonds": {
+    "fdcId": 170567,
+    "description": "Nuts, almonds",
+    "gramsPerUnit": 1,
+    "protein": 21.15,
+    "fat": 49.93,
+    "carbs": 21.55,
+    "kcal": 579.0
+  },
+  "chia seeds": {
+    "fdcId": 170554,
+    "description": "Seeds, chia seeds, dried",
+    "gramsPerUnit": 1,
+    "protein": 16.54,
+    "fat": 30.74,
+    "carbs": 42.12,
+    "kcal": 486.0
+  },
+  "raspberries": {
+    "fdcId": 167755,
+    "description": "Raspberries, raw",
+    "gramsPerUnit": 1,
+    "carbs": 11.94,
+    "kcal": 52.0,
+    "fat": 0.65,
+    "protein": 1.2
+  }
+}
