@@ -45,12 +45,17 @@ const weeklyGoals = [{label:"Antrenman",field:"weekWorkouts" as const,goal:3},{l
 
 export function GamePanel({athleteId,coach,athletes,active,focusSection}:{athleteId:string;coach:boolean;athletes:Profile[];active:boolean;focusSection?:{section:GameDestination;sequence:number}|null}) {
  const [all,setAll]=useState<Result[]>([]);
+ const [gamePage,setGamePage]=useState<"boss"|"character"|"stats">("boss");
+ const [handledFocus,setHandledFocus]=useState<number|null>(null);
  useEffect(()=>{
-   if(!active||!focusSection)return;
+   if(!active||!focusSection||handledFocus===focusSection.sequence)return;
+   const targetPage=focusSection.section==="boss"?"boss":focusSection.section==="achievements"?"stats":"character";
+   if(gamePage!==targetPage){setGamePage(targetPage);return;}
    const targetId=`ua-core-${focusSection.section}`;
    const scroll=()=>{
      const section=document.getElementById(targetId);
-     if(!section)return false;
+     if(!section||section.closest("[hidden]"))return false;
+     setHandledFocus(focusSection.sequence);
      section.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
      return true;
    };
@@ -63,7 +68,7 @@ export function GamePanel({athleteId,coach,athletes,active,focusSection}:{athlet
    observer.observe(document.body,{childList:true,subtree:true});
    const timeout=window.setTimeout(()=>observer.disconnect(),6000);
    return ()=>{observer.disconnect();window.clearTimeout(timeout);};
- },[active,focusSection]);
+ },[active,focusSection,gamePage,handledFocus]);
  const [loading,setLoading]=useState(true),[error,setError]=useState("");
  const reload=useCallback(async()=>{
    setLoading(true);setError("");
@@ -90,9 +95,10 @@ export function GamePanel({athleteId,coach,athletes,active,focusSection}:{athlet
  const league=personal?personal.points>=2000?"Altın":personal.points>=750?"Gümüş":"Bronz":"—";
  const score=useMemo(()=>all.map((r,i)=>({r,name:coach?displayName(athletes.find(a=>a.id===r.athlete_id) ?? {full_name:"Sporcu"} as Profile):"Sen",rank:i+1})),[all,coach,athletes]);
  return <div className={styles.root}>
-  <section className="v2-card" aria-label="Ürün kataloğu" style={{padding:16,marginBottom:16}}><h3 style={{margin:"0 0 12px",color:"#dfc187"}}>UNDEFINED · Ürün Kataloğu</h3><Link href="/dashboard?tab=shop" className="v2-button secondary" style={{display:"inline-flex",alignItems:"center",gap:10}}>Alışveriş Kataloğunu Aç <span aria-hidden="true">→</span></Link></section>
-  <div id="ua-core-character" style={{scrollMarginTop:24}}><CharacterPanel userId={athleteId} active={active}/></div>
-  <div id="ua-core-boss" style={{scrollMarginTop:24}}><RaidPanel userId={athleteId} coach={coach} active={active} /></div>
+  <nav className={styles.gameNav} aria-label="Arena bölümleri">{([["boss","Boss Arena"],["character","Karakter"],["stats","XP ve rozetler"]] as const).map(([id,label])=><button type="button" key={id} aria-pressed={gamePage===id} onClick={()=>setGamePage(id)}>{label}</button>)}</nav>
+  <div id="ua-core-boss" hidden={gamePage!=="boss"} style={{scrollMarginTop:24}}><RaidPanel userId={athleteId} coach={coach} active={active&&gamePage==="boss"} /></div>
+  <div id="ua-core-character" hidden={gamePage!=="character"} style={{scrollMarginTop:24}}><CharacterPanel userId={athleteId} active={active&&gamePage==="character"}/></div>
+  <div hidden={gamePage!=="stats"} className={styles.statsPage}>
   <section className={styles.hero}><div><span className={styles.overline}>UNDEFINED ARENA · GERÇEK PERFORMANS</span><h2>Her tekrar, bir seviye.</h2><p>Sadece kaydettiğin antrenmanlar, tamamlanan öğünler ve haftalık kontroller puan kazandırır. Sanal puanlar finansal değer taşımaz.</p></div><div className={styles.icon}><Icon name="trophy" width={44} height={44}/></div></section>
   <div className={styles.toolbar}><span>XP: Antrenman 100 · Öğün 15 · Check-in 50</span><button className="v2-button secondary" onClick={()=>void reload()} disabled={loading}><Icon name="refresh" width={17}/>{loading?"Yükleniyor":"Yenile"}</button></div>
   {error&&<div className="v2-error" role="alert">{error}</div>}
@@ -101,5 +107,7 @@ export function GamePanel({athleteId,coach,athletes,active,focusSection}:{athlet
    <section className={styles.boss}><span className={styles.overline}>HAFTALIK BOSS</span><h2>{defeated?"Boss yenildi!":"Disiplin Sınavı"}</h2><p>Bu hafta üç görevi tamamla. Hedefler, pazartesi başlayan takvim haftasına göre yenilenir.</p>{weeklyGoals.map(g=>{const value=personal[g.field];return <div key={g.field} className={styles.goal}><div><strong>{g.label}</strong><span>{value}/{g.goal}</span></div><progress value={Math.min(value,g.goal)} max={g.goal}/></div>})}</section>
    <section className="v2-card" id="ua-core-achievements" style={{scrollMarginTop:24}}><h2>Rozet koleksiyonum</h2><div className={styles.badges}>{badges.map(b=><article className={b.done(personal)?styles.unlocked:styles.locked} key={b.title}><Icon name={b.done(personal)?"trophy":"calendar"} width={23}/><strong>{b.title}</strong><p>{b.desc}</p><small>{b.done(personal)?"Kazanıldı":"Henüz kilitli"}</small></article>)}</div></section>
   </>}
+  <section className="v2-card" aria-label="Ürün kataloğu" style={{padding:16,marginBottom:16}}><h3 style={{margin:"0 0 12px",color:"#dfc187"}}>UNDEFINED · Ürün Kataloğu</h3><Link href="/dashboard?tab=shop" className="v2-button secondary" style={{display:"inline-flex",alignItems:"center",gap:10}}>Alışveriş Kataloğunu Aç <span aria-hidden="true">→</span></Link></section>
+  </div>
  </div>;
 }
