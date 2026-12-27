@@ -6,7 +6,6 @@ import { safeExerciseImageUrl, safeVideoUrl } from "@/lib/coaching/workouts";
 import styles from "./exercise-guide.module.css";
 import { resolveProgramExercise3D } from "@/lib/coaching/talktofit-catalog";
 import { Exercise3DPlayer } from "./exercise-3d";
-import { drawMotion, findLegacyMotionGuide, type MotionGuide } from "@/lib/coaching/legacy-motion-guides";
 
 const GUIDE_OPENED = "undefined:exercise-guide-opened";
 
@@ -60,37 +59,9 @@ function VisualGuide({ image, name, variant, labels, id, custom = false, hasCues
   </>;
 }
 
-/** Original illustrated playback for exact movements unavailable in the 3D catalog. */
-function LegacyMotionPlayer({guide}:{guide:MotionGuide}) {
-  const canvas=useRef<HTMLCanvasElement>(null);
-  const elapsed=useRef(0);
-  const [playing,setPlaying]=useState(false);
-  useEffect(()=>{
-    const context=canvas.current?.getContext("2d");
-    if(!context)return;
-    drawMotion(context,guide,elapsed.current);
-    if(!playing)return;
-    let raf=0,last:number|undefined;
-    const tick=(time:number)=>{
-      if(last!==undefined)elapsed.current+=Math.min((time-last)/1000,.1);
-      last=time;drawMotion(context,guide,elapsed.current);
-      raf=requestAnimationFrame(tick);
-    };
-    raf=requestAnimationFrame(tick);
-    return ()=>cancelAnimationFrame(raf);
-  },[guide,playing]);
-  return <div style={{padding:16,display:"grid",gap:12}}>
-    <canvas ref={canvas} width={320} height={266} role="img" aria-label={guide.name+" animasyonlu teknik gösterimi"} style={{width:"100%",maxWidth:560,height:"auto",margin:"auto",display:"block",borderRadius:12}}/>
-    <button type="button" aria-pressed={playing} onClick={()=>setPlaying(v=>!v)} style={{padding:"10px 16px",border:"1px solid #b89b66",borderRadius:10,background:"#20232a",color:"#f0e2c9",cursor:"pointer"}}>{playing?"Duraklat":"Oynat"}</button>
-    <p style={{margin:0,fontSize:13,lineHeight:1.6,color:"var(--v2-muted,#a0a5ae)"}}>{guide.cue}</p>
-    <small style={{color:"var(--v2-muted,#a0a5ae)"}}>Şematik 2D teknik rehber · 3D katalogda birebir karşılığı bulunmuyor.</small>
-  </div>;
-}
-
-/** 3D clips take priority; exact local motion guides cover unavailable movements. */
+/** The live catalog is exclusively Talktofit; coach-provided links remain attached to their plans. */
 export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseName: string; videoUrl?: string; imageUrl?: string }) {
   const exercise3D = resolveProgramExercise3D(exerciseName);
-  const legacyMotion = exercise3D ? undefined : findLegacyMotionGuide(exerciseName);
   const video = safeVideoUrl(videoUrl), customImageUrl = safeExerciseImageUrl(imageUrl);
   const hasCustomImage = !!imageUrl?.trim();
   const rawId = useId(), id = `guide-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -108,15 +79,14 @@ export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseNa
     setOpen(true);
   };
   const coachVideo = video && <a className={styles.coachVideo} href={video} target="_blank" rel="noopener noreferrer"><span className={styles.videoCopy}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg><span>Koçun videosunu izle</span></span></a>;
-  if (!exercise3D && !legacyMotion && !hasCustomImage) return coachVideo || null;
+  if (!exercise3D && !hasCustomImage) return coachVideo || null;
   const image: GuideImage | undefined = customImageUrl ? { src: customImageUrl, alt: `${exerciseName} için koçun eklediği görsel`, width: 1600, height: 900 } : undefined;
   return <section className={`${styles.guide} ${open ? styles.open : ""}`} aria-label={`${exerciseName} hareket rehberi`}>
     <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={id} onClick={toggle}>
-      <span className={styles.guideBadge}><PictureIcon /></span><span className={styles.toggleCopy}><strong>{exercise3D ? "3D hareket animasyonu" : legacyMotion ? "Animasyonlu teknik rehber (2D)" : "Koçun eklediği görsel"}</strong><small>{exercise3D?.name ?? legacyMotion?.name ?? exerciseName}</small></span><svg className={styles.chevron} viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d={open ? "m5 12 5-5 5 5" : "m5 8 5 5 5-5"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <span className={styles.guideBadge}><PictureIcon /></span><span className={styles.toggleCopy}><strong>{exercise3D ? "3D hareket animasyonu" : "Koçun eklediği görsel"}</strong><small>{exercise3D?.name ?? exerciseName}</small></span><svg className={styles.chevron} viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d={open ? "m5 12 5-5 5 5" : "m5 8 5 5 5-5"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
     {open && <div id={id} className={styles.content}>
       {exercise3D && <Exercise3DPlayer key={exercise3D.id} exercise={exercise3D}/>}
-      {legacyMotion && <LegacyMotionPlayer key={legacyMotion.name} guide={legacyMotion}/>}
       {image ? <VisualGuide key={image.src} image={image} name={exerciseName} id={id} custom/> : hasCustomImage ? <MissingImage invalid/> : null}
     </div>}
     {coachVideo}
