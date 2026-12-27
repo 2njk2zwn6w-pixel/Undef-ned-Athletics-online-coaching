@@ -47,3 +47,9 @@
 .rewardEditor input{width:100%;min-width:0}
 .rewardEditor button{justify-self:start}
 @media(max-width:650px){.rewardEditorGrid{grid-template-columns:1fr}.rewardEditor button{width:100%}}
+
+.compactRaidDetails{border:1px solid #ffffff23;background:#151923;border-radius:13px;min-width:0;padding:0;overflow:hidden;}
+.compactRaidDetails>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;padding:11px 14px;min-height:45px;color:#ead6af;}
+.compactRaidDetails>summary::-webkit-details-marker{display:none;}.compactRaidDetails>summary::after{content:"+";color:#d4b77c;font-size:18px;}.compactRaidDetails[open]>summary::after{content:"−";}.compactRaidDetails>summary small{margin-left:auto;color:#acb2bf;}
+.compactRaidBody{padding:4px 12px 12px;min-width:0;}
+@media(max-width:850px){.shell{padding:12px;gap:11px;}.shell .hero{gap:9px;}.shell .art{min-height:120px;max-height:220px;}.shell .detail h2{font-size:1.35rem;}.shell .detail p{font-size:.8rem;}.shell .cols{gap:8px;}.rewardTrack{padding:11px;}}
