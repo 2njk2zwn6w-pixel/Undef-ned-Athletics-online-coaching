@@ -1,7 +1,7 @@
 name: Staging mobile recipes and native regression (no binary uploads)
 on:
   push:
-    branches: [qa/mobile-recipes-20261227]
+    branches: [qa/mobile-recipes-final-20261227]
     paths: ['mobile/**', 'qa/**', '.github/workflows/mobile-voice-input-compile-only.yml']
 permissions:
   contents: read
@@ -239,7 +239,7 @@ jobs:
           # No retries or skipped assertions: a failed launch still fails this job.
           xcodebuild -project qa/ios-native-ui/StagingUITestHarness.xcodeproj -scheme StagingUITestHarness -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/ua-native-ui" -resultBundlePath "$PWD/smoke-output/NativeUITest.xcresult" -parallel-testing-enabled NO -maximum-concurrent-test-simulator-destinations 1 test-without-building 2>&1 | tee smoke-output/xcodebuild.log
   ios-device-target:
-    needs: validate
+    needs: [validate, ios-simulator]
     runs-on: macos-26
     timeout-minutes: 45
     defaults:
