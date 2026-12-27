@@ -25,7 +25,7 @@ def find_id(id,timeout=35,predicate=lambda n:True):
                     continue
                 # Keep only the known synthetic native language control's state
                 # in CI logs; do not print arbitrary WebView or member content.
-                if id=="language-switch":
+                if id=="language-switch" or id.startswith(("recipe-","recipes-")):
                     seen={k:node.get(k,"")[:120] for k in ("text","content-desc","enabled","clickable","bounds")}
                 if bounds(node) and predicate(node):
                     return node
@@ -33,7 +33,7 @@ def find_id(id,timeout=35,predicate=lambda n:True):
             dump_errors+=1
         time.sleep(.5)
     detail=f" (fresh dumps={fresh_dumps}, dump failures={dump_errors}"
-    if id=="language-switch":
+    if id=="language-switch" or id.startswith(("recipe-","recipes-")):
         detail+=f", last control={seen!r}"
     raise RuntimeError("Missing or not ready: "+id+detail+")")
 
@@ -48,6 +48,40 @@ def expect_id(id,text,timeout=35,contains=False):
         return any(text in v if contains else text==v for v in values)
     find_id(id,timeout,match)
     print("PASS",id,text,flush=True)
+
+def recipe_scroll(direction):
+    wm=adb("shell","wm","size")
+    w,h=map(int,re.findall(r"(\d+)x(\d+)",wm)[-1])
+    # Moderate moves keep neighboring content visible and avoid the native tab bar.
+    a,b=(.71,.41) if direction=="down" else (.38,.72)
+    adb("shell","input","swipe",str(w//2),str(int(h*a)),str(w//2),str(int(h*b)),"420")
+
+def recipe_visible(id,direction="down"):
+    # A detail photo pushes nutrition/ingredients below the first viewport.
+    # Check exact target identity before scrolling; don't retry a tap or change values.
+    for attempt in range(7):
+        try:
+            return find_id(id,timeout=5)
+        except RuntimeError:
+            if attempt==6:
+                # Only synthetic native recipe IDs are logged; no web/member content.
+                nodes=[]
+                for node in smoke.dump().iter("node"):
+                    rid=node.get("resource-id","").split("/")[-1]
+                    if rid.startswith(("recipe-","recipes-")):
+                        nodes.append((rid,node.get("text","")[:80],node.get("bounds","")))
+                print("Recipe UI diagnostics",nodes,flush=True)
+                raise
+            recipe_scroll(direction)
+    raise AssertionError("unreachable")
+
+def recipe_expect(id,text,direction="down"):
+    recipe_visible(id,direction)
+    expect_id(id,text,timeout=12)
+
+def recipe_tap(id,direction="up"):
+    recipe_visible(id,direction)
+    tap_id(id)
 
 def gone(id,timeout=20):
     end=time.monotonic()+timeout
@@ -166,8 +200,8 @@ def verify_offline_catalog():
         tap_id("tab-recipes");expect_id("recipes-count","16 recipes")
         tap_id("recipe-open-banana-oats");expect_id("recipe-detail-heading","Banana oat bowl")
         expect_id("recipe-detail-image","Banana oat bowl illustrative serving photo")
-        expect_id("recipe-kcal","516 kcal")
-        tap_id("recipes-back");tap_id("tab-catalog")
+        recipe_expect("recipe-kcal","516 kcal")
+        recipe_tap("recipes-back");tap_id("tab-catalog")
         print("PASS offline recipe library and recipe details",flush=True)
     finally:
         errors=[]
@@ -231,21 +265,16 @@ def verify_recipes():
     expect_id("recipe-detail-heading","Muzlu yulaf kasesi")
     expect_id("recipe-serving-count","1")
     expect_id("recipe-detail-image","Muzlu yulaf kasesi örnek sunum görseli")
-    expect_id("recipe-kcal","516 kcal")
-    expect_id("recipe-protein","17,8 g")
-    tap_id("recipe-serving-plus")
-    expect_id("recipe-serving-count","2")
-    expect_id("recipe-kcal","1033 kcal")
-    expect_id("recipe-protein","35,6 g")
-    # The detail view is scrollable after the new photo and nutrition block.
-    wm=adb("shell","wm","size")
-    w,h=map(int,re.findall(r"(\d+)x(\d+)",wm)[-1])
-    adb("shell","input","swipe",str(w//2),str(int(h*.72)),str(w//2),str(int(h*.35)),"400")
-    expect_id("recipe-ingredient-amount-0","120 g")
-    adb("shell","input","swipe",str(w//2),str(int(h*.28)),str(w//2),str(int(h*.82)),"400")
-    tap_id("recipe-favorite-banana-oats")
+    recipe_expect("recipe-kcal","516 kcal")
+    recipe_expect("recipe-protein","17,8 g")
+    recipe_tap("recipe-serving-plus","up")
+    recipe_expect("recipe-serving-count","2","up")
+    recipe_expect("recipe-kcal","1033 kcal")
+    recipe_expect("recipe-protein","35,6 g")
+    recipe_expect("recipe-ingredient-amount-0","120 g")
+    recipe_tap("recipe-favorite-banana-oats","up")
     expect_id("recipe-favorite-banana-oats","Muzlu yulaf kasesi favorilerden çıkar")
-    tap_id("recipes-back")
+    recipe_tap("recipes-back","up")
     tap_id("recipes-favorites")
     expect_id("recipes-count","1 tarif")
     adb("shell","am","force-stop",PKG);start()
