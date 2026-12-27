@@ -71,6 +71,18 @@ const legacyProgramAliases: Readonly<Record<string,string>> = {
   "seated row": "machine-seated-cable-row",
   "cable row": "machine-seated-cable-row",
   "flat bench press": "barbell-bench-press",
-  "rdl": "barbell-romanian-deadlift"
+  "rdl": "barbell-romanian-deadlift",
+  "lever shoulder press": "selectorized-overhead-press-machine",
+  "machine shoulder press": "selectorized-overhead-press-machine",
+  "cable one arm tricep pushdown": "cable-single-arm-rope-pushdown",
+  "single arm cable pushdown": "cable-single-arm-rope-pushdown",
+  "t bar row": "landmine-t-bar-rows",
+  "close grip lat pulldown": "narrow-pulldown",
+  "single arm cable row": "cable-seated-single-arm-row",
+  "chest supported row": "chest-supported-t-bar-row",
+  "cable triceps pushdown": "cable-bar-pushdown",
+  "straight arm pulldown": "straight-arm-lat-pulldown",
+  "incline dumbbell curl": "dumbbell-incline-curl",
+  "cable overhead extension": "cable-rope-overhead-tricep-extension"
 };
 export const resolveProgramExercise3D = (name: string) => findExercise3D(name) ?? byId.get(legacyProgramAliases[normalize(name)] ?? "");
