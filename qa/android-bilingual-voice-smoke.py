@@ -163,8 +163,10 @@ def verify_offline_catalog():
         tap_id("catalog-all");expect_id("catalog-count","680 exercises")
         print("PASS command search, exact favorite identity and favorites collection",flush=True)
         print("PASS offline catalog, search, favorite and selection",flush=True)
-        tap_id("tab-recipes");expect_id("recipes-count","8 recipes")
+        tap_id("tab-recipes");expect_id("recipes-count","16 recipes")
         tap_id("recipe-open-banana-oats");expect_id("recipe-detail-heading","Banana oat bowl")
+        expect_id("recipe-detail-image","Banana oat bowl illustrative serving photo")
+        expect_id("recipe-kcal","516 kcal")
         tap_id("recipes-back");tap_id("tab-catalog")
         print("PASS offline recipe library and recipe details",flush=True)
     finally:
@@ -222,16 +224,25 @@ def verify_recipes():
     """Exercise native recipe UI, quantity scaling and saved favorites."""
     tap_id("tab-recipes")
     expect_id("recipes-heading","Tarifler")
-    expect_id("recipes-count","8 tarif")
+    expect_id("recipes-count","16 tarif")
     tap_id("recipes-category-breakfast")
-    expect_id("recipes-count","2 tarif")
+    expect_id("recipes-count","4 tarif")
     tap_id("recipe-open-banana-oats")
     expect_id("recipe-detail-heading","Muzlu yulaf kasesi")
     expect_id("recipe-serving-count","1")
-    expect_id("recipe-ingredient-amount-0","60 g")
+    expect_id("recipe-detail-image","Muzlu yulaf kasesi örnek sunum görseli")
+    expect_id("recipe-kcal","516 kcal")
+    expect_id("recipe-protein","17,8 g")
     tap_id("recipe-serving-plus")
     expect_id("recipe-serving-count","2")
+    expect_id("recipe-kcal","1033 kcal")
+    expect_id("recipe-protein","35,6 g")
+    # The detail view is scrollable after the new photo and nutrition block.
+    wm=adb("shell","wm","size")
+    w,h=map(int,re.findall(r"(\d+)x(\d+)",wm)[-1])
+    adb("shell","input","swipe",str(w//2),str(int(h*.72)),str(w//2),str(int(h*.35)),"400")
     expect_id("recipe-ingredient-amount-0","120 g")
+    adb("shell","input","swipe",str(w//2),str(int(h*.28)),str(w//2),str(int(h*.82)),"400")
     tap_id("recipe-favorite-banana-oats")
     expect_id("recipe-favorite-banana-oats","Muzlu yulaf kasesi favorilerden çıkar")
     tap_id("recipes-back")
@@ -252,7 +263,7 @@ def verify_recipes():
     adb("shell","input","keyevent","4")
     expect_id("recipes-count","1 recipe")
     expect_id("recipe-open-chicken-rice","Chicken and rice bowl")
-    print("PASS recipes browsing, category, portion scaling, favorites persistence, bilingual search",flush=True)
+    print("PASS recipes browsing, loaded image, USDA macro and portion scaling, favorites persistence, bilingual search",flush=True)
 
 def main():
     global language
@@ -313,3 +324,4 @@ if __name__=="__main__":
         try:(smoke.out/"failure-ui.xml").write_text(smoke.ET.tostring(smoke.dump(),encoding="unicode"))
         except Exception:pass
         raise
+
