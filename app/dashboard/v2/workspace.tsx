@@ -28,15 +28,16 @@ import {PersonalRecords} from "./personal-records";
 import NotificationsCenter from "./notifications-center";
 import PTAppointments from "./pt-appointments";
 import SupplementStore from "./supplement-store";
+import SupplementPlan from "./supplement-plan";
 import styles from "./workspace.module.css";
 
-type Tab = "library3d" | "overview" | "athletes" | "training" | "nutrition" | "formcheck" | "progress" | "game" | "messages" | "notifications" | "coaching" | "pricing" | "appointments" | "shop" | "profile";
+type Tab = "library3d" | "overview" | "athletes" | "training" | "nutrition" | "formcheck" | "progress" | "game" | "messages" | "notifications" | "coaching" | "pricing" | "appointments" | "shop" | "supplements" | "profile";
 type Stats = { pending: number; sessions: number; weight: number | null; unread: number; activePlan: string | null };
-const labels: Record<Tab, string> = { library3d: "Hareket Kütüphanesi", overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman", nutrition: "Beslenme", formcheck: "Form Check", progress: "Gelişim", game: "Oyun", messages: "Mesajlar", notifications: "Bildirimler", coaching: "Uzaktan Eğitim", pricing: "Fiyat Yönetimi", appointments: "PT Randevuları", shop: "Alışveriş", profile: "Profil" };
-const pageTitles: Record<Tab, string> = { library3d: "3D Hareket Kütüphanesi", overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman stüdyosu", nutrition: "Beslenme stüdyosu", formcheck: "Form Check Gönder", progress: "Form & gelişim", game: "Undefined Arena", messages: "Mesajlar", notifications: "Bildirim merkezi", coaching: "Online Koçluk Paketleri", pricing: "Paket ve Ders Fiyatları", appointments: "Yüz Yüze PT Randevuları", shop: "Supplement Store", profile: "Profilim" };
-const icons: Record<Tab, IconName> = { library3d: "training", overview: "home", athletes: "people", training: "training", nutrition: "nutrition", formcheck: "camera", progress: "progress", game: "trophy", messages: "message", notifications: "bell", coaching: "training", pricing: "training", appointments: "calendar", shop: "shopping-bag", profile: "profile" };
+const labels: Record<Tab, string> = { library3d: "Hareket Kütüphanesi", overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman", nutrition: "Beslenme", formcheck: "Form Check", progress: "Gelişim", game: "Oyun", messages: "Mesajlar", notifications: "Bildirimler", coaching: "Uzaktan Eğitim", pricing: "Fiyat Yönetimi", appointments: "PT Randevuları", shop: "Alışveriş", supplements: "Supplement Planı", profile: "Profil" };
+const pageTitles: Record<Tab, string> = { library3d: "3D Hareket Kütüphanesi", overview: "Genel bakış", athletes: "Sporcularım", training: "Antrenman stüdyosu", nutrition: "Beslenme stüdyosu", formcheck: "Form Check Gönder", progress: "Form & gelişim", game: "Undefined Arena", messages: "Mesajlar", notifications: "Bildirim merkezi", coaching: "Online Koçluk Paketleri", pricing: "Paket ve Ders Fiyatları", appointments: "Yüz Yüze PT Randevuları", shop: "Supplement Store", supplements: "Supplement Planı", profile: "Profilim" };
+const icons: Record<Tab, IconName> = { library3d: "training", overview: "home", athletes: "people", training: "training", nutrition: "nutrition", formcheck: "camera", progress: "progress", game: "trophy", messages: "message", notifications: "bell", coaching: "training", pricing: "training", appointments: "calendar", shop: "shopping-bag", supplements: "nutrition", profile: "profile" };
 
-export default function Workspace({ initialProfile }: { initialProfile: Profile }) {
+export default function Workspace({ initialProfile, nativeMobile = false }: { initialProfile: Profile; nativeMobile?: boolean }) {
   const router = useRouter();
   const [profile, setProfile] = useState(initialProfile);
   const [isSunday, setIsSunday] = useState(() => new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "Europe/Istanbul" }).format(new Date()) === "Sun");
@@ -69,7 +70,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
   const lastNewestActivePlanId = useRef<string | null>(null);
 
   const navigate = useCallback((next: Tab) => {
-    if (!coach && (next === "athletes" || next === "pricing")) next = "overview";
+    if ((!coach && (next === "athletes" || next === "pricing")) || (nativeMobile && next === "supplements")) next = "overview";
     // Keep a real history entry for each distinct section, so the phone's back
     // gesture returns to the previous tab instead of leaving the application.
     if (window.location.hash !== `#${next}`) {
@@ -80,7 +81,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
     setShowMoreNavigation(false);
     // "Smooth" on every tab made mobile transitions appear unresponsive.
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [coach]);
+  }, [coach, nativeMobile]);
 
   const openCheckin = useCallback((athleteId: string, checkinId: string) => { setSelectedAthlete(athleteId); setFocusedCheckinId(checkinId); navigate("formcheck"); }, [navigate]);
 
@@ -92,6 +93,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
   useEffect(() => {
     const sync = () => {
       const next = window.location.hash.slice(1) as Tab;
+      if (nativeMobile && next === "supplements") { window.history.replaceState({}, "", "#overview"); setTab("overview"); return; }
       if (Object.prototype.hasOwnProperty.call(labels, next) && (coach || (next !== "athletes" && next !== "pricing"))) {
         setTab(next); setVisited(old => old.includes(next) ? old : [...old, next]);
       }
@@ -103,7 +105,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
       window.removeEventListener("hashchange", sync);
       window.removeEventListener("popstate", sync);
     };
-  }, [coach]);
+  }, [coach, nativeMobile]);
 
   const refresh = useCallback(async () => {
     const version = ++loadVersion.current;
@@ -183,9 +185,9 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
   const primaryNav: Tab[] = coach
     ? ["overview", "athletes", "training", "messages"]
     : ["overview", "training", "nutrition", "progress", "messages"];
-  const secondaryNav: Tab[] = coach
-    ? ["library3d", "nutrition", "progress", "pricing", "shop", "appointments", "game", "notifications", "profile"]
-    : ["library3d", "formcheck", "shop", "appointments", "game", "notifications", "coaching", "profile"];
+  const secondaryNav: Tab[] = (coach
+    ? ["library3d", "nutrition", "progress", "pricing", "supplements", "shop", "appointments", "game", "notifications", "profile"] as Tab[]
+    : ["library3d", "formcheck", "supplements", "shop", "appointments", "game", "notifications", "coaching", "profile"] as Tab[]).filter(id => !nativeMobile || id !== "supplements");
   const moreActive = secondaryNav.includes(tab);
   const athlete = contacts.find(p => p.id === selectedAthlete);
   const activeTraining = training.filter(p => p.is_active);
@@ -227,11 +229,12 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
         </button>
       </section>}
       {tab === "overview" && <AnnouncementBoard isCoach={coach}/> }
-      <section className={styles.pageHeading} aria-live="polite" aria-atomic="true"><div><p className={styles.eyebrow}>{coach ? "UNDEFINED · COACHING STUDIO" : "UNDEFINED · ATHLETE CLUB"}</p><h1>{tab === "overview" ? `Merhaba, ${name}` : !coach && tab === "training" ? "Antrenmanım" : !coach && tab === "nutrition" ? "Beslenmem" : pageTitles[tab]}</h1><p>{tab === "overview" ? coach ? "Bugünün planı, sporcuların ve gelişimlerinin tamamı burada." : "Planına odaklan. Her setini, her adımını kaydet." : tab === "library3d" ? "680 hareketi erkek veya kadın modelle incele." : tab === "athletes" ? "Sporcularını tanı, programlarını ve gelişimlerini yönet." : tab === "training" ? coach ? "Her sporcuya özel, net ve takip edilebilir antrenmanlar." : "Hedeflerini gör; kaldırdığın ağırlığı ve tekrarını kendin kaydet." : tab === "nutrition" ? "Öğünlerin, porsiyonların ve günlük beslenme takibin." : tab === "formcheck" ? "Haftalık formunu tek ekrandan koçuna gönder." : tab === "progress" ? "Ölçümler, haftalık değerlendirmeler ve değişimin." : tab === "game" ? "Antrenman ve öğün kayıtlarını puana çevir, haftalık hedefini tamamla." : tab === "messages" ? coach ? "Sporcularınla iletişimde kal." : "Koçunla mesajlaş ve sorularını paylaş." : tab === "coaching" ? "Hedefine uygun koçluk paketlerini keşfet." : tab === "pricing" ? "Koçluk paketlerinin ve ders ücretlerinin tamamını buradan yönet." : tab === "appointments" ? "PT seanslarını planla, talepleri yönet ve onayları takip et." : tab === "notifications" ? "Sana özel bildirimleri ve hatırlatıcılarını yönet." : tab === "shop" ? "Supplement ürünlerini ve indirim kodunu keşfet." : "Profil bilgilerini buradan güncelleyebilirsin."}</p></div><span className={styles.date}><Icon name="calendar" width={17} height={17}/>{todayLabel}</span></section>
+      <section className={styles.pageHeading} aria-live="polite" aria-atomic="true"><div><p className={styles.eyebrow}>{coach ? "UNDEFINED · COACHING STUDIO" : "UNDEFINED · ATHLETE CLUB"}</p><h1>{tab === "overview" ? `Merhaba, ${name}` : !coach && tab === "training" ? "Antrenmanım" : !coach && tab === "nutrition" ? "Beslenmem" : pageTitles[tab]}</h1><p>{tab === "overview" ? coach ? "Bugünün planı, sporcuların ve gelişimlerinin tamamı burada." : "Planına odaklan. Her setini, her adımını kaydet." : tab === "library3d" ? "680 hareketi erkek veya kadın modelle incele." : tab === "athletes" ? "Sporcularını tanı, programlarını ve gelişimlerini yönet." : tab === "training" ? coach ? "Her sporcuya özel, net ve takip edilebilir antrenmanlar." : "Hedeflerini gör; kaldırdığın ağırlığı ve tekrarını kendin kaydet." : tab === "nutrition" ? "Öğünlerin, porsiyonların ve günlük beslenme takibin." : tab === "formcheck" ? "Haftalık formunu tek ekrandan koçuna gönder." : tab === "progress" ? "Ölçümler, haftalık değerlendirmeler ve değişimin." : tab === "game" ? "Antrenman ve öğün kayıtlarını puana çevir, haftalık hedefini tamamla." : tab === "messages" ? coach ? "Sporcularınla iletişimde kal." : "Koçunla mesajlaş ve sorularını paylaş." : tab === "coaching" ? "Hedefine uygun koçluk paketlerini keşfet." : tab === "pricing" ? "Koçluk paketlerinin ve ders ücretlerinin tamamını buradan yönet." : tab === "appointments" ? "PT seanslarını planla, talepleri yönet ve onayları takip et." : tab === "notifications" ? "Sana özel bildirimleri ve hatırlatıcılarını yönet." : tab === "supplements" ? "Kişiye özel supplement planı ve günlük kullanım takibi." : tab === "shop" ? "Supplement ürünlerini ve indirim kodunu keşfet." : "Profil bilgilerini buradan güncelleyebilirsin."}</p></div><span className={styles.date}><Icon name="calendar" width={17} height={17}/>{todayLabel}</span></section>
       {error && <div className="v2-error" role="alert">{error} <button className="v2-button secondary" onClick={refresh}>Tekrar dene</button></div>}
       {!ready && <div className="v2-empty" role="status">{syncing ? "Çalışma alanın yükleniyor…" : "Verileri almak için tekrar dene."}</div>}
       {ready && <>
         <section hidden={tab !== "overview"} aria-label={coach ? "Koç özeti" : "Bugünkü özet"}>
+          {!nativeMobile && <section className="v2-card" aria-label="Supplement planı kısa yol" style={{marginBottom:16}}><div className="v2-section-heading"><div><h2>{coach?"Supplement planları":"Supplementlerim"}</h2><p className="sub">{coach?"Sporcularına özel kullanım planı hazırla.":"Bugünkü planını ve kullanım durumunu gör."}</p></div><button type="button" className="v2-button secondary" onClick={()=>navigate("supplements")}>Planı aç</button></div></section>}
 
           {!coach && isSunday && <section className={styles.formCheckShortcut} aria-label="Form Check hızlı erişim">
             <div className={styles.formCheckShortcutIcon}><Icon name="camera" width={28} height={28}/></div>
@@ -281,6 +284,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
         {!coach && visited.includes("nutrition") && <section hidden={tab !== "nutrition"}>{nutrition.some(p => p.is_active) ? <AthleteNutrition athleteId={profile.id} plans={nutrition.filter(p => p.is_active)} onChange={refresh}/> : <div className="v2-empty"><h3>Beslenme programın hazırlanıyor</h3><p>Koçun planını atadığında öğünlerini burada tek dokunuşla takip edebileceksin.</p><button type="button" className="v2-button secondary" onClick={() => navigate("messages")}>Koçuma mesaj gönder</button></div>}</section>}
         {(visited.includes("progress") || visited.includes("formcheck")) && <section hidden={tab !== "progress" && tab !== "formcheck"}>{coach && <label className="v2-field">Sporcu seç<select className="v2-input" value={selectedAthlete} onChange={e => setSelectedAthlete(e.target.value)}>{contacts.map(p => <option key={p.id} value={p.id}>{displayName(p)}</option>)}</select></label>}{coach && !athlete ? <div className="v2-empty">Gelişimini incelemek için önce bir sporcu ekle.</div> : <><ProgressPanel key={`${coach ? selectedAthlete : profile.id}:${tab === "formcheck" ? "checkins" : "measurements"}`} athleteId={coach ? selectedAthlete : profile.id} viewerId={profile.id} coachId={coach ? profile.id : contacts[0]?.id} initialTab={tab === "formcheck" ? "checkins" : "measurements"} focusCheckinId={tab === "formcheck" ? focusedCheckinId : null}/>{tab !== "formcheck" && <PersonalRecords key={`records-${coach ? selectedAthlete : profile.id}`} athleteId={coach ? selectedAthlete : profile.id} coachId={coach ? profile.id : undefined}/>} {tab !== "formcheck" && <WorkoutHistory key={`history-${coach ? selectedAthlete : profile.id}`} athleteId={coach ? selectedAthlete : profile.id}/>}{coach && athlete && <ProfilePanel key={athlete.id} profile={athlete} viewerId={profile.id} canManage onChange={changedProfile}/>}</>}</section>}
         {visited.includes("game") && <section hidden={tab !== "game"}><GamePanel key={coach ? `coach-${profile.id}` : profile.id} athleteId={profile.id} coach={coach} athletes={contacts} active={tab==="game"} focusSection={gameDestination}/></section>}
+        {!nativeMobile && visited.includes("supplements") && <section hidden={tab !== "supplements"}><SupplementPlan profile={profile} athletes={contacts} selectedAthlete={selectedAthlete} onSelectAthlete={setSelectedAthlete} active={tab==="supplements"}/></section>}
         {visited.includes("shop") && <section hidden={tab !== "shop"}><SupplementStore/></section>}
         {visited.includes("appointments") && <section hidden={tab !== "appointments"}><PTAppointments userId={profile.id} coach={coach} contacts={contacts} active={tab === "appointments"}/></section>}
         {visited.includes("messages") && <section hidden={tab !== "messages"}><MessagesPanel active={tab === "messages"} userId={profile.id} contacts={contacts} onUnreadChange={setUnread}/></section>}
