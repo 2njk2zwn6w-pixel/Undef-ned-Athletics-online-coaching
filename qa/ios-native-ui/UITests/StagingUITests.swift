@@ -107,4 +107,33 @@ final class StagingUITests: XCTestCase {
         labelContains("catalog-favorites","Favorites")
         print("PASS explicit command review, example override and reopened panel reset (no live microphone)")
     }
+    func testRecipeLibrary() throws {
+        tapID("tab-catalog")
+        english()
+        tapID("tab-recipes")
+        label("recipes-heading","Recipes")
+        label("recipes-count","8 recipes")
+        tapID("recipes-category-breakfast")
+        label("recipes-count","2 recipes")
+        tapID("recipe-open-banana-oats")
+        label("recipe-detail-heading","Banana oat bowl")
+        label("recipe-serving-count","1")
+        label("recipe-ingredient-amount-0","60 g")
+        tapID("recipe-serving-plus")
+        label("recipe-serving-count","2")
+        label("recipe-ingredient-amount-0","120 g")
+        if e("recipe-favorite-banana-oats").label.contains("add to favorites") { tapID("recipe-favorite-banana-oats") }
+        labelContains("recipe-favorite-banana-oats","remove from favorites")
+        tapID("recipes-back")
+        tapID("recipes-favorites");label("recipes-count","1 recipe")
+        app.terminate();app.launch()
+        tapID("tab-recipes")
+        label("recipes-heading","Recipes")
+        tapID("recipes-favorites");label("recipes-count","1 recipe")
+        labelContains("recipe-favorite-banana-oats","remove from favorites")
+        tapID("language-switch")
+        label("recipes-heading","Tarifler")
+        labelContains("recipe-favorite-banana-oats","favorilerden çıkar")
+        print("PASS recipes category, serving scaling, language and persistence")
+    }
 }
