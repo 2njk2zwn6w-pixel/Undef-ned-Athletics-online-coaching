@@ -15,7 +15,7 @@ import { ProfilePanel } from "./profile";
 import { DailyMission } from "./daily-mission";
 import { AnnouncementBoard } from "./announcement-board";
 import { GamePanel } from "./gamification";
-import { CommandCore, type CommandTab, type GameDestination } from "./command-core";
+import type { CommandTab, GameDestination } from "./command-core";
 import CoachInvite from "./coach-invite";
 import OwnerCoachInvites from "./owner-coach-invites";
 import ManualCoachingAccess from "./manual-coaching-access";
@@ -169,12 +169,19 @@ export default function Workspace({ initialProfile, nativeMobile = false }: { in
 
   // Keep essential tasks visible; advanced features stay reachable under "Diğer".
   const primaryNav: Tab[] = coach
-    ? ["overview", "athletes", "training", "messages"]
-    : ["overview", "training", "nutrition", "progress", "messages"];
+    ? ["overview", "athletes", "formcheck", "messages"]
+    : ["overview", "training", "nutrition", "progress"];
   const secondaryNav: Tab[] = (coach
-    ? ["library3d", "nutrition", "progress", "pricing", "supplements", "shop", "appointments", "game", "notifications", "profile"]
-    : ["library3d", "formcheck", "supplements", "shop", "appointments", "game", "notifications", "coaching", "profile"] as Tab[]).filter(id => !nativeMobile || !["coaching","pricing","shop","supplements"].includes(id)) as Tab[];
+    ? ["training", "nutrition", "supplements", "library3d", "progress", "appointments", "pricing", "shop", "game", "notifications", "profile"]
+    : ["supplements", "formcheck", "messages", "library3d", "appointments", "coaching", "shop", "game", "notifications", "profile"] as Tab[]).filter(id => !nativeMobile || !["coaching","pricing","shop","supplements"].includes(id)) as Tab[];
   const moreActive = secondaryNav.includes(tab);
+  useEffect(() => {
+    if (!showMoreNavigation) return;
+    const handle = (event: KeyboardEvent) => { if (event.key === "Escape") setShowMoreNavigation(false); };
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  }, [showMoreNavigation]);
+  const primaryLabel = (id: Tab) => id === "overview" ? (coach ? "Ana sayfa" : "Bugün") : id === "athletes" ? "Sporcularım" : id === "formcheck" ? (coach ? "Formlar" : "Form Check") : id === "nutrition" ? "Beslenme" : labels[id];
   const athlete = contacts.find(p => p.id === selectedAthlete);
   const activeTraining = training.filter(p => p.is_active);
   const availableTraining = training.filter(p => p.is_active || p.id === stats.activePlan);
@@ -193,10 +200,10 @@ export default function Workspace({ initialProfile, nativeMobile = false }: { in
       <div className={styles.brand}>UNDEFINED<span>.</span><small>{coach ? "COACH STUDIO" : "ATHLETE CLUB"}</small></div>
       <div className={styles.navCaption}>{coach ? "ÇALIŞMA ALANIN" : "SENİN ALANIN"}</div>
       <nav className={styles.nav} aria-label="Ana menü">
-        {primaryNav.map(id => <button type="button" key={id} className={tab === id ? styles.active : ""} aria-current={tab === id ? "page" : undefined} onClick={() => navigate(id)}><Icon name={icons[id]}/><span>{id === "overview" ? "Ana sayfa" : id === "formcheck" ? "Form Check" : labels[id]}</span>{id === "messages" && stats.unread > 0 && <b className={styles.badge}>{stats.unread}</b>}</button>)}
+        {primaryNav.map(id => <button type="button" key={id} className={tab === id ? styles.active : ""} aria-current={tab === id ? "page" : undefined} onClick={() => navigate(id)}><Icon name={icons[id]}/><span>{primaryLabel(id)}</span>{id === "messages" && stats.unread > 0 && <b className={styles.badge}>{stats.unread}</b>}{id === "formcheck" && stats.pending > 0 && <b className={styles.badge}>{stats.pending}</b>}</button>)}
         <div className={styles.navDivider} aria-hidden="true" />
-        <button type="button" className={moreActive ? styles.moreActive : ""} aria-expanded={showMoreNavigation || moreActive} aria-controls="ua-secondary-nav" onClick={() => setShowMoreNavigation(value => !value)}><Icon name="plus"/><span>Diğer özellikler</span><span className={styles.moreChevron} aria-hidden="true">{showMoreNavigation || moreActive ? "−" : "+"}</span></button>
-        {(showMoreNavigation || moreActive) && <div id="ua-secondary-nav" className={styles.secondaryNav}>
+        <button type="button" className={moreActive ? styles.moreActive : ""} aria-expanded={showMoreNavigation} aria-controls="ua-secondary-nav" onClick={() => setShowMoreNavigation(value => !value)}><Icon name="plus"/><span>Diğer özellikler</span><span className={styles.moreChevron} aria-hidden="true">{showMoreNavigation ? "−" : "+"}</span></button>
+        {showMoreNavigation && <div id="ua-secondary-nav" className={styles.secondaryNav}>
           {secondaryNav.map(id => <button type="button" key={id} className={tab === id ? styles.active : ""} aria-current={tab === id ? "page" : undefined} onClick={() => navigate(id)}><Icon name={icons[id]}/><span>{labels[id]}</span>{id === "notifications" && unreadAlerts > 0 && <b className={styles.badge}>{unreadAlerts}</b>}</button>)}
         </div>}
       </nav>
@@ -204,24 +211,12 @@ export default function Workspace({ initialProfile, nativeMobile = false }: { in
     </aside>
     <main className={styles.main} id="workspace-content" aria-busy={!ready && syncing} aria-live="off">
       <header className={styles.topbar}><div><span className={styles.mobileBrand}>UNDEFINED<span>.</span></span><span className={styles.breadcrumb}>{coach ? "Koç stüdyosu" : "Sporcu alanı"}<span>/</span><b>{tab === "overview" && !coach ? "Bugün" : labels[tab]}</b></span></div><div className={styles.headerActions}><button type="button" aria-label="Paneli yenile" title="Yenile" onClick={refresh} disabled={syncing}><Icon name="refresh"/></button><button type="button" aria-label={`Bildirimler${unreadAlerts ? `, ${unreadAlerts} okunmamış` : ""}`} onClick={() => navigate("notifications")}><Icon name="bell"/>{unreadAlerts > 0 && <b className={styles.badge}>{unreadAlerts}</b>}</button><button type="button" aria-label={`Mesajlar${stats.unread ? `, ${stats.unread} okunmamış` : ""}`} onClick={() => navigate("messages")}><Icon name="message"/>{stats.unread > 0 && <b className={styles.badge}>{stats.unread}</b>}</button><button type="button" aria-label="Profilimi aç" className={styles.avatar} onClick={() => navigate("profile")}>{name.slice(0, 1).toLocaleUpperCase("tr-TR")}</button></div></header>
-      {tab === "overview" && <section className={styles.previewHero} aria-label="Premium koçluk özeti">
-        <div className={styles.previewHeroText}>
-          <span className={styles.previewPill}>UNDEFINED · PREMIUM KOÇLUK</span>
-          <h2>{coach ? "Koç stüdyon. Daha net, daha hızlı." : "Günün planı. Tek bakışta."}</h2>
-          <p>{coach ? "Öğrencilerin, programların ve bekleyen işlemler tek bir akışta." : "Antrenmanın, öğünlerin ve günlük hedeflerin artık daha kolay ulaşılır."}</p>
-        </div>
-        <button type="button" className={styles.previewHeroButton} onClick={() => navigate(coach ? "athletes" : "training")}>
-          {coach ? "Öğrencilerime git" : "Antrenmanı aç"} <span aria-hidden="true">→</span>
-        </button>
-      </section>}
-      {tab === "overview" && <AnnouncementBoard isCoach={coach}/> }
       <section className={styles.pageHeading} aria-live="polite" aria-atomic="true"><div><p className={styles.eyebrow}>{coach ? "UNDEFINED · COACHING STUDIO" : "UNDEFINED · ATHLETE CLUB"}</p><h1>{tab === "overview" ? `Merhaba, ${name}` : !coach && tab === "training" ? "Antrenmanım" : !coach && tab === "nutrition" ? "Beslenmem" : pageTitles[tab]}</h1><p>{tab === "overview" ? coach ? "Bugünün planı, sporcuların ve gelişimlerinin tamamı burada." : "Planına odaklan. Her setini, her adımını kaydet." : tab === "library3d" ? "680 hareketi erkek veya kadın modelle, farklı açılardan incele." : tab === "athletes" ? "Sporcularını tanı, programlarını ve gelişimlerini yönet." : tab === "training" ? coach ? "Her sporcuya özel, net ve takip edilebilir antrenmanlar." : "Hedeflerini gör; kaldırdığın ağırlığı ve tekrarını kendin kaydet." : tab === "nutrition" ? "Öğünlerin, porsiyonların ve günlük beslenme takibin." : tab === "formcheck" ? "Haftalık formunu tek ekrandan koçuna gönder." : tab === "progress" ? "Ölçümler, haftalık değerlendirmeler ve değişimin." : tab === "game" ? "Antrenman ve öğün kayıtlarını puana çevir, haftalık hedefini tamamla." : tab === "messages" ? coach ? "Sporcularınla iletişimde kal." : "Koçunla mesajlaş ve sorularını paylaş." : tab === "coaching" ? "Hedefine uygun koçluk paketlerini keşfet." : tab === "pricing" ? "Koçluk paketlerinin ve ders ücretlerinin tamamını buradan yönet." : tab === "appointments" ? "PT seanslarını planla, talepleri yönet ve onayları takip et." : tab === "notifications" ? "Sana özel bildirimleri ve hatırlatıcılarını yönet." : tab === "supplements" ? "Kişiye özel supplement planı ve günlük kullanım takibi." : tab === "shop" ? "Supplement ürünlerini ve indirim kodunu keşfet." : "Profil bilgilerini buradan güncelleyebilirsin."}</p></div><span className={styles.date}><Icon name="calendar" width={17} height={17}/>{todayLabel}</span></section>
       {error && <div className="v2-error" role="alert">{error} <button className="v2-button secondary" onClick={refresh}>Tekrar dene</button></div>}
       {!ready && <div className="v2-empty" role="status">{syncing ? "Çalışma alanın yükleniyor…" : "Verileri almak için tekrar dene."}</div>}
       {ready && <>
         <section hidden={tab !== "overview"} aria-label={coach ? "Koç özeti" : "Bugünkü özet"}>
 
-          {!nativeMobile && <section className="v2-card" aria-label="Supplement planı kısa yol" style={{marginBottom:16}}><div className="v2-section-heading"><div><h2>{coach?"Supplement planları":"Supplementlerim"}</h2><p className="sub">{coach?"Sporcularına özel kullanım planı hazırla.":"Bugünkü planını ve kullanım durumunu gör."}</p></div><button type="button" className="v2-button secondary" onClick={()=>navigate("supplements")}>Planı aç</button></div></section>}
           {!coach && isSunday && <section className={styles.formCheckShortcut} aria-label="Form Check hızlı erişim">
             <div className={styles.formCheckShortcutIcon}><Icon name="camera" width={28} height={28}/></div>
             <div className={styles.formCheckShortcutText}><span className={styles.eyebrow}>HAFTALIK FORM KONTROLÜ</span><h2>Form Check zamanı.</h2><p>Fotoğraflarını, kilonu ve haftalık durumunu koçuna kolayca gönder.</p></div>
@@ -240,6 +235,8 @@ export default function Workspace({ initialProfile, nativeMobile = false }: { in
           </nav>}
           {!coach && <DailyMission athleteId={profile.id} profile={profile} onNavigate={navigate}/> }
           {coach && <details className={styles.coachAccordion} open><summary><strong>Öğrenci takibi</strong><span>Günlük durum ve kontroller</span></summary><div className={styles.coachAccordionBody}><CoachCommandCenter coachId={profile.id} athletes={contacts} nutritionPlans={nutrition} onAthlete={setSelectedAthlete} onTab={navigate} onOpenCheckin={(athleteId, checkinId) => { setSelectedAthlete(athleteId); setFocusedCheckinId(checkinId); navigate("formcheck"); }}/><CoachTodayTracker athletes={contacts} nutritionPlans={nutrition} onSelect={(id) => { setSelectedAthlete(id); navigate("progress"); }}/></div></details>}
+          {!nativeMobile && <section className="v2-card" aria-label="Supplement planı kısa yol" style={{marginBottom:16}}><div className="v2-section-heading"><div><h2>{coach?"Supplement planları":"Supplementlerim"}</h2><p className="sub">{coach?"Sporcularına özel kullanım planı hazırla.":"Bugünkü planını ve kullanım durumunu gör."}</p></div><button type="button" className="v2-button secondary" onClick={()=>navigate("supplements")}>Planı aç</button></div></section>}
+          <details className={styles.coachAccordion}><summary><strong>Duyurular</strong><span>Görüntüle</span></summary><div className={styles.coachAccordionBody}><AnnouncementBoard isCoach={coach}/></div></details>
           <details className={styles.coachAccordion} ><summary><strong>{coach ? "Takım istatistikleri" : "İlerleme ve istatistikler"}</strong><span>Detayları göster</span></summary><div className={styles.coachAccordionBody}>
           <div className={styles.stats}>
             <Stat icon={coach ? "people" : "training"} label={coach ? "Sporcuların" : "Antrenman planın"} value={coach ? contacts.length : activeTraining.length} detail={coach ? "Birlikte gelişiyoruz" : stats.activePlan ? "Antrenmanın devam ediyor" : "Sana özel planlar"}/>
@@ -254,15 +251,17 @@ export default function Workspace({ initialProfile, nativeMobile = false }: { in
         {!nativeMobile && coach && visited.includes("pricing") && <section hidden={tab !== "pricing"} aria-label="Fiyat yönetimi"><CoachPackagePrices/></section>}
         {coach && visited.includes("athletes") && <section hidden={tab !== "athletes"}>
           <div className={styles.toolbar}><label className={styles.search}><Icon name="search"/><input placeholder="İsim veya e-posta ile ara" aria-label="Sporcu ara" value={search} onChange={e => setSearch(e.target.value)}/></label><span className={styles.pill}>Öğrenci onaylı davet</span></div>
+
+          <div className={styles.athleteGrid}>{contacts.filter(p => `${p.full_name ?? ""} ${p.email ?? ""}`.toLocaleLowerCase("tr-TR").includes(search.toLocaleLowerCase("tr-TR"))).map(person => <article className={styles.athleteCard} key={person.id}><div className={styles.personHeader}><div className={styles.avatar}>{displayName(person).slice(0, 2).toLocaleUpperCase("tr-TR")}</div><span className={styles.pill}>{person.status === "inactive" ? "Duraklatıldı" : "Aktif"}</span></div><h2>{displayName(person)}</h2><p>{person.email}</p><div className={styles.personGoal}>{person.goal || "Hedef henüz eklenmedi"}</div><div className={styles.personStats}><span><b>{training.filter(p => p.athlete_id === person.id && p.is_active).length}</b> Antrenman</span><span><b>{nutrition.filter(p => p.athlete_id === person.id && p.is_active).length}</b> Beslenme</span></div><div className={styles.cardActions}><button className="v2-button" onClick={() => { setSelectedAthlete(person.id); navigate("training"); }}>Program yaz</button><button className="v2-button secondary" onClick={() => { setSelectedAthlete(person.id); navigate("progress"); }}>Profili aç</button>{!nativeMobile&&<button className="v2-button secondary" onClick={() => { setSelectedAthlete(person.id); navigate("supplements"); }}>Supplement planı</button>}</div></article>)}</div>
+          {!contacts.length && <div className="v2-empty">Henüz sporcu eklenmedi.</div>}
+          <details className={styles.coachAccordion}><summary><strong>Öğrenci yönetimi</strong><span>Davet ve üyelik</span></summary><div className={styles.coachAccordionBody}>
           <CoachInvite/>
           <OwnerCoachInvites/>
           <DailyMotivation/>
           {!nativeMobile && <StudentCoachingAdmin/>}
           <ManualCoachingAccess coachId={profile.id} athletes={contacts}/>
           <AthleteActivity athletes={contacts} plans={nutrition}/>
-
-          <div className={styles.athleteGrid}>{contacts.filter(p => `${p.full_name ?? ""} ${p.email ?? ""}`.toLocaleLowerCase("tr-TR").includes(search.toLocaleLowerCase("tr-TR"))).map(person => <article className={styles.athleteCard} key={person.id}><div className={styles.personHeader}><div className={styles.avatar}>{displayName(person).slice(0, 2).toLocaleUpperCase("tr-TR")}</div><span className={styles.pill}>{person.status === "inactive" ? "Duraklatıldı" : "Aktif"}</span></div><h2>{displayName(person)}</h2><p>{person.email}</p><div className={styles.personGoal}>{person.goal || "Hedef henüz eklenmedi"}</div><div className={styles.personStats}><span><b>{training.filter(p => p.athlete_id === person.id && p.is_active).length}</b> Antrenman</span><span><b>{nutrition.filter(p => p.athlete_id === person.id && p.is_active).length}</b> Beslenme</span></div><div className={styles.cardActions}><button className="v2-button" onClick={() => { setSelectedAthlete(person.id); navigate("training"); }}>Program yaz</button><button className="v2-button secondary" onClick={() => { setSelectedAthlete(person.id); navigate("progress"); }}>Profili aç</button>{!nativeMobile&&<button className="v2-button secondary" onClick={() => { setSelectedAthlete(person.id); navigate("supplements"); }}>Supplement planı</button>}</div></article>)}</div>
-          {!contacts.length && <div className="v2-empty">Henüz sporcu eklenmedi.</div>}
+          </div></details>
           {!!contacts.length && !contacts.some(p => `${p.full_name ?? ""} ${p.email ?? ""}`.toLocaleLowerCase("tr-TR").includes(search.toLocaleLowerCase("tr-TR"))) && <div className="v2-empty">Aramana uygun sporcu bulunamadı.</div>}
         </section>}
         {coach && (visited.includes("training") || visited.includes("nutrition")) && <section hidden={tab !== "training" && tab !== "nutrition"}><CoachPrograms coachId={profile.id} athletes={contacts} initialAthleteId={selectedAthlete} initialKind={tab === "nutrition" ? "nutrition" : "training"} onChange={refresh}/></section>}
@@ -280,17 +279,29 @@ export default function Workspace({ initialProfile, nativeMobile = false }: { in
       </>}
       <footer className={styles.footer}>UNDEFINED ATHLETICS <span>ANTRENMAN · BESLENME · GELİŞİM</span></footer>
     </main>
-    <CommandCore coach={coach} unreadCount={stats.unread + unreadAlerts} onSelect={commandNavigate}/>
+    {showMoreNavigation && <section className={styles.mobileMorePanel} id="ua-mobile-more" aria-label="Diğer özellikler">
+      <div className={styles.mobileMoreHeading}><strong>Diğer özellikler</strong><button type="button" onClick={() => setShowMoreNavigation(false)} aria-label="Menüyü kapat">Kapat</button></div>
+      <nav aria-label="Diğer sayfalar" className={styles.mobileMoreGrid}>
+        {secondaryNav.map(id => <button type="button" key={id} onClick={() => navigate(id)} aria-current={tab === id ? "page" : undefined}><Icon name={icons[id]} width={20} height={20}/><span>{labels[id]}</span>{id === "messages" && stats.unread > 0 && <small>{stats.unread}</small>}{id === "notifications" && unreadAlerts > 0 && <small>{unreadAlerts}</small>}</button>)}
+      </nav>
+      <div className={styles.mobileMoreGrid} aria-label="Oyun hızlı erişim">
+        {(!coach ? [["Karakter","character"],["Envanter","inventory"],["Başarımlar","achievements"],["Boss Arena","boss"]] : [["Boss Arena","boss"]]).map(([label,destination]) => <button type="button" key={destination} onClick={() => commandNavigate("game",destination as GameDestination)}><Icon name="trophy" width={20} height={20}/><span>{label}</span></button>)}
+      </div>
+    </section>}
     <nav className={styles.bottomNav} aria-label="Mobil hızlı menü">
-      {(coach ? ["overview","athletes","training","messages"] as Tab[] : ["overview","training","nutrition","formcheck"] as Tab[]).map((id,index)=>
+      {primaryNav.map(id =>
         <button key={id} type="button" onClick={()=>navigate(id)}
           aria-current={tab===id?"page":undefined}
-          className={[tab===id?styles.active:"",index===2?styles.afterCore:""].filter(Boolean).join(" ")}>
+          className={tab===id?styles.active:""}>
           <Icon name={icons[id]} width={21} height={21}/>
-          <span>{id==="overview"?"Bugün":id==="athletes"?"Sporcular":id==="training"?(coach?"Programlar":"Antrenman"):id==="nutrition"?"Öğünler":id==="formcheck"?"Form Check":"Mesajlar"}</span>
+          <span>{primaryLabel(id)}</span>
           {id==="messages"&&stats.unread>0&&<b className={styles.mobileUnread}>{stats.unread>99?"99+":stats.unread}</b>}
+          {id==="formcheck"&&stats.pending>0&&<b className={styles.mobileUnread}>{stats.pending>99?"99+":stats.pending}</b>}
         </button>
       )}
+      <button type="button" className={showMoreNavigation||moreActive?styles.active:""} aria-expanded={showMoreNavigation} aria-controls="ua-mobile-more" onClick={() => setShowMoreNavigation(v => !v)}>
+        <Icon name="plus" width={21} height={21}/><span>Diğer</span>
+      </button>
     </nav>
   </div>;
 }
