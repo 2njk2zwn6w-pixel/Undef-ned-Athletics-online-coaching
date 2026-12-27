@@ -125,7 +125,7 @@ export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?
     </div>
    <div className={styles.detail}>
     <span className={styles.eyebrow}>{data.title}</span><h2>{data.name}</h2>
-    <p>Koçunun takımındaki sporcular aynı boss'a saldırıyor. Kaydettiğin gerçek antrenman setleri otomatik hasar verir ve katkın sıralamaya işlenir.</p>
+    <p>Koçunun takımındaki sporcular aynı boss'a saldırıyor. Gerçek antrenman setleri hasar verir. Normal programını takip et; ekstra ağır çalışman gerekmez.</p>
     <div className={styles.clock}><small>{scheduled?"BOSS BAŞLAMASINA KALAN":"KALAN SÜRE"}</small><strong>{scheduled?countdown(millis(data.starts_at)-now):finished?"00:00:00":countdown(millis(data.ends_at)-now)}</strong></div>
     <div className={styles.health}><strong>BOSS HP</strong><span>{fmt(left)} / {fmt(hp)}</span></div>
     <progress className={styles.bar} value={left} max={hp} aria-label="Boss kalan canı"/>
@@ -154,13 +154,13 @@ export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?
     <div><span className={styles.eyebrow}>RAID ÖDÜLÜ</span><strong>{data.prize}</strong><p>{raidRewardStatus}. Kazanımlar yalnızca koç incelemesi sonrası kesinleşir.</p></div>
   </section>
   <div className={styles.cols}>
-   <section className={styles.board}><div className={styles.boardTop}><h3>Raid sıralaması</h3><button className="v2-button secondary" disabled={busy} onClick={()=>void load()}><Icon name="refresh" width={16}/>{busy?"Yükleniyor":"Yenile"}</button></div>
+   <details className={`${styles.board} ${styles.compactRaidDetails}`}><summary><strong>Raid sıralaması</strong><small>{data.leaders.length} sporcu</small></summary><div className={styles.compactRaidBody}><div className={styles.boardTop}><h3>Sıralama</h3><button className="v2-button secondary" disabled={busy} onClick={()=>void load()}><Icon name="refresh" width={16}/>{busy?"Yükleniyor":"Yenile"}</button></div>
     {data.leaders.length?<ol>{data.leaders.map((p,i)=><li key={p.athlete_id} className={p.is_me?styles.me:""}><span>{String(i+1).padStart(2,"0")}</span><div className={styles.raider}><b>{p.alias}</b><progress value={Math.max(0,Number(p.damage)||0)} max={topDamage} aria-label={`${p.alias} raid hasarı`}/></div><strong>{fmt(p.damage)} DMG</strong></li>)}</ol>:<p>Henüz hasar kaydı yok. İlk seti tamamlayan sen ol!</p>}
-   </section>
-   <section className={styles.rules}><h3>Kurallar ve ödüller</h3><p>Her boss 72 saat aktif. Tamamlanan gerçek setler, tekrar ve vücut ağırlığına göre hesaplanır. Aynı set iki defa sayılmaz.</p><p>Set başına en fazla 2.000 DMG, sporcu başına günlük 15.000 DMG sınırı. Geçerli set tekrar aralığı 1–30. Kilon kayıtlıysa hesaplamada kullanılır; kayıtlı değilse standart 100 kg tabanı uygulanır.</p><p>Normal programını takip et. Hasar için ekstra ağır çalışmana gerek yok.</p><div className={styles.prize}><Icon name="trophy" width={20}/>{data.state==="defeated"?"Lider: "+(data.winner||"Belirlenecek")+" · Ödül koç kontrolünde":data.state==="escaped"?"Süre sona erdi. Yeni boss açıldı.":"Ödül: "+data.prize+" · Sonuç koç tarafından doğrulanır"}</div></section>
+   </div></details>
+   <details className={`${styles.rules} ${styles.compactRaidDetails}`}><summary><strong>Kurallar ve ödüller</strong></summary><div className={styles.compactRaidBody}><p>Her boss 72 saat aktif. Tamamlanan gerçek setler, tekrar ve vücut ağırlığına göre hesaplanır. Aynı set iki defa sayılmaz.</p><p>Set başına en fazla 2.000 DMG, sporcu başına günlük 15.000 DMG sınırı. Geçerli set tekrar aralığı 1–30. Kilon kayıtlıysa hesaplamada kullanılır; kayıtlı değilse standart 100 kg tabanı uygulanır.</p><p>Normal programını takip et. Hasar için ekstra ağır çalışmana gerek yok.</p><div className={styles.prize}><Icon name="trophy" width={20}/>{data.state==="defeated"?"Lider: "+(data.winner||"Belirlenecek")+" · Ödül koç kontrolünde":data.state==="escaped"?"Süre sona erdi. Yeni boss açıldı.":"Ödül: "+data.prize+" · Sonuç koç tarafından doğrulanır"}</div></div></details>
   </div>
-  {coach&&<CoachRaidRewards onSaved={load}/>}
-  {coach&&<section className={styles.reviews} aria-label="Koç ödül onayları">
+  {coach&&<details className={styles.compactRaidDetails}><summary><strong>Raid ödüllerim</strong><small>Yönet</small></summary><div className={styles.compactRaidBody}><CoachRaidRewards onSaved={load}/></div></details>}
+  {coach&&<details className={`${styles.reviews} ${styles.compactRaidDetails}`} aria-label="Koç ödül onayları"><summary><strong>Koç ödül onayı</strong><small>{awards.length} bekliyor</small></summary><div className={styles.compactRaidBody}>
     <div className={styles.boardTop}><h3>Koç ödül onayı</h3><button className="v2-button secondary" onClick={()=>void refreshAwards()}>Yenile</button></div>
     <p>Yalnızca sana bağlı kazanan sporcuların bekleyen ödülleri. Onay, fiziksel ödülün teslim edildiği anlamına gelmez.</p>
     {awards.length===0?<p>İnceleme bekleyen ödül bulunmuyor.</p>:awards.map(a=><article className={styles.reviewItem} key={a.round_no}>
@@ -171,7 +171,7 @@ export function RaidPanel({userId,coach=false,active=true}:{userId:string;coach?
       </div>
     </article>)}
     {reviewMessage&&<p role="status">{reviewMessage}</p>}
-  </section>}
+  </div></details>}
   {!!data.past?.length&&<details className={styles.history}><summary>Önceki boss savaşları</summary>{data.past.map(p=><p key={p.round_no}><strong>{p.boss}</strong><span>{p.state==="defeated"?"Yıkıldı":"Süre doldu"} · {p.winner||"Kazanan yok"}{awardLabel(p.award_state)? " · "+awardLabel(p.award_state):""}</span></p>)}</details>}
   {error&&<p role="alert" className="v2-error">{error}</p>}
  </section>;
