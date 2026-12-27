@@ -13,14 +13,29 @@ def bounds(node):
 
 def find_id(id,timeout=35,predicate=lambda n:True):
     end=time.monotonic()+timeout
+    seen=None
+    dump_errors=0
+    fresh_dumps=0
     while time.monotonic()<end:
         try:
-            for node in smoke.dump().iter("node"):
-                if node.get("resource-id") in (id,PKG+":id/"+id) and bounds(node) and predicate(node):
+            tree=smoke.dump()
+            fresh_dumps+=1
+            for node in tree.iter("node"):
+                if node.get("resource-id") not in (id,PKG+":id/"+id):
+                    continue
+                # Keep only the known synthetic native language control's state
+                # in CI logs; do not print arbitrary WebView or member content.
+                if id=="language-switch":
+                    seen={k:node.get(k,"")[:120] for k in ("text","content-desc","enabled","clickable","bounds")}
+                if bounds(node) and predicate(node):
                     return node
-        except (smoke.ET.ParseError,subprocess.SubprocessError):pass
+        except (smoke.ET.ParseError,subprocess.SubprocessError):
+            dump_errors+=1
         time.sleep(.5)
-    raise RuntimeError("Missing or not ready: "+id)
+    detail=f" (fresh dumps={fresh_dumps}, dump failures={dump_errors}"
+    if id=="language-switch":
+        detail+=f", last control={seen!r}"
+    raise RuntimeError("Missing or not ready: "+id+detail+")")
 
 def tap_id(id,timeout=35):
     node=find_id(id,timeout,lambda n:n.get("enabled")=="true" and n.get("clickable")=="true")
@@ -49,7 +64,11 @@ def start():
 def switch_language(current,expected):
     expect_id("language-switch",current)
     tap_id("language-switch")
+    # Do not retry a toggle blindly: a second tap could undo a successful switch.
     expect_id("language-switch",expected)
+    time.sleep(2)
+    expect_id("language-switch",expected)
+    print("PASS language selection stable across fresh UI observations",flush=True)
 
 def open_voice():
     tap_id("voice-open")
@@ -199,10 +218,15 @@ def main():
     global language
     assert adb("shell","getprop","ro.kernel.qemu").strip()=="1"
     start()
+    # Begin native language checks in the catalog, not during the initial
+    # WebView navigation. Web/native language bridging is a separate test gate.
+    expect_id("tab-catalog","Hareketler")
+    tap_id("tab-catalog")
+    expect_id("catalog-heading","Hareket kütüphanesi")
     language="en"
     switch_language("Dil: Türkçe. English seç","Language: English. Select Turkish")
     expect_id("tab-coach","Coaching");expect_id("tab-catalog","Exercises")
-    tap_id("tab-catalog");expect_id("catalog-heading","Exercise library");expect_id("catalog-count","680 exercises")
+    expect_id("catalog-heading","Exercise library");expect_id("catalog-count","680 exercises")
     verify_offline_catalog()
     verify_review_and_override()
     verify_timer_command()
@@ -221,10 +245,12 @@ def main():
     print("PASS microphone denial/unavailable fallback, no speech sample recorded",flush=True)
     adb("shell","am","force-stop",PKG);start()
     expect_id("tab-catalog","Exercises")
+    tap_id("tab-catalog")
+    expect_id("catalog-heading","Exercise library")
     switch_language("Language: English. Select Turkish","Dil: Türkçe. English seç")
     language="tr"
     expect_id("tab-catalog","Hareketler")
-    tap_id("tab-catalog");expect_id("catalog-count","680 hareket")
+    expect_id("catalog-count","680 hareket")
     command(1,"Hareket ara Barbell Squat")
     expect_id("catalog-search","barbell squat")
     expect_id("catalog-favorite-barbell-squat","Barbell Squat favorilerden çıkar")
