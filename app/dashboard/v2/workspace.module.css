@@ -542,3 +542,16 @@
  .mobileMoreGrid button span{overflow-wrap:anywhere;}
  .mobileMoreGrid button small{margin-left:auto;color:#f5d9a1;}
 }
+
+/* Second test pass: independent compact controls and native date input sizing. */
+.managementSections{margin-top:18px;}
+.managementSections>h2{font-size:1.05rem;margin:0 0 10px;color:#f0e7d7;}
+.managementSections .coachAccordion{margin-bottom:8px;}
+.managementSections .coachAccordion>summary,.profileFold>summary{align-items:center;min-height:48px;padding:10px 13px;}
+.managementSections .coachAccordion>summary strong,.profileFold>summary strong{min-width:0;overflow-wrap:anywhere;}
+.managementSections .coachAccordion>summary span,.profileFold>summary span{flex:0 1 auto;text-align:right;}
+.profileFold{margin-top:16px;}
+.profileForm,.profileForm :global(.v2-field){min-width:0;}
+.profileForm input[type="date"]{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:48px;appearance:auto;-webkit-appearance:auto;color-scheme:dark;text-align:left;padding-inline:12px;}
+.profileForm input[type="date"]::-webkit-date-and-time-value{text-align:left;min-height:1.3em;}
+.profileForm input[type="date"]::-webkit-calendar-picker-indicator{position:static;flex:0 0 auto;margin-inline:0;padding:0;}
