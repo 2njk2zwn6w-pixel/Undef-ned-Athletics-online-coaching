@@ -1,4 +1,5 @@
 import XCTest
+import CoreGraphics
 
 final class StagingUITests: XCTestCase {
     let app = XCUIApplication(bundleIdentifier: "com.undefinedathletics.coaching.staging")
@@ -107,6 +108,26 @@ final class StagingUITests: XCTestCase {
         labelContains("catalog-favorites","Favorites")
         print("PASS explicit command review, example override and reopened panel reset (no live microphone)")
     }
+    private func recipeVisible(_ id:String, up:Bool=false) {
+        let target=e(id)
+        for attempt in 0..<7 {
+            if target.waitForExistence(timeout:4), !target.frame.isEmpty, app.frame.contains(target.frame) { return }
+            if attempt < 6 {
+                let start=app.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:up ? 0.36 : 0.72))
+                let end=app.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:up ? 0.72 : 0.40))
+                start.press(forDuration:0.08,thenDragTo:end)
+            }
+        }
+        XCTFail("Recipe element not visible: "+id)
+    }
+    private func recipeLabel(_ id:String,_ text:String,up:Bool=false) {
+        recipeVisible(id,up:up)
+        label(id,text)
+    }
+    private func recipeTap(_ id:String,up:Bool=true) {
+        recipeVisible(id,up:up)
+        tapID(id)
+    }
     func testRecipeLibrary() throws {
         tapID("tab-catalog")
         english()
@@ -117,20 +138,19 @@ final class StagingUITests: XCTestCase {
         label("recipes-count","4 recipes")
         tapID("recipe-open-banana-oats")
         label("recipe-detail-heading","Banana oat bowl")
-        label("recipe-serving-count","1")
         label("recipe-detail-image","Banana oat bowl illustrative serving photo")
-        label("recipe-kcal","516 kcal")
-        label("recipe-protein","17.8 g")
-        tapID("recipe-serving-plus")
-        label("recipe-serving-count","2")
-        label("recipe-kcal","1033 kcal")
-        label("recipe-protein","35.6 g")
-        app.swipeUp()
-        label("recipe-ingredient-amount-0","120 g")
-        app.swipeDown()
+        recipeLabel("recipe-serving-count","1")
+        recipeLabel("recipe-kcal","516 kcal")
+        recipeLabel("recipe-protein","17.8 g")
+        recipeTap("recipe-serving-plus")
+        recipeLabel("recipe-serving-count","2",up:true)
+        recipeLabel("recipe-kcal","1033 kcal")
+        recipeLabel("recipe-protein","35.6 g")
+        recipeLabel("recipe-ingredient-amount-0","120 g")
+        recipeVisible("recipe-favorite-banana-oats",up:true)
         if e("recipe-favorite-banana-oats").label.contains("add to favorites") { tapID("recipe-favorite-banana-oats") }
         labelContains("recipe-favorite-banana-oats","remove from favorites")
-        tapID("recipes-back")
+        recipeTap("recipes-back")
         tapID("recipes-favorites");label("recipes-count","1 recipe")
         app.terminate();app.launch()
         tapID("tab-recipes")
