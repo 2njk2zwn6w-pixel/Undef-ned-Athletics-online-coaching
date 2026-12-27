@@ -1,0 +1,162 @@
+name: Android physical staging APK (verified test-only)
+on:
+  push:
+    branches: [qa/android-physical-apk-20261227]
+    paths: ['.github/workflows/android-physical-apk-20261227.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b9fc9f922bbf44f7f6858778d5fd19c90478d2a4
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=moderate
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx expo install --check
+      - run: node -e 'require("@expo/fingerprint").createFingerprintAsync(process.cwd()).then(x=>console.log(x.hash)).catch(e=>{console.error(e);process.exit(1)})'
+      - run: npm run bundle
+  android-test-apk:
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b9fc9f922bbf44f7f6858778d5fd19c90478d2a4
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+      - run: sdkmanager --version
+      - run: ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon
+        working-directory: mobile/android
+      - name: Verify package identity and signing
+        run: |
+          set -eu
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          "$TOOLS/aapt" dump badging "$APK" > apk-badging.txt
+          grep -F "package: name='com.undefinedathletics.coaching.staging'" apk-badging.txt
+          grep -F "targetSdkVersion:'36'" apk-badging.txt
+          "$TOOLS/aapt" dump permissions "$APK" > apk-permissions.txt
+          grep -F 'android.permission.POST_NOTIFICATIONS' apk-permissions.txt
+          grep -F 'android.permission.RECORD_AUDIO' apk-permissions.txt
+          grep -F 'UA_NATIVE_VOICE_ONLY' node_modules/react-native-webview/android/src/main/java/com/reactnativecommunity/webview/RNCWebChromeClient.java
+          if grep -E 'android.permission.(ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|SCHEDULE_EXACT_ALARM|USE_EXACT_ALARM)|com.google.android.c2dm.permission.RECEIVE' apk-permissions.txt; then exit 1; fi
+          "$TOOLS/apksigner" verify --print-certs "$APK"
+          unzip -l android/app/build/outputs/bundle/release/app-release.aab | grep -F 'base/manifest/AndroidManifest.xml'
+          python3 -c 'import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); assert any(b"UndefinedVoiceModule" in z.read(n) for n in z.namelist() if n.endswith(".dex")), "native speech module not linked"' "$APK"
+      - name: Verify alignment of temporary outputs (not retained)
+        run: |
+          set -euo pipefail
+          python3 ../qa/android-page-alignment.py android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/bundle/release/app-release.aab
+          sha256sum android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/bundle/release/app-release.aab
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          packages: "platform-tools emulator system-images;android-36;google_apis;x86_64"
+      - name: Test exact newly compiled APK in Android 16 emulator
+        working-directory: .
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          mkdir -p smoke-output
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libpulse0 libgl1 libegl1 libnss3 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxrandr2 libxi6 libxtst6 libxkbcommon0 libdbus-1-3 tesseract-ocr tesseract-ocr-eng tesseract-ocr-tur
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          # SDK tools and emulator must resolve the same AVD registry.
+          unset ANDROID_SDK_HOME
+          export ANDROID_USER_HOME="$RUNNER_TEMP/ua-android-user"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf 'no\n' | timeout -k 5s 90s avdmanager create avd -n ua_resilience -k 'system-images;android-36;google_apis;x86_64' --path "$ANDROID_AVD_HOME/ua_resilience.avd" --force
+          avdmanager list avd
+          test -s "$ANDROID_AVD_HOME/ua_resilience.ini"
+          test -s "$ANDROID_AVD_HOME/ua_resilience.avd/config.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx ua_resilience
+          timeout 30 adb start-server
+          export ANDROID_SERIAL=emulator-5554
+          "$ANDROID_HOME/emulator/emulator" -avd ua_resilience -port 5554 -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -accel on -memory 4096 -cores 2 > smoke-output/emulator.log 2>&1 &
+          EMU_PID=$!
+          cleanup() {
+            rc=$?
+            trap - EXIT
+            set +e
+            if [ "$rc" -ne 0 ]; then
+              echo "::group::Android emulator diagnostics (no member data)"
+              tail -n 120 smoke-output/emulator.log
+              timeout -k 3s 10s adb devices -l
+              echo "::endgroup::"
+            fi
+            if [ "$(timeout -k 3s 8s adb get-state 2>/dev/null)" = device ]; then
+              timeout -k 3s 15s adb logcat -d -b crash > smoke-output/crash-buffer.txt 2>&1
+              timeout -k 3s 15s adb shell dumpsys activity exit-info com.undefinedathletics.coaching.staging > smoke-output/app-exit-info.txt 2>&1
+              timeout -k 3s 10s adb emu kill
+            fi
+            kill "$EMU_PID" 2>/dev/null
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          deadline=$((SECONDS + 360))
+          until [ "$(timeout -k 3s 8s adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" = 1 ]; do
+            kill -0 "$EMU_PID" || { echo "::error::Android emulator exited during startup"; exit 1; }
+            if [ "$SECONDS" -ge "$deadline" ]; then echo "::error::Android emulator boot exceeded 360 seconds"; exit 1; fi
+            sleep 5
+          done
+          adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell getprop ro.build.version.sdk | tee smoke-output/api-level.log
+          test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 36
+          adb shell getconf PAGE_SIZE | tee smoke-output/page-size.log
+          test "$(adb shell getconf PAGE_SIZE | tr -d '\r')" = 4096
+          timeout -k 5s 120s adb install mobile/android/app/build/outputs/apk/release/app-release.apk
+          timeout -k 5s 900s python3 -u qa/android-bilingual-voice-smoke.py
+      - name: Package tested APK and source integrity evidence
+        working-directory: .
+        run: |
+          set -euo pipefail
+          mkdir -p physical-apk
+          test "$(git rev-parse HEAD)" = b9fc9f922bbf44f7f6858778d5fd19c90478d2a4
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk physical-apk/undefined-coaching-staging-20261227.apk
+          cp mobile/apk-badging.txt mobile/apk-permissions.txt physical-apk/
+          git rev-parse HEAD > physical-apk/source-commit.txt
+          cd physical-apk
+          sha256sum undefined-coaching-staging-20261227.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: undefined-coaching-physical-android-staging-20261227
+          path: physical-apk/
+          retention-days: 7
+          if-no-files-found: error
