@@ -31,10 +31,12 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
   const [meals, setMeals] = useState<MealLog[]>([]);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadedKey, setLoadedKey] = useState("");
   const [error, setError] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "pending" | "done">("all");
+  const [page,setPage]=useState(0);
   const requestVersion = useRef(0);
   const ids = athletes.filter(a => a.status !== "inactive").map(a => a.id);
   const idsKey = ids.join(",");
@@ -42,10 +44,10 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
   const reload = useCallback(async (date: string, athleteIds: string[]) => {
     const request = ++requestVersion.current;
     if (!athleteIds.length) {
-      setDaily([]); setMeals([]); setWorkouts([]); setError(""); setLoading(false);
+      setDaily([]); setMeals([]); setWorkouts([]); setError(""); setLoading(false); setLoadedKey(date+":");
       return;
     }
-    setLoading(true); setError("");
+    setLoading(true); setError(""); setLoadedKey("");
     const db = createClient();
     const [dailyResult, mealResult, workoutResult] = await Promise.all([
       db.from("daily_logs")
@@ -64,7 +66,7 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
     } else {
       setDaily((dailyResult.data || []) as Daily[]);
       setMeals((mealResult.data || []) as MealLog[]);
-      setWorkouts((workoutResult.data || []) as Workout[]);
+      setWorkouts((workoutResult.data || []) as Workout[]); setLoadedKey(date+":"+athleteIds.join(","));
     }
     setLoading(false);
   }, []);
@@ -99,6 +101,7 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
     completedByAthlete.set(meal.athlete_id, keys);
   }
   const active = athletes.filter(a => a.status !== "inactive");
+  const dataReady = loadedKey === day+":"+idsKey && !loading && !error;
   const closedCount = active.filter(a => !!dailyMap.get(a.id)?.closed_at).length;
   const trainedCount = active.filter(a => workoutSet.has(a.id)).length;
 
@@ -115,29 +118,31 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
     return match && (filter === "all" || (filter === "done" ? item.finished : !item.finished));
   });
 
+  const pageCount=Math.max(1,Math.ceil(visible.length/6));
+  const pageIndex=Math.min(page,pageCount-1);
+  const pageEntries=visible.slice(pageIndex*6,pageIndex*6+6);
   return <details className={styles.root} onToggle={event => setExpanded(event.currentTarget.open)}>
-    <summary className={styles.summary}><span>Bugünkü öğrenci takibi</span><small>{day} · {closedCount}/{active.length} tamamladı</small></summary>
+    <summary className={styles.summary}><span>Bugünkü öğrenci takibi</span><small>{dataReady ? closedCount+"/"+active.length+" tamamladı" : loading ? "Yükleniyor…" : error ? "Tekrar dene" : "Görüntüle"}</small></summary>
     {expanded && <div className={styles.content}>
-      <div className={styles.overview}>
+      {dataReady && <div className={styles.overview}>
         <div><strong>{closedCount} / {active.length}</strong><span>Günlük görev tamamlandı</span></div>
         <div><strong>{trainedCount} / {active.length}</strong><span>Antrenman tamamlandı</span></div>
-      </div>
+      </div>}
       <div className={styles.toolbar}>
-        <label className={styles.search}><span className={styles.srOnly}>Öğrenci ara</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Öğrenci ara..." /></label>
+        <label className={styles.search}><span className={styles.srOnly}>Öğrenci ara</span><input type="search" value={query} onChange={event => {setQuery(event.target.value);setPage(0);}} placeholder="Öğrenci ara..." /></label>
         <div className={styles.filters} role="group" aria-label="Günlük görev filtresi">
-          {(["all","pending","done"] as const).map(option => <button key={option} type="button" aria-pressed={filter === option} onClick={() => setFilter(option)}>{option === "all" ? "Tümü" : option === "pending" ? "Eksikler" : "Tamamlanan"}</button>)}
+          {(["all","pending","done"] as const).map(option => <button key={option} type="button" aria-pressed={filter === option} onClick={() => {setFilter(option);setPage(0);}}>{option === "all" ? "Tümü" : option === "pending" ? "Eksikler" : "Tamamlanan"}</button>)}
         </div>
         <button type="button" className={styles.refresh} disabled={loading} onClick={() => void reload(day, idsKey ? idsKey.split(",") : [])}>Yenile</button>
       </div>
       <p className={styles.hint}>Türkiye saatine göre yalnızca sana bağlı aktif öğrenciler gösterilir. Kayıt yok, görev yapılmadığı anlamına gelmeyebilir.</p>
       {error && <p className="v2-error" role="alert">{error}</p>}
       {loading && <p className="v2-muted" role="status">Günlük kayıtlar yükleniyor…</p>}
-      {!loading && !error && <div className={styles.cards}>
-        {visible.map(({athlete,row,eaten,expected,trained,finished}) => <article key={athlete.id} className={styles.card}>
-          <div className={styles.cardTop}>
-            <div className={styles.identity}><span className={styles.avatar} aria-hidden="true">{displayName(athlete).slice(0,1).toLocaleUpperCase("tr-TR")}</span><div><strong>{displayName(athlete)}</strong><small>{finished ? "Günlük görev tamamlandı" : "Günlük görev bekliyor"}</small></div></div>
+      {dataReady && <div className={styles.cards}>
+        {pageEntries.map(({athlete,row,eaten,expected,trained,finished}) => <details key={athlete.id} className={styles.compactAthlete} name="ua-today-athletes"><summary className={styles.cardTop}>
+            <div className={styles.identity}><span className={styles.avatar} aria-hidden="true">{displayName(athlete).slice(0,1).toLocaleUpperCase("tr-TR")}</span><div><strong>{displayName(athlete)}</strong></div></div>
             <span className={finished ? styles.done : styles.pending}>{finished ? "Tamamlandı" : "Bekliyor"}</span>
-          </div>
+          </summary>
           <div className={styles.metrics}>
             <div><span>Öğünler</span><strong>{expected ? eaten + " / " + expected : "Plan yok"}</strong></div>
             <div><span>Su</span><strong>{row?.water_liters == null ? "Kayıt yok" : Number(row.water_liters).toLocaleString("tr-TR") + " L"}</strong></div>
@@ -145,9 +150,10 @@ export default function CoachTodayTracker({ athletes, nutritionPlans, onSelect }
             <div><span>Antrenman</span><strong>{trained ? "Tamamlandı" : "Kayıt yok"}</strong></div>
           </div>
           <button type="button" className={styles.openProfile} onClick={() => onSelect(athlete.id)}>Öğrenci gelişimini aç <span aria-hidden="true">→</span></button>
-        </article>)}
+        </details>)}
         {!visible.length && <div className={styles.empty}>{!active.length ? "Henüz aktif öğrencin yok." : "Bu filtreye uygun öğrenci bulunamadı."}</div>}
       </div>}
+      {dataReady && pageCount>1 && <div className={styles.pagination}><button type="button" className="v2-button secondary" disabled={pageIndex===0} onClick={()=>setPage(Math.max(0,pageIndex-1))}>Önceki</button><small>{pageIndex+1} / {pageCount}</small><button type="button" className="v2-button secondary" disabled={pageIndex+1===pageCount} onClick={()=>setPage(Math.min(pageCount-1,pageIndex+1))}>Sonraki</button></div>}
     </div>}
   </details>;
 }
