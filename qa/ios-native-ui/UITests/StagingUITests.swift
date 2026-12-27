@@ -9,6 +9,14 @@ final class StagingUITests: XCTestCase {
         XCTAssertTrue(app.wait(for:.runningForeground, timeout:45))
         XCTAssertTrue(e("tab-catalog").waitForExistence(timeout:45))
     }
+    // Ensure the previous process has exited before launching a new one.
+    private func relaunch() {
+        app.terminate()
+        XCTAssertTrue(app.wait(for:.notRunning, timeout:30),"Previous app process must exit")
+        app.launch()
+        XCTAssertTrue(app.wait(for:.runningForeground, timeout:60),"Relaunched app must have an active process")
+        XCTAssertTrue(e("tab-catalog").waitForExistence(timeout:60))
+    }
     private func e(_ id: String) -> XCUIElement { app.descendants(matching:.any).matching(identifier:id).firstMatch }
     private func tapID(_ id: String) {
         let target=e(id); XCTAssertTrue(target.waitForExistence(timeout:30),"Missing "+id)
@@ -59,7 +67,10 @@ final class StagingUITests: XCTestCase {
         tapID("catalog-all");label("catalog-count","680 exercises")
         command(3,"Start 60 seconds");label("timer-status","Timer running")
         command(4,"Reset timer");label("timer-clock","01:00");label("timer-status","Rest between sets")
-        app.terminate();app.launch();label("tab-catalog","Exercises")
+        relaunch();label("tab-catalog","Exercises")
+        // Move to the native catalog before toggling language: avoid WebKit accessibility snapshots during the toggle.
+        tapID("tab-catalog");label("catalog-heading","Exercise library")
+        label("language-switch","Language: English. Select Turkish")
         tapID("language-switch");label("tab-catalog","Hareketler")
         command(1,"Hareket ara Barbell Squat")
         value("catalog-search","barbell squat")
@@ -152,7 +163,8 @@ final class StagingUITests: XCTestCase {
         labelContains("recipe-favorite-banana-oats","remove from favorites")
         recipeTap("recipes-back")
         tapID("recipes-favorites");label("recipes-count","1 recipe")
-        app.terminate();app.launch()
+        relaunch()
+        label("tab-catalog","Exercises")
         tapID("tab-recipes")
         label("recipes-heading","Recipes")
         tapID("recipes-favorites");label("recipes-count","1 recipe")
