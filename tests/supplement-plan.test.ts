@@ -1,0 +1,8 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { supplementDate, isScheduled, validSupplementDraft, normalizeSupplementDraft } from "../lib/coaching/supplement-plan";
+const draft={name:" Test ürünü ",usage_text:" Onaylı bilgi ",timing:" Kahvaltı ile ",notes:" Test ",starts_on:"2026-12-27",ends_on:null};
+test("Istanbul day rolls over at 21 UTC",()=>{assert.equal(supplementDate(new Date("2026-12-27T20:59:59Z")),"2026-12-27");assert.equal(supplementDate(new Date("2026-12-27T21:00:00Z")),"2026-12-28")});
+test("schedule includes boundaries and excludes archive and future",()=>{const row={starts_on:"2026-12-27",ends_on:"2026-12-29",is_active:true};assert.equal(isScheduled(row,"2026-12-27"),true);assert.equal(isScheduled(row,"2026-12-29"),true);assert.equal(isScheduled(row,"2026-12-30"),false);assert.equal(isScheduled(row,"2026-12-26"),false);assert.equal(isScheduled({...row,is_active:false},"2026-12-28"),false)});
+test("draft fields required and date range valid",()=>{assert.equal(validSupplementDraft(draft),true);assert.equal(validSupplementDraft({...draft,name:" "}),false);assert.equal(validSupplementDraft({...draft,usage_text:""}),false);assert.equal(validSupplementDraft({...draft,timing:""}),false);assert.equal(validSupplementDraft({...draft,ends_on:"2026-12-26"}),false);assert.equal(validSupplementDraft({...draft,notes:"x".repeat(1001)}),false)});
+test("normalize preserves assigned usage without adding dose",()=>{assert.deepEqual(normalizeSupplementDraft(draft),{name:"Test ürünü",usage_text:"Onaylı bilgi",timing:"Kahvaltı ile",notes:"Test",starts_on:"2026-12-27",ends_on:null})});
