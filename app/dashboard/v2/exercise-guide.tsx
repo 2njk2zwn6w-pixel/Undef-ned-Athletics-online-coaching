@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { safeExerciseImageUrl, safeVideoUrl } from "@/lib/coaching/workouts";
 import styles from "./exercise-guide.module.css";
-import { resolveProgramExercise3D } from "@/lib/coaching/talktofit-catalog";
+import { resolveProgramExercisePlayback } from "@/lib/coaching/talktofit-catalog";
 import { Exercise3DPlayer } from "./exercise-3d";
 
 const GUIDE_OPENED = "undefined:exercise-guide-opened";
@@ -61,7 +61,9 @@ function VisualGuide({ image, name, variant, labels, id, custom = false, hasCues
 
 /** The live catalog is exclusively Talktofit; coach-provided links remain attached to their plans. */
 export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseName: string; videoUrl?: string; imageUrl?: string }) {
-  const exercise3D = resolveProgramExercise3D(exerciseName);
+  const playback = resolveProgramExercisePlayback(exerciseName);
+  const exercise3D = playback?.exercise;
+  const referenceNote = playback?.referenceNote;
   const video = safeVideoUrl(videoUrl), customImageUrl = safeExerciseImageUrl(imageUrl);
   const hasCustomImage = !!imageUrl?.trim();
   const rawId = useId(), id = `guide-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -83,9 +85,10 @@ export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseNa
   const image: GuideImage | undefined = customImageUrl ? { src: customImageUrl, alt: `${exerciseName} için koçun eklediği görsel`, width: 1600, height: 900 } : undefined;
   return <section className={`${styles.guide} ${open ? styles.open : ""}`} aria-label={`${exerciseName} hareket rehberi`}>
     <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={id} onClick={toggle}>
-      <span className={styles.guideBadge}><PictureIcon /></span><span className={styles.toggleCopy}><strong>{exercise3D ? "3D hareket animasyonu" : "Koçun eklediği görsel"}</strong><small>{exercise3D?.name ?? exerciseName}</small></span><svg className={styles.chevron} viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d={open ? "m5 12 5-5 5 5" : "m5 8 5 5 5-5"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <span className={styles.guideBadge}><PictureIcon /></span><span className={styles.toggleCopy}><strong>{exercise3D ? referenceNote ? "Talktofit · referans animasyon" : "3D hareket animasyonu" : "Koçun eklediği görsel"}</strong><small>{referenceNote && exercise3D ? `${exerciseName} → ${exercise3D.name}` : exercise3D?.name ?? exerciseName}</small></span><svg className={styles.chevron} viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d={open ? "m5 12 5-5 5 5" : "m5 8 5 5 5-5"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
     {open && <div id={id} className={styles.content}>
+      {referenceNote && <div className={styles.cues} role="note"><span className={styles.variant}>Talktofit referans varyantı</span><p className={styles.muscles}>{referenceNote} Bu gösterim programdaki hareketi, seti, tekrarı veya geçmiş kaydı değiştirmez.</p></div>}
       {exercise3D && <Exercise3DPlayer key={exercise3D.id} exercise={exercise3D}/>}
       {image ? <VisualGuide key={image.src} image={image} name={exerciseName} id={id} custom/> : hasCustomImage ? <MissingImage invalid/> : null}
     </div>}

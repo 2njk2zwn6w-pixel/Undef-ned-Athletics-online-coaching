@@ -74,3 +74,102 @@ const legacyProgramAliases: Readonly<Record<string,string>> = {
   "rdl": "barbell-romanian-deadlift"
 };
 export const resolveProgramExercise3D = (name: string) => findExercise3D(name) ?? byId.get(legacyProgramAliases[normalize(name)] ?? "");
+
+/** Playback-only reference aliases. Do not use these for personal records, set history, or exercise identity. */
+const programPlaybackReferences: Readonly<Record<string,{id:string;note:string}>> = {
+  "lever shoulder press": {
+    "id": "selectorized-overhead-press-machine",
+    "note": "Makine omuz pressi için kütüphanedeki örnek makine varyantı."
+  },
+  "machine shoulder press": {
+    "id": "selectorized-overhead-press-machine",
+    "note": "Makine omuz pressi için kütüphanedeki örnek makine varyantı."
+  },
+  "cable one arm tricep pushdown": {
+    "id": "cable-single-arm-rope-pushdown",
+    "note": "Tek kol kablo itişi; programda tutacak farklıysa aynı hareket tekniğini koru."
+  },
+  "single arm cable pushdown": {
+    "id": "cable-single-arm-rope-pushdown",
+    "note": "Tek kol kablo itişi; programda tutacak farklıysa aynı hareket tekniğini koru."
+  },
+  "t bar row": {
+    "id": "landmine-t-bar-rows",
+    "note": "Landmine T-bar örneği; programdaki T-bar ekipmanına göre uygula."
+  },
+  "close grip lat pulldown": {
+    "id": "narrow-pulldown",
+    "note": "Dar tutuş lat pulldown örneği."
+  },
+  "single arm cable row": {
+    "id": "cable-seated-single-arm-row",
+    "note": "Tek kol kablo row için oturarak yapılan örnek varyant."
+  },
+  "chest supported row": {
+    "id": "chest-supported-t-bar-row",
+    "note": "Göğüs destekli T-bar row örneği; programında farklı göğüs destekli ekipman varsa onu kullan."
+  },
+  "cable triceps pushdown": {
+    "id": "cable-bar-pushdown",
+    "note": "Kablo triceps itişi için düz bar örneği."
+  },
+  "straight arm pulldown": {
+    "id": "straight-arm-lat-pulldown",
+    "note": "Düz kol lat pulldown."
+  },
+  "incline dumbbell curl": {
+    "id": "dumbbell-incline-curl",
+    "note": "Eğimli sehpada dambıl curl."
+  },
+  "cable overhead extension": {
+    "id": "cable-rope-overhead-tricep-extension",
+    "note": "Baş üstü kablo triceps açışı için ip tutacak örneği."
+  },
+  "kelso shrug": {
+    "id": "seated-shoulder-rolls-scapular-retraction",
+    "note": "Örnek kürek kemiği retraksiyonu; orijinal harekette göğüs eğimli sehpada, kollar düz kalır."
+  },
+  "calf raise": {
+    "id": "standing-calf-raise-machine",
+    "note": "Topuk kaldırma tekniği aynı; programda belirtilen ekipmanla uygula, ağırlık ekleme zorunlu değil."
+  },
+  "standing calf raise": {
+    "id": "standing-calf-raise-machine",
+    "note": "Ayakta çift bacak topuk kaldırma örneği; ev hareketinde makine/ağırlık kullanma zorunlu değil."
+  },
+  "chair squat": {
+    "id": "bodyweight-box-squat",
+    "note": "Kutu yerine sağlam sandalye kullan; kontrollü dokun ve kalk."
+  },
+  "wall push up": {
+    "id": "incline-push-up",
+    "note": "Animasyon eğimli destek gösterir; programdaki daha kolay duvar varyasyonunu uygula."
+  },
+  "standing knee raise": {
+    "id": "walking-knee-hugs",
+    "note": "Dizi sırayla kaldırma örneği; yerinde dur, dizi elle çekme."
+  },
+  "step jack": {
+    "id": "jumping-jack",
+    "note": "Kol açma-kapama örneği; animasyondaki sıçramayı yapma. Tek ayağını sırayla yana adımla."
+  },
+  "march in place": {
+    "id": "walking-knee-hugs",
+    "note": "Diz kaldırma örneği; ileri yürüme veya dizi tutma yok, yerinde rahat tempoda yürü."
+  },
+  "standing alternating knee to elbow": {
+    "id": "bicycle-crunches",
+    "note": "Çapraz diz-dirsek koordinasyonu örneği; orijinal hareketi ayakta, destekle ve kontrollü uygula."
+  },
+  "standing side step": {
+    "id": "bodyweight-alternating-lateral-lunge",
+    "note": "Yana ağırlık aktarımı örneği; programdaki hafif diz büküşlü yan adımı uygula, derin lunge yapma."
+  }
+};
+export function resolveProgramExercisePlayback(name:string): {exercise:TalktofitExercise; referenceNote?:string}|undefined {
+  const exact=resolveProgramExercise3D(name);
+  if(exact)return {exercise:exact};
+  const reference=programPlaybackReferences[normalize(name)];
+  const exercise=reference&&findExercise3DById(reference.id);
+  return exercise?{exercise,referenceNote:reference.note}:undefined;
+}
