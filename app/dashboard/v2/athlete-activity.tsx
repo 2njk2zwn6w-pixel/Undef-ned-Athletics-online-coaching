@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { displayName, localDate, type Profile, type CoachingPlan } from "@/lib/coaching/types";
 import { normalizeNutrition } from "@/lib/coaching/nutrition";
@@ -16,12 +16,16 @@ export default function AthleteActivity({ athletes, plans }: { athletes: Profile
   const [activity, setActivity] = useState<AthleteActivity | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const version=useRef(0);
+  const [loadedAthlete,setLoadedAthlete]=useState("");
   const athlete = athletes.find(p => p.id === selected) ?? athletes[0];
   const athleteId = athlete?.id ?? "";
   const today = localDate();
   const start = localDate(new Date(Date.now() - 6 * 86400000));
   const load = useCallback(async () => {
-    if (!athleteId) { setActivity(null); return; }
+    const request=++version.current;
+    setActivity(null);setLoadedAthlete("");
+    if (!athleteId) { setLoading(false); return; }
     setLoading(true); setError("");
     const db = createClient();
     const [sets, meals, sessions, daily] = await Promise.all([
@@ -30,11 +34,12 @@ export default function AthleteActivity({ athletes, plans }: { athletes: Profile
       db.from("workout_sessions").select("completed_at,completed_sets,total_volume,log_date,day_name").eq("athlete_id", athleteId).gte("log_date", start).order("log_date", { ascending: false }).limit(30),
       db.from("daily_logs").select("log_date,water_liters,sleep_hours,energy_level,steps,cardio_minutes,closed_at").eq("athlete_id", athleteId).gte("log_date", start).order("log_date", { ascending: false }).limit(7)
     ]);
+    if(request!==version.current)return;
     if (sets.error || meals.error || sessions.error || daily.error) setError("Sporcu kayıtları alınamadı. Erişim izinlerini kontrol et.");
-    else setActivity({ sets: sets.data as SetRecord[], meals: meals.data as MealRecord[], sessions: sessions.data as SessionRecord[], daily: (daily.data || []) as DailyRecord[], note: "" });
+    else {setActivity({ sets: sets.data as SetRecord[], meals: meals.data as MealRecord[], sessions: sessions.data as SessionRecord[], daily: (daily.data || []) as DailyRecord[], note: "" });setLoadedAthlete(athleteId);}
     setLoading(false);
   }, [athleteId, start, today]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); return ()=>{version.current++;}; }, [load]);
 
   if (!athleteId) return <section className="v2-card"><h2>Sporcu aktivite takibi</h2><p className="v2-muted">Takip için önce bir sporcu ekle.</p></section>;
   const activePlans = plans.filter(p => p.athlete_id === athleteId && p.is_active);
@@ -49,24 +54,24 @@ export default function AthleteActivity({ athletes, plans }: { athletes: Profile
     </label>
     {loading && <p className="v2-muted">Kayıtlar yükleniyor…</p>}
     {error && <p className="v2-error" role="alert">{error}</p>}
-    {activity && !loading && !error && <>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, margin: "16px 0" }}>
-        <div className="v2-card"><span className="v2-muted">Bugünkü öğünler</span><h3>{mealsDone} / {plannedMeals.length}</h3></div>
-        <div className="v2-card"><span className="v2-muted">7 günde antrenman</span><h3>{workoutsDone}</h3></div>
-        <div className="v2-card"><span className="v2-muted">Kaydedilen set (son 30)</span><h3>{activity.sets.length}{activity.sets.length === 30 ? "+" : ""}</h3></div>
+    {activity && loadedAthlete===athleteId && !loading && !error && <>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 6, margin: "10px 0" }}>
+        <div style={{background:"#191e26",border:"1px solid #ffffff20",borderRadius:9,padding:8,minWidth:0,fontSize:12}}><span className="v2-muted">Bugünkü öğünler</span><h3>{mealsDone} / {plannedMeals.length}</h3></div>
+        <div style={{background:"#191e26",border:"1px solid #ffffff20",borderRadius:9,padding:8,minWidth:0,fontSize:12}}><span className="v2-muted">7 günde antrenman</span><h3>{workoutsDone}</h3></div>
+        <div style={{background:"#191e26",border:"1px solid #ffffff20",borderRadius:9,padding:8,minWidth:0,fontSize:12}}><span className="v2-muted">Kaydedilen set (son 30)</span><h3>{activity.sets.length}{activity.sets.length === 30 ? "+" : ""}</h3></div>
       </div>
-      <h3>Gün sonu & sağlık alışkanlıkları</h3>
+      <details style={{margin:"8px 0",padding:10,border:"1px solid #ffffff20",borderRadius:10}}><summary>Gün sonu ve alışkanlıklar ({activity.daily.length})</summary>
       <p className="v2-muted">Öğrencinin su, enerji ve uyku kayıtları · Türkiye saatiyle son 7 gün. Öğün durumu yukarıdaki kartta görünür.</p>
       {activity.daily.length ? <div style={{overflowX:"auto"}}><table><thead><tr><th>Gün</th><th>Su</th><th>Uyku</th><th>Enerji</th><th>Adım</th><th>Kapanış</th></tr></thead><tbody>
         {activity.daily.map(entry=><tr key={entry.log_date}><td>{entry.log_date}</td><td>{entry.water_liters ?? "—"} L</td><td>{entry.sleep_hours ?? "—"} sa</td><td>{entry.energy_level ? entry.energy_level + " / 5" : "—"}</td><td>{entry.steps ?? "—"}</td><td>{entry.closed_at ? "✓ Tamamlandı" : "Ara kayıt"}</td></tr>)}
       </tbody></table></div> : <p className="v2-muted">Henüz günlük takip kaydı bulunmuyor.</p>}
-      <h3>Son set kayıtları</h3>
+      </details><details style={{margin:"8px 0",padding:10,border:"1px solid #ffffff20",borderRadius:10}}><summary>Son set kayıtları ({activity.sets.length})</summary>
       {activity.sets.length ? <div style={{ overflowX: "auto" }}><table><thead><tr><th>Hareket</th><th>Kg</th><th>Tekrar</th><th>Tarih</th></tr></thead><tbody>
         {activity.sets.slice(0, 12).map((set, index) => <tr key={`${set.updated_at}:${index}`}><td>{set.exercise_name}</td><td>{Number(set.weight_kg).toLocaleString("tr-TR")}</td><td>{set.reps}</td><td>{new Date(set.updated_at).toLocaleDateString("tr-TR")}</td></tr>)}
       </tbody></table></div> : <p className="v2-muted">Bu hafta henüz tamamlanan set kaydı yok.</p>}
-      <h3 style={{ marginTop: 20 }}>Tamamlanan antrenmanlar</h3>
+      </details><details style={{margin:"8px 0",padding:10,border:"1px solid #ffffff20",borderRadius:10}}><summary>Tamamlanan antrenmanlar ({workoutsDone})</summary>
       {activity.sessions.filter(s => s.completed_at).slice(0, 5).map((session, i) => <p key={i} className="v2-muted">{session.log_date} · {session.day_name} · {session.completed_sets} set · {Number(session.total_volume).toLocaleString("tr-TR")} kg hacim</p>)}
-      {!activity.sessions.some(s => s.completed_at) && <p className="v2-muted">Bu hafta tamamlanmış seans yok.</p>}
+      {!activity.sessions.some(s => s.completed_at) && <p className="v2-muted">Bu hafta tamamlanmış seans yok.</p>}</details>
     </>}
   </section>;
 }
