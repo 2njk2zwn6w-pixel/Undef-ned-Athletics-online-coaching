@@ -377,3 +377,20 @@
 .compactActions{flex:0 0 auto;gap:4px;flex-wrap:nowrap}
 .compactActions button{width:44px;min-height:44px;padding:0!important;font-size:18px!important;line-height:1}
 @media(max-width:760px){.sectionBody{gap:14px}.compactExerciseHead{flex-wrap:wrap;gap:5px;padding:6px}.exerciseSummary{gap:7px;flex:1 0 100%;min-height:56px}.exerciseOrdinal{flex-basis:26px;width:26px;height:26px}.exerciseSummaryText strong{font-size:13px}.exerciseSummaryTargets{flex:0 1 91px}.exerciseSummaryTargets>span{font-size:12px}.exerciseSummaryTargets small,.exerciseSummaryText small{font-size:11px}.compactExercise[data-open=false] .compactActions{display:none}.compactActions{justify-content:flex-end;width:100%}.compactExerciseBody{padding:12px;gap:13px}.dayExerciseTools{margin:0 0 -5px}}
+
+/* Compact first view; editors, validation and save logic remain unchanged. */
+.compactDisclosure{border:1px solid #ffffff20;border-radius:13px;background:#171b23;margin:0 0 10px;min-width:0;overflow:hidden;}
+.compactDisclosure>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;min-height:45px;color:#f2e4c7;}
+.compactDisclosure>summary::-webkit-details-marker{display:none;}
+.compactDisclosure>summary::after{content:"+";color:#d4b77c;font-size:20px;}
+.compactDisclosure[open]>summary::after{content:"−";}
+.compactDisclosure>summary small{margin-left:auto;color:#abb2bf;}
+.disclosureBody{display:grid;gap:10px;padding:0 12px 12px;min-width:0;}
+.planDisclosure{grid-column:1/-1;margin:0;}
+.planDisclosure .libraryList{max-height:270px;}
+.studioHeader{padding:14px 17px;}
+.studioIntro{gap:8px;align-items:center;}
+.studioIntro>div>p,.studioIntro>div>.eyebrow{display:none;}
+.studioHeader .studioIntro h2{font-size:1.15rem;margin:0;}
+.studioHeader .toolbar{gap:9px;margin-top:10px;}
+@media(max-width:850px){.studioHeader{padding:12px;}.studioIntro{display:none;}.studioHeader .toolbar{margin-top:0;}.segmented{padding:3px;}.segmented button{min-height:44px;padding:7px 8px;}.planRail{padding:13px;gap:8px;}.railNote{display:none;}}
