@@ -79,6 +79,8 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [coach]);
 
+  const openCheckin = useCallback((athleteId: string, checkinId: string) => { setSelectedAthlete(athleteId); setFocusedCheckinId(checkinId); navigate("formcheck"); }, [navigate]);
+
   const commandNavigate = useCallback((next: CommandTab, destination?: GameDestination) => {
     if (next === "game" && destination) setGameDestination(old => ({ section: destination, sequence: (old?.sequence ?? 0) + 1 }));
     navigate(next);
@@ -215,7 +217,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
             <button type="button" className={styles.formCheckShortcutButton} onClick={() => navigate("formcheck")}>Form Check Gönder <span aria-hidden="true">→</span></button>
           </section>}
           {!coach && <DailyMission athleteId={profile.id} profile={profile} onNavigate={navigate}/> }
-          {coach && <details className={styles.coachAccordion} open><summary><strong>Koç Komuta Merkezi</strong><span>Bugünün takibi · Aç / Kapat</span></summary><div className={styles.coachAccordionBody}><CoachCommandCenter coachId={profile.id} athletes={contacts} onAthlete={setSelectedAthlete} onTab={navigate} onOpenCheckin={(athleteId, checkinId) => { setSelectedAthlete(athleteId); setFocusedCheckinId(checkinId); navigate("formcheck"); }}/></div></details>}
+          {coach && <details className={styles.coachAccordion} open><summary><strong>Koç Komuta Merkezi</strong><span>Bugünün takibi · Aç / Kapat</span></summary><div className={styles.coachAccordionBody}><CoachCommandCenter coachId={profile.id} athletes={contacts} onAthlete={setSelectedAthlete} onTab={navigate} onOpenCheckin={openCheckin}/></div></details>}
           {coach && <details className={styles.coachAccordion}><summary><strong>Hızlı işlemler</strong><span>Aç / Kapat</span></summary><div className={styles.coachAccordionBody}><section className={styles.coachQuickActions} aria-label="Koç hızlı işlemleri">
             <div><span className={styles.eyebrow}>HIZLI İŞLEMLER</span><h2>Bugün ne yapmak istersin?</h2><p>Sporcularını yönetmek ve takip etmek için ihtiyacın olanlar burada.</p></div>
             <div className={styles.quickActionGrid}>
@@ -258,7 +260,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
         {visited.includes("shop") && <section hidden={tab !== "shop"}><SupplementStore/></section>}
         {visited.includes("appointments") && <section hidden={tab !== "appointments"}><PTAppointments userId={profile.id} coach={coach} contacts={contacts} active={tab === "appointments"}/></section>}
         {visited.includes("messages") && <section hidden={tab !== "messages"}><MessagesPanel active={tab === "messages"} userId={profile.id} contacts={contacts} onUnreadChange={setUnread}/></section>}
-        <section hidden={tab !== "notifications"}><NotificationsCenter userId={profile.id} isCoach={coach} onNavigate={navigate} onUnreadChange={setUnreadAlerts}/></section>
+        <section hidden={tab !== "notifications"}><NotificationsCenter userId={profile.id} isCoach={coach} onNavigate={navigate} onUnreadChange={setUnreadAlerts} onOpenCheckin={openCheckin}/></section>
         {visited.includes("profile") && <section hidden={tab !== "profile"}><ProfilePanel profile={profile} viewerId={profile.id} onChange={changedProfile}/><button className="v2-button secondary" onClick={signOut} disabled={busy}><Icon name="logout"/>Çıkış yap</button></section>}
       </>}
       <footer className={styles.footer}>UNDEFINED ATHLETICS <span>ANTRENMAN · BESLENME · GELİŞİM</span></footer>
