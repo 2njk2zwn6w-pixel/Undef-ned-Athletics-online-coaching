@@ -197,18 +197,19 @@ function ProgressContent({ athleteId, viewerId, coachId, initialTab = "measureme
     {error && <div className={styles.errorRow}><p className="v2-error" role="alert">{error}</p><button className="v2-button" type="button" onClick={() => void load()}>Tekrar dene</button></div>}
 
     <div hidden={tab !== "measurements"} className={styles.stack}>
-      <TrendChart points={points} />
-      {self && <section className={`v2-card ${styles.formSection}`}><div className={styles.sectionHeading}><span className={styles.sectionIcon}><Icon name="profile" /></span><div><h3>Yeni ölçüm ekle</h3><p>Kilonu ve çevre ölçümlerini aynı yerde takip et.</p></div></div>
+      <div className="v2-card" style={{padding:14}}><strong>Son ölçüm</strong><p className="v2-muted" style={{margin:"5px 0 0"}}>{history[0] ? `${formatDate(history[0].date)} · ${history[0].body_weight_kg == null ? "Kilo kaydı yok" : numberFormat.format(Number(history[0].body_weight_kg))+" kg"}` : "Henüz ölçüm kaydı yok."}</p></div>
+      <details className={styles.details}><summary>Gelişim grafiği · Aç / Kapat</summary><TrendChart points={points}/></details>
+      {self && <details className={`${styles.details} v2-card`}><summary>Yeni ölçüm ekle</summary><div className={styles.formSection}><p className="v2-muted">Kilonu ve çevre ölçümlerini aynı yerde takip et.</p>
         <form onSubmit={saveMeasurement}><fieldset className={styles.fieldset} disabled={savingMeasure || loading}>
           <label className={`v2-field ${styles.dateField}`}>Ölçüm tarihi<input className="v2-input" type="date" name="measured_on" required defaultValue={localDate()} max={localDate()} min="1900-01-01" /></label>
           <MeasurementInputs />
           <div className={styles.formFooter}><p className="v2-muted">Çevre ölçümlerini santimetre olarak gir.</p><button className="v2-button" type="submit">{savingMeasure ? "Kaydediliyor…" : "Ölçümü kaydet"}</button></div>
         </fieldset></form><NoticeText notice={measureNotice} />
-      </section>}
-      <section className="v2-card"><div className="v2-section-heading"><h3>Ölçüm geçmişi</h3><span className="v2-muted">{history.length} kayıt</span></div>
+      </div></details>}
+      <details className={`${styles.details} v2-card`}><summary>Ölçüm geçmişi · {history.length} kayıt</summary>
         {!loading && !history.length ? <div className="v2-empty">Henüz ölçüm kaydı yok.</div> : <div className={styles.tableScroll}><table className={styles.measurementTable}><thead><tr><th>Tarih</th>{measurementKeys.map(key => <th key={key}>{measurementLabels[key]}<small>{key === "body_weight_kg" ? "kg" : "cm"}</small></th>)}</tr></thead><tbody>{history.slice(0, historyCount).map(item => <tr key={`${item.source}:${item.id}`}><td>{formatDate(item.date)}<small>{item.source === "checkin" ? "Haftalık kontrol" : item.source === "legacy" ? "Önceki kayıt" : "Ölçüm"}</small></td>{measurementKeys.map(key => <td key={key}>{item[key] == null ? "—" : numberFormat.format(Number(item[key]))}</td>)}</tr>)}</tbody></table></div>}
         {history.length > historyCount && <button className="v2-button" type="button" onClick={() => setHistoryCount(count => count + 20)}>Daha fazla kayıt göster</button>}
-      </section>
+      </details>
     </div>
 
     <div hidden={tab !== "checkins"} className={styles.stack}>
