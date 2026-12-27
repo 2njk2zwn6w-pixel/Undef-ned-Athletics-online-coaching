@@ -163,6 +163,10 @@ def verify_offline_catalog():
         tap_id("catalog-all");expect_id("catalog-count","680 exercises")
         print("PASS command search, exact favorite identity and favorites collection",flush=True)
         print("PASS offline catalog, search, favorite and selection",flush=True)
+        tap_id("tab-recipes");expect_id("recipes-count","8 recipes")
+        tap_id("recipe-open-banana-oats");expect_id("recipe-detail-heading","Banana oat bowl")
+        tap_id("recipes-back");tap_id("tab-catalog")
+        print("PASS offline recipe library and recipe details",flush=True)
     finally:
         errors=[]
         for radio in ("wifi","data"):
@@ -214,6 +218,42 @@ def verify_timer_command():
     expect_id("timer-status","Rest between sets")
     print("PASS voice timer completion and reset",flush=True)
 
+def verify_recipes():
+    """Exercise native recipe UI, quantity scaling and saved favorites."""
+    tap_id("tab-recipes")
+    expect_id("recipes-heading","Tarifler")
+    expect_id("recipes-count","8 tarif")
+    tap_id("recipes-category-breakfast")
+    expect_id("recipes-count","2 tarif")
+    tap_id("recipe-open-banana-oats")
+    expect_id("recipe-detail-heading","Muzlu yulaf kasesi")
+    expect_id("recipe-serving-count","1")
+    expect_id("recipe-ingredient-amount-0","60 g")
+    tap_id("recipe-serving-plus")
+    expect_id("recipe-serving-count","2")
+    expect_id("recipe-ingredient-amount-0","120 g")
+    tap_id("recipe-favorite-banana-oats")
+    expect_id("recipe-favorite-banana-oats","Muzlu yulaf kasesi favorilerden çıkar")
+    tap_id("recipes-back")
+    tap_id("recipes-favorites")
+    expect_id("recipes-count","1 tarif")
+    adb("shell","am","force-stop",PKG);start()
+    tap_id("tab-recipes")
+    expect_id("recipes-heading","Tarifler")
+    tap_id("recipes-favorites")
+    expect_id("recipes-count","1 tarif")
+    expect_id("recipe-favorite-banana-oats","Muzlu yulaf kasesi favorilerden çıkar")
+    switch_language("Dil: Türkçe. English seç","Language: English. Select Turkish")
+    expect_id("recipes-heading","Recipes")
+    tap_id("recipes-favorites")
+    node=find_id("recipes-search")
+    b=bounds(node);adb("shell","input","tap",str((b[0]+b[2])//2),str((b[1]+b[3])//2))
+    adb("shell","input","text","chicken%srice")
+    adb("shell","input","keyevent","4")
+    expect_id("recipes-count","1 recipe")
+    expect_id("recipe-open-chicken-rice","Chicken and rice bowl")
+    print("PASS recipes browsing, category, portion scaling, favorites persistence, bilingual search",flush=True)
+
 def main():
     global language
     assert adb("shell","getprop","ro.kernel.qemu").strip()=="1"
@@ -264,6 +304,7 @@ def main():
     expect_id("catalog-search","bench press")
     print("PASS Turkish command, natural phrasing and language/favorites survive restart",flush=True)
     smoke.snapshot("tr-catalog")
+    verify_recipes()
 if __name__=="__main__":
     try:main()
     except Exception:
