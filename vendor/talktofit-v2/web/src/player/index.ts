@@ -94,7 +94,7 @@ export class ExercisePlayer {
   ) {
     this.library = new Library(options.data.replace(/\/$/, ''))
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
-    this.renderer.setPixelRatio(Math.min(2, devicePixelRatio))
+    this.renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1))
     this.setColors(options.accent ?? 0xff5a4e, options.background ?? null)
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0xb9c3cf, 1.5))
     for (const [strength, ...at] of [[2.1, -2.5, 5, 3.5], [0.9, 2, 2, -3], [0.5, 1, 0, 2]]) {
@@ -274,6 +274,7 @@ export class ExercisePlayer {
     this.clear()
     for (const skin of this.skins.values()) void skin.then((t) => t.dispose(), () => {})
     this.renderer.dispose()
+    this.renderer.forceContextLoss()
   }
 
   private clear() {

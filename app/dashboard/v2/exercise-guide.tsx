@@ -81,7 +81,7 @@ export function ExerciseGuide({ exerciseName, videoUrl, imageUrl }: { exerciseNa
     setOpen(true);
   };
   const coachVideo = video && <a className={styles.coachVideo} href={video} target="_blank" rel="noopener noreferrer"><span className={styles.videoCopy}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg><span>Koçun videosunu izle</span></span></a>;
-  if (!exercise3D && !hasCustomImage) return coachVideo || null;
+  if (!exercise3D && !hasCustomImage) return <div className={styles.cues} role="status"><p className={styles.muscles}>Bu hareketin Talktofit animasyonu henüz eşleşmedi. Koçuna bildir.</p>{coachVideo}</div>;
   const image: GuideImage | undefined = customImageUrl ? { src: customImageUrl, alt: `${exerciseName} için koçun eklediği görsel`, width: 1600, height: 900 } : undefined;
   return <section className={`${styles.guide} ${open ? styles.open : ""}`} aria-label={`${exerciseName} hareket rehberi`}>
     <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={id} onClick={toggle}>

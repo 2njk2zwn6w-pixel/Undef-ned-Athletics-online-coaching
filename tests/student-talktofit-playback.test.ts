@@ -91,7 +91,47 @@ const programNames = [
   "Standing Machine Calf Raise",
   "Machine Lateral Raise",
   "Cable Overhead Extension",
-  "Dumbbell Pullover"
+  "Dumbbell Pullover",
+  "assisted standing chin-up",
+  "band bench press",
+  "Band Row",
+  "Banded Clamshell",
+  "Barbell Hip Thrust",
+  "barbell incline bench press",
+  "Bodyweight Hip Abduction",
+  "Bodyweight Squat",
+  "Cable Kickback",
+  "Cable Rope Face Pulls",
+  "Cable Rope Pushdown",
+  "Crunches",
+  "Dead Hang",
+  "Dumbbell Curl",
+  "Dumbbell Goblet Squat",
+  "Dumbbell Laying Reverse Fly",
+  "Dumbbell Seated Lateral Raises",
+  "Dumbbell Seated Overhead Press",
+  "Dumbbell Seated Overhead Tricep Extension",
+  "Elliptical",
+  "Fire Hydrants",
+  "Floor Press",
+  "Front Plank on Elbows",
+  "Incline Push Up",
+  "Kettlebell Romanian Deadlift",
+  "Kneeling Cable Crunch",
+  "Lying Straight Leg Raise",
+  "Machine Hip Abduction",
+  "Machine Leg Extension",
+  "Machine Leg Press",
+  "Machine Seated Cable Row",
+  "Prone Y T Raises",
+  "Pull Ups",
+  "Push Up",
+  "Quadruped Bent Knee Hip Extension",
+  "Reverse Crunch",
+  "Seated Dumbbell Curl",
+  "Selectorized Overhead Press Machine",
+  "Standing Calf Raise (Machine)",
+  "Supermans"
 ];
 const root="public/exercises/talktofit-v2";
 test("every audited program name has a licensed Talktofit playback clip and complete dependencies",()=>{
@@ -115,5 +155,10 @@ test("reference animation aliases do not share set history or alter exercise ide
  assert.equal(resolveProgramExercise3D("March in Place"),undefined);
  assert.equal(sameMovement("March in Place","Standing Knee Raise"),false);
  assert.equal(sameMovement("Wall Push-Up","Incline Push Up"),false);
+ assert.equal(resolveProgramExercisePlayback("assisted standing chin-up")?.exercise.id,"chin-ups");
+ assert.equal(resolveProgramExercisePlayback("band bench press")?.exercise.id,"dumbbell-bench-press");
+ assert.equal(resolveProgramExercise3D("assisted standing chin-up"),undefined);
+ assert.equal(resolveProgramExercise3D("band bench press"),undefined);
+ assert.equal(sameMovement("band bench press","Dumbbell Bench Press"),false);
  assert.equal(resolveProgramExercisePlayback("totally unknown movement"),undefined);
 });

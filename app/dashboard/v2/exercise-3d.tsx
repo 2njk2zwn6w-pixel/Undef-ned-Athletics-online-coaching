@@ -49,6 +49,7 @@ export function Exercise3DPlayer({exercise}: {exercise: TalktofitExercise}) {
   const [mistakeId,setMistakeId] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
   const player = useRef<ExercisePlayer|null>(null);
+  const contextLost = useRef(false);
   const playingRef=useRef(true);
   const speedRef=useRef(1);
 
@@ -56,7 +57,15 @@ export function Exercise3DPlayer({exercise}: {exercise: TalktofitExercise}) {
   useEffect(() => () => {
     player.current?.dispose();
     player.current=null;
-  },[]);
+  },[retry]);
+  useEffect(() => {
+    const element=canvas.current;
+    if(!element)return;
+    contextLost.current=false;
+    const onContextLost=(event:Event)=>{event.preventDefault();contextLost.current=true;player.current?.pause();setStatus("error");};
+    element.addEventListener("webglcontextlost",onContextLost);
+    return ()=>element.removeEventListener("webglcontextlost",onContextLost);
+  },[retry]);
   useEffect(() => {
     let alive=true;
     setStatus("loading"); setMuscle(0); setMistakeId("");
@@ -71,7 +80,7 @@ export function Exercise3DPlayer({exercise}: {exercise: TalktofitExercise}) {
         }
         const local=player.current;
         const loaded=await local.load(exercise.id,sex,exercise.muscles.map(m=>m.share));
-        if(!alive||!loaded||player.current!==local) return;
+        if(!alive||!loaded||player.current!==local||contextLost.current) return;
         local.speed=speedRef.current;
         if(!playingRef.current||window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           local.pause(); playingRef.current=false; setPlaying(false);
@@ -85,7 +94,7 @@ export function Exercise3DPlayer({exercise}: {exercise: TalktofitExercise}) {
   },[exercise,sex,retry]);
 
   useEffect(()=>{
-    const visibility=()=>{const p=player.current;if(!p)return;if(document.hidden)p.pause();else if(playingRef.current)p.play();};
+    const visibility=()=>{const p=player.current;if(!p)return;if(document.hidden||contextLost.current)p.pause();else if(playingRef.current)p.play();};
     document.addEventListener("visibilitychange",visibility);
     return ()=>document.removeEventListener("visibilitychange",visibility);
   },[]);
@@ -93,9 +102,9 @@ export function Exercise3DPlayer({exercise}: {exercise: TalktofitExercise}) {
   return <section className={styles.player} aria-label={exercise.name+" 3D hareket animasyonu"}>
     <div className={styles.playerHeader}><strong>{exercise.name}</strong><div className={styles.switches} aria-label="Karakter"><button type="button" aria-pressed={sex==="male"} onClick={()=>setSex("male")}>Erkek</button><button type="button" aria-pressed={sex==="female"} onClick={()=>setSex("female")}>Kadın</button></div></div>
     <div className={styles.viewport}>
-      <canvas ref={canvas} aria-label={exercise.name+" animasyonunu döndürmek için sürükle"}/>
+      <canvas key={retry} ref={canvas} aria-label={exercise.name+" animasyonunu döndürmek için sürükle"}/>
       {status==="loading"&&<div className={styles.overlay} role="status">3D animasyon yükleniyor…</div>}
-      {status==="error"&&<div className={styles.overlay} role="alert"><p>Animasyon açılamadı. WebGL veya bağlantını kontrol et.</p><button type="button" onClick={()=>setRetry(v=>v+1)}>Tekrar dene</button></div>}
+      {status==="error"&&<div className={styles.overlay} role="alert"><p>Animasyon yüklenemedi. Tekrar dene; sorun sürerse uygulamayı kapatıp yeniden aç.</p><button type="button" onClick={()=>setRetry(v=>v+1)}>Tekrar dene</button></div>}
     </div>
     <div className={styles.controls}>
       <button type="button" disabled={status!=="ready"} onClick={toggle}>{playing?"Duraklat":"Oynat"}</button>

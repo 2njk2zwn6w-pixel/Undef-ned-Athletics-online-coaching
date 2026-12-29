@@ -77,6 +77,14 @@ export const resolveProgramExercise3D = (name: string) => findExercise3D(name) ?
 
 /** Playback-only reference aliases. Do not use these for personal records, set history, or exercise identity. */
 const programPlaybackReferences: Readonly<Record<string,{id:string;note:string}>> = {
+  "assisted standing chin up": {
+    "id": "chin-ups",
+    "note": "Ters tutuş çekişinin referansı; programdaki ayak desteğini koru, desteksiz barfikse geçme."
+  },
+  "band bench press": {
+    "id": "dumbbell-bench-press",
+    "note": "Yatay göğüs itişinin hareket yolu gösterilir; dambıl yerine programındaki sabitlenmiş direnç bandını kullan."
+  },
   "lever shoulder press": {
     "id": "selectorized-overhead-press-machine",
     "note": "Makine omuz pressi için kütüphanedeki örnek makine varyantı."
