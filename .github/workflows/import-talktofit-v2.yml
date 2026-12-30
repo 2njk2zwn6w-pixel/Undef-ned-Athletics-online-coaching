@@ -1,0 +1,79 @@
+name: Import pinned licensed 3D exercises
+on:
+  push:
+    branches:
+      - feat/talktofit-v2-licensed-library
+    paths:
+      - '.github/workflows/import-talktofit-v2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: import-talktofit-v2
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/feat/talktofit-v2-licensed-library'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/talktofit-v2-licensed-library
+      - name: Fetch exact upstream commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          upstream="$RUNNER_TEMP/talktofit-v2"
+          git init "$upstream"
+          git -C "$upstream" fetch --depth=1 https://github.com/cihataykas/talktofit-3d-exercises.git f28f0b3bc43bdb826dd366a48aceba1b00261d20
+          git -C "$upstream" checkout --detach FETCH_HEAD
+          test "$(git -C "$upstream" rev-parse HEAD)" = "f28f0b3bc43bdb826dd366a48aceba1b00261d20"
+      - name: Vendor original data and player
+        shell: bash
+        run: |
+          set -euo pipefail
+          upstream="$RUNNER_TEMP/talktofit-v2"
+          target="public/exercises/talktofit-v2"
+          vendor="vendor/talktofit-v2"
+          mkdir -p "$target" "$vendor/web/src" "$vendor/docs"
+          cp -a "$upstream/data/." "$target/"
+          cp -a "$upstream/LICENSE" "$target/LICENSE"
+          cp -a "$upstream/PROVENANCE.md" "$vendor/PROVENANCE.md"
+          cp -a "$upstream/docs/FORMAT.md" "$vendor/docs/FORMAT.md"
+          cp -a "$upstream/motions" "$vendor/"
+          cp -a "$upstream/web/src/player" "$vendor/web/src/"
+          cp -a "$upstream/LICENSE" "$vendor/LICENSE"
+          diff -qr "$upstream/data" "$target" | grep -v '^Only in .*: LICENSE$' > "$RUNNER_TEMP/data-diff" || true
+          test ! -s "$RUNNER_TEMP/data-diff"
+          cmp "$upstream/data/catalog.json" "$target/catalog.json"
+          cmp "$upstream/data/equipment/gym3d-LICENSE.txt" "$target/equipment/gym3d-LICENSE.txt"
+          diff -qr "$upstream/motions" "$vendor/motions"
+          diff -qr "$upstream/web/src/player" "$vendor/web/src/player"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("public/exercises/talktofit-v2")
+          catalog = json.loads((root / "catalog.json").read_text())
+          assert len(catalog) == 680
+          assert len({e["id"] for e in catalog}) == 680
+          clips = list((root / "clips").glob("*.bin"))
+          assert len(clips) == 1360
+          for e in catalog:
+              assert e["name"]
+              for sex in ("male", "female"):
+                  file = root / "clips" / f'{e["id"]}-{sex}.bin'
+                  assert file.is_file() and file.stat().st_size > 0, file
+          assert sum(p.is_file() for p in root.rglob("*")) == 2985
+          print("Verified 680 original exercise names and 1,360 original clips.")
+          PY
+      - name: Commit imported assets to feature branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -- "public/exercises/talktofit-v2" vendor/talktofit-v2
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Vendor licensed TalktoFit V2 catalog, motions and 3D assets"
+          git push origin HEAD:refs/heads/feat/talktofit-v2-licensed-library
