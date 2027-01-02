@@ -66,7 +66,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
   const previousTab = useRef<Tab>("overview");
 
   const navigate = useCallback((next: Tab) => {
-    if (!coach && next === "athletes") next = "overview";
+    if ((!coach && next === "athletes") || (coach && next === "coaching")) next = "overview";
     // Keep a real history entry for each distinct section, so the phone's back
     // gesture returns to the previous tab instead of leaving the application.
     if (window.location.hash !== `#${next}`) {
@@ -88,10 +88,13 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
 
   useEffect(() => {
     const sync = () => {
-      const next = window.location.hash.slice(1) as Tab;
-      if (Object.prototype.hasOwnProperty.call(labels, next) && (coach || (next !== "athletes"))) {
-        setTab(next); setVisited(old => old.includes(next) ? old : [...old, next]);
-      }
+      const hash = window.location.hash.slice(1);
+      if (hash === "workspace-content") return;
+      const candidate = hash as Tab;
+      const next: Tab = Object.prototype.hasOwnProperty.call(labels, candidate) && (coach ? candidate !== "coaching" : candidate !== "athletes") ? candidate : "overview";
+      setTab(next);
+      setVisited(old => old.includes(next) ? old : [...old, next]);
+      setShowMoreNavigation(false);
     };
     sync();
     window.addEventListener("hashchange", sync);
@@ -169,7 +172,7 @@ export default function Workspace({ initialProfile }: { initialProfile: Profile 
     ? ["overview", "athletes", "training", "progress", "messages"]
     : ["overview", "training", "nutrition", "formcheck", "messages"];
   const secondaryNav: Tab[] = coach
-    ? ["nutrition", "shop", "appointments", "game", "notifications", "profile"]
+    ? ["nutrition", "formcheck", "shop", "appointments", "game", "notifications", "profile"]
     : ["shop", "progress", "appointments", "game", "notifications", "coaching", "profile"];
   const moreActive = secondaryNav.includes(tab);
   const athlete = contacts.find(p => p.id === selectedAthlete);
